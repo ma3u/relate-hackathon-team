@@ -186,7 +186,8 @@ func doctorLetter(_ args: [String: Any]) throws -> String {
     variant = .specialist(risk)
   default: throw HealthGraphError.invalid("variant is gp or specialist, not \(kind)")
   }
-  return try openGraph().doctorLetter(variant).markdown(language: language)
+  let detail: DoctorLetter.Detail = (args["detail"] as? String)?.lowercased() == "full" ? .full : .brief
+  return try openGraph().doctorLetter(variant).markdown(language: language, detail: detail)
 }
 
 func saveAnamnesis(_ answers: [String: Any]) throws -> String {
@@ -279,7 +280,10 @@ let tools: [[String: Any]] = [
   [
     "name": "doctor_letter",
     "title": "Doctor's letter",
-    "description": "The user's doctor's letter as Markdown, the same one Klarbefund for Mac prints: the latest lab tests "
+    "description": "The user's doctor's letter as Markdown, the same one Klarbefund for Mac prints. detail brief (default): "
+      + "one page for a short visit, red topics (the newest value of a risk marker outside a guideline target, at most "
+      + "four) and yellow ones (outside only a population or the lab's range, at most three), their course, the questions, "
+      + "the risk factors from the anamnesis and the questionnaires' sources. detail full: the latest lab tests "
       + "exactly as printed (value, unit, the lab's range, report, lab, the printed line), every marker's dated values "
       + "compared only with a guideline range in the same unit valid on the value's date (source named), Apple Watch "
       + "weekly means (the recent 12 weeks against the year before), sport and activity, the latest anamnesis answer "
@@ -294,6 +298,8 @@ let tools: [[String: Any]] = [
         "risk": ["type": "string", "enum": ["cardiovascular", "diabetes", "kidney", "liver", "fitness", "bone"],
                  "description": "For a specialist: the health risk in focus."],
         "language": ["type": "string", "enum": ["de", "en"], "description": "German or English (default en)."],
+        "detail": ["type": "string", "enum": ["brief", "full"],
+                   "description": "brief (default): the one-page letter for a short visit; full: every section."],
       ],
     ],
     "annotations": readOnly,
