@@ -454,12 +454,17 @@ struct KnowledgeTests {
     #expect(try store.count("ReferenceRange") == 173)
     let markers = try store.rows(cypher: "MATCH (:LoincCode)-[k:MARKER_OF]->(:HealthRisk) RETURN count(k) AS n")
     #expect(markers.first?["n"] == "55")
-    #expect(try store.count("Study") == 68)  // 22 risk links and newer views, 27 ranges, 19 guidelines and appraisals
+    #expect(try store.count("Study") == 75)  // 22 risk links and newer views, 27 ranges, 19 guidelines and appraisals, 7 on LDL targets
     let links = try store.rows(cypher: "MATCH (:HealthRisk)-[k:RAISES_RISK_OF]->(:HealthRisk) RETURN count(k) AS n")
     #expect(links.first?["n"] == "10")
     let examines = try store.rows(cypher: "MATCH (:Study)-[k:EXAMINES]->(:LoincCode) RETURN count(k) AS n")
-    #expect(examines.first?["n"] == "195")
+    #expect(examines.first?["n"] == "223")
     #expect(try store.count("ClinicalQuestion") == 5)
+    // Every trial that randomised people to an LDL target bears on the question; none passes the gate.
+    let bears = try store.rows(cypher: "MATCH (s:Study)-[:BEARS_ON]->(:ClinicalQuestion {id: 'q-ldl-target'}) WHERE s.id IN ['lodestar-2023', 'tst-2020', 'empathy-2018'] AND s.gateStatus = 'failed' RETURN count(s) AS n")
+    #expect(bears.first?["n"] == "3")
+    let rated = try store.rows(cypher: "MATCH (g:Study {id: 'esc-eas-2025-lipids'}) RETURN g.interestRating AS r")
+    #expect(rated.first?["r"] == "4")
     let dissent = try store.rows(cypher: "MATCH (:Study {id: 'degam-053-024'})-[k:DISAGREES_WITH]->(:Study) RETURN count(k) AS n")
     #expect(dissent.first?["n"] == "2")
     let later = try store.rows(cypher: "MATCH (:Study)-[k:AFTER_CUTOFF_OF]->(:Study {id: 'degam-053-024'}) RETURN count(k) AS n")

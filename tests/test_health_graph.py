@@ -370,6 +370,25 @@ def test_german_guidelines_and_appraised_studies(db):
     assert prov == {True}
     assert "not registered before it started" in gated["q10-qu-2018"]
     assert "registration not found (full text not read)" in gated["q10-kennedy-2020"]
+    # the LDL-target question: every target trial bears on it, and none reaches GRADE's information size
+    bears = {r["id"]: r for r in conn.execute(
+        "MATCH (s:Study)-[b:BEARS_ON]->(:ClinicalQuestion {id: 'q-ldl-target'}) "
+        "RETURN s.id AS id, b.finding AS finding, s.gateStatus AS status, s.gateReasons AS why")}
+    assert {"lodestar-2023", "tst-2020", "empathy-2018", "ctt-2010", "hayward-2006"} <= set(bears)
+    assert bears["lodestar-2023"]["finding"] == "no difference between the strategies"
+    assert all(bears[i]["status"] == "failed" and any(w.startswith("information size") for w in bears[i]["why"])
+               for i in ["lodestar-2023", "tst-2020", "empathy-2018"])
+    assert "not registered before it started" in bears["tst-2020"]["why"]
+    # an absolute difference is said to be one, not "not read"
+    assert any(w.startswith("reported as an absolute difference") for w in bears["lodestar-2023"]["why"])
+    # conflicts of interest as an independent rater scored them, and who paid for a trial
+    esc = conn.execute("MATCH (g:Study {id: 'esc-eas-2025-lipids'}) RETURN g.interestRating AS r, "
+                       "g.interestRatingMax AS m, g.interestShare AS share, g.interestRatedBy AS by").single()
+    assert (esc["r"], esc["m"], esc["share"]) == (4, 18, 0.85) and esc["by"].startswith("Leitlinienwatch")
+    assert conn.execute("MATCH (g:Study {id: 'nvl-khk-7'}) RETURN g.interestRating AS r").single()["r"] == 15
+    assert conn.execute("MATCH (g:Study {id: 'ncep-atp3-2004'}) RETURN g.kind AS k").single()["k"] == "guideline"
+    assert conn.execute("MATCH (s:Study {id: 'clear-outcomes-2023'}) RETURN s.funder AS f").single()["f"] \
+        .startswith("Esperion")
     cites = conn.execute("""MATCH (:Study {id: 'degam-053-024'})-[k:CITES {source: 'reference list'}]->(s)
                             RETURN count(s) AS n""").single()["n"]
     assert cites == sum(1 for a, _ in evidence.GUIDELINE_CITES if a == "degam-053-024")

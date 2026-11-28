@@ -3,7 +3,7 @@
 // swiftlint:disable line_length
 
 enum KnowledgeData {
-  static let fingerprint = "260f25be68753314"
+  static let fingerprint = "d9ffde21693b2361"
   static let rangesSource = "services/epa-ingest/src/reference-ranges.ts (MinimumViableHealthDataspacev2)"
   static let json = #"""
   {
@@ -129,6 +129,18 @@ enum KnowledgeData {
      "study": "q10-kovacic-2025"
     },
     {
+     "risk": "cardiovascular",
+     "study": "lodestar-2023"
+    },
+    {
+     "risk": "cardiovascular",
+     "study": "tst-2020"
+    },
+    {
+     "risk": "cardiovascular",
+     "study": "empathy-2018"
+    },
+    {
      "risk": "kidney",
      "study": "degam-053-048"
     },
@@ -139,6 +151,10 @@ enum KnowledgeData {
     {
      "risk": "diabetes",
      "study": "nvl-diabetes-3"
+    },
+    {
+     "risk": "diabetes",
+     "study": "empathy-2018"
     }
    ],
    "afterCutoff": [
@@ -155,6 +171,50 @@ enum KnowledgeData {
      "summary": "Published after the guideline: lowering Lp(a) with pelacarsen did not reduce events. It supports the guideline's caution that an Lp(a) result has no proven treatment consequence yet.",
      "to": "degam-053-024",
      "topic": "Lipoprotein(a)"
+    }
+   ],
+   "bearsOn": [
+    {
+     "finding": "no difference between the strategies",
+     "from": "lodestar-2023",
+     "summary": "Treating to a target and a fixed high-intensity statin ended at the same LDL and the same event rate; both sides of the German dispute cite it.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "a lower target beat a higher one",
+     "from": "tst-2020",
+     "summary": "Below 70 mg/dL beat 90 to 110 mg/dL after a stroke; it compares two targets, not a target with a fixed dose.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "no clear difference",
+     "from": "empathy-2018",
+     "summary": "The only target trial in primary prevention; imprecise, and the two groups ended closer than planned.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "lower LDL, fewer events",
+     "from": "ctt-2010",
+     "summary": "Each 1 mmol/L less LDL cut major vascular events by about a fifth, and more intensive statins by a further 15%; it tested statin doses, not targets.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "LDL causes atherosclerosis",
+     "from": "eas-2017-ldl",
+     "summary": "Genetic, cohort and trial evidence that the effect depends on how much and how long LDL is lowered.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "critique of targets",
+     "from": "hayward-2006",
+     "summary": "No trial had shown that titrating to a target is beneficial or safe; fixed statin therapy by risk is supported.",
+     "to": "q-ldl-target"
+    },
+    {
+     "finding": "critique of targets",
+     "from": "hayward-krumholz-2012",
+     "summary": "An open letter to the US panel: abandon LDL targets for statin intensity by risk.",
+     "to": "q-ldl-target"
     }
    ],
    "citations": [
@@ -663,6 +723,86 @@ enum KnowledgeData {
      "code": "2571-8",
      "name": null,
      "study": "esc-eas-2025-lipids"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "ctt-2010"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "ctt-2010"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "ctt-2010"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "ctt-2010"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "hayward-2006"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "hayward-2006"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "hayward-2006"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "hayward-2006"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "hayward-krumholz-2012"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "hayward-krumholz-2012"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "hayward-krumholz-2012"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "hayward-krumholz-2012"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "ncep-atp3-2004"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "ncep-atp3-2004"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "ncep-atp3-2004"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "ncep-atp3-2004"
     },
     {
      "code": "22748-8",
@@ -1243,6 +1383,66 @@ enum KnowledgeData {
      "code": "2089-1",
      "name": null,
      "study": "clear-outcomes-2023"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "lodestar-2023"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "lodestar-2023"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "lodestar-2023"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "lodestar-2023"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "tst-2020"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "tst-2020"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "tst-2020"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "tst-2020"
+    },
+    {
+     "code": "22748-8",
+     "name": null,
+     "study": "empathy-2018"
+    },
+    {
+     "code": "13457-7",
+     "name": null,
+     "study": "empathy-2018"
+    },
+    {
+     "code": "18262-6",
+     "name": null,
+     "study": "empathy-2018"
+    },
+    {
+     "code": "2089-1",
+     "name": null,
+     "study": "empathy-2018"
     }
    ],
    "informs": [
@@ -6683,6 +6883,13 @@ enum KnowledgeData {
      "citation": "Mach et al., Eur Heart J 2025;46:4359",
      "design": "clinical practice guideline (focused update)",
      "id": "esc-eas-2025-lipids",
+     "interestRatedAt": "2026-10-03",
+     "interestRatedBy": "Leitlinienwatch (MEZIS, NeurologyFirst, Transparency International Deutschland)",
+     "interestRating": 4,
+     "interestRatingMax": 18,
+     "interestRatingUrl": "https://www.leitlinienwatch.de/2025-focused-update-of-the-2019-esc-eas-guidelines-for-the-management-of-dyslipidaemias/",
+     "interestShare": 0.85,
+     "interestSummary": "Needs reform (4 of 18): 85% of the task force declared relevant conflicts of interest, all three chairs among them; interests are declared for two years only; members were asked to abstain on topics they are conflicted on, but who abstained is not documented.",
      "kind": "guideline",
      "pmid": "40878289",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/40878289/",
@@ -6692,6 +6899,67 @@ enum KnowledgeData {
      ],
      "url": "https://doi.org/10.1093/eurheartj/ehaf190",
      "year": 2025
+    },
+    {
+     "citation": "Cholesterol Treatment Trialists' Collaboration, Lancet 2010;376:1670",
+     "design": "individual-participant meta-analysis, 26 statin trials, about 170,000 people",
+     "id": "ctt-2010",
+     "kind": "study",
+     "pmid": "21067804",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/21067804/",
+     "title": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.1016/S0140-6736(10)61350-5",
+     "year": 2010
+    },
+    {
+     "citation": "Hayward et al., Ann Intern Med 2006;145:520",
+     "design": "narrative review",
+     "id": "hayward-2006",
+     "kind": "study",
+     "pmid": "17015870",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/17015870/",
+     "title": "Narrative review: lack of evidence for recommended low-density lipoprotein treatment targets: a solvable problem",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.7326/0003-4819-145-7-200610030-00010",
+     "year": 2006
+    },
+    {
+     "citation": "Hayward and Krumholz, Circ Cardiovasc Qual Outcomes 2012;5:2",
+     "design": "open letter (commentary)",
+     "id": "hayward-krumholz-2012",
+     "kind": "study",
+     "pmid": "22253366",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22253366/",
+     "title": "Three reasons to abandon low-density lipoprotein targets: an open letter to the Adult Treatment Panel IV of the National Institutes of Health",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.1161/CIRCOUTCOMES.111.964676",
+     "year": 2012
+    },
+    {
+     "citation": "Grundy et al., Circulation 2004;110:227",
+     "design": "clinical practice guideline (update, NCEP ATP III)",
+     "id": "ncep-atp3-2004",
+     "interestRatedAt": "2004",
+     "interestRatedBy": "NHLBI disclosure page",
+     "interestRatingUrl": "https://web.archive.org/web/2005id_/http://www.nhlbi.nih.gov/guidelines/cholesterol/atp3upd04_disclose.htm",
+     "interestShare": 0.8888888888888888,
+     "interestSummary": "8 of the 9 authors had financial ties to drug makers; the first publication did not say so. A petition by 35 scientists and the Center for Science in the Public Interest asked for an independent re-review; NHLBI saw no need for one.",
+     "kind": "guideline",
+     "pmid": "15249516",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/15249516/",
+     "title": "Implications of recent clinical trials for the National Cholesterol Education Program Adult Treatment Panel III guidelines",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.1161/01.CIR.0000133317.49796.0E",
+     "year": 2004
     },
     {
      "citation": "Ference et al., Eur Heart J 2017;38:2459",
@@ -6822,6 +7090,12 @@ enum KnowledgeData {
      "evidenceMedianAge": 7,
      "guidelineClass": "S3",
      "id": "degam-053-024",
+     "interestRatedAt": "2019-04-11",
+     "interestRatedBy": "Leitlinienwatch (MEZIS, NeurologyFirst, Transparency International Deutschland)",
+     "interestRating": 9,
+     "interestRatingMax": 18,
+     "interestRatingUrl": "https://www.leitlinienwatch.de/bewertete-leitlinien/",
+     "interestSummary": "Caution (9 of 18), for the 2019 version; version 2.3 (2025) is not rated yet.",
      "interface": "pdf",
      "kind": "guideline",
      "language": "de",
@@ -6959,6 +7233,12 @@ enum KnowledgeData {
      "evidenceMedianAge": 11,
      "guidelineClass": "S3",
      "id": "nvl-khk-7",
+     "interestRatedAt": "2025-01-02",
+     "interestRatedBy": "Leitlinienwatch (MEZIS, NeurologyFirst, Transparency International Deutschland)",
+     "interestRating": 15,
+     "interestRatingMax": 18,
+     "interestRatingUrl": "https://www.leitlinienwatch.de/bewertete-leitlinien/",
+     "interestSummary": "Good (15 of 18).",
      "interface": "pdf",
      "kind": "guideline",
      "language": "de",
@@ -7387,6 +7667,7 @@ enum KnowledgeData {
      "certainty": "high for statin-intolerant people at high risk",
      "citation": "CLEAR Outcomes, Nissen et al., N Engl J Med 2023;388:1353",
      "design": "randomised placebo-controlled trial, 13,970 statin-intolerant people, bempedoic acid",
+     "funder": "Esperion Therapeutics (lead sponsor in the registry, NCT02993406)",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
      ],
@@ -7528,6 +7809,130 @@ enum KnowledgeData {
      ],
      "url": "https://doi.org/10.1017/jns.2025.10043",
      "year": 2025
+    },
+    {
+     "appraisalChecked": [
+      "No retraction or concern in the PubMed record",
+      "Registered before the first patient (NCT02579499, submitted 2015-10-15, started 2016-09-09)",
+      "Sponsor: Yonsei University (registry)"
+     ],
+     "appraisalOpen": [
+      "Open label",
+      "Whether a trial in South Korea carries over to Europe",
+      "Whether a noninferiority margin of 3 percentage points is narrow at an event rate of 8%"
+     ],
+     "appraisalQuestion": "A fixed statin dose, or treatment to an LDL target: which prevents more heart attacks and strokes?",
+     "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/36877807/",
+     "appraisalVerdict": "The only trial that compared treating to a target (LDL 50 to 70 mg/dL) with a fixed high-intensity statin: death, heart attack, stroke or revascularisation in 8.1% against 8.7% over three years, noninferior. Both groups ended at the same LDL (69 and 68 mg/dL), so it compares two ways to one level, not a lower level with a higher one.",
+     "appraisedAt": "2026-11-28",
+     "certainty": "moderate for coronary artery disease; it does not speak to primary prevention",
+     "citation": "LODESTAR, Hong et al., JAMA 2023;329:1078",
+     "design": "randomised noninferiority trial, 4,400 people with coronary artery disease in South Korea, three years",
+     "funder": "Yonsei University (lead sponsor in the registry)",
+     "gateOpen": [
+      "risk of bias not yet judged by a person (RoB 2)"
+     ],
+     "gatePassed": false,
+     "gatePrecision": "death, heart attack, stroke or revascularisation in three years: 8.1% against 8.7%, difference -0.6 points (upper bound 1.1, margin 3.0); reported as an absolute difference with a one-sided bound, 367 events",
+     "gateReasons": [
+      "reported as an absolute difference with a one-sided bound: precision not judged by the ratio rule",
+      "information size: 367 events, fewer than 400"
+     ],
+     "gateStatus": "failed",
+     "id": "lodestar-2023",
+     "kind": "study",
+     "pmid": "36877807",
+     "publicationStatus": "ok",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/36877807/",
+     "statusCheckedAt": "2026-11-28",
+     "title": "Treat-to-Target or High-Intensity Statin in Patients With Coronary Artery Disease: A Randomized Clinical Trial",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.1001/jama.2023.2487",
+     "year": 2023
+    },
+    {
+     "appraisalChecked": [
+      "No retraction or concern in the PubMed record",
+      "Registered after the first patient (NCT01252875, submitted 2010-12-02, started 2010-03-15)",
+      "Sponsor: Assistance Publique - Hôpitaux de Paris; collaborators Pfizer, AstraZeneca and Merck Sharp & Dohme (registry)"
+     ],
+     "appraisalOpen": [
+      "Stopped early: effects of stopped trials tend to be overestimated",
+      "What the industry collaborators contributed"
+     ],
+     "appraisalQuestion": "A fixed statin dose, or treatment to an LDL target: which prevents more heart attacks and strokes?",
+     "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/31738483/",
+     "appraisalVerdict": "Two targets, not a target against a fixed dose: below 70 mg/dL against 90 to 110 mg/dL. Fewer major cardiovascular events with the lower target (8.5% against 10.9%), but the trial stopped for administrative reasons after 277 of 385 planned events. It supports a lower LDL after a stroke, not titration as a strategy.",
+     "appraisedAt": "2026-11-28",
+     "certainty": "low to moderate: stopped early, and registered after it started",
+     "citation": "Treat Stroke to Target, Amarenco et al., N Engl J Med 2020;382:9",
+     "design": "randomised trial, 2,860 people after an ischaemic stroke or TIA in France and South Korea, median 3.5 years",
+     "funder": "French Ministry of Health and others (abstract); collaborators Pfizer, AstraZeneca and Merck Sharp & Dohme (registry)",
+     "gateOpen": [
+      "risk of bias not yet judged by a person (RoB 2)"
+     ],
+     "gatePassed": false,
+     "gatePrecision": "major cardiovascular events, below 70 against 90 to 110 mg/dL: HR 0.78 (0.61 to 0.98), 277 events",
+     "gateReasons": [
+      "not registered before it started",
+      "information size: 277 events, fewer than 400"
+     ],
+     "gateStatus": "failed",
+     "id": "tst-2020",
+     "kind": "study",
+     "pmid": "31738483",
+     "publicationStatus": "ok",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31738483/",
+     "statusCheckedAt": "2026-11-28",
+     "title": "A Comparison of Two LDL Cholesterol Targets after Ischemic Stroke",
+     "topics": [
+      "Heart and vessels"
+     ],
+     "url": "https://doi.org/10.1056/NEJMoa1910355",
+     "year": 2020
+    },
+    {
+     "appraisalChecked": [
+      "No retraction or concern in the PubMed record",
+      "Registered in UMIN-CTR (UMIN000003486, design paper 2016); registration date not checked"
+     ],
+     "appraisalOpen": [
+      "Open label",
+      "Whether people with diabetic retinopathy in Japan stand for primary prevention elsewhere"
+     ],
+     "appraisalQuestion": "A fixed statin dose, or treatment to an LDL target: which prevents more heart attacks and strokes?",
+     "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/29626074/",
+     "appraisalVerdict": "The one target trial in primary prevention: below 70 mg/dL against 100 to 120 mg/dL. No clear difference in cardiovascular events (HR 0.84, 0.67 to 1.07); the groups ended only 28 mg/dL apart, less than planned. Fewer strokes in an exploratory analysis.",
+     "appraisedAt": "2026-11-28",
+     "certainty": "low: imprecise, and the LDL difference was smaller than planned",
+     "citation": "EMPATHY, Itoh et al., Diabetes Care 2018;41:1275",
+     "design": "randomised open-label trial with blinded end points, 5,042 people with diabetic retinopathy and no coronary disease in Japan, mean three years",
+     "gateOpen": [
+      "risk of bias not yet judged by a person (RoB 2)"
+     ],
+     "gatePassed": false,
+     "gatePrecision": "cardiovascular events, below 70 against 100 to 120 mg/dL: HR 0.84 (0.67 to 1.07), 282 events",
+     "gateReasons": [
+      "registration not found (full text not read)",
+      "imprecise: HR 0.84 (0.67 to 1.07) includes no effect and a change of 25%",
+      "information size: 282 events, fewer than 400"
+     ],
+     "gateStatus": "failed",
+     "id": "empathy-2018",
+     "kind": "study",
+     "pmid": "29626074",
+     "publicationStatus": "ok",
+     "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29626074/",
+     "statusCheckedAt": "2026-11-28",
+     "title": "Intensive Treat-to-Target Statin Therapy in High-Risk Japanese Patients With Hypercholesterolemia and Diabetic Retinopathy: Report of a Randomized Study",
+     "topics": [
+      "Heart and vessels",
+      "Metabolism"
+     ],
+     "url": "https://doi.org/10.2337/dc17-2224",
+     "year": 2018
     }
    ]
   }

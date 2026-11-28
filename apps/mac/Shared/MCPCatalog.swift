@@ -601,6 +601,10 @@ enum MCPCatalog {
           <-[:ANSWERS]-(e:GuidelineRecommendation)<-[:HAS_RECOMMENDATION]-(g:Study) WHERE e.needsReview = false \
           AND (g.country = 'DE' OR size(q.reasons) > 0) RETURN q.title, q.reasons, g.country, g.register, e.number, \
           e.grade, e.direction, e.pdfUrl ORDER BY q.id, g.country
+          - The evidence on a question, and who rated the guidelines' conflicts of interest: MATCH (s:Study)\
+          -[b:BEARS_ON]->(q:ClinicalQuestion {id: 'q-ldl-target'}) RETURN s.citation, b.finding, b.summary, \
+          s.gateStatus, s.funder; MATCH (g:Study) WHERE g.interestSummary IS NOT NULL RETURN g.citation, \
+          g.interestRating, g.interestRatingMax, g.interestSummary, g.interestRatingUrl
           """),
       Guide(
         uri: "klarbefund://guide/graph", name: "graph", title: "The health graph and the 3D view",
@@ -621,7 +625,9 @@ enum MCPCatalog {
           with chapter, page and a link to the guideline at that page. No wording is stored; read it in the guideline.
           - Clinical questions: (:GuidelineRecommendation)-[:ANSWERS]->(:ClinicalQuestion). The German guideline \
           answers first; a Norwegian recommendation (Helsedirektoratet) stands next to it only when the question \
-          has a reason (q.reasons: disputed, dissent, or a newer study through the quality gate).
+          has a reason (q.reasons: disputed, dissent, or a newer study through the quality gate). \
+          (:Study)-[:BEARS_ON]->(:ClinicalQuestion): the trials and critiques that bear on it; guidelines carry \
+          their conflict-of-interest rating (interestRating, interestSummary) and trials their funder.
           - Research copy: (:OMOPPerson), (:OMOPMeasurement).
 
           A HealthRisk is a condition the knowledge layer tracks for everyone, not a diagnosis: nothing \
