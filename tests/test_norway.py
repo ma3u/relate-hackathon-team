@@ -93,7 +93,8 @@ def test_strength_direction_and_questions(artefact):
     assert weak["questions"] == ["q-statin-over-75"]
     assert {x["term"] for x in weak["loinc"]} == {"LDL-kolesterol"}
     against = recs["0006-0002-a2"]
-    assert (against["grade"], against["direction"], against["questions"]) == ("sterk", "do not", ["q-lpa-measurement"])
+    # the lipid workup page answers no question: its recommendation is the lipid profile, not Lp(a)
+    assert (against["grade"], against["direction"], against["questions"]) == ("sterk", "do not", [])
     assert {x["code"] for x in against["loinc"]} == {"10835-7"}
     assert against["codes"] == [{"system": "SNOMED-CT", "code": "414916001"}, {"system": "ICPC-2", "code": "T93"}]
     assert against["pdfUrl"].startswith(N.WEB) and against["scores"] == []  # NORRISK 2 is not SCORE2
@@ -202,21 +203,24 @@ def db(tmp_path):
 def test_norwegian_and_german_answers_meet_at_the_question(db, artefact):
     artefact.pop("_calls")
     counts = G.store(db, artefact)
-    assert counts["recommendations"] == 3 and counts["unmatched"] == 0 and counts["answers"] == 2
+    assert counts["recommendations"] == 3 and counts["unmatched"] == 0 and counts["answers"] == 1
     german = {"schemaVersion": G.SCHEMA_VERSION, "generatedAt": "2026-11-28T12:00:00+00:00",
               "guidelines": [{"id": "053-024", "version": "2.3", "extracted": True}],
-              "recommendations": [{"id": "053-024:7-2", "guidelineId": "053-024", "number": "7-2",
-                                   "grade": "B", "direction": "do not", "wordingSha256": "0" * 64,
-                                   "dissent": True, "questions": G.QUESTION_OF["053-024:7-2"]}]}
+              "recommendations": [{"id": "053-024:9.1-7b", "guidelineId": "053-024", "number": "9.1-7b",
+                                   "grade": "B", "direction": "do", "wordingSha256": "0" * 64,
+                                   "questions": G.QUESTION_OF["053-024:9.1-7b"]}]}
     G.store(db, german)
     rows = list(db.execute(
-        "MATCH (q:ClinicalQuestion {id: 'q-lpa-measurement'})<-[:ANSWERS]-(e:GuidelineRecommendation)"
+        "MATCH (q:ClinicalQuestion {id: 'q-statin-over-75'})<-[:ANSWERS]-(e:GuidelineRecommendation)"
         "<-[:HAS_RECOMMENDATION]-(g:Study) "
         "RETURN g.country AS country, g.licenceClass AS licence, e.direction AS dir, size(q.reasons) > 0 AS open "
         "ORDER BY country"))
-    assert [(r["country"], r["licence"], r["dir"]) for r in rows] == [("DE", "permission", "do not"),
-                                                                      ("NO", "open", "do not")]
-    assert all(r["open"] for r in rows)
+    assert [(r["country"], r["licence"], r["dir"]) for r in rows] == [("DE", "permission", "do"),
+                                                                      ("NO", "open", "do")]
+    assert not any(r["open"] for r in rows)  # stored side by side, but the German answer stands alone
+    lpa = db.execute("MATCH (:ClinicalQuestion {id: 'q-lpa-measurement'})<-[:ANSWERS]-(e)<-[:HAS_RECOMMENDATION]-"
+                     "(g:Study {country: 'NO'}) RETURN count(e) AS n").single()["n"]
+    assert lpa == 0  # the lipid workup recommendation is not an Lp(a) answer
     codes = db.execute("MATCH (e:GuidelineRecommendation {id: 'hdir-hjerte-kar:0006-0002-a2'}) "
                        "RETURN e.codes AS c").single()["c"]
     assert codes == ["SNOMED-CT|414916001", "ICPC-2|T93"]
