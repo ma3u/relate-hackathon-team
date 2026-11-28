@@ -48,6 +48,15 @@ public struct DoctorLetter {
     public let validUntil: String?
     public let source: String
     public let supersededBy: String?
+    /// "guideline" (a risk-based target), "consensus" or "cohort" (a population reference interval).
+    public var basis: String? = nil
+    /// The analyte the range is for, the same in every unit (e.g. "cholesterol-ldl").
+    public var analyte: String? = nil
+    /// The knowledge layer's group, e.g. "cardiovascular", "metabolic", "haematology".
+    public var group: String? = nil
+    /// The range a guideline calls optimal, when it names one.
+    public var optimalLow: Double? = nil
+    public var optimalHigh: Double? = nil
   }
 
   public enum Flag: String, Sendable { case low, high, ok }
@@ -198,6 +207,10 @@ public struct DoctorLetter {
   /// How many lab reports and values the letter rests on.
   public let reportCount: Int
   public let valueCount: Int
+  /// The short letter's topics, red before yellow, most outside first (see `Priority`).
+  public var priorities: [Priority] = []
+  /// Markers outside a range that the short letter leaves out (over its limit, or the newest value is old).
+  public var setAside: [String] = []
 
   /// The person's own answer about exercise (the anamnesis `exercise` question), if given.
   public var exerciseAnswer: Answer? { answers.first { $0.linkId == "exercise" } }
@@ -250,6 +263,23 @@ public struct DoctorLetter {
     if let high, value > high { return .high }
     if let low, value < low { return .low }
     return .ok
+  }
+
+  /// A printed "<5" or ">90" is only judged where the bound settles it: "<5" against an upper limit
+  /// of 0.5 may be anything below 5, so it is not flagged; "<5" under a lower limit of 10 is low.
+  static func flag(_ value: Double, comparator: String?, low: Double?, high: Double?) -> Flag? {
+    switch comparator?.trimmingCharacters(in: .whitespaces) {
+    case "<"?, "<="?, "≤"?:
+      if let low, value <= low { return .low }
+      if let high, value > high { return nil }
+      return .ok
+    case ">"?, ">="?, "≥"?:
+      if let high, value >= high { return .high }
+      if let low, value < low { return nil }
+      return .ok
+    default:
+      return flag(value, low: low, high: high)
+    }
   }
 
   static func addDays(_ day: String, _ n: Int) -> String {
@@ -316,7 +346,8 @@ extension HealthStore {
       ranges[code, default: []].append(L.Range(
         low: L.double(r["low"]), high: L.double(r["high"]), unit: unit, sex: r.string("sex") ?? "any",
         validFrom: r.text("validFrom"), validUntil: r.text("validUntil"), source: r.string("source") ?? "",
-        supersededBy: r.text("supersededBy")))
+        supersededBy: r.text("supersededBy"), basis: r.text("basis"), analyte: r.text("analyte"), group: r.text("grp"),
+        optimalLow: L.double(r["optimalLow"]), optimalHigh: L.double(r["optimalHigh"])))
     }
     var values: [L.LabValue] = rows.compactMap { r in
       guard let date = r.text("date") else { return nil }
@@ -330,9 +361,9 @@ extension HealthStore {
       v.guideline = code.flatMap { ranges[$0] }.flatMap { L.range($0, unit: v.unit, date: v.date, sex: sex) }
       if let n = v.number {
         if let g = v.guideline, g.low != nil || g.high != nil {
-          v.flag = L.flag(n, low: g.low, high: g.high)
+          v.flag = L.flag(n, comparator: v.comparator, low: g.low, high: g.high)
         } else if v.labLow != nil || v.labHigh != nil {
-          v.flag = L.flag(n, low: v.labLow, high: v.labHigh)
+          v.flag = L.flag(n, comparator: v.comparator, low: v.labLow, high: v.labHigh)
           v.flagByLab = true
         }
       }
@@ -469,12 +500,19 @@ extension HealthStore {
     }
 
     let counted = labReports.flatMap(\.values)
-    return DoctorLetter(
+    var letter = DoctorLetter(
       variant: variant, date: today, birthYear: birthYear, sex: sex, riskName: riskName, markers: markers,
       latest: latest, trends: trends, vitals: vitals, activity: activity, window: window,
       exerciseReports: exerciseReports, answers: answers, scores: scores, links: links,
       questions: Array(questions.prefix(10)),
       reportCount: Set(labReports.compactMap(\.id)).count, valueCount: counted.count)
+    var analyteOf: [String: String] = [:]
+    for (code, rs) in ranges { if let a = rs.compactMap(\.analyte).first { analyteOf[code] = a } }
+    let riskMarkers = Set(try objects(Cypher.letterRisks).flatMap { $0["codes"] as? [String] ?? [] })
+    (letter.priorities, letter.setAside) = L.prioritize(
+      labReports.flatMap(\.values).filter { relevant($0.code) }, ranges: ranges, analyteOf: analyteOf,
+      riskMarkers: riskMarkers, sex: sex, today: today)
+    return letter
   }
 }
 

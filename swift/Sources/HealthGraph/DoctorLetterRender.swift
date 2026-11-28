@@ -7,9 +7,12 @@ extension DoctorLetter {
   struct Cell {
     let text: String
     var strong = false
-    init(_ text: String, strong: Bool = false) {
+    /// A priority, drawn as a coloured dot before its word (never colour alone).
+    var level: Priority.Level? = nil
+    init(_ text: String, strong: Bool = false, level: Priority.Level? = nil) {
       self.text = text
       self.strong = strong
+      self.level = level
     }
   }
 
@@ -18,6 +21,10 @@ extension DoctorLetter {
     case heading(String)
     case table([String], [[Cell]])
     case list([String], ordered: Bool)
+    /// Sources with their links: the address is printed too, for the paper copy.
+    case links([(text: String, url: String)])
+    /// Inline SVG charts (HTML only; Markdown leaves them out).
+    case svg([String])
   }
 
   struct Section {
@@ -170,6 +177,21 @@ extension DoctorLetter {
       language == .de ? German.protocolName(id) ?? name : name
     }
 
+    /// A protocol's source and link, as protocols.py names them.
+    func protocolSource(_ id: String) -> (text: String, url: String)? {
+      guard let p = Protocols.definition(id), let source = p.string("source") else { return nil }
+      let name = protocolName(id, p.string("name")) ?? id
+      let url = p.string("url") ?? p.string("doi").map { "https://doi.org/\($0)" }
+        ?? p.string("pmid").map { "https://pubmed.ncbi.nlm.nih.gov/\($0)/" } ?? ""
+      return ("\(name): \(source)", url)
+    }
+
+    /// The sources of the protocols these answers and scores come from, each once.
+    func protocolSources(_ ids: [String]) -> [(text: String, url: String)] {
+      var seen: Set<String> = []
+      return ids.filter { seen.insert($0).inserted }.compactMap(protocolSource).sorted { $0.text < $1.text }
+    }
+
     func band(_ protocolId: String, _ band: String) -> String {
       language == .de ? German.band(protocolId, band) ?? band : band
     }
@@ -186,7 +208,8 @@ extension DoctorLetter {
 
   // MARK: Content
 
-  func content(_ language: Language) -> Content {
+  func content(_ language: Language, detail: Detail = .full) -> Content {
+    if detail == .brief { return briefContent(language) }
     let w = Words(language: language)
     let s = w.s
     let riskLabel = variant.riskId.map { w.risk($0, riskName ?? $0) }
@@ -202,7 +225,7 @@ extension DoctorLetter {
       "Vom Patienten mit Klarbefund erstellt am \(w.date(date)). Eine Zusammenstellung meiner eigenen Unterlagen, keine ärztliche Bewertung.")
     var meta: [(String, String)] = [
       (s("Year of birth", "Geburtsjahr"), birthYear.map(String.init) ?? s("not shared", "nicht angegeben")),
-      (s("Sex", "Geschlecht"), w.sex(sex)),
+      (s("Sex / gender", "Geschlecht"), w.sex(sex)),
       (s("Lab reports", "Laborbefunde"), "\(reportCount) (\(valueCount) \(s("values", "Werte")))"),
     ]
     if let newest = trends.map(\.last.date).max() { meta.append((s("Newest lab value", "Neuester Laborwert"), w.date(newest))) }
@@ -365,6 +388,11 @@ extension DoctorLetter {
            Cell(sc.band.map { w.band(sc.protocolId, $0) } ?? "–"), Cell(w.date(sc.authored))]
         }))
     }
+    let used = w.protocolSources(answers.compactMap(\.protocolId) + scores.map(\.protocolId))
+    if !used.isEmpty {
+      history.append(.heading(s("Sources of the questionnaires", "Quellen der Fragebögen")))
+      history.append(.links(used))
+    }
     sections.append(Section(title: s("Anamnesis", "Anamnese"), blocks: history))
 
     // Specialist: how the risk connects to others
@@ -463,12 +491,31 @@ extension DoctorLetter {
     p.note { color: #5a5e67; font-size: 8.5pt; }
     ul, ol { margin: 0 0 2mm; padding-left: 6mm; }
     li { margin-bottom: 1mm; break-inside: avoid; page-break-inside: avoid; }
+    td.level { white-space: nowrap; font-weight: 600; }
+    .dot { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; margin-right: 1.5mm;
+      vertical-align: -0.4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .dot.red { background: #c62828; }
+    .dot.yellow { background: #e0a800; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; margin: 0 0 2mm; }
+    figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+    figcaption { font-size: 7.5pt; color: #5a5e67; }
+    svg.chart { width: 100%; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    svg .ct { font: 600 9.5px -apple-system, Helvetica, Arial, sans-serif; fill: #1c1d21; }
+    svg .cl, svg .cd { font: 8.5px -apple-system, Helvetica, Arial, sans-serif; fill: #4a4d55; }
+    svg .cn { font: 700 10px -apple-system, Helvetica, Arial, sans-serif; fill: #1c1d21; }
+    svg .tl { stroke: #8a1c1c; stroke-width: 1; stroke-dasharray: 4 3; }
+    svg .ol { stroke: #2e6b34; stroke-width: 1; stroke-dasharray: 1.5 2.5; }
+    svg .cv { fill: none; stroke: #1f4e79; stroke-width: 2; }
+    svg .pf { fill: #1f4e79; stroke: #ffffff; stroke-width: 1.5; }
+    svg .po { fill: #ffffff; stroke: #1f4e79; stroke-width: 1.6; }
+    ul.sources { font-size: 8.5pt; }
+    ul.sources a { color: #1f4e79; word-break: break-all; }
     footer { margin-top: 7mm; padding-top: 2mm; border-top: 1px solid #c9d3df; color: #5a5e67; font-size: 8pt; }
     """
 
   /// A printable A4 page: inline CSS, no script, nothing loaded from anywhere.
-  public func html(language: Language) -> String {
-    let c = content(language)
+  public func html(language: Language, detail: Detail = .full) -> String {
+    let c = content(language, detail: detail)
     let e = Self.escape
     var out = [
       "<!doctype html>", "<html lang=\"\(language.rawValue)\">", "<head>", "<meta charset=\"utf-8\">",
@@ -500,6 +547,13 @@ extension DoctorLetter {
         case .list(let items, let ordered):
           let tag = ordered ? "ol" : "ul"
           out.append("<\(tag)>" + items.map { "<li>\(e($0))</li>" }.joined() + "</\(tag)>")
+        case .links(let items):
+          out.append("<ul class=\"sources\">" + items.map { item in
+            item.url.isEmpty ? "<li>\(e(item.text))</li>"
+              : "<li>\(e(item.text)) <a href=\"\(e(item.url))\">\(e(item.url))</a></li>"
+          }.joined() + "</ul>")
+        case .svg(let charts):
+          out.append("<div class=\"charts\">" + charts.joined() + "</div>")
         case .table(let head, let rows):
           var t = "<table><thead><tr>" + head.map { "<th>\(e($0))</th>" }.joined() + "</tr></thead><tbody>"
           for row in rows {
@@ -507,6 +561,10 @@ extension DoctorLetter {
             for (j, cell) in row.enumerated() {
               let mono = j == row.count - 1 && head.count >= 4 && (head.last == "As printed" || head.last == "Gedruckte Zeile")
               let date = cell.text.count == 10 && cell.text.allSatisfy { $0.isNumber || $0 == "-" || $0 == "." }
+              if let level = cell.level {
+                t += "<td class=\"level\"><span class=\"dot \(level.rawValue)\"></span>\(e(cell.text))</td>"
+                continue
+              }
               let cls = cell.strong ? " class=\"flag\"" : mono ? " class=\"mono\"" : date ? " class=\"date\"" : ""
               t += "<td\(cls)>\(e(cell.text))</td>"
             }
@@ -525,8 +583,8 @@ extension DoctorLetter {
   // MARK: Markdown
 
   /// The same letter as Markdown (for the MCP tool and for pasting).
-  public func markdown(language: Language) -> String {
-    let c = content(language)
+  public func markdown(language: Language, detail: Detail = .full) -> String {
+    let c = content(language, detail: detail)
     func cell(_ s: String) -> String {
       s.replacingOccurrences(of: "|", with: "\\|").replacingOccurrences(of: "\n", with: " ")
     }
@@ -543,11 +601,19 @@ extension DoctorLetter {
         case .list(let items, let ordered):
           out += items.enumerated().map { ordered ? "\($0.offset + 1). \($0.element)" : "- \($0.element)" }
           out.append("")
+        case .links(let items):
+          out += items.map { $0.url.isEmpty ? "- \($0.text)" : "- \($0.text) <\($0.url)>" }
+          out.append("")
+        case .svg:
+          break
         case .table(let head, let rows):
           out.append("| " + head.map(cell).joined(separator: " | ") + " |")
           out.append("|" + String(repeating: " --- |", count: head.count))
           for row in rows {
-            out.append("| " + row.map { $0.strong ? "**\(cell($0.text))**" : cell($0.text) }.joined(separator: " | ") + " |")
+            out.append("| " + row.map { c in
+              if let level = c.level { return (level == .red ? "🔴 " : "🟡 ") + cell(c.text) }
+              return c.strong ? "**\(cell(c.text))**" : cell(c.text)
+            }.joined(separator: " | ") + " |")
           }
           out.append("")
         }

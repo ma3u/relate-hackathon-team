@@ -110,6 +110,10 @@
 "GP: an overview of everything. Specialist: one health risk, its markers and the risks it connects to." = "Hausarztpraxis: eine Übersicht über alles. Facharztpraxis: ein Gesundheitsrisiko, seine Messwerte und die Risiken, mit denen es zusammenhängt.";
 "Risk" = "Risiko";
 "Language" = "Sprache";
+"Length" = "Umfang";
+"Short" = "Kurz";
+"Full" = "Ausführlich";
+"Short: one page for a short visit, red and yellow topics with the trends of the red ones. Full: every value, trend and answer." = "Kurz: eine Seite für einen kurzen Termin, rote und gelbe Themen mit dem Verlauf der roten. Ausführlich: alle Werte, Verläufe und Angaben.";
 "%@ (%lld values)" = "%1$@ (%2$lld Werte)";
 "Deutsch" = "Deutsch";
 "English" = "English";

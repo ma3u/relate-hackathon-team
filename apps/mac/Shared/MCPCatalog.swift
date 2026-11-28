@@ -372,10 +372,10 @@ enum MCPCatalog {
       group: .doctor, arguments: [],
       template: """
         Prepare my next doctor's visit from my health graph. Call doctor_letter first (variant gp; or \
-        specialist with the health risk the visit is about), in the language I write in: it holds my latest \
-        lab tests as printed, the trends with their dates and ranges, my Apple Watch vitals, my activity, my \
-        anamnesis and questions. From it, give me the four most important topics for a six-minute \
-        appointment, the trends behind each (with dates), one question per topic, and the guideline sources. \
+        specialist with the health risk the visit is about; detail brief), in the language I write in: it \
+        ranks my values red and yellow by stated rules, with their course, my questions, my risk factors and \
+        the questionnaires' sources. From it, give me the topics for a seven-minute appointment in its order, \
+        the trends behind each (with dates), one question per topic, and the guideline sources. \
         Quote the letter's numbers as they stand. Tell me I can print the full letter, or save it as a PDF, \
         with Doctor's letter in Klarbefund for Mac.
         """),

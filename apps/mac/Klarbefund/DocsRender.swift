@@ -34,11 +34,12 @@
            ("cardiovascular", try store.doctorLetter(.specialist("cardiovascular"), today: today))]
         }
         for (name, letter) in letters {
+          for detail in DoctorLetter.Detail.allCases {
           for lang in DoctorLetter.Language.allCases {
-            let base = outDir.appendingPathComponent("letter-\(name)-\(lang.rawValue)")
-            let html = letter.html(language: lang)
+            let base = outDir.appendingPathComponent("letter-\(name)-\(detail.rawValue)-\(lang.rawValue)")
+            let html = letter.html(language: lang, detail: detail)
             try html.write(to: base.appendingPathExtension("html"), atomically: true, encoding: .utf8)
-            try letter.markdown(language: lang).write(to: base.appendingPathExtension("md"), atomically: true, encoding: .utf8)
+            try letter.markdown(language: lang, detail: detail).write(to: base.appendingPathExtension("md"), atomically: true, encoding: .utf8)
             loaded.done = false
             web.loadHTMLString(html, baseURL: nil)
             let deadline = Date().addingTimeInterval(20)
@@ -63,6 +64,7 @@
                 try rep.representation(using: .png, properties: [:])?.write(to: base.appendingPathExtension("png"))
               }
             }
+          }
           }
         }
       } catch {

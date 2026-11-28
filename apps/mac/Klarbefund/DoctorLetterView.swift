@@ -18,6 +18,7 @@ struct DoctorLetterView: View {
   @State private var kind: Kind = .gp
   @State private var risk = ""
   @State private var language = AppLanguage.current
+  @State private var detail: DoctorLetter.Detail = .brief
   @State private var risks: [(id: String, name: String, values: Int)] = []
   @State private var html = ""
   @State private var ready = false
@@ -27,7 +28,7 @@ struct DoctorLetterView: View {
   private var variant: DoctorLetter.Variant {
     kind == .specialist && !risk.isEmpty ? .specialist(risk) : .gp
   }
-  private var reloadKey: String { "\(variant)|\(language.rawValue)|\(model.snapshotVersion)" }
+  private var reloadKey: String { "\(variant)|\(language.rawValue)|\(detail.rawValue)|\(model.snapshotVersion)" }
 
   var body: some View {
     VStack(spacing: 0) {
@@ -60,6 +61,12 @@ struct DoctorLetterView: View {
         .fixedSize()
         .disabled(risks.allSatisfy { $0.values == 0 })
       }
+      Picker("Length", selection: $detail) {
+        Text("Short").tag(DoctorLetter.Detail.brief)
+        Text("Full").tag(DoctorLetter.Detail.full)
+      }
+      .pickerStyle(.segmented).fixedSize().labelsHidden()
+      .help("Short: one page for a short visit, red and yellow topics with the trends of the red ones. Full: every value, trend and answer.")
       Picker("Language", selection: $language) {
         Text("Deutsch").tag(DoctorLetter.Language.de)
         Text("English").tag(DoctorLetter.Language.en)
@@ -75,12 +82,12 @@ struct DoctorLetterView: View {
 
   /// Builds the letter off the main thread from the read-only snapshot.
   private func load() async {
-    let variant = variant, language = language
+    let variant = variant, language = language, detail = detail
     let result = await Task.detached(priority: .userInitiated) {
       Result { () throws -> (String, [(id: String, name: String, values: Int)]) in
         try Snapshot.read { store in
           let letter = try store.doctorLetter(variant)
-          return (letter.html(language: language), try store.letterRisks())
+          return (letter.html(language: language, detail: detail), try store.letterRisks())
         }
       }
     }.value
@@ -100,7 +107,8 @@ struct DoctorLetterView: View {
     let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
     let base = language == .de ? "Arztbrief" : "Doctor's letter"
     let focus = variant.riskId.map { " \($0)" } ?? (language == .de ? " Hausarzt" : " GP")
-    return "\(base)\(focus) \(day).pdf"
+    let short = detail == .brief ? (language == .de ? " kurz" : " short") : ""
+    return "\(base)\(focus)\(short) \(day).pdf"
   }
 
   private func savePDF() {

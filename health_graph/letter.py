@@ -44,7 +44,8 @@ MATCH (r:ReferenceRange)-[:APPLIES_TO]->(c:LoincCode)
 WHERE c.code IN $codes
 RETURN c.code AS code, r.ucum AS ucum, r.sex AS sex, r.guidelineLow AS low, r.guidelineHigh AS high,
        r.validFrom AS validFrom, r.validUntil AS validUntil, r.sourceLabel AS source,
-       r.supersededBy AS supersededBy
+       r.supersededBy AS supersededBy, r.basis AS basis, r.analyteKey AS analyte, r.group AS grp,
+       r.optimalLow AS optimalLow, r.optimalHigh AS optimalHigh
 ORDER BY code, validFrom
 """
 
