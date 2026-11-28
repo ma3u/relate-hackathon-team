@@ -18,6 +18,12 @@
 #
 # The build number is CURRENT_PROJECT_VERSION in apps/mac/project.yml; App Store Connect
 # refuses a number it has seen before, so raise it first.
+#
+# Signing the installer package needs a "Mac Installer Distribution" certificate. Without one
+# on this Mac, Xcode signs in Apple's cloud, which an API key may do only if App Store Connect
+# gave it access to cloud-managed distribution certificates (an App Manager key has none by
+# default). So the export tries the key first and then the Apple ID in Xcode's Accounts
+# (Settings, Accounts), which Admins may use for cloud signing; build 18 went out that way.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +38,7 @@ while [ $# -gt 0 ]; do
     --validate-only) mode=validate ;;
     --check) mode=check ;;
     --archive) archive="${2:?--archive needs a path}"; shift ;;
-    -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
   esac
   shift
@@ -115,6 +121,9 @@ if [ -z "$archive" ]; then
     || { grep -E 'error:' "$MAC/build/archive-$build.log" | head -20 >&2; echo "Archive failed; log: $MAC/build/archive-$build.log" >&2; exit 1; }
 fi
 [ -d "$archive" ] || { echo "No archive at $archive" >&2; exit 1; }
+# A reused archive names its own build number, which may differ from project.yml.
+archived="$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleVersion' "$archive/Info.plist" 2>/dev/null || true)"
+[ -n "$archived" ] && build="$archived"
 
 # Export the signed installer package locally, then validate and upload it with altool:
 # the same package is checked and sent, and a failed validation sends nothing.
@@ -133,10 +142,34 @@ cat > "$opts" <<PLIST
   <key>signingStyle</key><string>automatic</string>
 </dict></plist>
 PLIST
+export_with() {  # $1: log file; the rest: authentication arguments, none for Xcode's account
+  local log="$1"; shift
+  rm -rf "$out"
+  xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$out" \
+    -allowProvisioningUpdates "$@" > "$log" 2>&1
+}
 echo "Exporting …"
-xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$opts" -exportPath "$out" \
-  -allowProvisioningUpdates "${AUTH[@]}" > "$MAC/build/export-$build.log" 2>&1 \
-  || { grep -E 'error:' "$MAC/build/export-$build.log" | head -20 >&2; echo "Export failed; log: $MAC/build/export-$build.log" >&2; exit 1; }
+if ! export_with "$MAC/build/export-$build.log" "${AUTH[@]}"; then
+  if grep -q -E 'Cloud signing permission|No signing certificate "Mac Installer Distribution"' "$MAC/build/export-$build.log"; then
+    echo "The API key may not sign in the cloud and no installer certificate is here; exporting with Xcode's account …"
+    if ! export_with "$MAC/build/export-$build-xcode.log"; then
+      grep -E 'error:' "$MAC/build/export-$build-xcode.log" | head -20 >&2
+      cat >&2 <<HELP
+Export failed with the API key and with Xcode's account. Any one of these fixes it:
+  - sign in to Xcode (Settings, Accounts) with an Apple ID that is Admin or Account Holder of team $TEAM_ID;
+  - give the API key access to cloud-managed distribution certificates (App Store Connect, Users and
+    Access, Integrations; an Admin decides);
+  - create a "Mac Installer Distribution" certificate and keep it, with its private key, in the login keychain.
+Logs: $MAC/build/export-$build.log, $MAC/build/export-$build-xcode.log
+HELP
+      exit 1
+    fi
+  else
+    grep -E 'error:' "$MAC/build/export-$build.log" | head -20 >&2
+    echo "Export failed; log: $MAC/build/export-$build.log" >&2
+    exit 1
+  fi
+fi
 pkg="$(find "$out" -maxdepth 1 -name '*.pkg' | head -1)"
 [ -n "$pkg" ] || { echo "The export made no .pkg; see $out" >&2; exit 1; }
 
