@@ -138,6 +138,14 @@ public enum GuidelineRecommendations {
 }
 
 extension HealthStore {
+  /// "Also mich": which clinical questions concern the person in the graph, one row per question with
+  /// status yes, no, measured or unknown (Cypher.guidelineQuestionsForMe, generated from
+  /// health_graph/guidelines.py QUESTIONS_FOR_ME). Nothing is stored.
+  public func questionsForMe(year: Int) throws -> [[String: String]] {
+    try connection.query(Cypher.guidelineQuestionsForMe, ["year": .int(Int64(year))]).records
+      .map { $0.dictionary.mapValues(\.plain) }
+  }
+
   /// Stores the recommendations of an artefact, each on its guideline (register and version), with a
   /// MENTIONS link to the LOINC codes its wording names. A guideline version the knowledge layer does not
   /// know is skipped and counted as `unmatched`. Recommendations no longer in a guideline's artefact go.

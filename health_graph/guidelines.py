@@ -844,6 +844,48 @@ MERGE (e)-[x:ANSWERS]->(q)
 RETURN count(x) AS answers
 """
 
+# "Also mich": which clinical questions concern the person in the graph, from the rule each question carries
+# (evidence.QUESTIONS: an age range, an anamnesis answer, a marker not yet measured). One row per question:
+#   status 'yes'      the rule fits: the question concerns you
+#          'no'       the age or the answer rules it out
+#          'measured' the measurement the question asks about is already in the graph (its date in `measured`)
+#          'unknown'  the graph lacks what the rule needs: no birth year, or the question not answered yet
+# `note` names what the graph cannot know (a diagnosis, a symptom never asked). Age is $year minus the birth
+# year, so it can be one year too high before the birthday. Nothing is stored: the answer follows the graph.
+QUESTIONS_FOR_ME = """
+MATCH (p:Patient)
+MATCH (q:ClinicalQuestion)
+OPTIONAL MATCH (p)-[:HAS_RESPONSE]->(:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer)
+WHERE q.answerLink IS NOT NULL AND a.linkId = q.answerLink
+WITH p, q, a ORDER BY a.authored DESC
+WITH p, q, collect(a)[0] AS a
+OPTIONAL MATCH (p)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(c:LoincCode)
+WHERE o.duplicateOf IS NULL AND c.code IN coalesce(q.notMeasured, [])
+WITH p, q, a, max(o.effectiveDate) AS measured
+WITH q, a, measured, CASE WHEN p.birthYear IS NULL THEN null ELSE $year - p.birthYear END AS age
+WITH q, a, measured, age,
+     CASE WHEN q.ageMin IS NULL AND q.ageMax IS NULL THEN true
+          WHEN age IS NULL THEN null
+          ELSE (q.ageMin IS NULL OR age >= q.ageMin) AND (q.ageMax IS NULL OR age <= q.ageMax) END AS ageFits,
+     CASE WHEN q.answerLink IS NULL THEN true
+          WHEN a IS NULL THEN null
+          ELSE any(x IN coalesce(a.codes, []) WHERE x IN q.answerCodes) END AS answerFits
+RETURN q.id AS question, q.topic AS topic, q.title AS title,
+       CASE WHEN ageFits = false OR answerFits = false THEN 'no'
+            WHEN measured IS NOT NULL THEN 'measured'
+            WHEN ageFits IS NULL OR answerFits IS NULL THEN 'unknown'
+            ELSE 'yes' END AS status,
+       age, a.labels AS answer, a.authored AS answered, measured, q.note AS note,
+       size(coalesce(q.reasons, [])) > 0 AS othersShown
+ORDER BY question
+"""
+
+
+def questions_for_me(conn, year: int | None = None) -> list[dict]:
+    """Which clinical questions concern the person in the graph (QUESTIONS_FOR_ME), one dict per question."""
+    year = year or dt.date.today().year
+    return [dict(r) for r in conn.execute(QUESTIONS_FOR_ME, {"year": year})]
+
 PRUNE_RECOMMENDATIONS = """
 UNWIND $guidelines AS gl
 MATCH (e:GuidelineRecommendation {guidelineId: gl.id})
@@ -1020,7 +1062,20 @@ def main(argv: list[str] | None = None) -> int:
     ld = sub.add_parser("load", help="store an artefact in a health graph (.rl), for development")
     ld.add_argument("artefact", type=Path)
     ld.add_argument("--db", type=Path, required=True)
+    mine = sub.add_parser("mine", help="which clinical questions concern the person in a health graph")
+    mine.add_argument("--db", type=Path, required=True)
     a = p.parse_args(argv)
+    if a.cmd == "mine":
+        from health_graph.store import connect
+        labels = {"yes": "concerns you", "no": "not you", "measured": "already measured", "unknown": "not known yet"}
+        for r in questions_for_me(connect(a.db)):
+            seen = [f"age about {r['age']}" if r["age"] is not None else None,
+                    f"answer: {', '.join(r['answer'])}" if r["answer"] else None,
+                    f"measured {r['measured']}" if r["measured"] else None]
+            print(f"{r['topic']:30} {labels[r['status']]:17} {'; '.join(x for x in seen if x)}")
+            if r["note"]:
+                print(f"{'':30} {r['note']}")
+        return 0
     if a.cmd == "load":
         from health_graph.store import connect
         conn = connect(a.db)

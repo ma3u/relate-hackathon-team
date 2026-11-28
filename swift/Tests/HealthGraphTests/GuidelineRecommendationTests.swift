@@ -108,6 +108,35 @@ struct GuidelineRecommendationTests {
                       "Nationale VersorgungsLeitlinie Hypertonie, version 1.0"])
   }
 
+  /// Port of tests/test_questions_for_me.py: a fictional person born 1968 on a statin, Lp(a) not measured.
+  @Test func whichQuestionsConcernThePerson() throws {
+    let store = try HealthStore(path: try Fixtures.tempStore())  // one person only: the fixtures bring their own
+    try store.initSchema()
+    try store.seedKnowledge()
+    _ = try store.rows(cypher: "MERGE (p:Patient {id: 'fictional'}) SET p.birthYear = 1968")
+    func status() throws -> [String: String] {
+      Dictionary(uniqueKeysWithValues: try store.questionsForMe(year: 2026).map { ($0["question"] ?? "", $0["status"] ?? "") })
+    }
+    #expect(try status() == ["q-ldl-target": "unknown", "q-lpa-measurement": "yes", "q-statin-muscle": "unknown",
+                             "q-statin-over-75": "no", "q-statin-primary": "yes"])
+    _ = try store.rows(cypher: """
+      MATCH (p:Patient {id: 'fictional'})
+      MERGE (r:QuestionnaireResponse {id: 'a1'}) SET r.authored = '2026-10-01T10:00:00Z' MERGE (p)-[:HAS_RESPONSE]->(r)
+      MERGE (a:Answer {id: 'a1|lipid-medication'})
+      SET a.linkId = 'lipid-medication', a.codes = ['statin'], a.labels = ['statin'], a.authored = '2026-10-01T10:00:00Z'
+      MERGE (r)-[:HAS_ANSWER]->(a)
+      """)
+    _ = try store.rows(cypher: """
+      MATCH (p:Patient {id: 'fictional'}), (c:LoincCode {code: '10835-7'})
+      CREATE (o:Observation {id: 'lpa-1', effectiveDate: '2025-04-03', valueQuantity: 1.0, unit: 'mg/dL'})
+      MERGE (p)-[:HAS_OBSERVATION]->(o) MERGE (o)-[:CODED_BY]->(c)
+      """)
+    #expect(try status() == ["q-ldl-target": "yes", "q-lpa-measurement": "measured", "q-statin-muscle": "yes",
+                             "q-statin-over-75": "no", "q-statin-primary": "yes"])
+    let target = try store.questionsForMe(year: 2026).first { $0["question"] == "q-ldl-target" }
+    #expect(target?["age"] == "58")
+  }
+
   /// Port of tests/test_norway.py: a Norwegian recommendation and a German box meet at a clinical question.
   @Test func norwegianAndGermanAnswersMeetAtTheQuestion() throws {
     let store = try Self.store()

@@ -51,7 +51,9 @@ let instructions = """
   reasons}). The German guideline (Study.country 'DE') is the answer. Show another country's recommendation \
   (Study.country 'NO', Helsedirektoratet, grade sterk or svak) only when q.reasons is not empty, and say the reason \
   (disputed, dissent inside the guideline, or a newer study). Name Helsedirektoratet as its source; its thresholds \
-  use NORRISK 2, not SCORE2. Never pick one answer for the person: show both and suggest asking the doctor.
+  use NORRISK 2, not SCORE2. Never pick one answer for the person: show both and suggest asking the doctor. \
+  Whether a question concerns the person follows its rule (q.ageMin, q.ageMax, q.answerLink and q.answerCodes, \
+  q.notMeasured): start with the questions that do, and name what the graph cannot know (q.note).
   - Evidence on a question: (:Study)-[:BEARS_ON {finding, summary}]->(:ClinicalQuestion), the trials, meta-analyses \
   and critiques a person weighs next to the guidelines (gateStatus says whether a study passed the quality gate). \
   Conflicts of interest on a guideline: Study.interestRating of interestRatingMax (Leitlinienwatch), interestShare, \

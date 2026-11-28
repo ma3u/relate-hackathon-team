@@ -73,6 +73,42 @@ struct ContentView: View {
     }
   }
 
+  /// "Also mich": which guideline questions concern you, from your age, your answers and your values.
+  /// The German guideline answers first; open the 3D view (Evidence) for the answers.
+  private var questionsForMe: some View {
+    let concerns = model.counts.questions.filter { $0.status == "yes" }
+    return DisclosureGroup {
+      VStack(alignment: .leading, spacing: 6) {
+        ForEach(model.counts.questions) { q in
+          VStack(alignment: .leading, spacing: 1) {
+            Label {
+              Text(q.topic).fontWeight(q.status == "yes" ? .semibold : .regular)
+              + Text(" · ") + Text(LocalizedStringKey(Self.statusText[q.status] ?? "Not known yet"))
+            } icon: {
+              Image(systemName: Self.statusIcon[q.status] ?? "questionmark.circle")
+                .foregroundStyle(q.status == "yes" ? Color.purple : Color.secondary)
+            }
+            if !q.why.isEmpty || !q.note.isEmpty {
+              Text([q.why, q.note].filter { !$0.isEmpty }.joined(separator: ". "))
+                .font(.caption).foregroundStyle(.secondary).padding(.leading, 26)
+            }
+          }
+        }
+        Text("German guideline first; another country's answer only for a reason. Open 3D view, Evidence, for the answers. Which fits you is a question for your doctor.")
+          .font(.caption).foregroundStyle(.secondary)
+      }.padding(.top, 4)
+    } label: {
+      Label(concerns.isEmpty ? String(localized: "Guideline questions for you")
+            : String(localized: "Guideline questions for you: \(concerns.count)"), systemImage: "person.fill.questionmark")
+        .font(.callout)
+    }
+    .help("Which statin and cholesterol questions of the guidelines concern you, from your age, your answers and your values.")
+  }
+  private static let statusText = ["yes": "concerns you", "no": "not you", "measured": "already measured",
+                                   "unknown": "not known yet"]
+  private static let statusIcon = ["yes": "person.crop.circle.badge.checkmark", "no": "minus.circle",
+                                   "measured": "checkmark.circle", "unknown": "questionmark.circle"]
+
   // ── 2 ──
   @ViewBuilder private var graph: some View {
     Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
@@ -82,6 +118,7 @@ struct ContentView: View {
       CountRow(value: model.counts.codes, label: "LOINC codes")
       CountRow(value: model.counts.ranges, label: "reference ranges")
     }
+    if !model.counts.questions.isEmpty { questionsForMe }
     Divider()
     Label("Sealed with AES-256 while Klarbefund is closed; the key stays in this Mac's keychain.", systemImage: "lock.fill")
       .font(.callout)
