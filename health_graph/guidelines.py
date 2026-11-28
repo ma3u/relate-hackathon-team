@@ -875,7 +875,8 @@ RETURN q.id AS question, q.topic AS topic, q.title AS title,
             WHEN measured IS NOT NULL THEN 'measured'
             WHEN ageFits IS NULL OR answerFits IS NULL THEN 'unknown'
             ELSE 'yes' END AS status,
-       age, a.labels AS answer, a.authored AS answered, measured, q.note AS note,
+       age, a.labels AS answer, a.codes AS answerCodes, q.answerLink AS answerLink, a.authored AS answered,
+       measured, q.note AS note,
        size(coalesce(q.reasons, [])) > 0 AS othersShown
 ORDER BY question
 """

@@ -1,7 +1,7 @@
 """The German texts (health_graph/german.py) cover every question and answer, and change nothing else."""
 import re
 
-from health_graph import anamnesis, german, protocols
+from health_graph import anamnesis, evidence, german, protocols
 
 
 def test_every_question_and_answer_has_its_german_text():
@@ -23,6 +23,7 @@ def test_no_german_text_without_an_english_one():
         for link, di in de["items"].items():
             assert set(di["options"]) == {x["code"] for x in protocols.ITEM[(pid, link)]["options"]}, (pid, link)
     assert set(german.PROTOCOLS["prefill"]) == set(protocols.PREFILL)
+    assert set(german.QUESTIONS) == {q["id"] for q in evidence.QUESTIONS}
 
 
 def test_summary_bands_cover_the_family_and_plant_summaries():
@@ -42,7 +43,7 @@ def test_german_texts_are_german_and_plain():
             for v in x:
                 yield from texts(v)
 
-    for t in texts([german.ANAMNESIS, german.PROTOCOLS]):
+    for t in texts([german.ANAMNESIS, german.PROTOCOLS, german.QUESTIONS]):
         assert "\u2014" not in t, t  # no em dash
         assert t == t.strip() and "  " not in t, t
     # A sample of the official wording: AUDIT-C (German AUDIT) and PHQ-2 (PHQ-D).

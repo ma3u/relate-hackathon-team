@@ -222,6 +222,24 @@ ANAMNESIS = {
     },
 }
 
+# ── the clinical questions ("Also mich", evidence.QUESTIONS) ─────────────────
+# Their topic and the note on what the graph cannot know, by question id; the list in Klarbefund for Mac
+# shows them when the Mac prefers German. scripts/gen_swift_cypher.py puts them under "de" → "questions"
+# in AnamnesisData.swift.
+
+QUESTIONS = {
+    "q-statin-primary": {
+        "topic": "Statine in der Primärprävention",
+        "note": "Setzt voraus, dass keine Herzkrankheit und kein Schlaganfall bekannt sind: Diagnosen stehen "
+                "nicht im Graphen."},
+    "q-ldl-target": {"topic": "LDL-Cholesterin"},
+    "q-lpa-measurement": {"topic": "Lipoprotein(a)"},
+    "q-statin-over-75": {"topic": "Statine nach dem 75. Lebensjahr"},
+    "q-statin-muscle": {
+        "topic": "Nebenwirkungen von Statinen",
+        "note": "Nach Muskelbeschwerden wird noch nicht gefragt: Die Frage betrifft Sie nur, wenn Sie welche haben."},
+}
+
 # ── the protocols (protocols.py) ─────────────────────────────────────────────
 
 SCORE_BELOW_CUT = "unter dem Grenzwert"
@@ -658,4 +676,10 @@ def missing() -> list[str]:
     for key in protocols.PREFILL:
         if not PROTOCOLS["prefill"].get(key):
             out.append(f"prefill {key}")
+    from . import evidence
+    for q in evidence.QUESTIONS:
+        de = QUESTIONS.get(q["id"]) or {}
+        for key in ("topic", "note"):
+            if q.get(key) and not de.get(key):
+                out.append(f"question {q['id']}: {key}")
     return out
