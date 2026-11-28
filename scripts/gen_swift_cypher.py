@@ -256,7 +256,8 @@ def render_anamnesis() -> str:
         "itemRows": anamnesis._item_rows(),
         "limits": {"oldDays": anamnesis.OLD_DAYS, "answerDays": anamnesis.ANSWER_DAYS,
                    "near": anamnesis.NEAR, "fib4Days": anamnesis.FIB4_DAYS},
-        "de": german.ANAMNESIS,  # the German texts, by linkId, option code and rule id
+        # the German texts, by linkId, option code and rule id; the clinical questions' topics and notes by id
+        "de": german.ANAMNESIS | {"questions": german.QUESTIONS},
     }
     blob = json.dumps(data, ensure_ascii=False, sort_keys=True, indent=1)
     return "\n".join([

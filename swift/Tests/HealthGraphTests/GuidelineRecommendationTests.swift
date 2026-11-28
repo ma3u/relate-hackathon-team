@@ -135,6 +135,12 @@ struct GuidelineRecommendationTests {
                              "q-statin-over-75": "no", "q-statin-primary": "yes"])
     let target = try store.questionsForMe(year: 2026).first { $0["question"] == "q-ldl-target" }
     #expect(target?["age"] == "58")
+    // German: the topic and note by question id, the answer by its codes (german.py), as the Mac app shows them.
+    #expect(target?["answerLink"] == "lipid-medication" && target?["answerCodes"] == "[statin]")
+    #expect(German.labels("lipid-medication", codes: ["statin"], english: ["A statin"]) == ["Ein Statin"])
+    #expect(German.clinicalQuestion("q-statin-over-75", "topic") == "Statine nach dem 75. Lebensjahr")
+    #expect(German.clinicalQuestion("q-statin-muscle", "note")?.hasPrefix("Nach Muskelbeschwerden") == true)
+    #expect(German.clinicalQuestion("q-ldl-target", "note") == nil)
   }
 
   /// Port of tests/test_norway.py: a Norwegian recommendation and a German box meet at a clinical question.

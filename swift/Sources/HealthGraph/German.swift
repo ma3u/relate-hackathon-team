@@ -77,6 +77,12 @@ public enum German {
     return nil
   }
 
+  /// A clinical question's German topic or note ("Also mich", german.py QUESTIONS), by question id and
+  /// key ("topic", "note"); nil where German has none, so the caller keeps the English.
+  public static func clinicalQuestion(_ id: String, _ key: String) -> String? {
+    anamnesis.object("questions")?.object(id)?.text(key)
+  }
+
   public static func protocolName(_ id: String) -> String? { protocolTexts(id)?.text("name") }
   public static func protocolTitle(_ id: String) -> String? { protocolTexts(id)?.text("title") }
   public static func protocolWhy(_ id: String) -> String? { protocolTexts(id)?.text("why") }

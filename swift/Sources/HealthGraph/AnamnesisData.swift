@@ -244,6 +244,25 @@ enum AnamnesisData {
       "text": "Wie hat sich Ihr Gewicht in den letzten zwei Jahren verändert?"
      }
     },
+    "questions": {
+     "q-ldl-target": {
+      "topic": "LDL-Cholesterin"
+     },
+     "q-lpa-measurement": {
+      "topic": "Lipoprotein(a)"
+     },
+     "q-statin-muscle": {
+      "note": "Nach Muskelbeschwerden wird noch nicht gefragt: Die Frage betrifft Sie nur, wenn Sie welche haben.",
+      "topic": "Nebenwirkungen von Statinen"
+     },
+     "q-statin-over-75": {
+      "topic": "Statine nach dem 75. Lebensjahr"
+     },
+     "q-statin-primary": {
+      "note": "Setzt voraus, dass keine Herzkrankheit und kein Schlaganfall bekannt sind: Diagnosen stehen nicht im Graphen.",
+      "topic": "Statine in der Primärprävention"
+     }
+    },
     "rules": {
      "exercise_bp": {
       "title": "Hoher Blutdruck unter maximaler Belastung",

@@ -68,17 +68,26 @@ struct GraphCounts: Equatable {
 struct QuestionForMe: Equatable, Identifiable {
   let id: String, topic: String, status: String, why: String, note: String
 
-  init(_ row: [String: String]) {
+  /// `language` .de shows the German topic, note and answer labels (german.py); the stored English otherwise.
+  init(_ row: [String: String], language: DoctorLetter.Language = AppLanguage.current) {
     id = row["question"] ?? ""
-    topic = row["topic"] ?? id
     status = row["status"] ?? "unknown"
     func value(_ key: String) -> String? { row[key].flatMap { $0.isEmpty ? nil : $0 } }  // null reads as ""
-    let answer = (row["answer"] ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+    func list(_ key: String) -> [String] {  // a list reads as "[a, b]"
+      (row[key] ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "[]")).components(separatedBy: ", ")
+        .filter { !$0.isEmpty }
+    }
+    let de = language == .de
+    topic = (de ? German.clinicalQuestion(id, "topic") : nil) ?? value("topic") ?? id
+    note = (de ? German.clinicalQuestion(id, "note") : nil) ?? row["note"] ?? ""
+    var labels = list("answer")
+    if de, let link = value("answerLink"),
+       let german = German.labels(link, codes: list("answerCodes"), english: labels) { labels = german }
+    let answer = labels.joined(separator: ", ")
     why = [value("age").map { String(localized: "age about \($0)") },
            answer.isEmpty ? nil : String(localized: "your answer: \(answer)"),
-           value("measured").map { String(localized: "measured on \($0.prefix(10))") }]
+           value("measured").map { String(localized: "measured on \(de ? German.date($0) : String($0.prefix(10)))") }]
       .compactMap { $0 }.joined(separator: "; ")
-    note = row["note"] ?? ""
   }
 }
 
@@ -247,7 +256,7 @@ final class AppModel: ObservableObject {
           codes: (try? g.count("LoincCode")) ?? 0,
           ranges: (try? g.count("ReferenceRange")) ?? 0,
           questions: ((try? g.questionsForMe(year: Calendar.current.component(.year, from: Date()))) ?? [])
-            .map(QuestionForMe.init))
+            .map { QuestionForMe($0) })
       }
     } catch {
       NSLog("snapshot failed: \(error)")
