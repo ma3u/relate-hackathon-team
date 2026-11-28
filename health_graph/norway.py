@@ -71,9 +71,14 @@ QUESTION_OF_SLUG: dict[str, list[str]] = {
     "oppfolgning-og-mal-for-kontroll-ved-forebygging-av-hjerte-og-karsykdom": ["q-ldl-target"],
     "bruk-av-statiner-og-andre-lipidsenkende-medikamenter-ved-sekundaerforebygging-av-aterosklerotisk-hjerte-"
     "og-karsykdom": ["q-ldl-target"],
-    "utredning-av-lipidverdiene-ved-primaer-og-sekundaerforebygging-av-hjerte-og-karsykdom": ["q-lpa-measurement"],
     "statinbehandling-hos-eldre-75-ar": ["q-statin-over-75"],
 }
+# Not linked: "utredning-av-lipidverdiene-…" (lipid workup). Its recommendation is to measure the lipid
+# profile (total, LDL and HDL cholesterol, triglycerides); Lp(a) is not part of it. Lp(a) appears only in
+# the practical notes, as a measurement that can be done when heart disease runs in the family and the
+# case for drug treatment is unclear: selective, not routine, so no Norwegian answer to q-lpa-measurement
+# (checked against the live API on 2026-11-28). Linking it showed a "do" against DEGAM 7-2's "do not"
+# that the two guidelines do not disagree on.
 
 # Lab values a Norwegian wording names, with the LOINC codes guidelines.MARKERS uses for the same value.
 _CODES = {term: codes for term, _, codes in guidelines.MARKERS}
