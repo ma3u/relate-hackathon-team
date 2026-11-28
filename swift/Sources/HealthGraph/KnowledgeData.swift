@@ -3,7 +3,7 @@
 // swiftlint:disable line_length
 
 enum KnowledgeData {
-  static let fingerprint = "d9ffde21693b2361"
+  static let fingerprint = "37d7d6e67303fcbe"
   static let rangesSource = "services/epa-ingest/src/reference-ranges.ts (MinimumViableHealthDataspacev2)"
   static let json = #"""
   {
@@ -1922,8 +1922,14 @@ enum KnowledgeData {
    ],
    "questions": [
     {
+     "ageMax": 75,
+     "ageMin": 40,
+     "answerCodes": null,
+     "answerLink": null,
      "id": "q-statin-primary",
      "intervention": "statin",
+     "notMeasured": null,
+     "note": "Assumes no known heart disease or stroke: the graph does not record diagnoses.",
      "population": "adults without cardiovascular disease",
      "reasons": [
       "dissent inside the guideline: DEGAM 053-024 box 9.1-2: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent, a statin from a lower risk"
@@ -1932,8 +1938,17 @@ enum KnowledgeData {
      "topic": "Statins in primary prevention"
     },
     {
+     "ageMax": null,
+     "ageMin": null,
+     "answerCodes": [
+      "statin",
+      "combination"
+     ],
+     "answerLink": "lipid-medication",
      "id": "q-ldl-target",
      "intervention": "LDL target",
+     "notMeasured": null,
+     "note": null,
      "population": "adults on a statin",
      "reasons": [
       "disputed: AWMF 053-024 and ESC/EAS 2025 dyslipidaemia update answer differently",
@@ -1943,8 +1958,17 @@ enum KnowledgeData {
      "topic": "LDL cholesterol"
     },
     {
+     "ageMax": null,
+     "ageMin": 18,
+     "answerCodes": null,
+     "answerLink": null,
      "id": "q-lpa-measurement",
      "intervention": "Lp(a) measurement",
+     "notMeasured": [
+      "10835-7",
+      "43583-4"
+     ],
+     "note": null,
      "population": "adults without cardiovascular disease",
      "reasons": [
       "disputed: AWMF 053-024 and ESC/EAS 2025 dyslipidaemia update answer differently",
@@ -1955,16 +1979,32 @@ enum KnowledgeData {
      "topic": "Lipoprotein(a)"
     },
     {
+     "ageMax": null,
+     "ageMin": 76,
+     "answerCodes": null,
+     "answerLink": null,
      "id": "q-statin-over-75",
      "intervention": "statin",
+     "notMeasured": null,
+     "note": null,
      "population": "adults older than 75",
      "reasons": [],
      "title": "Starting, continuing or stopping a statin after the age of 75",
      "topic": "Statins after 75"
     },
     {
+     "ageMax": null,
+     "ageMin": null,
+     "answerCodes": [
+      "statin",
+      "combination",
+      "stopped"
+     ],
+     "answerLink": "lipid-medication",
      "id": "q-statin-muscle",
      "intervention": "statin change or stop",
+     "notMeasured": null,
+     "note": "Muscle symptoms are not asked yet: it concerns you only if you have them.",
      "population": "adults on a statin with muscle symptoms",
      "reasons": [
       "dissent inside the guideline: DEGAM 053-024 box 9.1-5: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent",

@@ -601,6 +601,10 @@ enum MCPCatalog {
           <-[:ANSWERS]-(e:GuidelineRecommendation)<-[:HAS_RECOMMENDATION]-(g:Study) WHERE e.needsReview = false \
           AND (g.country = 'DE' OR size(q.reasons) > 0) RETURN q.title, q.reasons, g.country, g.register, e.number, \
           e.grade, e.direction, e.pdfUrl ORDER BY q.id, g.country
+          - Which of these questions concern the person ("Also mich"): each ClinicalQuestion carries its rule \
+          (ageMin, ageMax, answerLink with answerCodes, notMeasured LOINC codes, note). Age is the current year minus \
+          p.birthYear; the newest Answer with a.linkId = q.answerLink counts; a value coded with one of q.notMeasured \
+          means it is already measured. Say what the graph cannot know (q.note) and that unknown means not answered yet.
           - The evidence on a question, and who rated the guidelines' conflicts of interest: MATCH (s:Study)\
           -[b:BEARS_ON]->(q:ClinicalQuestion {id: 'q-ldl-target'}) RETURN s.citation, b.finding, b.summary, \
           s.gateStatus, s.funder; MATCH (g:Study) WHERE g.interestSummary IS NOT NULL RETURN g.citation, \

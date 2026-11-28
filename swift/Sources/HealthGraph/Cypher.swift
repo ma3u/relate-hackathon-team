@@ -350,7 +350,8 @@ enum Cypher {
   UNWIND $questions AS q
   MERGE (c:ClinicalQuestion {id: q.id})
   SET c.topic = q.topic, c.title = q.title, c.population = q.population,
-      c.intervention = q.intervention, c.reasons = q.reasons
+      c.intervention = q.intervention, c.reasons = q.reasons, c.ageMin = q.ageMin, c.ageMax = q.ageMax,
+      c.answerLink = q.answerLink, c.answerCodes = q.answerCodes, c.notMeasured = q.notMeasured, c.note = q.note
   RETURN count(c) AS questions
   """#
 
@@ -840,6 +841,34 @@ enum Cypher {
   MATCH (q:ClinicalQuestion {id: m.question})
   MERGE (e)-[x:ANSWERS]->(q)
   RETURN count(x) AS answers
+  """#
+
+  static let guidelineQuestionsForMe = #"""
+  MATCH (p:Patient)
+  MATCH (q:ClinicalQuestion)
+  OPTIONAL MATCH (p)-[:HAS_RESPONSE]->(:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer)
+  WHERE q.answerLink IS NOT NULL AND a.linkId = q.answerLink
+  WITH p, q, a ORDER BY a.authored DESC
+  WITH p, q, collect(a)[0] AS a
+  OPTIONAL MATCH (p)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(c:LoincCode)
+  WHERE o.duplicateOf IS NULL AND c.code IN coalesce(q.notMeasured, [])
+  WITH p, q, a, max(o.effectiveDate) AS measured
+  WITH q, a, measured, CASE WHEN p.birthYear IS NULL THEN null ELSE $year - p.birthYear END AS age
+  WITH q, a, measured, age,
+       CASE WHEN q.ageMin IS NULL AND q.ageMax IS NULL THEN true
+            WHEN age IS NULL THEN null
+            ELSE (q.ageMin IS NULL OR age >= q.ageMin) AND (q.ageMax IS NULL OR age <= q.ageMax) END AS ageFits,
+       CASE WHEN q.answerLink IS NULL THEN true
+            WHEN a IS NULL THEN null
+            ELSE any(x IN coalesce(a.codes, []) WHERE x IN q.answerCodes) END AS answerFits
+  RETURN q.id AS question, q.topic AS topic, q.title AS title,
+         CASE WHEN ageFits = false OR answerFits = false THEN 'no'
+              WHEN measured IS NOT NULL THEN 'measured'
+              WHEN ageFits IS NULL OR answerFits IS NULL THEN 'unknown'
+              ELSE 'yes' END AS status,
+         age, a.labels AS answer, a.authored AS answered, measured, q.note AS note,
+         size(coalesce(q.reasons, [])) > 0 AS othersShown
+  ORDER BY question
   """#
 }
 

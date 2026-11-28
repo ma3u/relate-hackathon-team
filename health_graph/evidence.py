@@ -552,23 +552,30 @@ QUESTIONS = [
     {"id": "q-statin-primary", "topic": "Statins in primary prevention",
      "title": "A statin to prevent a first heart attack or stroke, by absolute risk",
      "population": "adults without cardiovascular disease", "intervention": "statin",
+     "ageMin": 40, "ageMax": 75,
+     "note": "Assumes no known heart disease or stroke: the graph does not record diagnoses.",
      "matches": [], "dissent": ["DEGAM 053-024 box 9.1-2: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent, a statin from a lower risk"]},
     {"id": "q-ldl-target", "topic": "LDL cholesterol",
      "title": "A fixed moderate statin dose, or treatment to an LDL target",
      "population": "adults on a statin", "intervention": "LDL target",
+     "answerLink": "lipid-medication", "answerCodes": ["statin", "combination"],
      "matches": ["LDL cholesterol"], "dissent": ["DEGAM 053-024 box 9.1-3: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent from the fixed dose"]},
     {"id": "q-lpa-measurement", "topic": "Lipoprotein(a)",
      "title": "Measuring lipoprotein(a) once to estimate cardiovascular risk",
      "population": "adults without cardiovascular disease", "intervention": "Lp(a) measurement",
+     "ageMin": 18, "notMeasured": ["10835-7", "43583-4"],
      "matches": ["Lipoprotein(a)"], "dissent": ["DEGAM 053-024 box 7-2: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent, one Lp(a) measurement "
                                                 "in adulthood"]},
     {"id": "q-statin-over-75", "topic": "Statins after 75",
      "title": "Starting, continuing or stopping a statin after the age of 75",
      "population": "adults older than 75", "intervention": "statin",
+     "ageMin": 76,
      "matches": [], "dissent": []},
     {"id": "q-statin-muscle", "topic": "Statin side effects",
      "title": "Muscle symptoms on a statin: what to try, and when to change",
      "population": "adults on a statin with muscle symptoms", "intervention": "statin change or stop",
+     "answerLink": "lipid-medication", "answerCodes": ["statin", "combination", "stopped"],
+     "note": "Muscle symptoms are not asked yet: it concerns you only if you have them.",
      "matches": ["Statin side effects"], "dissent": ["DEGAM 053-024 box 9.1-5: DGK, DGIM, DDG, DHL, DGSP and DGPR dissent"]},
 ]
 
@@ -589,7 +596,8 @@ def question_rows() -> list[dict]:
         reasons += [f"newer study through the gate{' (provisional)' if c['provisional'] else ''}: "
                     f"{names.get(c['from'], c['from'])}"
                     for c in after_cutoff_rows() if c["topic"] in q["matches"]]
-        rows.append({k: v for k, v in q.items() if k not in ("matches", "dissent")} | {"reasons": reasons})
+        rule = {k: q.get(k) for k in ("ageMin", "ageMax", "answerLink", "answerCodes", "notMeasured", "note")}
+        rows.append({k: v for k, v in q.items() if k not in ("matches", "dissent")} | rule | {"reasons": reasons})
     return rows
 
 
@@ -597,7 +605,8 @@ SEED_QUESTIONS = """
 UNWIND $questions AS q
 MERGE (c:ClinicalQuestion {id: q.id})
 SET c.topic = q.topic, c.title = q.title, c.population = q.population,
-    c.intervention = q.intervention, c.reasons = q.reasons
+    c.intervention = q.intervention, c.reasons = q.reasons, c.ageMin = q.ageMin, c.ageMax = q.ageMax,
+    c.answerLink = q.answerLink, c.answerCodes = q.answerCodes, c.notMeasured = q.notMeasured, c.note = q.note
 RETURN count(c) AS questions
 """
 

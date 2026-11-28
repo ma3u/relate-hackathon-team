@@ -94,6 +94,7 @@ GUIDELINES = [
     ("guidelineStoreScores", "STORE_RECOMMENDATION_SCORES"),
     ("guidelineUnlinkQuestions", "UNLINK_RECOMMENDATION_QUESTIONS"),
     ("guidelineStoreQuestions", "STORE_RECOMMENDATION_QUESTIONS"),
+    ("guidelineQuestionsForMe", "QUESTIONS_FOR_ME"),
 ]
 
 # Swift name -> letter.py constant: what the doctor's letter reads.
