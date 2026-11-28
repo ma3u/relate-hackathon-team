@@ -89,6 +89,10 @@ MARKERS: list[tuple[str, str, list[str]]] = [
 NEGATIVE = re.compile(r"\b(?:anbefales\s+ikke|ikke\s+anbefales|bør\s+ikke|skal\s+ikke|frarådes|"
                       r"ikke\s+(?:gis|brukes|startes|tilbys|igangsettes))\b", re.I)
 POSITIVE = re.compile(r"\b(?:anbefales|anbefaler|bør|skal|kan\s+vurderes|kan\s+tilbys|vurderes)\b", re.I)
+# HAPI's recommendations often open with an imperative ("Bruk NORRISK 2 …", "Tilby …", "Mål lipidprofil …",
+# seen in the live API on Nov 28, 2026): an instruction to act, so "do". Only as the first word.
+IMPERATIVE = re.compile(r"^\W*(?:start|fortsett|bruk|tilby|gi|mål|vurder|motiver|henvis|kartlegg|anbefal|"
+                        r"behandle|undersøk|følg\s+opp|informer|veiled|rådgi)\b", re.I)
 STRENGTH_IN_TEXT = re.compile(r"\b(sterk|svak)\s+anbefaling\b", re.I)
 DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})|(\d{2})\.(\d{2})\.(\d{4})")
 
@@ -264,7 +268,7 @@ def direction(item: dict, statement: str) -> tuple[str | None, list[str]]:
         return "do not", []
     if re.search(r"\bikke\b", first, re.I):
         return None, ["a negation the reader cannot place: a person reads the direction"]
-    if POSITIVE.search(first):
+    if POSITIVE.search(first) or IMPERATIVE.search(first):
         return "do", []
     return None, ["no recommending verb in the first sentence"]
 

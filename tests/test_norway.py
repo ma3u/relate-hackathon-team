@@ -111,6 +111,9 @@ def test_a_negation_the_reader_cannot_place_holds_the_record_back(artefact):
     ("Det frarådes å bruke kosttilskudd.", "do not"),
     ("Pasienter som ikke tåler statin, bør få ezetimib.", None),  # a negation in a relative clause: a person reads it
     ("En oversikt over legemidlene.", None),
+    ("Tilby statiner til personer med høy risiko.", "do"),  # an imperative opening, as HAPI writes them
+    ("Mål lipidprofil før oppstart.", "do"),
+    ("Behandlingen er en del av forebyggingen, start tidlig.", None),  # an imperative later is not one
 ])
 def test_direction_from_the_first_sentence(text, expected):
     assert N.direction({}, text)[0] == expected
