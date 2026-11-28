@@ -42,9 +42,14 @@ def num(v):
 
 
 def recommendation_name(p):
-    """'NVL 009 · 3-4 ⇑⇑ soll': the guideline, the box number and its grade."""
+    """'NVL 009 · 3-4 ⇑⇑ soll': the guideline, the box number and its grade. Norway numbers its units with
+    long ids ('0006-0002-e388c7cd-…') and grades them 'sterk' (strong): 'HDIR hjerte-kar · e388c7cd sterk'."""
+    register, number = p.get("register") or p.get("guidelineId") or "Guideline", p.get("number") or "?"
+    if register.startswith("HDIR"):
+        number = (number.split("-") + ["", "", ""])[2] or number
+        return f"{register} · {number} {p.get('grade') or ''}".strip()
     grade = " ".join(x for x in (p.get("grade"), p.get("strength")) if x)
-    return f"{p.get('register') or p.get('guidelineId') or 'Guideline'} · {p.get('number') or '?'} {grade}".strip()
+    return f"{register} · {number} {grade}".strip()
 
 
 def recommendation_lines(p):
@@ -128,6 +133,12 @@ def describe(label, p):
             f"PubMed {p['pmid']}" if p.get("pmid") else ""] + evidence_lines(p)
     if label == "GuidelineRecommendation":
         return "Recommendation", recommendation_name(p), recommendation_lines(p)
+    if label == "ClinicalQuestion":  # German first: another country's answer only for a reason (issue #23)
+        reasons = p.get("reasons") or []
+        return "Question", p.get("topic") or p.get("id"), [
+            p.get("title") or "", f"For {p['population']}" if p.get("population") else "",
+            *[f"Other countries shown: {r}" for r in reasons],
+            "" if reasons else "The German answer stands alone: no reason to look abroad"]
     # The anamnesis: protocols (validated questionnaires), their questions, SNOMED CT codes, your answers.
     if label in ("AnamnesisCategory", "AnamnesisProtocol", "Questionnaire"):
         return "Anamnesis protocol", p.get("name") or p.get("title") or label, [
@@ -289,6 +300,8 @@ def build(nodes_in, links_in):
                 node["ps"] = p["publicationStatus"]
             if p.get("validity"):
                 node["gv"] = p["validity"]
+        if r["label"] == "ClinicalQuestion":
+            node["qid"] = p.get("id")
         if r["label"] == "GuidelineRecommendation":
             node["url"] = p.get("pdfUrl")
             node["gr"] = p.get("grade")
@@ -319,6 +332,14 @@ def build(nodes_in, links_in):
     links = [{"source": r["s"], "target": r["t"], "t": r["type"], **({"p": r["p"]} if r.get("p") else {})}
              for r in links_in]
     return {"nodes": nodes, "links": links, "sex": sex}
+
+
+def questions_for_me(relate, db, year):
+    """Which clinical questions concern the person ("Also mich", health_graph/guidelines.py QUESTIONS_FOR_ME),
+    for the page: the question nodes take their status from these rows."""
+    sys.path.insert(0, str(ROOT))
+    from health_graph.guidelines import QUESTIONS_FOR_ME
+    return query(relate, db, QUESTIONS_FOR_ME.replace("$year", str(int(year))))
 
 
 def seed_knowledge(db):
@@ -370,6 +391,7 @@ def main():
         src = Path(a.db).expanduser()
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, db)
         personal = seed_knowledge(db)
+        personal["questions"] = questions_for_me(a.relate, db, date.today().year)
         nodes = query(a.relate, db, "MATCH (n) RETURN id(n) AS id, labels(n)[0] AS label, properties(n) AS p")
         links = query(a.relate, db, "MATCH (a)-[r]->(b) RETURN id(a) AS s, id(b) AS t, type(r) AS type, "
                                     "CASE WHEN type(r) IN ['RAISES_RISK_OF', 'DISAGREES_WITH', 'AFTER_CUTOFF_OF'] THEN properties(r) END AS p")

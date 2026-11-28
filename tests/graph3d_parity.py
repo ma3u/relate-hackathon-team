@@ -37,7 +37,7 @@ def main(db: str) -> int:
         subprocess.run(["swift", "test", "--filter", "writeThreeDDataForParity"], cwd=ROOT / "swift", env=env,
                        check=True, capture_output=True)
         sw = json.loads(out.read_text())
-    keys = ["g", "n", "d", "dt", "val", "v", "u", "lab", "rl", "rh", "mk", "cur", "dup", "out", "rid", "sid", "r"]
+    keys = ["g", "n", "d", "dt", "val", "v", "u", "lab", "rl", "rh", "mk", "cur", "dup", "out", "rid", "sid", "r", "qid"]
     a = {n["id"]: n for n in py["nodes"]}
     b = {n["id"]: n for n in sw["nodes"]}
     def same(x, y):  # 43.0 and 43 are one number to the page
@@ -54,8 +54,12 @@ def main(db: str) -> int:
     conn = store.connect(db, read_only=True)
     try:
         plan_py = anamnesis_digest(anamnesis.plan(conn, today=TODAY))
+        from health_graph.guidelines import questions_for_me
+        mine_py = [(r["question"], r["status"]) for r in questions_for_me(conn, int(TODAY[:4]))]
     finally:
         conn.close()
+    mine_sw = [(r["question"], r["status"]) for r in sw.get("questions") or []]
+    print(f"questions for the person: python {mine_py}, same {mine_py == mine_sw}")
     plan_sw = anamnesis_digest(sw.get("anamnesis") or {})
     same_plan = json.loads(json.dumps(plan_py)) == json.loads(json.dumps(plan_sw))
     print(f"anamnesis: python {len(plan_py['findings'])} findings, swift {len(plan_sw['findings'])}, same {same_plan}")
@@ -65,7 +69,7 @@ def main(db: str) -> int:
     print(f"field differences: {len(diffs)}")
     for d in diffs[:15]:
         print("  ", d[0], d[1], "| python:", str(d[2])[:70], "| swift:", str(d[3])[:70])
-    return 1 if diffs or la != lb or len(a) != len(b) or not same_plan else 0
+    return 1 if diffs or la != lb or len(a) != len(b) or not same_plan or mine_py != mine_sw else 0
 
 
 if __name__ == "__main__":

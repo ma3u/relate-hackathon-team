@@ -61,6 +61,25 @@ enum Snapshot {
 
 struct GraphCounts: Equatable {
   var reports = 0, values = 0, weeks = 0, codes = 0, ranges = 0
+  var questions: [QuestionForMe] = []
+}
+
+/// One clinical question and whether it concerns the person ("Also mich", HealthStore.questionsForMe).
+struct QuestionForMe: Equatable, Identifiable {
+  let id: String, topic: String, status: String, why: String, note: String
+
+  init(_ row: [String: String]) {
+    id = row["question"] ?? ""
+    topic = row["topic"] ?? id
+    status = row["status"] ?? "unknown"
+    func value(_ key: String) -> String? { row[key].flatMap { $0.isEmpty ? nil : $0 } }  // null reads as ""
+    let answer = (row["answer"] ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+    why = [value("age").map { String(localized: "age about \($0)") },
+           answer.isEmpty ? nil : String(localized: "your answer: \(answer)"),
+           value("measured").map { String(localized: "measured on \($0.prefix(10))") }]
+      .compactMap { $0 }.joined(separator: "; ")
+    note = row["note"] ?? ""
+  }
 }
 
 @MainActor
@@ -226,7 +245,9 @@ final class AppModel: ObservableObject {
           values: n("MATCH (o:Observation) WHERE o.duplicateOf IS NULL AND coalesce(o.sourceKind, '') <> 'device-weekly-mean' RETURN count(o) AS n"),
           weeks: n("MATCH (o:Observation) WHERE o.sourceKind = 'device-weekly-mean' RETURN count(o) AS n"),
           codes: (try? g.count("LoincCode")) ?? 0,
-          ranges: (try? g.count("ReferenceRange")) ?? 0)
+          ranges: (try? g.count("ReferenceRange")) ?? 0,
+          questions: ((try? g.questionsForMe(year: Calendar.current.component(.year, from: Date()))) ?? [])
+            .map(QuestionForMe.init))
       }
     } catch {
       NSLog("snapshot failed: \(error)")

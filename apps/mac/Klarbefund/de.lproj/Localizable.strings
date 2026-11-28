@@ -220,3 +220,14 @@
 "Where the data is, what this server can do, the MCP transport, and why there is no OAuth." = "Wo die Daten liegen, was dieser Server kann, der MCP-Transport und warum es kein OAuth gibt.";
 "What you can ask: the prompts" = "Was Sie fragen können: die Prompts";
 "Every prompt this server offers, grouped, with what it does." = "Jeder Prompt dieses Servers, gruppiert, mit dem, was er tut.";
+"Guideline questions for you" = "Leitlinienfragen für Sie";
+"Guideline questions for you: %lld" = "Leitlinienfragen für Sie: %lld";
+"concerns you" = "betrifft Sie";
+"not you" = "nicht Sie";
+"already measured" = "schon gemessen";
+"not known yet" = "noch nicht bekannt";
+"age about %@" = "Alter etwa %@";
+"your answer: %@" = "Ihre Antwort: %@";
+"measured on %@" = "gemessen am %@";
+"German guideline first; another country's answer only for a reason. Open 3D view, Evidence, for the answers. Which fits you is a question for your doctor." = "Zuerst die deutsche Leitlinie; die Antwort eines anderen Landes nur mit Grund. Die Antworten zeigt die 3D-Ansicht unter Evidenz. Welche zu Ihnen passt, klären Sie mit Ihrer Ärztin oder Ihrem Arzt.";
+"Which statin and cholesterol questions of the guidelines concern you, from your age, your answers and your values." = "Welche Statin- und Cholesterinfragen der Leitlinien Sie betreffen, nach Alter, Ihren Antworten und Ihren Werten.";

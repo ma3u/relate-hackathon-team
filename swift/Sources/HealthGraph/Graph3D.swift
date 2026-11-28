@@ -89,6 +89,12 @@ public enum Graph3D {
       ] + evidenceLines(p))
     case "GuidelineRecommendation":
       return ("Recommendation", recommendationName(p), recommendationLines(p))
+    case "ClinicalQuestion":  // German first: another country's answer only for a reason (issue #23)
+      let reasons = (p["reasons"] as? [String]) ?? []
+      return ("Question", str(p, "topic") ?? str(p, "id") ?? label, [
+        str(p, "title") ?? "", str(p, "population").map { "For \($0)" } ?? "",
+      ] + reasons.map { "Other countries shown: \($0)" }
+        + [reasons.isEmpty ? "The German answer stands alone: no reason to look abroad" : ""])
     case "AnamnesisCategory", "AnamnesisProtocol", "Questionnaire":
       return ("Anamnesis protocol", str(p, "name") ?? str(p, "title") ?? label, [
         str(p, "title") ?? "", str(p, "source") ?? "", str(p, "why") ?? str(p, "description") ?? "",
@@ -128,9 +134,15 @@ public enum Graph3D {
 
   /// `recommendation_name()` in scripts/graph3d.py: "NVL 009 · 3-4 ⇑⇑ soll".
   static func recommendationName(_ p: JSONObject) -> String {
+    let register = str(p, "register") ?? str(p, "guidelineId") ?? "Guideline"
+    var number = str(p, "number") ?? "?"
+    if register.hasPrefix("HDIR") {  // Norway: long unit ids, graded sterk or svak
+      let parts = number.split(separator: "-", omittingEmptySubsequences: false)
+      if parts.count > 2, !parts[2].isEmpty { number = String(parts[2]) }
+      return "\(register) · \(number) \(str(p, "grade") ?? "")".trimmingCharacters(in: .whitespaces)
+    }
     let grade = [str(p, "grade"), str(p, "strength")].compactMap { $0 }.joined(separator: " ")
-    return "\(str(p, "register") ?? str(p, "guidelineId") ?? "Guideline") · \(str(p, "number") ?? "?") \(grade)"
-      .trimmingCharacters(in: .whitespaces)
+    return "\(register) · \(number) \(grade)".trimmingCharacters(in: .whitespaces)
   }
 
   /// `recommendation_lines()` in scripts/graph3d.py: what the box says about itself, never its wording.
@@ -307,6 +319,7 @@ public enum Graph3D {
         if let s = str(p, "publicationStatus") { node["ps"] = s }
         if let v = str(p, "validity") { node["gv"] = v }
       }
+      if lab == "ClinicalQuestion" { node["qid"] = str(p, "id") ?? NSNull() }
       if lab == "GuidelineRecommendation" {
         node["url"] = p["pdfUrl"] ?? NSNull()
         node["gr"] = p["grade"] ?? NSNull()
@@ -367,6 +380,7 @@ extension HealthStore {
     if data["sex"] is NSNull { data["sex"] = gender ?? NSNull() }
     data["protocols"] = try protocolPlan(today: today, birthYear: birth, sex: gender)
     data["anamnesis"] = try anamnesisPlan(today: today)
+    data["questions"] = try objects(Cypher.guidelineQuestionsForMe, ["year": .int(Int64(year))])
     data["today"] = today
     return data
   }
