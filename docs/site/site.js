@@ -1,14 +1,23 @@
-// The 3D graph flow: crossfades the views every few seconds; a tab jumps to its view;
-// hovering the picture or Pause holds it. With reduced motion it does not advance by itself.
+// The 3D graph flow. On a computer the window holds the live demo (/3d/?tour, the synthetic
+// sample graph): a pointer clicks each view's step, drags to rotate, scrolls to zoom and opens a
+// study (docs/3d/tour.js), and the next view starts when it is done. A real click or scroll in the
+// window ends the tour and leaves the graph to the visitor; Play starts it again. Until the demo
+// stands, on a phone, and with reduced motion, the screenshots crossfade every few seconds instead.
+// A tab jumps to its view; Pause holds it; with reduced motion nothing advances by itself.
 (function () {
   var root = document.getElementById("gflow");
   if (!root) return;
   var tabs = [].slice.call(root.querySelectorAll('[role="tab"]'));
   var imgs = [].slice.call(root.querySelectorAll(".gstage img"));
   var cap = document.getElementById("gcap"), ctl = document.getElementById("gctl");
-  var DUR = 6000, i = 0, timer = 0, paused = false, hover = false;
+  var stage = document.getElementById("gstage");
+  var DUR = 6000, i = 0, timer = 0, paused = false, hover = false, taken = false, inView = false;
+  var live = null, frame = null;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // a computer: wide enough for the demo's panels, with a mouse (asked when the section shows)
+  function desk() { return !!(window.matchMedia && window.matchMedia("(min-width: 901px) and (pointer: fine)").matches); }
   root.style.setProperty("--dur", DUR / 1000 + "s");
+  function post(msg) { if (live) live.contentWindow.postMessage(msg, location.origin); }
   function show(n) {
     i = (n + imgs.length) % imgs.length;
     if (imgs[(i + 1) % imgs.length]) imgs[(i + 1) % imgs.length].loading = "eager";
@@ -24,12 +33,14 @@
     cap.textContent = imgs[i].getAttribute("data-cap");
     var list = tabs[i].parentNode;
     if (list.scrollWidth > list.clientWidth) list.scrollLeft = tabs[i].offsetLeft - list.offsetLeft - 16;
+    if (live) { taken = false; post({ kb: "view", i: i }); }
     schedule();
   }
   function schedule() {
     clearTimeout(timer);
-    var hold = paused || hover || reduce;
+    var hold = paused || reduce || (live ? taken || !inView : hover);
     root.classList.toggle("paused", hold);
+    if (live) { if (!taken) post({ kb: hold ? "pause" : "play" }); return; }  // it advances on "done"
     if (!hold) timer = setTimeout(function () { show(i + 1); }, DUR);
   }
   tabs.forEach(function (t, k) {
@@ -39,17 +50,45 @@
       if (d) { e.preventDefault(); show(k + d); tabs[i].focus(); }
     });
   });
-  var stage = document.getElementById("gstage");
   stage.addEventListener("mouseenter", function () { hover = true; schedule(); });
   stage.addEventListener("mouseleave", function () { hover = false; schedule(); });
-  ctl.addEventListener("click", function () { paused = !paused; ctl.textContent = paused ? (ctl.dataset.play || "Play") : (ctl.dataset.pause || "Pause"); schedule(); });
+  function label() { ctl.textContent = paused || taken ? (ctl.dataset.play || "Play") : (ctl.dataset.pause || "Pause"); }
+  ctl.addEventListener("click", function () {
+    if (taken) { paused = false; taken = false; label(); show(i); return; }  // the visitor had taken over: the tour again
+    paused = !paused; label(); schedule();
+  });
   if (reduce) ctl.hidden = true;
   tabs.forEach(function (t, k) { t.tabIndex = k === 0 ? 0 : -1; });
-  // start when the section comes into view, so the first view is not missed
+
+  // The live demo, scaled from 1600 × 1000 (the screenshots' size) into the window.
+  function fit() { if (frame) frame.style.transform = "scale(" + stage.clientWidth / 1600 + ")"; }
+  function openLive() {
+    frame = document.createElement("iframe");
+    frame.src = "/3d/?tour";
+    frame.title = "Live 3D demo on the synthetic sample graph: a pointer shows each view";
+    frame.setAttribute("scrolling", "no");
+    stage.appendChild(frame);
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(stage); else window.addEventListener("resize", fit);
+  }
+  window.addEventListener("message", function (e) {
+    if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin || !e.data) return;
+    var kb = e.data.kb;
+    if (kb === "ready" && !live) { live = frame; root.classList.add("live"); show(i); }
+    else if (kb === "done" && e.data.i === i && !paused && !taken) timer = setTimeout(function () { show(i + 1); }, 400);
+    else if (kb === "user") { taken = true; label(); schedule(); }
+  });
+
+  // Start when the section comes into view, so the first view is not missed; the tour rests while
+  // the section is out of view.
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); show(0); } }, { threshold: 0.3 });
-    io.observe(root);
-  } else { show(0); }
+    var started = false;
+    new IntersectionObserver(function (e) {
+      inView = e[0].isIntersecting;
+      if (inView && !started) { started = true; show(0); if (desk() && !reduce) openLive(); }
+      else schedule();
+    }, { threshold: 0.3 }).observe(root);
+  } else { inView = true; show(0); }
 })();
 // Page background: health data points drift, links form between neighbours, and data flows
 // run along them as light pulses, denser on the right, away from the headline. Taken from the
