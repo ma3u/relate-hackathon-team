@@ -150,6 +150,10 @@ ol.steps b{color:var(--ink)}
 .gstage img.on{opacity:1;animation:kb var(--dur,6s) ease-out forwards}
 .gflow.paused .gstage img.on{animation-play-state:paused}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.06) translate(-1%,-1%)}}
+.gstage iframe{position:absolute;left:0;top:0;width:1600px;height:1000px;border:0;transform-origin:0 0;opacity:0;transition:opacity .8s;background:#0e1116}
+.gflow.live .gstage iframe{opacity:1}
+.gflow.live .gstage img{visibility:hidden}
+.gflow.live .tabs button .bar{display:none}
 .gcap{color:var(--soft);margin:14px 0 0;min-height:52px}
 .gctl{all:unset;cursor:pointer;color:var(--blue);font-size:14px;margin-top:6px;display:inline-block}
 .gctl:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}

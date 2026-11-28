@@ -8,8 +8,9 @@ seeded on a copy. No real person's data can reach it.
 
 Two changes to the page: the 3D library is served from the site itself
 (docs/3d/3d-force-graph.min.js, MIT, the same 1.80.1 the page names), so
-the site loads nothing from another host; and a line at the bottom says the
-graph is synthetic and links back.
+the site loads nothing from another host; a line at the bottom says the
+graph is synthetic and links back; and docs/3d/tour.js, the guided tour the
+website's "Your graph, in 3D" window plays (only with /3d/?tour), is loaded last.
 
     .venv/bin/python scripts/build_site_demo.py
 """
@@ -25,6 +26,8 @@ SAMPLE = ROOT / "examples" / "health-graph" / "health.rl"
 OUT = ROOT / "docs" / "3d" / "index.html"
 CDN = '<script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.80.1/dist/3d-force-graph.min.js"></script>'
 LOCAL = '<script src="/3d/3d-force-graph.min.js"></script>'
+# The guided tour the website's 3D window plays (docs/3d/tour.js); it runs only with /3d/?tour.
+TOUR = '<script src="/3d/tour.js"></script>\n'
 
 HEAD = """<meta name="description" content="The 3D view of Klarbefund for Mac, on a synthetic sample graph: health risks, the studies behind them with their quality gate, anamnesis, measures and documents.">
 <link rel="canonical" href="https://klarbefund.mabu.red/3d/">
@@ -55,6 +58,9 @@ def main() -> int:
     html = html.replace(CDN, LOCAL)
     html = html.replace("<title>Health Graph 3D</title>", "<title>Klarbefund · 3D demo</title>\n" + HEAD, 1)
     html = html.replace("<body>", "<body>\n" + BANNER, 1)
+    if html.count("</body>") != 1:
+        sys.exit("graph3d page has no single </body> to put the tour before")
+    html = html.replace("</body>", TOUR + "</body>", 1)
     if "https://cdn." in html:
         sys.exit("the demo page still loads something from a CDN")
     OUT.parent.mkdir(parents=True, exist_ok=True)
