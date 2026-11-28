@@ -354,6 +354,15 @@ enum Cypher {
   RETURN count(c) AS questions
   """#
 
+  static let seedStudyQuestions = #"""
+  UNWIND $bearsOn AS b
+  MATCH (st:Study {id: b.from})
+  MATCH (q:ClinicalQuestion {id: b.to})
+  MERGE (st)-[k:BEARS_ON]->(q)
+  SET k.finding = b.finding, k.summary = b.summary
+  RETURN count(k) AS bearsOn
+  """#
+
   static let seedVersion = #"""
   MERGE (k:Knowledge {id: 'health-graph'})
   SET k.fingerprint = $fingerprint, k.rangesSource = $rangesSource

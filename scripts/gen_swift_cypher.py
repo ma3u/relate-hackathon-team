@@ -39,6 +39,7 @@ KNOWLEDGE = [
     ("seedStudyAfterCutoff", "SEED_STUDY_AFTER_CUTOFF"),
     ("seedStudyDisagrees", "SEED_STUDY_DISAGREES"),
     ("seedQuestions", "SEED_QUESTIONS"),
+    ("seedStudyQuestions", "SEED_STUDY_QUESTIONS"),
     ("seedVersion", "SEED_VERSION"),
 ]
 
@@ -225,6 +226,7 @@ def render_knowledge() -> str:
         "afterCutoff": knowledge.evidence.after_cutoff_rows(),
         "disagrees": knowledge.evidence.disagree_rows(),
         "questions": knowledge.evidence.question_rows(),
+        "bearsOn": knowledge.evidence.bears_on_rows(),
     }
     source = json.loads((ROOT / "health_graph/reference_ranges.json").read_text())["source"]
     blob = json.dumps(data, ensure_ascii=False, sort_keys=True, indent=1)

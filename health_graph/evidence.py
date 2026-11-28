@@ -25,6 +25,16 @@ Extends the knowledge layer (knowledge.py) with
     (:Study)-[:DISAGREES_WITH {topic, summary}]->(:Study)
         two guidelines, or a guideline and its dissenting societies, answer one
         question differently: show both, never pick one silently
+    (:Study)-[:BEARS_ON {finding, summary}]->(:ClinicalQuestion)
+        a trial, meta-analysis or critique that bears on a clinical question, whatever
+        its gate status: the evidence a person weighs next to the guidelines' answers
+    (:Study {kind: 'guideline', interestRating, interestRatingMax, interestRatedBy,
+             interestRatedAt, interestRatingUrl, interestShare, interestSummary})
+        how a guideline handled its authors' conflicts of interest, as an independent
+        rater scored it (Leitlinienwatch), or as the publisher's disclosures show it.
+        A conflict of interest is not proof of influence; the fields say who rated what
+    (:Study {funder})
+        who paid for a trial, as its registry or abstract names it
 
 Not medical advice: the appraisals say how far a study can answer a question,
 not what a person should do.
@@ -361,6 +371,124 @@ STATIN_STUDIES = [
      "examines": [], "informs": [], "topics": ["Heart and vessels"]},
 ]
 
+# ── example 4: a fixed statin dose or an LDL target ─────────────────────────
+# Researched on 2026-11-28 for the question the German guidelines and ESC/EAS answer differently
+# (q-ldl-target): every trial that randomised people to an LDL target. PubMed records and the
+# ClinicalTrials.gov entries read that day; full texts not read.
+TARGET_CHECKED = "2026-11-28"
+TARGET_QUESTION = ("A fixed statin dose, or treatment to an LDL target: which prevents more heart attacks and "
+                   "strokes?")
+TARGET_STUDIES = [
+    {"id": "lodestar-2023", "year": 2023,
+     "design": "randomised noninferiority trial, 4,400 people with coronary artery disease in South Korea, "
+               "three years",
+     "citation": "LODESTAR, Hong et al., JAMA 2023;329:1078",
+     "title": "Treat-to-Target or High-Intensity Statin in Patients With Coronary Artery Disease: "
+              "A Randomized Clinical Trial",
+     "url": "https://doi.org/10.1001/jama.2023.2487", "pmid": "36877807",
+     "publicationStatus": "ok", "statusCheckedAt": TARGET_CHECKED, "appraisalQuestion": TARGET_QUESTION,
+     "appraisalVerdict": "The only trial that compared treating to a target (LDL 50 to 70 mg/dL) with a fixed "
+                         "high-intensity statin: death, heart attack, stroke or revascularisation in 8.1% against "
+                         "8.7% over three years, noninferior. Both groups ended at the same LDL (69 and 68 mg/dL), "
+                         "so it compares two ways to one level, not a lower level with a higher one.",
+     "certainty": "moderate for coronary artery disease; it does not speak to primary prevention",
+     "appraisalChecked": ["No retraction or concern in the PubMed record",
+                          "Registered before the first patient (NCT02579499, submitted 2015-10-15, started "
+                          "2016-09-09)", "Sponsor: Yonsei University (registry)"],
+     "appraisalOpen": ["Open label", "Whether a trial in South Korea carries over to Europe",
+                       "Whether a noninferiority margin of 3 percentage points is narrow at an event rate of 8%"],
+     "appraisedAt": TARGET_CHECKED, "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/36877807/",
+     "funder": "Yonsei University (lead sponsor in the registry)",
+     "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
+    {"id": "tst-2020", "year": 2020,
+     "design": "randomised trial, 2,860 people after an ischaemic stroke or TIA in France and South Korea, "
+               "median 3.5 years",
+     "citation": "Treat Stroke to Target, Amarenco et al., N Engl J Med 2020;382:9",
+     "title": "A Comparison of Two LDL Cholesterol Targets after Ischemic Stroke",
+     "url": "https://doi.org/10.1056/NEJMoa1910355", "pmid": "31738483",
+     "publicationStatus": "ok", "statusCheckedAt": TARGET_CHECKED, "appraisalQuestion": TARGET_QUESTION,
+     "appraisalVerdict": "Two targets, not a target against a fixed dose: below 70 mg/dL against 90 to 110 mg/dL. "
+                         "Fewer major cardiovascular events with the lower target (8.5% against 10.9%), but the "
+                         "trial stopped for administrative reasons after 277 of 385 planned events. It supports a "
+                         "lower LDL after a stroke, not titration as a strategy.",
+     "certainty": "low to moderate: stopped early, and registered after it started",
+     "appraisalChecked": ["No retraction or concern in the PubMed record",
+                          "Registered after the first patient (NCT01252875, submitted 2010-12-02, started "
+                          "2010-03-15)", "Sponsor: Assistance Publique - Hôpitaux de Paris; collaborators Pfizer, "
+                          "AstraZeneca and Merck Sharp & Dohme (registry)"],
+     "appraisalOpen": ["Stopped early: effects of stopped trials tend to be overestimated",
+                       "What the industry collaborators contributed"],
+     "appraisedAt": TARGET_CHECKED, "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/31738483/",
+     "funder": "French Ministry of Health and others (abstract); collaborators Pfizer, AstraZeneca and "
+               "Merck Sharp & Dohme (registry)",
+     "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
+    {"id": "empathy-2018", "year": 2018,
+     "design": "randomised open-label trial with blinded end points, 5,042 people with diabetic retinopathy and "
+               "no coronary disease in Japan, mean three years",
+     "citation": "EMPATHY, Itoh et al., Diabetes Care 2018;41:1275",
+     "title": "Intensive Treat-to-Target Statin Therapy in High-Risk Japanese Patients With Hypercholesterolemia "
+              "and Diabetic Retinopathy: Report of a Randomized Study",
+     "url": "https://doi.org/10.2337/dc17-2224", "pmid": "29626074",
+     "publicationStatus": "ok", "statusCheckedAt": TARGET_CHECKED, "appraisalQuestion": TARGET_QUESTION,
+     "appraisalVerdict": "The one target trial in primary prevention: below 70 mg/dL against 100 to 120 mg/dL. "
+                         "No clear difference in cardiovascular events (HR 0.84, 0.67 to 1.07); the groups ended "
+                         "only 28 mg/dL apart, less than planned. Fewer strokes in an exploratory analysis.",
+     "certainty": "low: imprecise, and the LDL difference was smaller than planned",
+     "appraisalChecked": ["No retraction or concern in the PubMed record",
+                          "Registered in UMIN-CTR (UMIN000003486, design paper 2016); registration date not checked"],
+     "appraisalOpen": ["Open label", "Whether people with diabetic retinopathy in Japan stand for primary "
+                       "prevention elsewhere"],
+     "appraisedAt": TARGET_CHECKED, "appraisalSource": "https://pubmed.ncbi.nlm.nih.gov/29626074/",
+     "examines": LDL, "informs": [], "topics": ["Heart and vessels", "Metabolism"]},
+]
+
+# Who paid for a trial already in this graph, as its registry names the lead sponsor.
+FUNDERS = {"clear-outcomes-2023": "Esperion Therapeutics (lead sponsor in the registry, NCT02993406)"}
+
+# How a guideline handled conflicts of interest. Leitlinienwatch (MEZIS, NeurologyFirst, Transparency
+# International Deutschland) scores guidelines from 0 to 18: 11 to 18 good, 6 to 10 caution, 0 to 5
+# needs reform. Read on its pages on 2026-11-28. A conflict of interest is not proof of influence.
+LEITLINIENWATCH = "Leitlinienwatch (MEZIS, NeurologyFirst, Transparency International Deutschland)"
+INTERESTS = {
+    "esc-eas-2025-lipids": {
+        "interestRating": 4, "interestRatingMax": 18, "interestRatedBy": LEITLINIENWATCH,
+        "interestRatedAt": "2026-10-03",
+        "interestRatingUrl": "https://www.leitlinienwatch.de/2025-focused-update-of-the-2019-esc-eas-guidelines-"
+                             "for-the-management-of-dyslipidaemias/",
+        "interestShare": 0.85,
+        "interestSummary": "Needs reform (4 of 18): 85% of the task force declared relevant conflicts of interest, "
+                           "all three chairs among them; interests are declared for two years only; members were "
+                           "asked to abstain on topics they are conflicted on, but who abstained is not documented."},
+    "nvl-khk-7": {
+        "interestRating": 15, "interestRatingMax": 18, "interestRatedBy": LEITLINIENWATCH,
+        "interestRatedAt": "2025-01-02", "interestRatingUrl": "https://www.leitlinienwatch.de/bewertete-leitlinien/",
+        "interestShare": None,
+        "interestSummary": "Good (15 of 18)."},
+    "degam-053-024": {
+        "interestRating": 9, "interestRatingMax": 18, "interestRatedBy": LEITLINIENWATCH,
+        "interestRatedAt": "2019-04-11", "interestRatingUrl": "https://www.leitlinienwatch.de/bewertete-leitlinien/",
+        "interestShare": None,
+        "interestSummary": "Caution (9 of 18), for the 2019 version; version 2.3 (2025) is not rated yet."},
+    "ncep-atp3-2004": {
+        "interestRating": None, "interestRatingMax": None, "interestRatedBy": "NHLBI disclosure page",
+        "interestRatedAt": "2004",
+        "interestRatingUrl": "https://web.archive.org/web/2005id_/http://www.nhlbi.nih.gov/guidelines/cholesterol/"
+                             "atp3upd04_disclose.htm",
+        "interestShare": 8 / 9,
+        "interestSummary": "8 of the 9 authors had financial ties to drug makers; the first publication did not say "
+                           "so. A petition by 35 scientists and the Center for Science in the Public Interest asked "
+                           "for an independent re-review; NHLBI saw no need for one."},
+}
+
+
+def with_interests(st: dict) -> dict:
+    """A source with its conflict-of-interest rating and its funder, where this module knows them."""
+    extra = dict(INTERESTS.get(st["id"], {}))
+    if st["id"] in FUNDERS:
+        extra["funder"] = FUNDERS[st["id"]]
+    return st | {k: v for k, v in extra.items() if v is not None}
+
+
 # Existing knowledge-layer sources a German guideline cites (its printed reference list,
 # resolved to PubMed by the MVHD pipeline, PIPELINE).
 GUIDELINE_CITES = [  # (guideline, study id in this graph)
@@ -389,6 +517,29 @@ DISAGREES = [  # (guideline, guideline, topic, summary)
     ("degam-053-024", "esc-eas-2025-lipids", "Lipoprotein(a)",
      "DEGAM: do not measure Lp(a) routinely (six societies dissent inside the guideline). ESC/EAS: measure "
      "Lp(a) at least once in every adult."),
+]
+
+
+# Studies and critiques that bear on a clinical question, through the gate or not: what a person weighs
+# next to the guidelines' answers. (study, question, finding, summary)
+BEARS_ON = [
+    ("lodestar-2023", "q-ldl-target", "no difference between the strategies",
+     "Treating to a target and a fixed high-intensity statin ended at the same LDL and the same event rate; "
+     "both sides of the German dispute cite it."),
+    ("tst-2020", "q-ldl-target", "a lower target beat a higher one",
+     "Below 70 mg/dL beat 90 to 110 mg/dL after a stroke; it compares two targets, not a target with a fixed dose."),
+    ("empathy-2018", "q-ldl-target", "no clear difference",
+     "The only target trial in primary prevention; imprecise, and the two groups ended closer than planned."),
+    ("ctt-2010", "q-ldl-target", "lower LDL, fewer events",
+     "Each 1 mmol/L less LDL cut major vascular events by about a fifth, and more intensive statins by a further "
+     "15%; it tested statin doses, not targets."),
+    ("eas-2017-ldl", "q-ldl-target", "LDL causes atherosclerosis",
+     "Genetic, cohort and trial evidence that the effect depends on how much and how long LDL is lowered."),
+    ("hayward-2006", "q-ldl-target", "critique of targets",
+     "No trial had shown that titrating to a target is beneficial or safe; fixed statin therapy by risk is "
+     "supported."),
+    ("hayward-krumholz-2012", "q-ldl-target", "critique of targets",
+     "An open letter to the US panel: abandon LDL targets for statin intensity by risk."),
 ]
 
 
@@ -428,7 +579,7 @@ SHORT_NAMES = {"esc-eas-2025-lipids": "ESC/EAS 2025 dyslipidaemia update"}
 
 def question_rows() -> list[dict]:
     """The questions with the reasons another country's answer may be shown; none means German only."""
-    names = {st["id"]: st["citation"] for st in STUDIES + LPA_STUDIES + STATIN_STUDIES}
+    names = {st["id"]: st["citation"] for st in STUDIES + LPA_STUDIES + STATIN_STUDIES + TARGET_STUDIES}
     names.update({g["id"]: g["register"] for g in GUIDELINES} | SHORT_NAMES)
     rows = []
     for q in QUESTIONS:
@@ -499,6 +650,9 @@ GATE_FACTS = {
     "q10-qu-2018": (True, "meta-analysis of trials", False, False),   # "no registered protocol"
     "q10-kennedy-2020": (True, "meta-analysis of trials", None, None),
     "q10-kovacic-2025": (True, "meta-analysis of trials", True, True),  # PROSPERO CRD42023467604
+    "lodestar-2023": (True, "randomised trial", True, True),          # NCT02579499, submitted before the start
+    "tst-2020": (True, "randomised trial", False, False),             # NCT01252875, submitted 9 months after
+    "empathy-2018": (True, "randomised trial", None, None),           # UMIN000003486, date not checked
 }
 # id: the result that bears on the guideline, as read in the appraisal or the abstract.
 # kind "binary": measure, estimate, CI, events in the comparison. kind "continuous":
@@ -533,6 +687,16 @@ PRECISION = {
     "q10-kovacic-2025": {"kind": "continuous", "outcome": "muscle pain, points on a 10-point scale",
                          "measure": "WMD", "estimate": -0.96, "ci": (-1.88, -0.03), "participants": 389,
                          "mid": 1.0, "smallest": 35},
+    # LODESTAR reports an absolute difference with a one-sided bound, not a ratio ("reported"): the gate
+    # cannot apply GRADE's ratio rule to it and says so; the events still count.
+    "lodestar-2023": {"kind": "binary", "outcome": "death, heart attack, stroke or revascularisation in three "
+                      "years: 8.1% against 8.7%, difference -0.6 points (upper bound 1.1, margin 3.0)",
+                      "estimate": None, "reported": "an absolute difference with a one-sided bound",
+                      "events": 177 + 190},
+    "tst-2020": {"kind": "binary", "outcome": "major cardiovascular events, below 70 against 90 to 110 mg/dL",
+                 "measure": "HR", "estimate": 0.78, "ci": (0.61, 0.98), "events": 121 + 156},
+    "empathy-2018": {"kind": "binary", "outcome": "cardiovascular events, below 70 against 100 to 120 mg/dL",
+                     "measure": "HR", "estimate": 0.84, "ci": (0.67, 1.07), "events": 129 + 153},
 }
 # id: (tool, judgement 'low' | 'some concerns' | 'high', who judged, date). Empty until a
 # person has read the full text and its protocol; a model's rating does not count.
@@ -555,6 +719,8 @@ def precision_line(st_id: str) -> str:
     """The result the gate judged, in one line for the node panel."""
     p = PRECISION[st_id]
     if p.get("estimate") is None:
+        if p.get("reported"):
+            return f"{p['outcome']}; reported as {p['reported']}, {p['events']:,} events"
         return f"{p['outcome']}: estimate not read"
     lo, hi = p["ci"]
     size = (f"{p['events']:,} events" if p.get("events") else "events not read") if p["kind"] == "binary" \
@@ -567,7 +733,8 @@ def precision(st_id: str) -> list[str]:
     p = PRECISION[st_id]
     reasons = []
     if p.get("estimate") is None:
-        reasons.append("effect estimate not read: precision not judged")
+        reasons.append(f"reported as {p['reported']}: precision not judged by the ratio rule" if p.get("reported")
+                       else "effect estimate not read: precision not judged")
     else:
         lo, hi = p["ci"]
         ci = f"{p['measure']} {_n(p['estimate'])} ({_n(lo)} to {_n(hi)})"
@@ -629,7 +796,8 @@ def _with_gate(st: dict) -> dict:
 
 
 def studies() -> list[dict]:
-    return GUIDELINES + [_with_gate(st) for st in STUDIES + LPA_STUDIES + STATIN_STUDIES]
+    return [with_interests(g) for g in GUIDELINES] + \
+        [with_interests(_with_gate(st)) for st in STUDIES + LPA_STUDIES + STATIN_STUDIES + TARGET_STUDIES]
 
 
 def about() -> list[tuple[str, str]]:
@@ -660,6 +828,19 @@ MATCH (g:Study {id: c.to})
 MERGE (a)-[k:AFTER_CUTOFF_OF {topic: c.topic}]->(g)
 SET k.summary = c.summary, k.provisional = c.provisional
 RETURN count(k) AS afterCutoff
+"""
+
+def bears_on_rows() -> list[dict]:
+    return [{"from": a, "to": q, "finding": f, "summary": s} for a, q, f, s in BEARS_ON]
+
+
+SEED_STUDY_QUESTIONS = """
+UNWIND $bearsOn AS b
+MATCH (st:Study {id: b.from})
+MATCH (q:ClinicalQuestion {id: b.to})
+MERGE (st)-[k:BEARS_ON]->(q)
+SET k.finding = b.finding, k.summary = b.summary
+RETURN count(k) AS bearsOn
 """
 
 SEED_STUDY_DISAGREES = """

@@ -180,6 +180,31 @@ STUDIES = [
      "url": "https://doi.org/10.1093/eurheartj/ehaf190",
      "pmid": "40878289", "examines": LDL + NON_HDL + ["1884-6", "10835-7"] + TG, "informs": [],
      "topics": ["Heart and vessels"]},
+    {"id": "ctt-2010", "year": 2010,
+     "design": "individual-participant meta-analysis, 26 statin trials, about 170,000 people",
+     "citation": "Cholesterol Treatment Trialists' Collaboration, Lancet 2010;376:1670",
+     "title": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from "
+              "170,000 participants in 26 randomised trials",
+     "url": "https://doi.org/10.1016/S0140-6736(10)61350-5",
+     "pmid": "21067804", "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
+    {"id": "hayward-2006", "year": 2006, "design": "narrative review",
+     "citation": "Hayward et al., Ann Intern Med 2006;145:520",
+     "title": "Narrative review: lack of evidence for recommended low-density lipoprotein treatment targets: "
+              "a solvable problem",
+     "url": "https://doi.org/10.7326/0003-4819-145-7-200610030-00010",
+     "pmid": "17015870", "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
+    {"id": "hayward-krumholz-2012", "year": 2012, "design": "open letter (commentary)",
+     "citation": "Hayward and Krumholz, Circ Cardiovasc Qual Outcomes 2012;5:2",
+     "title": "Three reasons to abandon low-density lipoprotein targets: an open letter to the Adult Treatment "
+              "Panel IV of the National Institutes of Health",
+     "url": "https://doi.org/10.1161/CIRCOUTCOMES.111.964676",
+     "pmid": "22253366", "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
+    {"id": "ncep-atp3-2004", "year": 2004, "design": "clinical practice guideline (update, NCEP ATP III)",
+     "citation": "Grundy et al., Circulation 2004;110:227",
+     "title": "Implications of recent clinical trials for the National Cholesterol Education Program Adult "
+              "Treatment Panel III guidelines",
+     "url": "https://doi.org/10.1161/01.CIR.0000133317.49796.0E",
+     "pmid": "15249516", "examines": LDL, "informs": [], "topics": ["Heart and vessels"]},
     {"id": "eas-2017-ldl", "year": 2017, "design": "consensus statement (European Atherosclerosis Society)",
      "citation": "Ference et al., Eur Heart J 2017;38:2459",
      "title": "Low-density lipoproteins cause atherosclerotic cardiovascular disease: evidence from genetic, "
@@ -227,6 +252,7 @@ STUDIES = [
 
 # The German guidelines and the appraised studies (evidence.py) are sources like the others.
 STUDIES += evidence.studies()
+STUDIES = [evidence.with_interests(st) for st in STUDIES]  # conflicts of interest, funders
 
 # Sources that speak to one risk without linking two (a risk link adds ABOUT on its own). A range
 # source takes part too: EAS/EFLM 2016 (non-fasting lipids, remnant cholesterol).
@@ -403,7 +429,7 @@ def fingerprint() -> str:
     """Changes whenever any seeded fact changes, so seeding runs only then."""
     blob = json.dumps([HEALTH_RISKS, RISK_SCORES, _marker_rows(), _range_rows(), STUDIES, RISK_LINKS, CODE_NAMES,
                        STUDY_CITATIONS, TOPIC_OF_RISK, TOPIC_OF_GROUP, STUDY_ABOUT, evidence.GUIDELINE_CITES,
-                       evidence.AFTER_CUTOFF, evidence.DISAGREES, evidence.QUESTIONS],
+                       evidence.AFTER_CUTOFF, evidence.DISAGREES, evidence.QUESTIONS, evidence.BEARS_ON],
                       sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
@@ -526,6 +552,7 @@ RETURN count(DISTINCT st) AS rangeSources
 
 SEED_STUDY_AFTER_CUTOFF = evidence.SEED_STUDY_AFTER_CUTOFF
 SEED_STUDY_DISAGREES = evidence.SEED_STUDY_DISAGREES
+SEED_STUDY_QUESTIONS = evidence.SEED_STUDY_QUESTIONS
 SEED_QUESTIONS = evidence.SEED_QUESTIONS
 
 SEED_VERSION = """
@@ -559,6 +586,7 @@ def seed(conn, force: bool = False) -> dict[str, int]:
         counts.update(dict(conn.execute(SEED_STUDY_AFTER_CUTOFF, {"afterCutoff": evidence.after_cutoff_rows()}).single()))
         counts.update(dict(conn.execute(SEED_STUDY_DISAGREES, {"disagrees": evidence.disagree_rows()}).single()))
         counts.update(dict(conn.execute(SEED_QUESTIONS, {"questions": evidence.question_rows()}).single()))
+        counts.update(dict(conn.execute(SEED_STUDY_QUESTIONS, {"bearsOn": evidence.bears_on_rows()}).single()))
         source = json.loads((HERE / "reference_ranges.json").read_text())["source"]
         conn.execute(SEED_VERSION, {"fingerprint": fp, "rangesSource": source})
         conn.commit()
