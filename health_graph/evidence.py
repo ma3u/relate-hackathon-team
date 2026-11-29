@@ -729,6 +729,7 @@ RISK_OF_BIAS: dict[str, tuple[str, str, str, str]] = {}
 REGISTRY_CHECKED = "2026-11-29"
 # id: (registry ID, study type, phase, allocation, masking, first submitted, start), as
 # ClinicalTrials.gov API v2 lists them (/api/v2/studies/{NCT}, protocolSection.designModule).
+# `python -m health_graph registry` (health_graph/registry.py) reads them again and names any difference.
 REGISTRY = {
     "lpa-horizon-2026": ("NCT04023552", "INTERVENTIONAL", "PHASE3", "RANDOMIZED", "DOUBLE", "2019-07-16",
                          "2019-12-12"),

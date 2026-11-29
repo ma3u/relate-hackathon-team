@@ -101,8 +101,16 @@ def main(argv=None) -> int:
     ck.add_argument("--count", type=int, help="a count, with --n and --percent")
     ck.add_argument("--percent", type=float, help="the percentage printed for --count of --n")
 
+    sub.add_parser("registry", help="check the graph's trial facts (type, phase, dates) against ClinicalTrials.gov")
+
     sub.add_parser("list", help="list the named queries")
     args = ap.parse_args(argv)
+
+    if args.cmd == "registry":
+        from . import registry
+        text, code = registry.report(registry.check())
+        print(text)
+        return code
 
     if args.cmd == "check":
         from . import integrity
