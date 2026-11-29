@@ -41,29 +41,58 @@ enum Seal {
     (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? .distantPast
   }
 
-  /// The 256-bit key, made once and kept in the keychain (this device only).
+  /// The 256-bit key, made once and kept in the data protection keychain: this Mac only, readable while
+  /// the user is logged in, and not in a backup. The file-based login keychain would ignore "this device
+  /// only" and travel in Time Machine next to `health.rl.sealed`; a key an earlier version put there is
+  /// moved over once and removed from it.
   private static func key() throws -> SymmetricKey {
-    let query: [String: Any] = [
-      kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-      kSecAttrAccount as String: account, kSecReturnData as String: true,
-    ]
-    var item: CFTypeRef?
-    if SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess, let data = item as? Data {
-      return SymmetricKey(data: data)
+    if let data = find(dataProtection: true) { return SymmetricKey(data: data) }
+    if let legacy = find(dataProtection: false) {
+      // A build without the keychain entitlement (an unsigned development build) cannot use the data
+      // protection keychain; it keeps the key where it is rather than lose the graph.
+      // The old item goes only once the new one reads back the same: the key is the only way into
+      // the sealed graph.
+      if (try? add(legacy, dataProtection: true)) != nil, find(dataProtection: true) == legacy {
+        SecItemDelete(base(dataProtection: false) as CFDictionary)
+      }
+      return SymmetricKey(data: legacy)
     }
     let key = SymmetricKey(size: .bits256)
     let data = key.withUnsafeBytes { Data($0) }
-    let add: [String: Any] = [
+    do {
+      try add(data, dataProtection: true)
+    } catch let error as NSError where error.code == Int(errSecMissingEntitlement) {
+      try add(data, dataProtection: false)
+    }
+    return key
+  }
+
+  private static func base(dataProtection: Bool) -> [String: Any] {
+    var query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
-      kSecAttrAccount as String: account, kSecValueData as String: data,
-      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-      kSecAttrLabel as String: "Klarbefund health graph key",
+      kSecAttrAccount as String: account,
     ]
+    if dataProtection { query[kSecUseDataProtectionKeychain as String] = true }
+    return query
+  }
+
+  private static func find(dataProtection: Bool) -> Data? {
+    var query = base(dataProtection: dataProtection)
+    query[kSecReturnData as String] = true
+    var item: CFTypeRef?
+    guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess else { return nil }
+    return item as? Data
+  }
+
+  private static func add(_ data: Data, dataProtection: Bool) throws {
+    var add = base(dataProtection: dataProtection)
+    add[kSecValueData as String] = data
+    add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+    add[kSecAttrLabel as String] = "Klarbefund health graph key"
     let status = SecItemAdd(add as CFDictionary, nil)
     guard status == errSecSuccess else {
       throw NSError(domain: NSOSStatusErrorDomain, code: Int(status),
                     userInfo: [NSLocalizedDescriptionKey: "The keychain refused the graph key (\(status))."])
     }
-    return key
   }
 }

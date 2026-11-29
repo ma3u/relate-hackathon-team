@@ -35,6 +35,9 @@ enum Paths {
       .appendingPathComponent("Snapshot", isDirectory: true)
   }
   static var snapshot: URL? { snapshotDir?.appendingPathComponent("health.rl") }
+  /// Touched every few seconds while the graph is open. The MCP helper serves the snapshot only while
+  /// it is fresh, so a snapshot a crash left behind is never read and is removed (Snapshot.alive).
+  static var heartbeat: URL? { snapshotDir?.appendingPathComponent("open") }
   /// Anamnesis answers the MCP helper hands over (AnamnesisInbox); the app stores them.
   static var inbox: URL? {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
@@ -117,6 +120,10 @@ final class AppModel: ObservableObject {
     started = true
     do {
       try FileManager.default.createDirectory(at: Paths.data, withIntermediateDirectories: true)
+      // A snapshot a crash left behind goes before anything else; it is made afresh below. (The inbox
+      // stays: guideline files written while the app was closed wait there.)
+      if let snap = Paths.snapshotDir { try? FileManager.default.removeItem(at: snap) }
+      Self.excludeFromBackup()
       try Seal.open(sealed: Paths.sealed, into: Paths.store)
       do {  // schema and the knowledge layer, then release the store for the receiver
         let store = try HealthStore(path: Paths.store.path)
@@ -143,7 +150,10 @@ final class AppModel: ObservableObject {
       scheduleRefresh(after: 0)
       // Anamnesis answers from Claude: stored by the app, which owns the graph (every 3 s while open).
       inboxTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
-        Task { @MainActor in AppModel.shared.applyInbox() }
+        Task { @MainActor in
+          AppModel.shared.applyInbox()
+          Self.beat()
+        }
       }
     } catch {
       problem = String(localized: "Klarbefund could not open your health graph: \(String(describing: error))")
@@ -202,14 +212,48 @@ final class AppModel: ObservableObject {
     }
   }
 
-  /// Stops receiving, removes Claude's snapshot and seals the graph.
+  /// Stops receiving, removes Claude's snapshot and the inbox, and seals the graph. Quitting, locking
+  /// the screen and sleep all come here; `start()` opens it again.
   func stop() {
+    guard started else { return }
+    started = false
     inboxTimer?.invalidate()
+    inboxTimer = nil
+    refresh?.cancel()  // a refresh under way must not make the snapshot again
+    refresh = nil
     applyInbox()
     server?.stop()
     server = nil
-    if let snap = Paths.snapshotDir { try? FileManager.default.removeItem(at: snap) }
-    do { try Seal.close(Paths.store, into: Paths.sealed) } catch { NSLog("seal failed: \(error)") }
+    let fm = FileManager.default
+    if let snap = Paths.snapshotDir { try? fm.removeItem(at: snap) }
+    if let inbox = Paths.inbox { try? fm.removeItem(at: inbox) }
+    do {
+      try Seal.close(Paths.store, into: Paths.sealed)
+    } catch {
+      NSLog("seal failed: \(error)")
+      problem = String(localized: "Klarbefund could not seal your health graph: \(String(describing: error))")
+    }
+  }
+
+  /// Plaintext lives only in these folders, and only while the app is open: none of them belongs in a
+  /// Time Machine backup. (The sealed file is in `data` too; its key never leaves this Mac, so a backup
+  /// of it could not be opened anywhere else.)
+  private static func excludeFromBackup() {
+    for case var url? in [Paths.data, Paths.snapshotDir, Paths.inbox] {
+      try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? url.setResourceValues(values)
+    }
+  }
+
+  nonisolated private static func beat() {
+    guard let dir = Paths.snapshotDir, let beat = Paths.heartbeat,
+      FileManager.default.fileExists(atPath: dir.path)
+    else { return }
+    if !FileManager.default.createFile(atPath: beat.path, contents: nil, attributes: [.posixPermissions: 0o600]) {
+      NSLog("heartbeat could not be written")
+    }
   }
 
   func received(_ line: String) {
@@ -247,6 +291,7 @@ final class AppModel: ObservableObject {
       } else {
         try fm.moveItem(at: tmp, to: snap)
       }
+      beat()
       return try Snapshot.read(snap) { g in
         func n(_ cypher: String) -> Int { Int((try? g.rows(cypher: cypher).first?["n"]) ?? "0") ?? 0 }
         return GraphCounts(
