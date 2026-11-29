@@ -185,6 +185,10 @@ def evidence_lines(p):
             lines.append(f"Cited evidence: median {num(p['evidenceMedianAge'])} years old on adoption, newest from "
                          f"{num(p.get('newestCitedYear'))}, {num(p.get('referencesCount'))} references")
         lines += [f"Behind: {c}" for c in p.get("currency") or []]
+    if p.get("studyType"):
+        reg = f" ({p['registryId']})" if p.get("registryId") else ""
+        late = "; registered after it started" if p.get("registeredAfterStart") else ""
+        lines.append(f"Study type: {p['studyType']}{reg}{late}")
     if p.get("publicationStatus"):
         status = p["publicationStatus"]
         lines.append(("Status: no retraction, correction or concern" if status == "ok" else f"Status: {status.upper()}")

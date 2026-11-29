@@ -18,6 +18,11 @@ Extends the knowledge layer (knowledge.py) with
         judgement items left open for a person (Woelfle et al., J Clin Epidemiol 2024)
     (:Study)-[:CITES {source: 'reference list'}]->(:Study)
         a German guideline cites a study in this graph (its printed reference list)
+    (:Study {studyType, studyTypeDe, clinicalTrial, phase, randomised, masking, registryId,
+             registryUrl, registeredAfterStart, registryCheckedAt})
+        what kind of study an appraised one is: a clinical trial (with its drug phase I to IV
+        from ClinicalTrials.gov) or an observational study, which shows an association, not
+        what a treatment does (study_type() below, issue #34)
     (:Study {gatePassed, gateReasons})-[:AFTER_CUTOFF_OF {topic, summary}]->(:Study {kind: 'guideline'})
         published after the guideline was adopted, about one of its recommendations, and
         through the quality gate (gate() below): flagged, never applied in the
@@ -40,6 +45,8 @@ Not medical advice: the appraisals say how far a study can answer a question,
 not what a person should do.
 """
 from __future__ import annotations
+
+from . import integrity
 
 LDL = ["22748-8", "13457-7", "18262-6", "2089-1"]
 APOB = ["1884-6"]
@@ -711,6 +718,90 @@ PRECISION = {
 # person has read the full text and its protocol; a model's rating does not count.
 RISK_OF_BIAS: dict[str, tuple[str, str, str, str]] = {}
 
+# ── what kind of study (issue #34, after Dr. Bernhard Uehleke) ───────────────
+# "Medical study" is not a term of the field. EU Regulation 536/2014, Art. 2: a clinical study
+# (klinische Studie) is the umbrella; a clinical trial (klinische Prüfung) assigns a treatment by
+# a protocol, under the rules that protect patients; everything else is non-interventional. Drug
+# trials run in four phases: phase I in healthy volunteers, II and III in patients, IV after
+# approval. A trial of a treatment strategy (treat to a target, a fixed dose) has no drug phase.
+# Most research on staying healthy is observational (cohorts, nutrition, psychology): it shows an
+# association, not what a treatment does, and its quality varies far more.
+REGISTRY_CHECKED = "2026-11-29"
+# id: (registry ID, study type, phase, allocation, masking, first submitted, start), as
+# ClinicalTrials.gov API v2 lists them (/api/v2/studies/{NCT}, protocolSection.designModule).
+REGISTRY = {
+    "lpa-horizon-2026": ("NCT04023552", "INTERVENTIONAL", "PHASE3", "RANDOMIZED", "DOUBLE", "2019-07-16",
+                         "2019-12-12"),
+    "clear-outcomes-2023": ("NCT02993406", "INTERVENTIONAL", "PHASE3", "RANDOMIZED", "TRIPLE", "2016-12-09",
+                            "2016-12-22"),
+    "samson-2020": ("NCT02668016", "INTERVENTIONAL", "PHASE4", "RANDOMIZED", "DOUBLE", "2016-01-19", "2016-03"),
+    "lodestar-2023": ("NCT02579499", "INTERVENTIONAL", "PHASE4", "RANDOMIZED", "NONE", "2015-10-15", "2016-09-09"),
+    "tst-2020": ("NCT01252875", "INTERVENTIONAL", "NA", "RANDOMIZED", "NONE", "2010-12-02", "2010-03-15"),
+    "keto-cta-2025": ("NCT05733325", "OBSERVATIONAL", None, None, None, "2023-02-08", "2021-10-18"),
+}
+# id: the kind, for every appraised study; the registry, where there is one, says the rest.
+STUDY_KIND = {
+    "keto-cta-2025": "cohort without comparison", "ctt-2026-labels": "meta-analysis of randomised trials",
+    "ccc-smoking-2025": "pooled cohorts", "lpa-horizon-2026": "drug trial",
+    "epic-norfolk-lpa-2025": "prospective cohort", "whs-lpa-2026": "prospective cohort",
+    "telaviv-lpa-2026": "retrospective cohort", "samson-2020": "drug trial", "clear-outcomes-2023": "drug trial",
+    "q10-qu-2018": "meta-analysis of randomised trials", "q10-kennedy-2020": "meta-analysis of randomised trials",
+    "q10-kovacic-2025": "meta-analysis of randomised trials", "lodestar-2023": "drug trial",
+    "tst-2020": "strategy trial", "empathy-2018": "strategy trial",  # UMIN000003486: phase not checked
+}
+# kind: (English, German, clinical trial?)
+KINDS = {
+    "drug trial": ("clinical trial of a drug", "klinische Prüfung eines Arzneimittels", True),
+    "strategy trial": ("clinical trial of a treatment strategy, no drug phase",
+                       "klinische Studie zu einer Behandlungsstrategie, ohne Arzneimittel-Phase", True),
+    "meta-analysis of randomised trials": ("meta-analysis of randomised trials", "Metaanalyse randomisierter Studien",
+                                           False),
+    "prospective cohort": ("observational study, prospective cohort", "Beobachtungsstudie, prospektive Kohorte",
+                           False),
+    "retrospective cohort": ("observational study, retrospective cohort", "Beobachtungsstudie, retrospektive Kohorte",
+                             False),
+    "pooled cohorts": ("observational study, pooled cohorts", "Beobachtungsstudie, gepoolte Kohorten", False),
+    "cohort without comparison": ("observational study, cohort without a comparison group",
+                                  "Beobachtungsstudie, Kohorte ohne Vergleichsgruppe", False),
+}
+PHASES = {"PHASE1": "I", "PHASE2": "II", "PHASE3": "III", "PHASE4": "IV"}
+MASKING = {"NONE": ("open-label", "offen"), "SINGLE": ("single-blind", "einfach verblindet"),
+           "DOUBLE": ("double-blind", "doppelblind"), "TRIPLE": ("triple-blind", "dreifach verblindet"),
+           "QUADRUPLE": ("quadruple-blind", "vierfach verblindet")}
+NOT_A_TRIAL = ("not a clinical trial: it shows an association, not what a treatment does",
+               "keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung")
+
+
+def study_type(st_id: str) -> dict:
+    """Kind, phase, randomisation, blinding and registry of an appraised study, in English and German."""
+    kind = STUDY_KIND[st_id]
+    en, de, trial = KINDS[kind]
+    reg = REGISTRY.get(st_id)
+    phase = PHASES.get(reg[2]) if reg and reg[2] else None
+    en_parts, de_parts = [en], [de]
+    if phase:
+        en_parts.append(f"phase {phase}")
+        de_parts.append(f"Phase {phase}")
+    if reg and reg[3] == "RANDOMIZED":
+        en_parts.append("randomised")
+        de_parts.append("randomisiert")
+    if reg and reg[4] in MASKING:
+        en_parts.append(MASKING[reg[4]][0])
+        de_parts.append(MASKING[reg[4]][1])
+    if not trial and "meta-analysis" not in kind:
+        en_parts.append(NOT_A_TRIAL[0])
+        de_parts.append(NOT_A_TRIAL[1])
+    after = None
+    if reg:
+        start = reg[6] if len(reg[6]) > 7 else reg[6] + "-01"
+        after = reg[5] > start
+    return {"studyType": ", ".join(en_parts), "studyTypeDe": ", ".join(de_parts), "clinicalTrial": trial,
+            "phase": phase, "randomised": bool(reg and reg[3] == "RANDOMIZED") if reg else None,
+            "masking": MASKING[reg[4]][0] if reg and reg[4] in MASKING else None,
+            "registryId": reg[0] if reg else None,
+            "registryUrl": f"https://clinicaltrials.gov/study/{reg[0]}" if reg else None,
+            "registeredAfterStart": after, "registryCheckedAt": REGISTRY_CHECKED if reg else None}
+
 STRONG_DESIGNS = {"randomised trial", "meta-analysis of trials"}
 APPRECIABLE_RATIO = (0.75, 1.25)  # GRADE: a relative change of 25%
 MIN_EVENTS = 400                  # GRADE's rule of thumb for the optimal information size, yes/no outcomes
@@ -734,7 +825,10 @@ def precision_line(st_id: str) -> str:
     lo, hi = p["ci"]
     size = (f"{p['events']:,} events" if p.get("events") else "events not read") if p["kind"] == "binary" \
         else f"{p['participants']:,} participants"
-    return f"{p['outcome']}: {p['measure']} {_n(p['estimate'])} ({_n(lo)} to {_n(hi)}), {size}"
+    # the p-value the interval implies (Altman & Bland), for anyone to set against the paper's
+    implied = integrity.format_p(integrity.p_from_ci(p["estimate"], lo, hi, ratio=p["kind"] == "binary"))
+    return f"{p['outcome']}: {p['measure']} {_n(p['estimate'])} ({_n(lo)} to {_n(hi)}), {size}; " \
+           f"{implied} from the interval"
 
 
 def precision(st_id: str) -> list[str]:
@@ -800,8 +894,9 @@ def _with_gate(st: dict) -> dict:
     bias = RISK_OF_BIAS.get(st["id"])
     open_ = [] if bias else [f"risk of bias not yet judged by a person ({BIAS_TOOL.get(design, 'a named tool')})"]
     status = "failed" if reasons else ("provisional" if open_ else "passed")
-    return st | {"gatePassed": not reasons, "gateStatus": status, "gateReasons": reasons, "gateOpen": open_,
-                 "gatePrecision": precision_line(st["id"])}
+    return st | study_type(st["id"]) | {
+        "gatePassed": not reasons, "gateStatus": status, "gateReasons": reasons, "gateOpen": open_,
+        "gatePrecision": precision_line(st["id"])}
 
 
 def studies() -> list[dict]:

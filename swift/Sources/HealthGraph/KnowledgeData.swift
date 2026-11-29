@@ -3,7 +3,7 @@
 // swiftlint:disable line_length
 
 enum KnowledgeData {
-  static let fingerprint = "37d7d6e67303fcbe"
+  static let fingerprint = "bdfa06f83440ea5a"
   static let rangesSource = "services/epa-ingest/src/reference-ranges.ts (MinimumViableHealthDataspacev2)"
   static let json = #"""
   {
@@ -7388,6 +7388,7 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-19",
      "certainty": "none (retracted)",
      "citation": "KETO-CTA, Soto-Mota et al., JACC Adv 2025;4:101686, retracted",
+     "clinicalTrial": false,
      "design": "observational cohort, 100 people, one year, no comparison group",
      "gateOpen": [
       "risk of bias not yet judged by a person (a named tool)"
@@ -7403,10 +7404,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "keto-cta-2025",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "40192608",
      "publicationStatus": "retracted",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/40192608/",
+     "randomised": false,
+     "registeredAfterStart": true,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT05733325",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT05733325",
      "statusCheckedAt": "2026-11-20",
+     "studyType": "observational study, cohort without a comparison group, not a clinical trial: it shows an association, not what a treatment does",
+     "studyTypeDe": "Beobachtungsstudie, Kohorte ohne Vergleichsgruppe, keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung",
      "title": "Longitudinal Data From the KETO-CTA Study: Plaque Predicts Plaque, ApoB Does Not",
      "topics": [
       "Heart and vessels"
@@ -7431,20 +7441,30 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-19",
      "certainty": "moderate",
      "citation": "CTT Collaboration, Lancet 2026;407:689",
+     "clinicalTrial": false,
      "design": "individual-participant meta-analysis, 19 placebo-controlled statin trials, 123,940 people",
      "gateOpen": [
       "risk of bias not yet judged by a person (AMSTAR 2 and RoB 2 of the trials)"
      ],
      "gatePassed": true,
-     "gatePrecision": "abnormal liver transaminases: RR 1.41 (1.26 to 1.57), 1,339 events",
+     "gatePrecision": "abnormal liver transaminases: RR 1.41 (1.26 to 1.57), 1,339 events; p < 0.001 from the interval",
      "gateReasons": [],
      "gateStatus": "provisional",
      "id": "ctt-2026-labels",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "41655587",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/41655587/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "meta-analysis of randomised trials",
+     "studyTypeDe": "Metaanalyse randomisierter Studien",
      "title": "Assessment of adverse effects attributed to statin therapy in product labels",
      "topics": [
       "Heart and vessels"
@@ -7468,12 +7488,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-19",
      "certainty": "moderate for the direction, low for the size",
      "citation": "Tasdighi et al., PLoS Med 2025;22:e1004561",
+     "clinicalTrial": false,
      "design": "pooled analysis of 22 prospective cohorts, 323,826 adults",
      "gateOpen": [
       "risk of bias not yet judged by a person (a named tool)"
      ],
      "gatePassed": false,
-     "gatePrecision": "cardiovascular disease, one cigarette a day or fewer: HR 1.47 (1.28 to 1.7), events not read",
+     "gatePrecision": "cardiovascular disease, one cigarette a day or fewer: HR 1.47 (1.28 to 1.7), events not read; p < 0.001 from the interval",
      "gateReasons": [
       "design: pooled cohorts",
       "number of events not read: information size not judged"
@@ -7481,10 +7502,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "ccc-smoking-2025",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "41252354",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/41252354/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "observational study, pooled cohorts, not a clinical trial: it shows an association, not what a treatment does",
+     "studyTypeDe": "Beobachtungsstudie, gepoolte Kohorten, keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung",
      "title": "Association between cigarette smoking status, intensity, and cessation duration with long-term cardiovascular outcomes",
      "topics": [
       "Heart and vessels"
@@ -7509,20 +7539,30 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "high for this drug in its trial population; very low for any benefit at 30 mg/dL",
      "citation": "Lp(a)HORIZON, Cho et al., N Engl J Med 2026",
+     "clinicalTrial": true,
      "design": "randomised placebo-controlled trial, 8,323 people with cardiovascular disease and Lp(a) of at least 70 mg/dL, median 4.7 years",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
      ],
      "gatePassed": true,
-     "gatePrecision": "major cardiovascular events: HR 1.02 (0.9 to 1.15), 1,014 events",
+     "gatePrecision": "major cardiovascular events: HR 1.02 (0.9 to 1.15), 1,014 events; p = 0.75 from the interval",
      "gateReasons": [],
      "gateStatus": "provisional",
      "id": "lpa-horizon-2026",
      "kind": "study",
+     "masking": "double-blind",
+     "phase": "III",
      "pmid": "43001734",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/43001734/",
+     "randomised": true,
+     "registeredAfterStart": false,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT04023552",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT04023552",
      "statusCheckedAt": "2026-11-20",
+     "studyType": "clinical trial of a drug, phase III, randomised, double-blind",
+     "studyTypeDe": "klinische Prüfung eines Arzneimittels, Phase III, randomisiert, doppelblind",
      "title": "Pelacarsen and Cardiovascular Outcomes in Patients with High Lipoprotein(a)",
      "topics": [
       "Heart and vessels"
@@ -7548,22 +7588,32 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "low for a meaningful increase at 30 mg/dL",
      "citation": "EPIC-Norfolk, Kraaijenhof et al., Eur Heart J 2025;46:3875",
+     "clinicalTrial": false,
      "design": "prospective cohort, 17,087 European adults without cardiovascular disease, 20 years",
      "gateOpen": [
       "risk of bias not yet judged by a person (ROBINS-E)"
      ],
      "gatePassed": false,
-     "gatePrecision": "major cardiovascular events, fourth against first fifth of Lp(a): HR 0.97 (0.87 to 1.09), 1,290 events",
+     "gatePrecision": "major cardiovascular events, fourth against first fifth of Lp(a): HR 0.97 (0.87 to 1.09), 1,290 events; p = 0.60 from the interval",
      "gateReasons": [
       "observational, analysis not registered and prespecified"
      ],
      "gateStatus": "failed",
      "id": "epic-norfolk-lpa-2025",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "40167249",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/40167249/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "observational study, prospective cohort, not a clinical trial: it shows an association, not what a treatment does",
+     "studyTypeDe": "Beobachtungsstudie, prospektive Kohorte, keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung",
      "title": "Low-density lipoprotein cholesterol, C-reactive protein, and lipoprotein(a) universal one-time screening in primary prevention: the EPIC-Norfolk study",
      "topics": [
       "Heart and vessels"
@@ -7587,6 +7637,7 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "low (women only, post hoc thresholds)",
      "citation": "Women's Health Study, Nordestgaard et al., JAMA Cardiol 2026;11:175",
+     "clinicalTrial": false,
      "design": "prospective cohort, 27,748 US women, 30 years",
      "gateOpen": [
       "risk of bias not yet judged by a person (ROBINS-E)"
@@ -7600,10 +7651,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "whs-lpa-2026",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "41499112",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/41499112/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "observational study, prospective cohort, not a clinical trial: it shows an association, not what a treatment does",
+     "studyTypeDe": "Beobachtungsstudie, prospektive Kohorte, keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung",
      "title": "Thirty-Year Risk of Cardiovascular Disease Among Healthy Women According to Clinical Thresholds of Lipoprotein(a)",
      "topics": [
       "Heart and vessels"
@@ -7626,12 +7686,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "very low for this person",
      "citation": "Tel Aviv cohort, Golan et al., Clin Res Cardiol 2026;115:357",
+     "clinicalTrial": false,
      "design": "retrospective single-centre cohort, 3,052 adults in a screening programme, median 6.4 years",
      "gateOpen": [
       "risk of bias not yet judged by a person (a named tool)"
      ],
      "gatePassed": false,
-     "gatePrecision": "major cardiovascular events above 50 mg/dL: HR 1.55 (1.1 to 2.17), events not read",
+     "gatePrecision": "major cardiovascular events above 50 mg/dL: HR 1.55 (1.1 to 2.17), events not read; p = 0.01 from the interval",
      "gateReasons": [
       "design: retrospective cohort",
       "number of events not read: information size not judged"
@@ -7639,10 +7700,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "telaviv-lpa-2026",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "41400669",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/41400669/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "observational study, retrospective cohort, not a clinical trial: it shows an association, not what a treatment does",
+     "studyTypeDe": "Beobachtungsstudie, retrospektive Kohorte, keine Interventionsstudie: sie zeigt einen Zusammenhang, nicht die Wirkung einer Behandlung",
      "title": "Prognostic value of lipoprotein(a) in a primary prevention ambulatory cohort",
      "topics": [
       "Heart and vessels"
@@ -7666,6 +7736,7 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "moderate for the average; it cannot say which person has a real side effect",
      "citation": "SAMSON, Wood et al., N Engl J Med 2020;383:2182 (letter)",
+     "clinicalTrial": true,
      "design": "randomised n-of-1 trial, 60 people who had stopped a statin, 12 months of statin, placebo or nothing in random order",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
@@ -7679,10 +7750,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "samson-2020",
      "kind": "study",
+     "masking": "double-blind",
+     "phase": "IV",
      "pmid": "33196154",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/33196154/",
+     "randomised": true,
+     "registeredAfterStart": false,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT02668016",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT02668016",
      "statusCheckedAt": "2026-11-20",
+     "studyType": "clinical trial of a drug, phase IV, randomised, double-blind",
+     "studyTypeDe": "klinische Prüfung eines Arzneimittels, Phase IV, randomisiert, doppelblind",
      "title": "N-of-1 Trial of a Statin, Placebo, or No Treatment to Assess Side Effects",
      "topics": [
       "Heart and vessels"
@@ -7706,21 +7786,31 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "high for statin-intolerant people at high risk",
      "citation": "CLEAR Outcomes, Nissen et al., N Engl J Med 2023;388:1353",
+     "clinicalTrial": true,
      "design": "randomised placebo-controlled trial, 13,970 statin-intolerant people, bempedoic acid",
      "funder": "Esperion Therapeutics (lead sponsor in the registry, NCT02993406)",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
      ],
      "gatePassed": true,
-     "gatePrecision": "major cardiovascular events: HR 0.87 (0.79 to 0.96), 1,746 events",
+     "gatePrecision": "major cardiovascular events: HR 0.87 (0.79 to 0.96), 1,746 events; p = 0.005 from the interval",
      "gateReasons": [],
      "gateStatus": "provisional",
      "id": "clear-outcomes-2023",
      "kind": "study",
+     "masking": "triple-blind",
+     "phase": "III",
      "pmid": "36876740",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/36876740/",
+     "randomised": true,
+     "registeredAfterStart": false,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT02993406",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT02993406",
      "statusCheckedAt": "2026-11-20",
+     "studyType": "clinical trial of a drug, phase III, randomised, triple-blind",
+     "studyTypeDe": "klinische Prüfung eines Arzneimittels, Phase III, randomisiert, dreifach verblindet",
      "title": "Bempedoic Acid and Cardiovascular Outcomes in Statin-Intolerant Patients",
      "topics": [
       "Heart and vessels"
@@ -7744,12 +7834,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "very low",
      "citation": "Qu et al., J Am Heart Assoc 2018;7:e009835",
+     "clinicalTrial": false,
      "design": "meta-analysis of 12 small randomised trials, 575 people",
      "gateOpen": [
       "risk of bias not yet judged by a person (AMSTAR 2 and RoB 2 of the trials)"
      ],
      "gatePassed": false,
-     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -1.6 (-1.75 to -1.44), 575 participants",
+     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -1.6 (-1.75 to -1.44), 575 participants; p < 0.001 from the interval",
      "gateReasons": [
       "not registered before it started",
       "information size: 575 participants, fewer than 800"
@@ -7757,10 +7848,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "q10-qu-2018",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "30371340",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30371340/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "meta-analysis of randomised trials",
+     "studyTypeDe": "Metaanalyse randomisierter Studien",
      "title": "Effects of Coenzyme Q10 on Statin-Induced Myopathy: An Updated Meta-Analysis of Randomized Controlled Trials",
      "topics": [
       "Heart and vessels"
@@ -7784,12 +7884,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "low",
      "citation": "Kennedy et al., Atherosclerosis 2020;299:1",
+     "clinicalTrial": false,
      "design": "systematic review and meta-analysis of 7 randomised trials, 321 people",
      "gateOpen": [
       "risk of bias not yet judged by a person (AMSTAR 2 and RoB 2 of the trials)"
      ],
      "gatePassed": false,
-     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -0.42 (-1.47 to 0.62), 321 participants",
+     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -0.42 (-1.47 to 0.62), 321 participants; p = 0.43 from the interval",
      "gateReasons": [
       "registration not found (full text not read)",
       "imprecise: WMD -0.42 (-1.47 to 0.62) includes no effect and the minimal important difference of 1",
@@ -7799,10 +7900,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "q10-kennedy-2020",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "32179207",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32179207/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "meta-analysis of randomised trials",
+     "studyTypeDe": "Metaanalyse randomisierter Studien",
      "title": "Effect of Coenzyme Q10 on statin-associated myalgia and adherence to statin therapy",
      "topics": [
       "Heart and vessels"
@@ -7826,12 +7936,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-20",
      "certainty": "low",
      "citation": "Kovacic et al., J Nutr Sci 2025;14:e72",
+     "clinicalTrial": false,
      "design": "systematic review and meta-analysis of 7 randomised trials, 389 people, 30 to 90 days",
      "gateOpen": [
       "risk of bias not yet judged by a person (AMSTAR 2 and RoB 2 of the trials)"
      ],
      "gatePassed": false,
-     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -0.96 (-1.88 to -0.03), 389 participants",
+     "gatePrecision": "muscle pain, points on a 10-point scale: WMD -0.96 (-1.88 to -0.03), 389 participants; p = 0.04 from the interval",
      "gateReasons": [
       "information size: 389 participants, fewer than 800",
       "small-study effects: pooled trials of 35 people, and trials under 50 report larger effects"
@@ -7839,10 +7950,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "q10-kovacic-2025",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "41158831",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/41158831/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-20",
+     "studyType": "meta-analysis of randomised trials",
+     "studyTypeDe": "Metaanalyse randomisierter Studien",
      "title": "Effects of coenzyme Q10 supplementation on myopathy in statin-treated patients",
      "topics": [
       "Heart and vessels"
@@ -7867,6 +7987,7 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-28",
      "certainty": "moderate for coronary artery disease; it does not speak to primary prevention",
      "citation": "LODESTAR, Hong et al., JAMA 2023;329:1078",
+     "clinicalTrial": true,
      "design": "randomised noninferiority trial, 4,400 people with coronary artery disease in South Korea, three years",
      "funder": "Yonsei University (lead sponsor in the registry)",
      "gateOpen": [
@@ -7881,10 +8002,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "lodestar-2023",
      "kind": "study",
+     "masking": "open-label",
+     "phase": "IV",
      "pmid": "36877807",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/36877807/",
+     "randomised": true,
+     "registeredAfterStart": false,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT02579499",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT02579499",
      "statusCheckedAt": "2026-11-28",
+     "studyType": "clinical trial of a drug, phase IV, randomised, open-label",
+     "studyTypeDe": "klinische Prüfung eines Arzneimittels, Phase IV, randomisiert, offen",
      "title": "Treat-to-Target or High-Intensity Statin in Patients With Coronary Artery Disease: A Randomized Clinical Trial",
      "topics": [
       "Heart and vessels"
@@ -7908,13 +8038,14 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-28",
      "certainty": "low to moderate: stopped early, and registered after it started",
      "citation": "Treat Stroke to Target, Amarenco et al., N Engl J Med 2020;382:9",
+     "clinicalTrial": true,
      "design": "randomised trial, 2,860 people after an ischaemic stroke or TIA in France and South Korea, median 3.5 years",
      "funder": "French Ministry of Health and others (abstract); collaborators Pfizer, AstraZeneca and Merck Sharp & Dohme (registry)",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
      ],
      "gatePassed": false,
-     "gatePrecision": "major cardiovascular events, below 70 against 90 to 110 mg/dL: HR 0.78 (0.61 to 0.98), 277 events",
+     "gatePrecision": "major cardiovascular events, below 70 against 90 to 110 mg/dL: HR 0.78 (0.61 to 0.98), 277 events; p = 0.04 from the interval",
      "gateReasons": [
       "not registered before it started",
       "information size: 277 events, fewer than 400"
@@ -7922,10 +8053,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "tst-2020",
      "kind": "study",
+     "masking": "open-label",
+     "phase": null,
      "pmid": "31738483",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31738483/",
+     "randomised": true,
+     "registeredAfterStart": true,
+     "registryCheckedAt": "2026-11-29",
+     "registryId": "NCT01252875",
+     "registryUrl": "https://clinicaltrials.gov/study/NCT01252875",
      "statusCheckedAt": "2026-11-28",
+     "studyType": "clinical trial of a treatment strategy, no drug phase, randomised, open-label",
+     "studyTypeDe": "klinische Studie zu einer Behandlungsstrategie, ohne Arzneimittel-Phase, randomisiert, offen",
      "title": "A Comparison of Two LDL Cholesterol Targets after Ischemic Stroke",
      "topics": [
       "Heart and vessels"
@@ -7948,12 +8088,13 @@ enum KnowledgeData {
      "appraisedAt": "2026-11-28",
      "certainty": "low: imprecise, and the LDL difference was smaller than planned",
      "citation": "EMPATHY, Itoh et al., Diabetes Care 2018;41:1275",
+     "clinicalTrial": true,
      "design": "randomised open-label trial with blinded end points, 5,042 people with diabetic retinopathy and no coronary disease in Japan, mean three years",
      "gateOpen": [
       "risk of bias not yet judged by a person (RoB 2)"
      ],
      "gatePassed": false,
-     "gatePrecision": "cardiovascular events, below 70 against 100 to 120 mg/dL: HR 0.84 (0.67 to 1.07), 282 events",
+     "gatePrecision": "cardiovascular events, below 70 against 100 to 120 mg/dL: HR 0.84 (0.67 to 1.07), 282 events; p = 0.14 from the interval",
      "gateReasons": [
       "registration not found (full text not read)",
       "imprecise: HR 0.84 (0.67 to 1.07) includes no effect and a change of 25%",
@@ -7962,10 +8103,19 @@ enum KnowledgeData {
      "gateStatus": "failed",
      "id": "empathy-2018",
      "kind": "study",
+     "masking": null,
+     "phase": null,
      "pmid": "29626074",
      "publicationStatus": "ok",
      "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29626074/",
+     "randomised": null,
+     "registeredAfterStart": null,
+     "registryCheckedAt": null,
+     "registryId": null,
+     "registryUrl": null,
      "statusCheckedAt": "2026-11-28",
+     "studyType": "clinical trial of a treatment strategy, no drug phase",
+     "studyTypeDe": "klinische Studie zu einer Behandlungsstrategie, ohne Arzneimittel-Phase",
      "title": "Intensive Treat-to-Target Statin Therapy in High-Risk Japanese Patients With Hypercholesterolemia and Diabetic Retinopathy: Report of a Randomized Study",
      "topics": [
       "Heart and vessels",

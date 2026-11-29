@@ -188,6 +188,11 @@ public enum Graph3D {
       }
       lines += list("currency").map { "Behind: \($0)" }
     }
+    if let type = str(p, "studyType") {
+      let reg = str(p, "registryId").map { " (\($0))" } ?? ""
+      let late = (p["registeredAfterStart"] as? Bool) == true ? "; registered after it started" : ""
+      lines.append("Study type: \(type)\(reg)\(late)")
+    }
     if let status = str(p, "publicationStatus") {
       lines.append((status == "ok" ? "Status: no retraction, correction or concern" : "Status: \(status.uppercased())")
         + " (PubMed, checked \(str(p, "statusCheckedAt") ?? ""))")

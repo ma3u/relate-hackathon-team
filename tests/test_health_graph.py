@@ -358,7 +358,8 @@ def test_german_guidelines_and_appraised_studies(db):
     # through form and precision, but no person has judged its risk of bias yet: provisional
     assert rows["clear-outcomes-2023"]["status"] == "provisional"
     assert any("RoB 2" in o for o in rows["clear-outcomes-2023"]["open"])
-    assert rows["clear-outcomes-2023"]["precision"] == "major cardiovascular events: HR 0.87 (0.79 to 0.96), 1,746 events"
+    assert rows["clear-outcomes-2023"]["precision"] == ("major cardiovascular events: HR 0.87 (0.79 to 0.96), 1,746 "
+                                                         "events; p = 0.005 from the interval")
     assert all(any(w.startswith("information size") for w in gated[i])
                for i in ["samson-2020", "q10-qu-2018", "q10-kennedy-2020", "q10-kovacic-2025"])
     # an interval that holds both no effect and an important one is imprecise
