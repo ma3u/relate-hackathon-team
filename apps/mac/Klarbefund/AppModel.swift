@@ -29,6 +29,7 @@ enum Paths {
   }
   static var store: URL { data.appendingPathComponent("health.rl") }
   static var sealed: URL { data.appendingPathComponent("health.rl.sealed") }
+  /// Where versions before build 21 kept the pairing as files; it is in the keychain now (PairingKeychain).
   static var identity: URL { data.appendingPathComponent("pairing", isDirectory: true) }
   static var snapshotDir: URL? {
     FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
@@ -131,22 +132,7 @@ final class AppModel: ObservableObject {
         try store.seedKnowledge()
         try store.seedProtocols()  // the anamnesis protocols' category, questions and SNOMED CT codes
       }
-      address = Network.lanAddress()
-      let identity = try Identity.ensure(in: Paths.identity, host: address)
-      let name = Network.hostName
-      let core = ReceiverCore(store: Paths.store, token: identity.token, name: name) { line in
-        Task { @MainActor in AppModel.shared.received(line) }
-      }
-      let server = try ReceiverServer(core: core, identity: identity)
-      var bound: Int?
-      for candidate in 8787...8797 where bound == nil { bound = try? server.start(port: candidate) }
-      let port = try bound ?? server.start(port: 0)
-      self.server = server
-      let link = Pairing.link(
-        url: "https://\(address):\(port)", token: identity.token, fingerprint: identity.fingerprint,
-        name: name, store: Paths.store.lastPathComponent)
-      self.link = link
-      if let png = QRCode(link)?.png(scale: 10, border: 2) { qr = NSImage(data: png) }
+      try startReceiver()
       scheduleRefresh(after: 0)
       // Anamnesis answers from Claude: stored by the app, which owns the graph (every 3 s while open).
       inboxTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
@@ -157,6 +143,57 @@ final class AppModel: ObservableObject {
       }
     } catch {
       problem = String(localized: "Klarbefund could not open your health graph: \(String(describing: error))")
+    }
+  }
+
+  /// The pairing's storage: the keychain, with the files an earlier version wrote moved over once. If
+  /// the keychain refuses the move, the files stay and are used, so the paired iPhone keeps working.
+  private func pairingStorage() -> IdentityStorage {
+    let keychain = PairingKeychain()
+    do {
+      try keychain.adopt(files: Paths.identity)
+      return keychain
+    } catch {
+      NSLog("pairing stays in files: \(error)")
+      return FileIdentityStorage(Paths.identity)
+    }
+  }
+
+  /// Starts the HTTPS receiver with the pairing identity and shows its QR code.
+  private func startReceiver() throws {
+    address = Network.lanAddress()
+    let identity = try Identity.ensure(storage: pairingStorage(), host: address)
+    let name = Network.hostName
+    let core = ReceiverCore(store: Paths.store, token: identity.token, name: name) { line in
+      Task { @MainActor in AppModel.shared.received(line) }
+    }
+    let server = try ReceiverServer(core: core, identity: identity)
+    var bound: Int?
+    for candidate in 8787...8797 where bound == nil { bound = try? server.start(port: candidate) }
+    let port = try bound ?? server.start(port: 0)
+    self.server = server
+    let link = Pairing.link(
+      url: "https://\(address):\(port)", token: identity.token, fingerprint: identity.fingerprint,
+      name: name, store: Paths.store.lastPathComponent)
+    self.link = link
+    qr = QRCode(link)?.png(scale: 10, border: 2).flatMap { NSImage(data: $0) }
+  }
+
+  /// A new certificate, key and token: the code shown before, and any iPhone paired with it, stop
+  /// working. For when someone else may have seen the code or the Mac's files. The graph stays as it is.
+  func pairAgain() {
+    guard started else { return }
+    server?.stop()
+    server = nil
+    link = nil
+    qr = nil
+    lastReceived = nil
+    do {
+      try Identity.forget(storage: pairingStorage())
+      try startReceiver()
+      activity.insert(String(localized: "New pairing code: scan it with the iPhone."), at: 0)
+    } catch {
+      problem = String(localized: "Klarbefund could not make a new pairing code: \(String(describing: error))")
     }
   }
 

@@ -184,6 +184,51 @@ struct ReceiverTests {
   }
 }
 
+/// The limits, in the serialized HTTPS suite: two suites starting servers at once collide in the
+/// login keychain the tests' TLS identity falls back to.
+extension ReceiverTests {
+  /// A request without the token is refused with 401 even when it carries a large body: the server
+  /// decides from the head and throws the body away.
+  @Test func largeBodyWithoutTokenIsRefused() async throws {
+    let s = try Running.start()
+    defer { s.server.stop() }
+    let big = Data(repeating: 0x7b, count: 4 * 1024 * 1024)
+    #expect(try await s.call("POST", "/v1/record", body: big).0 == 401)
+    #expect(try await s.call("POST", "/v1/record", body: big, token: "wrong").0 == 401)
+    // The receiver still answers the paired phone afterwards.
+    #expect(try await s.call("GET", "/v1/status", token: s.identity.token).0 == 200)
+  }
+
+  /// Connections past the per-address limit are closed at once; once they go, the phone gets in again.
+  /// On the command-line server, which sees each TCP connection before TLS (the app's server shares the
+  /// same `Admission`, counted from the handshake on).
+  @Test func connectionsPastTheLimitAreClosed() async throws {
+    let dir = try tempDir()
+    let identity = try Identity.ensure(in: dir.appendingPathComponent("config"), host: "127.0.0.1")
+    let core = ReceiverCore(store: dir.appendingPathComponent("health.rl"), token: identity.token, name: "cli") { _ in }
+    let server = try NIOSSLReceiverServer(core: core, identity: identity)
+    defer { server.stop() }
+    let port = UInt16(try server.start(host: "127.0.0.1", port: 0))
+    var held: [Int32] = []
+    defer { held.forEach { close($0) } }
+    for _ in 0..<server.limit.perAddress { held.append(try #require(Network.connectLoopback(port: port))) }
+    try await Task.sleep(nanoseconds: 300_000_000)
+    let extra = try #require(Network.connectLoopback(port: port))
+    defer { close(extra) }
+    var tv = timeval(tv_sec: 3, tv_usec: 0)
+    setsockopt(extra, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+    var byte: UInt8 = 0
+    #expect(recv(extra, &byte, 1, 0) == 0, "the server closes a connection over the limit")
+    held.forEach { close($0) }
+    held = []
+    try await Task.sleep(nanoseconds: 300_000_000)
+    let session = URLSession(configuration: .ephemeral, delegate: Pinning(identity.fingerprint), delegateQueue: nil)
+    var r = URLRequest(url: URL(string: "https://127.0.0.1:\(port)/v1/status")!)
+    r.setValue("Bearer \(identity.token)", forHTTPHeaderField: "Authorization")
+    #expect((try await session.data(for: r).1 as! HTTPURLResponse).statusCode == 200)
+  }
+}
+
 @Suite("Identity, pairing, network rules")
 struct PairingTests {
   @Test func pairingLinkRoundTrip() throws {
@@ -201,7 +246,7 @@ struct PairingTests {
         "store": "health.rl",
       ])
     #expect(id.fingerprint.count == 64 && id.token.count >= 43)
-    let mode = try FileManager.default.attributesOfItem(atPath: id.key.path)[.posixPermissions] as! Int
+    let mode = try FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("key.pem").path)[.posixPermissions] as! Int
     #expect(mode & 0o077 == 0)
     // a second start keeps the same identity (the paired phone keeps working)
     let again = try Identity.ensure(in: dir, host: "192.168.1.20")
@@ -211,10 +256,11 @@ struct PairingTests {
 
   /// Apple's TLS refuses a v1 certificate and explicit curve parameters.
   @Test func certificateIsX509v3NamedCurveForServerAuth() throws {
-    let id = try Identity.ensure(in: try tempDir(), host: "192.168.1.20")
+    let dir = try tempDir()
+    _ = try Identity.ensure(in: dir, host: "192.168.1.20")
     let p = Process()
     p.executableURL = URL(fileURLWithPath: "/usr/bin/openssl")
-    p.arguments = ["x509", "-in", id.certificate.path, "-noout", "-text"]
+    p.arguments = ["x509", "-in", dir.appendingPathComponent("cert.pem").path, "-noout", "-text"]
     let pipe = Pipe()
     p.standardOutput = pipe
     try p.run()
@@ -230,22 +276,73 @@ struct PairingTests {
   /// it back and its self-signature verifies.
   @Test func handWrittenCertificateParsesAndVerifies() throws {
     let id = try Identity.ensure(in: try tempDir(), host: "192.168.1.20")
-    let cert = try Certificate(pemEncoded: String(contentsOf: id.certificate, encoding: .utf8))
+    let cert = try Certificate(pemEncoded: id.certificatePEM)
     #expect(cert.version == .v3 && cert.issuer == cert.subject)
     #expect(cert.publicKey.isValidSignature(cert.signature, for: cert))
     #expect(cert.notValidAfter.timeIntervalSince(cert.notValidBefore) > 800 * 86400)
     let sans = try #require(try cert.extensions.subjectAlternativeNames)
     #expect(sans.contains(.dnsName("localhost")))
     #expect(try cert.extensions.basicConstraints == .notCertificateAuthority)
-    #expect(Identity.certificateIsUsable(id.certificate))
+    #expect(Identity.certificateIsUsable(pem: id.certificatePEM))
   }
 
   @Test func replacesAnUnusableCertificate() throws {
     let dir = try tempDir()
     let id = try Identity.ensure(in: dir, host: "127.0.0.1")
-    try "not a certificate".write(to: id.certificate, atomically: true, encoding: .utf8)
+    try "not a certificate".write(to: dir.appendingPathComponent("cert.pem"), atomically: true, encoding: .utf8)
     let fresh = try Identity.ensure(in: dir, host: "127.0.0.1")
     #expect(fresh.fingerprint != id.fingerprint && fresh.token == id.token)
+  }
+
+  /// Storage other than files (the Mac app's keychain): same identity on every start, a new one after
+  /// `forget`, and nothing written outside the storage.
+  @Test func identityInOtherStorage() throws {
+    final class Memory: IdentityStorage {
+      var items: [String: Data] = [:]
+      func read(_ name: String) throws -> Data? { items[name] }
+      func write(_ name: String, _ data: Data) throws { items[name] = data }
+      func remove(_ name: String) throws { items[name] = nil }
+    }
+    let memory = Memory()
+    let id = try Identity.ensure(storage: memory, host: "192.168.1.20")
+    #expect(Set(memory.items.keys) == Set(Identity.names))
+    #expect(String(decoding: memory.items["token"]!, as: UTF8.self) == id.token)
+    let again = try Identity.ensure(storage: memory, host: "192.168.1.20")
+    #expect(again.fingerprint == id.fingerprint && again.token == id.token && again.keyPEM == id.keyPEM)
+    try Identity.forget(storage: memory)
+    #expect(memory.items.isEmpty)
+    let fresh = try Identity.ensure(storage: memory, host: "192.168.1.20")
+    #expect(fresh.fingerprint != id.fingerprint && fresh.token != id.token)
+    // A key that is not a P-256 key makes a new certificate and key; the token stays.
+    memory.items["key.pem"] = Data("garbage".utf8)
+    let rekeyed = try Identity.ensure(storage: memory, host: "192.168.1.20")
+    #expect(rekeyed.fingerprint != fresh.fingerprint && rekeyed.token == fresh.token)
+  }
+
+  /// The head alone decides a refusal, so the server never holds a body it will refuse.
+  @Test func refusalFromTheHeadAlone() {
+    let core = ReceiverCore(store: URL(fileURLWithPath: "/nonexistent/health.rl"), token: "secret", name: "t") { _ in }
+    let ok = ["authorization": "Bearer secret"]
+    #expect(core.refusal(method: "POST", path: "/v1/record", headers: ok, remoteIP: "192.168.1.5") == nil)
+    #expect(core.refusal(method: "GET", path: "/v1/status", headers: ok, remoteIP: "127.0.0.1") == nil)
+    #expect(core.refusal(method: "POST", path: "/v1/record", headers: [:], remoteIP: "192.168.1.5")?.status == 401)
+    #expect(core.refusal(method: "POST", path: "/v1/record", headers: ["authorization": "Bearer secreT"],
+      remoteIP: "192.168.1.5")?.status == 401)
+    #expect(core.refusal(method: "POST", path: "/v1/record", headers: ok, remoteIP: "8.8.8.8")?.status == 403)
+    #expect(core.refusal(method: "PUT", path: "/v1/record", headers: ok, remoteIP: "192.168.1.5")?.status == 404)
+    #expect(core.refusal(method: "GET", path: "/v1/record", headers: ok, remoteIP: "192.168.1.5")?.status == 404)
+  }
+
+  @Test func connectionLimit() {
+    let limit = ConnectionLimit(total: 3, perAddress: 2)
+    #expect(limit.acquire("10.0.0.2") && limit.acquire("10.0.0.2"))
+    #expect(!limit.acquire("10.0.0.2"))  // per address
+    #expect(limit.acquire("10.0.0.3"))
+    #expect(!limit.acquire("10.0.0.4"))  // in all
+    limit.release("10.0.0.2")
+    #expect(limit.acquire("10.0.0.4"))
+    limit.release("10.0.0.9")  // never acquired: no effect
+    #expect(!limit.acquire("10.0.0.5"))
   }
 
   @Test func privateNetworkRule() {

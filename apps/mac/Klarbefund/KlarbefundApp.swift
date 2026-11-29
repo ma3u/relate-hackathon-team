@@ -26,6 +26,9 @@ struct KlarbefundApp: App {
     @MainActor private static func renderForDocsIfAsked() {
       let args = CommandLine.arguments
       if args.contains("--letter-render") { skipGraph = true }  // DocsRender.letters runs once AppKit is up
+      // The self-test quits with exit(0), which skips applicationWillTerminate: a graph the window had
+      // opened would stay unsealed.
+      if args.contains("--tls-selftest") { skipGraph = true }
       guard let i = args.firstIndex(of: "--screenshot"), i + 1 < args.count else { return }
       renderingForDocs = true
       let demo = AppModel()

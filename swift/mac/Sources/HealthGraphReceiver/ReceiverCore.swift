@@ -60,27 +60,34 @@ public final class ReceiverCore: @unchecked Sendable {
     return response
   }
 
-  private func route(_ r: Request) -> Response {
-    switch (r.method, r.path) {
-    case ("GET", "/v1/status"):
-      if let denied = authorize(r) { return denied }
-      return status()
-    case ("POST", "/v1/record"), ("POST", "/v1/wearables"):
-      if let denied = authorize(r) { return denied }
-      return post(r)
+  /// What the request head alone decides: an unknown path, a device outside the home network or a
+  /// wrong token is refused here, before any of the body is read. The server calls this as soon as
+  /// the head arrives and then throws the body away instead of holding it.
+  public func refusal(method: String, path: String, headers: [String: String], remoteIP: String?) -> Response? {
+    switch (method, path) {
+    case ("GET", "/v1/status"), ("POST", "/v1/record"), ("POST", "/v1/wearables"):
+      guard Network.isPrivate(remoteIP) else {
+        return Response(403, ["error": "only devices on your own network"])
+      }
+      guard Network.constantTimeEqual(headers["authorization"] ?? "", "Bearer \(token)") else {
+        return Response(401, ["error": "scan the QR code again"])
+      }
+      return nil
     default:
       return Response(404, ["error": "not found"])
     }
   }
 
-  private func authorize(_ r: Request) -> Response? {
-    guard Network.isPrivate(r.remoteIP) else {
-      return Response(403, ["error": "only devices on your own network"])
+  /// Logs a request the server refused from its head alone (`refusal`), as `respond` logs the others.
+  public func logRefused(_ method: String, _ path: String, _ remoteIP: String?, _ response: Response) {
+    log("\(remoteIP ?? "?") \(method) \(path) \(response.status)")
+  }
+
+  private func route(_ r: Request) -> Response {
+    if let refused = refusal(method: r.method, path: r.path, headers: r.headers, remoteIP: r.remoteIP) {
+      return refused
     }
-    guard Network.constantTimeEqual(r.headers["authorization"] ?? "", "Bearer \(token)") else {
-      return Response(401, ["error": "scan the QR code again"])
-    }
-    return nil
+    return r.method == "GET" ? status() : post(r)
   }
 
   private func status() -> Response {
