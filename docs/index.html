@@ -48,6 +48,7 @@
       <a href="#private">Privacy</a>
       <a href="#ehds">EHDS</a>
       <a href="#evidence">Evidence</a>
+      <a href="#guidelines">Guidelines</a>
       <a href="/slides.html">Presentation</a>
       <button class="theme-btn in-nav" type="button" aria-pressed="true" hidden><svg class="i-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sr-only">Dark mode</span></button>
       <span class="langs" role="group" aria-label="Language"><svg class="globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><a href="/" hreflang="en" lang="en" aria-current="page">EN<span class="sr-only"> English</span></a><a href="/de/" hreflang="de" lang="de">DE<span class="sr-only"> Deutsch</span></a></span>
@@ -65,6 +66,7 @@
       <li><a href="#private">Privacy</a></li>
       <li><a href="#ehds">EHDS</a></li>
       <li><a href="#evidence">Evidence</a></li>
+      <li><a href="#guidelines">Guidelines</a></li>
       <li><a href="#start">Get the beta</a></li>
     </ol>
     <a href="/slides.html">Presentation</a>
@@ -123,6 +125,7 @@
       <figure><img src="/presentation/detail.png" alt="The values read from the report, with LOINC codes and source lines" loading="lazy"><figcaption>Each value, coded and traceable</figcaption></figure>
       <figure><img src="/presentation/list.png" alt="The list of lab reports in Klarbefund" loading="lazy"><figcaption>All reports, final or to review</figcaption></figure>
       <figure><img src="/presentation/graph.png" alt="The health graph on the iPhone: reports, lab values, LOINC codes, OMOP measurements" loading="lazy"><figcaption>A Relate graph on the iPhone</figcaption></figure>
+      <figure class="anim"><video src="/site/iphone/graph3d.mp4" poster="/site/iphone/graph3d.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Klarbefund on the iPhone: the health graph switched on, then turned in 3D with the risk overview, and the main risk opened (synthetic data)"></video><figcaption>Your graph in 3D, on the iPhone</figcaption></figure>
     </div>
     <p class="note">All screenshots show synthetic data.</p>
   </div>
@@ -300,7 +303,22 @@
   </div>
 </section>
 
-<section id="start" class="alt">
+<section id="guidelines" class="alt">
+  <div class="wrap">
+    <span class="pill">Guidelines</span>
+    <h2>Guidelines, with their date and their doubts.</h2>
+    <p class="sub">What your doctor goes by. Klarbefund keeps the German guideline first, shows how old its evidence is, and says where it is behind. A foreign guideline appears next to it only for a stated reason, never in its place.</p>
+    <div class="cards two">
+      <div class="card"><h3>German first</h3><p>Six S3 guidelines for prevention, blood pressure, diabetes, heart disease and heart failure (DEGAM and the Nationale VersorgungsLeitlinien): when each was adopted, until when it is valid, which chapters have expired, and how old the studies were that it cites (5 to 11 years, as a median, on the day it was adopted). German publishers do not allow their text to be stored, so the graph keeps only facts: the recommendation's number, its grade, the page and a link.</p></div>
+      <div class="card t"><h3>Norway, open by licence</h3><p>Helsedirektoratet publishes its national guidelines as structured data through an API, under an open licence (NLOD). Klarbefund reads its recommendations on cardiovascular prevention and shows one next to the German answer only when the German chapter has expired, a newer study passed the quality check, the guidelines disagree, or Germany has no answer. Helsedirektoratet is named as the source, and nothing is changed.</p></div>
+      <div class="card a"><h3>The questions that concern you</h3><p><em>Guideline questions for you</em> on the Mac: a statin to prevent a first heart attack (age 40 to 75), an LDL target on a statin, measuring Lp(a) once, statins after 75, muscle symptoms on a statin. Which of them concern you follows from your year of birth, your answers and what has been measured, with the German answer first and the others beside it.</p></div>
+      <div class="card"><h3>Studies are checked, not trusted</h3><p>Every study says what it is: a clinical trial of a drug with its phase I to IV, or an observational study, which shows an association, not what a treatment does, read from the trial registry. A short prompt, the <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/docs/evidence/publication-check-prompt.md">Publikations-Check</a>, looks for spin and for numbers that do not fit. A study is set next to a guideline, never above it.</p></div>
+    </div>
+    <p class="note">Background: <a href="https://www.linkedin.com/pulse/which-medical-study-can-you-trust-how-knowledge-graph-buchhorn-roth-l3lqf/">Which study can you trust?</a> and the <a href="https://gist.github.com/ma3u/6adf9e2de24c5c5aba6e215cb58db8a0">master prompt</a> for appraising a study against a guideline and a patient. Not a medical device: the decision stays with you and your doctor.</p>
+  </div>
+</section>
+
+<section id="start">
   <div class="wrap start">
     <div>
       <h2>Try it.</h2>
