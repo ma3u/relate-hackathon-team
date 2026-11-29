@@ -137,6 +137,22 @@ In der 3D-Ansicht von Klarbefund (fiktive Demodaten) steht die Art der Studie je
 |---|---|
 | ![Lp(a)HORIZON in der 3D-Ansicht](img/study-type-lpa-horizon.png) | ![KETO-CTA in der 3D-Ansicht](img/study-type-keto-cta.png) |
 
+Die ganze Ansicht mit dem Graphen, links die Ebenen, rechts die Studie:
+
+![Lp(a)HORIZON im Graphen](img/study-type-lpa-horizon-graph.jpg)
+
+![KETO-CTA im Graphen](img/study-type-keto-cta-graph.jpg)
+
+## Registerangaben nachprüfen
+
+Art, Phase, Randomisierung, Verblindung und die Daten von Registrierung und Studienbeginn stehen im Code (`evidence.REGISTRY`), damit der Graph ohne Netz gebaut werden kann. Ob sie noch stimmen, prüft ein Befehl gegen ClinicalTrials.gov:
+
+```bash
+python -m health_graph registry
+```
+
+`same` heißt: wie im Register. `DIFFERENT` nennt jedes abweichende Feld (Exit-Code 1), `NOT READ` eine Studie, die nicht gelesen werden konnte (Exit-Code 2). Ein nicht erreichbares Register gilt nicht als bestanden.
+
 ## Quellen
 
 - EU-Verordnung 536/2014 über klinische Prüfungen mit Humanarzneimitteln, Art. 2: <https://eur-lex.europa.eu/eli/reg/2014/536/oj>
