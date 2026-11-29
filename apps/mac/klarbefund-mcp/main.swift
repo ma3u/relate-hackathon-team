@@ -119,8 +119,25 @@ enum GraphError: Error, CustomStringConvertible {
   }
 }
 
+/// Klarbefund for Mac touches `Snapshot/open` every 3 seconds while the graph is open. A snapshot
+/// without a fresh heartbeat was left by a crash or a forced quit: it is not read, and it is removed,
+/// so plaintext never outlives the app for long.
+func appIsOpen() -> Bool {
+  guard let dir = snapshot?.deletingLastPathComponent() else { return false }
+  let beat = dir.appendingPathComponent("open")
+  if let touched = (try? FileManager.default.attributesOfItem(atPath: beat.path))?[.modificationDate] as? Date,
+    Date().timeIntervalSince(touched) < 20
+  {
+    return true
+  }
+  try? FileManager.default.removeItem(at: dir)
+  return false
+}
+
 func openGraph() throws -> HealthStore {
-  guard let snapshot, FileManager.default.fileExists(atPath: snapshot.path) else { throw GraphError.closed }
+  guard let snapshot, appIsOpen(), FileManager.default.fileExists(atPath: snapshot.path) else {
+    throw GraphError.closed
+  }
   return try HealthStore(path: snapshot.path, readOnly: true)
 }
 
@@ -198,7 +215,7 @@ func doctorLetter(_ args: [String: Any]) throws -> String {
 }
 
 func saveAnamnesis(_ answers: [String: Any]) throws -> String {
-  guard snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
+  guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
   let sent = try AnamnesisInbox.submit(answers, source: "claude", into: inbox)
@@ -232,7 +249,7 @@ func anamnesisProtocols() throws -> String {
 }
 
 func saveProtocol(_ id: String, _ answers: [String: Any]) throws -> String {
-  guard snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
+  guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
   let sent = try AnamnesisInbox.submitProtocol(id, answers, source: "claude", into: inbox)
@@ -241,7 +258,7 @@ func saveProtocol(_ id: String, _ answers: [String: Any]) throws -> String {
 }
 
 func saveAssessment(_ assessment: [String: Any]) throws -> String {
-  guard snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
+  guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
   let sent = try AnamnesisInbox.submitAssessment(assessment, source: "claude", into: inbox)

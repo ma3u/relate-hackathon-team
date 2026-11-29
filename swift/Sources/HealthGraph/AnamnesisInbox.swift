@@ -5,8 +5,8 @@ import Foundation
 /// The MCP helper opens the graph read-only (a snapshot), so it cannot store
 /// answers itself. It checks them (`Anamnesis.validate`) and leaves one request
 /// file in a folder both share (the app-group container's `Inbox`); the app,
-/// which owns the graph, stores each request and deletes it, or renames it to
-/// `.rejected` with the reason when the graph refuses it. Nothing else is in a
+/// which owns the graph, stores each request and deletes it, and deletes it too when
+/// the graph refuses it (the app's activity says why). Nothing else is in a
 /// request: the answers, where they came from, and when.
 public enum AnamnesisInbox {
   public static let suffix = ".anamnesis.json"
@@ -123,10 +123,9 @@ public enum AnamnesisInbox {
         try fm.removeItem(at: file)
         log.append("Anamnesis: \(counts["answers"] ?? 0) answers stored")
       } catch {
-        let rejected = file.deletingPathExtension().appendingPathExtension("rejected")
-        try? fm.removeItem(at: rejected)
-        try? fm.moveItem(at: file, to: rejected)
-        try? Data("\(error)".utf8).write(to: rejected.appendingPathExtension("reason"))
+        // A refused request is reported in the app's activity and removed: it holds the person's own
+        // words in plain text, and nothing would ever read it again.
+        try? fm.removeItem(at: file)
         log.append("Request refused: \(error)")
       }
     }

@@ -101,7 +101,33 @@ struct KlarbefundApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+  private var observers: [(NotificationCenter, NSObjectProtocol)] = []
+
+  /// The plaintext graph exists only while the person is at the Mac: locking the screen or sleep seals it
+  /// (and ends Claude's access), unlocking opens it again. The iPhone's pairing stays the same.
+  private func sealWhileAway() {
+    let distributed = DistributedNotificationCenter.default()
+    let workspace = NSWorkspace.shared.notificationCenter
+    func on(_ center: NotificationCenter, _ name: Notification.Name, _ body: @escaping @MainActor () -> Void) {
+      observers.append((center, center.addObserver(forName: name, object: nil, queue: .main) { _ in
+        MainActor.assumeIsolated(body)
+      }))
+    }
+    on(distributed, Notification.Name("com.apple.screenIsLocked")) { AppModel.shared.stop() }
+    on(workspace, NSWorkspace.willSleepNotification) { AppModel.shared.stop() }
+    on(distributed, Notification.Name("com.apple.screenIsUnlocked")) { AppModel.shared.start() }
+    on(workspace, NSWorkspace.didWakeNotification) {
+      if !Self.screenIsLocked { AppModel.shared.start() }
+    }
+  }
+
+  private static var screenIsLocked: Bool {
+    guard let session = CGSessionCopyCurrentDictionary() as? [String: Any] else { return false }
+    return session["CGSSessionScreenIsLocked"] as? Bool ?? false
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
+    if !skipGraph && !renderingForDocs { sealWhileAway() }
     #if DEBUG
       // `--write-extension`: build the Claude extension, print its path and quit (for checks).
       if CommandLine.arguments.contains("--write-extension") {

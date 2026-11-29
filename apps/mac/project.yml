@@ -37,6 +37,10 @@ targets:
       # The 3D view's page (the vault's terminal script uses the same file).
       - path: ../../scripts/graph3d.html
         buildPhase: resources
+      # Its library, 3d-force-graph 1.80.1 (MIT, three.js inside), byte for byte the npm package's
+      # dist file: the page loads it from the app, never from a CDN, next to the person's graph.
+      - path: ../../scripts/vendor/3d-force-graph.min.js
+        buildPhase: resources
     dependencies:
       - package: HealthGraph
         product: HealthGraph

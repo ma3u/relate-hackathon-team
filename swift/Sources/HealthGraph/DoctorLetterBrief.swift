@@ -326,10 +326,10 @@ extension DoctorLetter {
     }
     let axisY = height - 8
     if let first = p.series.first {
-      svg.append("<text x=\"\(f(left))\" y=\"\(f(axisY))\" class=\"cd\">\(w.date(first.date))</text>")
+      svg.append("<text x=\"\(f(left))\" y=\"\(f(axisY))\" class=\"cd\">\(Self.escape(w.date(first.date)))</text>")
     }
     if p.series.count > 1, let last = p.series.last {
-      svg.append("<text x=\"\(f(left + plotW))\" y=\"\(f(axisY))\" class=\"cd\" text-anchor=\"end\">\(w.date(last.date))</text>")
+      svg.append("<text x=\"\(f(left + plotW))\" y=\"\(f(axisY))\" class=\"cd\" text-anchor=\"end\">\(Self.escape(w.date(last.date)))</text>")
     }
     svg.append("</svg>")
     let source = g.map { Self.shortSource($0.source) } ?? ""
