@@ -125,7 +125,8 @@ def test_every_page_picks_its_theme_before_painting_and_offers_the_switch():
         assert buttons, page.name
         for b in buttons:
             assert re.search(r'<span class="(sr-only|lbl)">[^<]+</span>', b), page.name
-        assert '<script src="/site/site.js">' in t, page.name
+        # a version suffix (site.js?v=...) makes browsers fetch a changed script
+        assert re.search(r'<script src="/site/site\.js(\?v=\w+)?">', t), page.name
     suns = {re.search(r'function kbSunUp.*?return [^}]*}', _text(p)).group(0) for p in PAGES[:4]}
     assert len(suns) == 1
     for page in (EN, DE):
