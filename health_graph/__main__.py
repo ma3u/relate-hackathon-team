@@ -88,8 +88,50 @@ def main(argv=None) -> int:
     sy.add_argument("--dry-run", action="store_true", help="say what would move, move nothing")
     sy.add_argument("--pull-only", action="store_true", help="only from the app into the vault")
 
+    ck = sub.add_parser("check", help="numbers in a paper that must fit each other (p and CI, GRIM, SD, percent)")
+    ck.add_argument("--ci", nargs=3, type=float, metavar=("ESTIMATE", "LOW", "HIGH"),
+                    help="an effect and its 95%% confidence interval")
+    ck.add_argument("--difference", action="store_true", help="the effect is a difference, not a ratio")
+    ck.add_argument("--p", type=float, help="the p-value the paper reports for it")
+    ck.add_argument("--mean", type=float, help="a mean (GRIM with --n and --decimals; dispersion with --sd)")
+    ck.add_argument("--sd", type=float, help="its standard deviation, for a quantity that cannot be negative")
+    ck.add_argument("--n", type=int, help="number of people (or values)")
+    ck.add_argument("--items", type=int, default=1, help="whole-number items per person, for GRIM")
+    ck.add_argument("--decimals", type=int, help="decimals the mean or percentage is printed with")
+    ck.add_argument("--count", type=int, help="a count, with --n and --percent")
+    ck.add_argument("--percent", type=float, help="the percentage printed for --count of --n")
+
     sub.add_parser("list", help="list the named queries")
     args = ap.parse_args(argv)
+
+    if args.cmd == "check":
+        from . import integrity
+        findings, done = [], []
+        if args.ci:
+            est, lo, hi = args.ci
+            ratio = not args.difference
+            done.append(f"{integrity.format_p(integrity.p_from_ci(est, lo, hi, ratio))} from the interval "
+                        "(Altman & Bland)")
+            findings += integrity.p_fits(args.p, est, lo, hi, ratio) if args.p is not None else \
+                ([] if integrity.ci_centred(est, lo, hi, ratio) else ["the estimate is not in the middle of its interval"])
+        if args.mean is not None and args.n and args.decimals is not None and args.sd is None:
+            ok = integrity.grim(args.mean, args.n, args.decimals, args.items)
+            done.append(f"GRIM: a mean of {args.mean:g} from {args.n} x {args.items} whole numbers is "
+                        + ("possible" if ok else "not possible"))
+            findings += [] if ok else [f"GRIM: no {args.n} x {args.items} whole numbers have a mean of {args.mean:g}"]
+        if args.mean is not None and args.sd is not None:
+            findings += integrity.dispersion(args.mean, args.sd, args.n)
+            done.append("dispersion checked")
+        if args.count is not None and args.n and args.percent is not None:
+            ok = integrity.percent_fits(args.count, args.n, args.percent, args.decimals if args.decimals is not None else 1)
+            done.append(f"{args.count} of {args.n} is {args.count * 100 / args.n:.2f}%")
+            findings += [] if ok else [f"{args.percent:g}% does not fit {args.count} of {args.n}"]
+        if not done:
+            ap.error("check needs --ci, --mean with --n and --decimals, --mean with --sd, or --count with --n and --percent")
+        for line in done:
+            print(line)
+        print("\n".join(f"LOOK CLOSER: {f}" for f in findings) or "Nothing found.")
+        return 1 if findings else 0
 
     if args.cmd == "sync":
         from . import sync

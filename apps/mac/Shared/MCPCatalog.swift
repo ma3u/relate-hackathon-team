@@ -441,6 +441,48 @@ enum MCPCatalog {
         for me. Also say where an older statement still holds.
         """),
     Prompt(
+      name: "check_publication", title: "Check a publication for contradictions and spin",
+      description: "What kind of study it is, registry against paper, abstract against results, numbers "
+        + "against numbers: every finding with its quote, never a verdict of fraud.",
+      group: .evidence,
+      arguments: [
+        Argument(name: "paper", description: "DOI, PMID or registry ID, or paste the full text",
+                 required: true, phrase: "%@", fallback: "the paper I name or paste"),
+        Argument(name: "language", description: "Optional: the answer's language, e.g. German",
+                 required: false, phrase: " Answer in %@.", fallback: ""),
+      ],
+      template: """
+        Check this publication for contradictions and common errors: {{paper}}.{{language}} You are a \
+        methodologist's second reader, not a judge: label every finding FACT \
+        (checked, say how), QUOTE (verbatim, with its place) or JUDGEMENT (for a person), and write "not \
+        reported" rather than guess. Use the full text and supplement if you can get them; say what you \
+        could not see.
+        1 Kind of study: clinical trial (drug: phase I to IV; or a treatment strategy without a phase) or \
+        observational (cohort, case-control, cross-sectional), or a meta-analysis of which. Phase I is in \
+        healthy volunteers. Observational research shows an association, not what a treatment does; much \
+        prevention and nutrition research is of this kind. If the Study is in my graph, use s.studyType, \
+        s.registryId and s.registeredAfterStart.
+        2 Registry against paper: registered before the first participant? Primary outcome, sample size and \
+        analysis as registered (ClinicalTrials.gov history, EU CTR, DRKS)? Results posted?
+        3 Abstract against results (spin): a positive conclusion although the primary outcome missed; \
+        emphasis on secondary outcomes, subgroups, within-group change or "a trend"; relative numbers \
+        without absolute ones.
+        4 Numbers against numbers: abstract, text, tables and supplement agree; participant flow adds up; \
+        percentages fit counts; possible dispersions (an SD above the mean of a quantity that cannot be \
+        negative); plausible lab and vital values; baseline balance neither too different nor too similar. \
+        Recompute at least one p-value from its estimate and 95% CI (Altman & Bland) and one mean with \
+        GRIM where the data are whole numbers; show the arithmetic.
+        5 Analysis: intention to treat or per protocol, missing data, dropouts and rescue medication by arm, \
+        multiple outcomes, stopped early, analysis changed after unblinding.
+        6 Does the design fit the question: a randomised trial for whether a treatment helps; cohorts and \
+        registries for rare harms and prognosis; Mendelian randomisation for whether a marker causes \
+        disease. A randomised trial is not always the right design.
+        7 Money and roles: funder, who analysed, who wrote, conflicts of interest.
+        Output: a table (step, finding, label, quote and place, weight: minor / look closer / serious), \
+        then three to five questions to the authors. Do not call anything fraud or misconduct: name the \
+        contradiction and where it is. This is not medical advice.
+        """),
+    Prompt(
       name: "research_copy", title: "What would a study see?",
       description: "Your OMOP research copy: what a study under the EHDS would receive instead of your reports.",
       group: .evidence, arguments: [],
@@ -609,6 +651,11 @@ enum MCPCatalog {
           -[b:BEARS_ON]->(q:ClinicalQuestion {id: 'q-ldl-target'}) RETURN s.citation, b.finding, b.summary, \
           s.gateStatus, s.funder; MATCH (g:Study) WHERE g.interestSummary IS NOT NULL RETURN g.citation, \
           g.interestRating, g.interestRatingMax, g.interestSummary, g.interestRatingUrl
+          - What kind of study: s.studyType (s.studyTypeDe in German) says clinical trial of a drug with its \
+          phase I to IV, a trial of a treatment strategy (no drug phase), an observational study or a \
+          meta-analysis; s.registryId, s.registeredAfterStart from ClinicalTrials.gov. Say "clinical trial" \
+          only for a trial, and say that an observational study shows an association, not what a treatment \
+          does. To check a paper for contradictions and spin, use the check_publication prompt.
           """),
       Guide(
         uri: "klarbefund://guide/graph", name: "graph", title: "The health graph and the 3D view",
