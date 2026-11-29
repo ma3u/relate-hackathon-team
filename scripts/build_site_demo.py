@@ -9,7 +9,7 @@ seeded on a copy. No real person's data can reach it.
 Two changes to the page: the 3D library is served from the site itself
 (docs/3d/3d-force-graph.min.js, MIT, the same 1.80.1 the page names), so
 the site loads nothing from another host; a line at the bottom says the
-graph is synthetic and links back; and docs/3d/tour.js, the guided tour the
+graph is synthetic and links back (in German with /3d/?lang=de); and docs/3d/tour.js, the guided tour the
 website's "Your graph, in 3D" window plays (only with /3d/?tour), is loaded last.
 
     .venv/bin/python scripts/build_site_demo.py
@@ -34,12 +34,19 @@ HEAD = """<meta name="description" content="The 3D view of Klarbefund for Mac, o
 <link rel="icon" type="image/png" href="/site/favicon.png">
 """
 
-BANNER = """<div style="position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:50;
+# In the page's language: /3d/?lang=de is the German page (the template reads the same parameter).
+BANNER = """<div id="kb-banner" style="position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:50;
   background:rgba(13,17,23,.92);border:1px solid #2c3644;border-radius:999px;padding:6px 14px;
   font:13px -apple-system,BlinkMacSystemFont,sans-serif;color:#c6cfd9;white-space:nowrap">
-  Synthetic sample graph, no real person ·
-  <a href="/" style="color:#3d9bff;text-decoration:none">Klarbefund: back to the website</a>
+  <span lang="en">Synthetic sample graph, no real person ·
+  <a href="/" style="color:#3d9bff;text-decoration:none">Klarbefund: back to the website</a></span>
+  <span lang="de" hidden>Synthetischer Beispielgraph, kein echter Mensch ·
+  <a href="/de/" style="color:#3d9bff;text-decoration:none">Klarbefund: zurück zur Website</a></span>
 </div>
+<script>(function () {
+  var de = /[?&]lang=de(&|$)/.test(location.search);
+  document.querySelectorAll("#kb-banner > span").forEach(function (s) { s.hidden = (s.lang === "de") !== de; });
+})();</script>
 """
 
 

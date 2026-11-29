@@ -1,5 +1,5 @@
 // The 3D graph flow. On a computer the window holds the live demo (/3d/?tour, the synthetic
-// sample graph): a pointer clicks each view's step, drags to rotate, scrolls to zoom and opens a
+// sample graph; /3d/?tour&lang=de on the German page): a pointer clicks each view's step, drags to rotate, scrolls to zoom and opens a
 // study (docs/3d/tour.js), and the next view starts when it is done. A real click or scroll in the
 // window ends the tour and leaves the graph to the visitor; Play starts it again. Until the demo
 // stands, on a phone, and with reduced motion, the screenshots crossfade every few seconds instead.
@@ -13,6 +13,8 @@
   var stage = document.getElementById("gstage");
   var DUR = 6000, i = 0, timer = 0, paused = false, hover = false, taken = false, inView = false;
   var live = null, frame = null;
+  // The German page (<html lang="de">) plays the demo in German (/3d/?tour&lang=de).
+  var german = (document.documentElement.getAttribute("lang") || "").slice(0, 2) === "de";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // a computer: wide enough for the demo's panels, with a mouse (asked when the section shows)
   function desk() { return !!(window.matchMedia && window.matchMedia("(min-width: 901px) and (pointer: fine)").matches); }
@@ -64,8 +66,9 @@
   function fit() { if (frame) frame.style.transform = "scale(" + stage.clientWidth / 1600 + ")"; }
   function openLive() {
     frame = document.createElement("iframe");
-    frame.src = "/3d/?tour";
-    frame.title = "Live 3D demo on the synthetic sample graph: a pointer shows each view";
+    frame.src = german ? "/3d/?tour&lang=de" : "/3d/?tour";
+    frame.title = german ? "Live-3D-Demo mit dem synthetischen Beispielgraphen: Ein Zeiger zeigt jede Ansicht"
+      : "Live 3D demo on the synthetic sample graph: a pointer shows each view";
     frame.setAttribute("scrolling", "no");
     stage.appendChild(frame);
     fit();

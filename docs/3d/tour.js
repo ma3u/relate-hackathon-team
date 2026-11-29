@@ -1,5 +1,6 @@
 // The guided tour of the live 3D demo, for the "Your graph, in 3D" window on the website
-// (docs/index.html shows /3d/?tour in a frame; site.js drives it). It runs only with ?tour, so the
+// (docs/index.html shows /3d/?tour in a frame, docs/de/index.html /3d/?tour&lang=de with German
+// captions; site.js drives it). It runs only with ?tour, so the
 // demo page opened on its own, and the Mac app's page, never load it into play.
 //
 // A pointer with a label shows each action as a person would do it: it clicks the step, drags to
@@ -16,6 +17,14 @@
   var VIEWS = [{ step: 0, tail: "overview" }, { step: 1 }, { step: 1, study: true }, { step: 2 },
     { step: 3 }, { step: 4 }, { step: 5, tail: "fit" }];
   var run = 0, paused = false, stopped = false;
+  // The captions in the page's language (the page sets LANG from ?lang=de or its data); step names come from the page.
+  var SAY = (typeof LANG !== "undefined" && LANG === "de") ? {
+    click: "Klick: ", rotate: "Ziehen zum Drehen", zoomIn: "Scrollen zum Vergrößern", zoomOut: "Scrollen zum Verkleinern",
+    study: "Auf eine Studie klicken", gate: "Ihr Qualitätsfilter", ranked: "Ihr Hauptrisiko, eingeordnet", fit: "Klick: Einpassen"
+  } : {
+    click: "Click: ", rotate: "Drag to rotate", zoomIn: "Scroll to zoom in", zoomOut: "Scroll to zoom out",
+    study: "Click a study", gate: "Its quality gate", ranked: "Your main risk, ranked", fit: "Click: Fit view"
+  };
   spinning = false;  // the page turns the graph by itself for 30 s; the tour moves it instead
 
   // ── the pointer ──
@@ -126,7 +135,7 @@
     var here = stage === v.step && !drill.length && !peek;
     if (!(v.study && here)) {
       var c = centre(btn);
-      say("Click: " + STAGES[v.step].name);
+      say(SAY.click + STAGES[v.step].name);
       await moveTo(token, c[0], c[1]);
       await click(token);
       btn.click();
@@ -136,12 +145,12 @@
     }
     var m = middle();
     await moveTo(token, m[0] - 110, m[1]);
-    say("Drag to rotate");
+    say(SAY.rotate);
     await rotate(token, Math.PI * 0.42, 2400);
-    say("Scroll to zoom in");
+    say(SAY.zoomIn);
     await zoom(token, 0.62, 1300);
     await sleep(token, 500);
-    say("Scroll to zoom out");
+    say(SAY.zoomOut);
     await zoom(token, 1.45, 1200);
     say("");
     if (v.study) {
@@ -150,7 +159,7 @@
         nodes.find(function (x) { return x.g === "Study" && x.d.some(function (d) { return /form and precision passed/.test(d); }); });
       if (n && n.x !== undefined) {
         var s = Graph.graph2ScreenCoords(n.x, n.y, n.z);
-        say("Click a study");
+        say(SAY.study);
         await moveTo(token, s.x, s.y);
         await click(token);
         focusNode(n);
@@ -166,7 +175,7 @@
           gate.classList.add("tour-hi");
           var g = centre(gate);
           await moveTo(token, g[0] - 40, g[1] + 4);
-          say("Its quality gate");
+          say(SAY.gate);
           await sleep(token, 2600);
         }
       }
@@ -175,12 +184,12 @@
       if (card) {
         var o = centre(card);
         await moveTo(token, o[0], o[1] + 30);
-        say("Your main risk, ranked");
+        say(SAY.ranked);
         await sleep(token, 2200);
       }
     } else if (v.tail === "fit") {
       var f = centre(document.getElementById("fit"));
-      say("Click: Fit view");
+      say(SAY.fit);
       await moveTo(token, f[0], f[1]);
       await click(token);
       fitView(800);
