@@ -118,11 +118,12 @@ ol.steps li{counter-increment:s;position:relative;padding-left:48px;color:var(--
 ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--blue);color:var(--on-accent);font-weight:700;display:grid;place-items:center;font-size:15px}
 ol.steps.t li::before{background:var(--teal)}
 ol.steps b{color:var(--ink)}
-.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.shots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:40px}
 .shots figure{margin:0}
 .shots img{border-radius:22px;border:5px solid #1c222b;background:#f2f2f7}
+.shots video{display:block;width:100%;height:auto;border-radius:22px;border:5px solid #1c222b;background:#0e1116}
 .shots figcaption{color:var(--muted);font-size:14px;margin-top:10px;text-align:center}
-@media (max-width:760px){.shots{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.shots .anim{grid-column:1/-1;max-width:300px;justify-self:center}}
 .macshot{border-radius:14px;border:1px solid var(--frame);box-shadow:0 24px 70px var(--shadow)}
 .ai{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .ai span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--soft)}

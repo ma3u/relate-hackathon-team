@@ -684,6 +684,14 @@ struct ProtocolsTests {
     #expect((nicotine?["prefilled"] as? JSONObject)?["code"] as? String == "current")
     let page = try store.graph3DPage(template: "<script>const DATA = /*DATA*/null;</script>", today: "2026-11-15")
     #expect(page.hasPrefix("<script>const DATA = {") && !page.contains("/*DATA*/"))
+    #expect(data["lang"] as? String == "en")
+    // German: the page is told its language, and the protocols come in German.
+    let german = try store.graph3DData(today: "2026-11-15", language: .de)
+    #expect(german["lang"] as? String == "de")
+    let germanPlan = german["protocols"] as? JSONObject ?? [:]
+    #expect((germanPlan["protocols"] as? [JSONObject] ?? []).count == Protocols.ids.count)
+    let germanPage = try store.graph3DPage(template: "<script>const DATA = /*DATA*/null;</script>", today: "2026-11-15", language: .de)
+    #expect(germanPage.contains("\"lang\":\"de\""))
   }
 
   /// With GRAPH3D_PARITY_DB set: writes the page data of that store to GRAPH3D_PARITY_OUT, for

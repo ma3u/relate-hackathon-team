@@ -6,6 +6,7 @@ into your data, codes, knowledge and the OMOP copy, with search, label filters
 and a focus panel.
 
     python3 scripts/graph3d.py --db examples/health-graph/health.rl --out /tmp/graph3d/index.html
+    python3 scripts/graph3d.py --db examples/health-graph/health.rl --out /tmp/graph3d/index.html --lang de
     scripts/health_vault.sh graph3d     # your real graph: built and served inside the vault
 
 The page holds the values of the store it was built from. For a real graph,
@@ -381,6 +382,8 @@ def main():
     ap.add_argument("--db", required=True, help="Relate store (.rl)")
     ap.add_argument("--out", required=True, help="HTML page to write (outside this repository)")
     ap.add_argument("--relate", default=os.environ.get("RELATE_BIN") or shutil.which("relate") or "relate")
+    ap.add_argument("--lang", choices=["en", "de"], default="en",
+                    help="the page's interface language (the data from the graph stays as it is); ?lang= in the URL overrides it")
     a = ap.parse_args()
 
     out = Path(a.out).expanduser().resolve()
@@ -404,6 +407,7 @@ def main():
     data.update(personal)
     data["sex"] = data["sex"] or personal.get("gender")
     data["today"] = date.today().isoformat()
+    data["lang"] = a.lang
     page = TEMPLATE.read_text().replace(
         "/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
     out.write_text(page)
