@@ -367,8 +367,9 @@ public enum Graph3D {
 
 extension HealthStore {
   /// The page data of the 3D view: the graph, the person, the anamnesis protocols and the anamnesis plan
-  /// (findings and the tests to ask the doctor for).
-  public func graph3DData(today: String) throws -> JSONObject {
+  /// (findings and the tests to ask the doctor for). `language` is the page's interface language (`lang`):
+  /// German (`.de`) also writes the protocols and the anamnesis plan in German; the graph's own nodes stay as stored.
+  public func graph3DData(today: String, language: DoctorLetter.Language = .en) throws -> JSONObject {
     let nodes = try objects("MATCH (n) RETURN id(n) AS id, labels(n)[0] AS label, properties(n) AS p")
     let links = try objects("""
       MATCH (a)-[r]->(b) RETURN id(a) AS s, id(b) AS t, type(r) AS type,
@@ -383,16 +384,17 @@ extension HealthStore {
     data["gender"] = gender ?? NSNull()
     data["region"] = "moderate"
     if data["sex"] is NSNull { data["sex"] = gender ?? NSNull() }
-    data["protocols"] = try protocolPlan(today: today, birthYear: birth, sex: gender)
-    data["anamnesis"] = try anamnesisPlan(today: today)
+    data["protocols"] = try protocolPlan(today: today, birthYear: birth, sex: gender, language: language)
+    data["anamnesis"] = try anamnesisPlan(today: today, language: language)
     data["questions"] = try objects(Cypher.guidelineQuestionsForMe, ["year": .int(Int64(year))])
     data["today"] = today
+    data["lang"] = language.rawValue
     return data
   }
 
-  /// The page itself: the template with the data in place of `/*DATA*/null`.
-  public func graph3DPage(template: String, today: String) throws -> String {
-    let json = try JSONSerialization.data(withJSONObject: try graph3DData(today: today), options: [])
+  /// The page itself: the template with the data in place of `/*DATA*/null`, its interface in `language`.
+  public func graph3DPage(template: String, today: String, language: DoctorLetter.Language = .en) throws -> String {
+    let json = try JSONSerialization.data(withJSONObject: try graph3DData(today: today, language: language), options: [])
     return template.replacingOccurrences(of: "/*DATA*/null", with: String(decoding: json, as: UTF8.self))
   }
 

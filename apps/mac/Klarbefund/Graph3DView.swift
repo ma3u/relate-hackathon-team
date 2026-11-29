@@ -43,7 +43,9 @@ struct Graph3DView: NSViewRepresentable {
     }
     do {
       let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
-      return try Snapshot.read(snap) { try $0.graph3DPage(template: template, today: day) }
+      // The page speaks the app's language: German when Klarbefund's interface is German.
+      let language = AppLanguage.current
+      return try Snapshot.read(snap) { try $0.graph3DPage(template: template, today: day, language: language) }
     } catch {
       return message(String(localized: "Klarbefund could not read your health graph for the 3D view: \(String(describing: error))"))
     }
