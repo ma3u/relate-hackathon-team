@@ -64,7 +64,7 @@ The code carries a `klarbefund://relate` link:
 | `fp` | SHA-256 of the receiver's certificate. **The app pins it**, so only this Mac can receive |
 | `name`, `store` | shown in the app so you can see where your values go |
 
-The certificate, key and token live in `~/.config/relate-health-graph/` (mode 0600). `--rotate` issues a new token (phones must scan again). `--port`, `--host` and `--qr-png` are optional.
+On the command line, the certificate, key and token live in `~/.config/relate-health-graph/` (mode 0600); Klarbefund for Mac keeps them in its keychain. `--rotate` issues a new token (phones must scan again). `--port`, `--host` and `--qr-png` are optional.
 
 > **Keep real data out of git.** `~/RelateHealth/health.rl` is outside every repository on purpose, the same rule as the EHDS repo: *no health data in a repo, not even git-ignored.* The repo's `health.rl` and `demo-phone.rl` hold synthetic demo data only.
 
@@ -235,7 +235,7 @@ Example prompts:
 | Someone sniffs the Wi-Fi | TLS 1.2+ only; the app refuses `http://` links |
 | A look-alike server on the same network | App pins the certificate's SHA-256 from the QR code; any other certificate → nothing is sent |
 | A QR code pointing somewhere else | Only private / loopback / `.local` addresses accepted; public hosts refused before any request |
-| Another device posts junk | 256-bit bearer token; private-network clients only; 10 MB body limit; FHIR Bundle required |
+| Another device posts junk | 256-bit bearer token, checked from the request head before any body is read; private-network clients only; at most 32 connections, 8 from one address; 10 MB body limit; FHIR Bundle required |
 | A stalled client blocks the receiver | TLS per connection with a 15 s handshake timeout; one writer at a time with retry on a locked store |
 | Data at rest on the Mac | Relate stores the graph unencrypted, so it lives inside an **AES-256 encrypted disk image** opened only while used ([`scripts/health_vault.sh`](../scripts/health_vault.sh)), password in the Keychain, FileVault underneath. While locked, `~/RelateHealth` is empty and the receiver refuses to start (`--require-mount`). If you use Time Machine, the image is backed up encrypted. |
 | Data sent to Claude | MCP runs locally over stdio, but Claude Desktop/Code send the rows a query returns to Anthropic's API (TLS). Ask aggregate questions, or use a local LLM client for full sovereignty |

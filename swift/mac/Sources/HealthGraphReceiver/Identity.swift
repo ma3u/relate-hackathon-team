@@ -3,13 +3,51 @@ import Foundation
 import Security
 import SwiftASN1
 
+/// Where an identity's three items live: `cert.pem`, `key.pem` and `token`.
+///
+/// Files by default (`FileIdentityStorage`, the command-line receiver and the Python one);
+/// Klarbefund for Mac keeps them in its keychain instead, so the private key and the token
+/// are never plain files.
+public protocol IdentityStorage {
+  func read(_ name: String) throws -> Data?
+  func write(_ name: String, _ data: Data) throws
+  func remove(_ name: String) throws
+}
+
+/// The identity as files in one folder, readable only by this user (0700, files 0600).
+public struct FileIdentityStorage: IdentityStorage {
+  public let directory: URL
+  public init(_ directory: URL) { self.directory = directory }
+
+  public func read(_ name: String) throws -> Data? {
+    let url = directory.appendingPathComponent(name)
+    return FileManager.default.fileExists(atPath: url.path) ? try Data(contentsOf: url) : nil
+  }
+
+  public func write(_ name: String, _ data: Data) throws {
+    try FileManager.default.createDirectory(
+      at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+    let url = directory.appendingPathComponent(name)
+    try? FileManager.default.removeItem(at: url)
+    guard FileManager.default.createFile(atPath: url.path, contents: data, attributes: [.posixPermissions: 0o600])
+    else { throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path]) }
+  }
+
+  public func remove(_ name: String) throws {
+    let url = directory.appendingPathComponent(name)
+    if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+  }
+}
+
 /// The receiver's TLS certificate, key and pairing token.
 ///
 /// Same files and format as the Python receiver (`~/.config/relate-health-graph`:
 /// cert.pem, key.pem, token), so a phone paired with either keeps working.
 public struct Identity: Sendable {
-  public let certificate: URL
-  public let key: URL
+  public static let names = ["cert.pem", "key.pem", "token"]
+
+  public let certificatePEM: String
+  public let keyPEM: String
   public let token: String
   /// SHA-256 of the certificate (DER), hex. The QR code carries it; the app pins it.
   public let fingerprint: String
@@ -22,34 +60,50 @@ public struct Identity: Sendable {
       .appendingPathComponent(".config/relate-health-graph")
   }
 
-  /// Loads the identity, making what is missing. A certificate Apple's TLS would
-  /// refuse (not X.509 v3, not a named P-256 key) is replaced. `rotate` makes a
-  /// new token, so phones paired before must scan again.
+  /// The identity in the files of `dir`, making what is missing.
   public static func ensure(in dir: URL = defaultDirectory, rotate: Bool = false, host: String)
     throws -> Identity
   {
-    let fm = FileManager.default
-    try fm.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-    let cert = dir.appendingPathComponent("cert.pem")
-    let key = dir.appendingPathComponent("key.pem")
-    let tokenFile = dir.appendingPathComponent("token")
+    try ensure(storage: FileIdentityStorage(dir), rotate: rotate, host: host)
+  }
 
-    if !fm.fileExists(atPath: key.path) || !certificateIsUsable(cert) {
-      try makeCertificate(cert: cert, key: key, lanAddress: host)
+  /// Loads the identity, making what is missing. A certificate Apple's TLS would
+  /// refuse (not X.509 v3, not a named P-256 key) is replaced. `rotate` makes a
+  /// new token, so phones paired before must scan again.
+  public static func ensure(storage: IdentityStorage, rotate: Bool = false, host: String) throws -> Identity {
+    func text(_ name: String) throws -> String? {
+      try storage.read(name).map { String(decoding: $0, as: UTF8.self) }
     }
-    if rotate || !fm.fileExists(atPath: tokenFile.path) {
-      try writePrivate(newToken(), to: tokenFile)
+    var cert = try text("cert.pem")
+    var key = try text("key.pem")
+    if key.flatMap({ try? P256.Signing.PrivateKey(pemRepresentation: $0) }) == nil
+      || !certificateIsUsable(pem: cert)
+    {
+      let made = try makeCertificate(lanAddress: host)
+      try storage.write("key.pem", Data(made.key.utf8))
+      try storage.write("cert.pem", Data(made.cert.utf8))
+      (cert, key) = (made.cert, made.key)
     }
-    let token = try String(contentsOf: tokenFile, encoding: .utf8)
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    let der = try PEMDocument(pemString: String(contentsOf: cert, encoding: .utf8)).derBytes
+    var token = try text("token")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    if rotate || token.isEmpty {
+      token = newToken()
+      try storage.write("token", Data(token.utf8))
+    }
+    guard let cert, let key else { throw CocoaError(.fileReadCorruptFile) }
+    let der = try PEMDocument(pemString: cert).derBytes
     let fingerprint = SHA256.hash(data: der).map { String(format: "%02x", $0) }.joined()
-    return Identity(certificate: cert, key: key, token: token, fingerprint: fingerprint)
+    return Identity(certificatePEM: cert, keyPEM: key, token: token, fingerprint: fingerprint)
+  }
+
+  /// Removes the certificate, key and token, so the next `ensure` makes a new identity
+  /// (a new fingerprint and token: every phone paired before must scan again).
+  public static func forget(storage: IdentityStorage) throws {
+    for name in names { try storage.remove(name) }
   }
 
   /// X.509 v3 with a named-curve P-256 key: what Apple's TLS stack accepts.
-  static func certificateIsUsable(_ url: URL) -> Bool {
-    guard let pem = try? String(contentsOf: url, encoding: .utf8),
+  static func certificateIsUsable(pem: String?) -> Bool {
+    guard let pem,
       let der = try? PEMDocument(pemString: pem).derBytes,
       let cert = SecCertificateCreateWithData(nil, Data(der) as CFData),
       let key = SecCertificateCopyKey(cert),
@@ -62,7 +116,7 @@ public struct Identity: Sendable {
 
   /// A self-signed P-256 certificate for TLS server authentication, written as
   /// DER by hand and signed with CryptoKit: no crypto library is bundled.
-  static func makeCertificate(cert: URL, key: URL, lanAddress: String) throws {
+  static func makeCertificate(lanAddress: String) throws -> (cert: String, key: String) {
     let privateKey = P256.Signing.PrivateKey()
     let host = ProcessInfo.processInfo.hostName.split(separator: ".").first.map(String.init) ?? "mac"
     var sans = [DER.context(2, Array("localhost".utf8)), DER.context(2, Array("\(host).local".utf8))]
@@ -75,8 +129,7 @@ public struct Identity: Sendable {
       notBefore: now.addingTimeInterval(-3600), notAfter: now.addingTimeInterval(825 * 86400),
       subjectAltNames: sans)
     let pem = PEMDocument(type: "CERTIFICATE", derBytes: der).pemString
-    try writePrivate(privateKey.pemRepresentation + "\n", to: key)
-    try (pem + "\n").write(to: cert, atomically: true, encoding: .utf8)
+    return (pem + "\n", privateKey.pemRepresentation + "\n")
   }
 
   /// 256 random bits, base64url without padding (Python's `secrets.token_urlsafe(32)`).
@@ -86,13 +139,6 @@ public struct Identity: Sendable {
     return Data(bytes).base64EncodedString()
       .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
       .replacingOccurrences(of: "=", with: "")
-  }
-
-  static func writePrivate(_ text: String, to url: URL) throws {
-    try? FileManager.default.removeItem(at: url)
-    guard FileManager.default.createFile(atPath: url.path, contents: Data(text.utf8),
-      attributes: [.posixPermissions: 0o600])
-    else { throw CocoaError(.fileWriteUnknown, userInfo: [NSFilePathErrorKey: url.path]) }
   }
 
   static func ipv4Bytes(_ ip: String) -> [UInt8]? {

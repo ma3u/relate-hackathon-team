@@ -13,6 +13,14 @@
 "iPhone and Mac need the same Wi-Fi. The connection is encrypted and pinned to this Mac (%@)." = "iPhone und Mac müssen im selben WLAN sein. Die Verbindung ist verschlüsselt und fest an diesen Mac gebunden (%@).";
 "Data received %@" = "Daten empfangen: %@";
 "Waiting for your iPhone…" = "Warte auf Ihr iPhone …";
+"New pairing code…" = "Neuer Code zum Koppeln …";
+"A new code, for when someone else may have seen this one. The iPhone must scan it again." = "Ein neuer Code, falls jemand anderes diesen gesehen haben könnte. Das iPhone muss ihn neu scannen.";
+"Make a new pairing code?" = "Einen neuen Code zum Koppeln erstellen?";
+"New pairing code" = "Neuer Code zum Koppeln";
+"Cancel" = "Abbrechen";
+"The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone, then switch on again what it should send. Do this if someone else may have seen the code. Your health graph stays as it is." = "Der jetzt angezeigte Code funktioniert dann nicht mehr, und das damit gekoppelte iPhone auch nicht. Scannen Sie den neuen Code mit dem iPhone und schalten Sie dort wieder ein, was es senden soll. Tun Sie das, wenn jemand anderes den Code gesehen haben könnte. Ihr Gesundheitsgraph bleibt, wie er ist.";
+"New pairing code: scan it with the iPhone." = "Neuer Code zum Koppeln: Scannen Sie ihn mit dem iPhone.";
+"Klarbefund could not make a new pairing code: %@" = "Klarbefund konnte keinen neuen Code zum Koppeln erstellen: %@";
 "lab reports" = "Laborbefunde";
 "lab values" = "Laborwerte";
 "Apple Watch weeks" = "Apple-Watch-Wochen";

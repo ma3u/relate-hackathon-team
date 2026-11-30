@@ -12,6 +12,7 @@ import SwiftUI
 struct ContentView: View {
   @ObservedObject var model: AppModel
   @State private var showManual = false
+  @State private var confirmPairAgain = false
   @State private var showCapabilities = false
   @State private var skillMessage: String?
   @State private var client: AIClient
@@ -71,6 +72,16 @@ struct ContentView: View {
     } else {
       Label("Waiting for your iPhone…", systemImage: "antenna.radiowaves.left.and.right").foregroundStyle(.secondary)
     }
+    Button("New pairing code…") { confirmPairAgain = true }
+      .controlSize(.small)
+      .disabled(model.qr == nil)
+      .help("A new code, for when someone else may have seen this one. The iPhone must scan it again.")
+      .confirmationDialog("Make a new pairing code?", isPresented: $confirmPairAgain) {
+        Button("New pairing code", role: .destructive) { model.pairAgain() }
+        Button("Cancel", role: .cancel) {}
+      } message: {
+        Text("The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone, then switch on again what it should send. Do this if someone else may have seen the code. Your health graph stays as it is.")
+      }
   }
 
   /// "Also mich": which guideline questions concern you, from your age, your answers and your values.

@@ -5,9 +5,9 @@ import Security
 import SwiftASN1
 
 /// The receiver's certificate and key as a keychain identity, which is what the
-/// Network framework's TLS takes. The PEM files stay the source of truth (the
-/// pinned fingerprint is theirs); the keychain holds a copy while the server
-/// runs. Signed apps use the data-protection keychain (this app only); other
+/// Network framework's TLS takes. The identity's storage stays the source of truth
+/// (the pinned fingerprint is its certificate's); the keychain holds a copy while
+/// the server runs. Signed apps use the data-protection keychain (this app only); other
 /// processes, like the tests, fall back to the login keychain.
 final class TLSIdentity {
   let secIdentity: sec_identity_t
@@ -30,9 +30,8 @@ final class TLSIdentity {
   private var added: [(CFString, CFTypeRef)] = []
 
   init(_ identity: Identity) throws {
-    let pemKey = try String(contentsOf: identity.key, encoding: .utf8)
-    guard let p256 = try? P256.Signing.PrivateKey(pemRepresentation: pemKey) else { throw Failure.key }
-    let der = Data(try PEMDocument(pemString: String(contentsOf: identity.certificate, encoding: .utf8)).derBytes)
+    guard let p256 = try? P256.Signing.PrivateKey(pemRepresentation: identity.keyPEM) else { throw Failure.key }
+    let der = Data(try PEMDocument(pemString: identity.certificatePEM).derBytes)
     guard let cert = SecCertificateCreateWithData(nil, der as CFData) else { throw Failure.certificate }
     label = "Relate Health Graph receiver " + identity.fingerprint.prefix(16)
 
