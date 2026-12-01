@@ -17,3 +17,6 @@ Package.resolved
 apps/mac/.build/
 apps/mac/Klarbefund.xcodeproj/
 apps/mac/build/
+
+# ElevenLabs cache for scripts/deck_narration.py
+.cache/
