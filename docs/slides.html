@@ -65,6 +65,8 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
 .dots{display:flex;gap:8px;flex:1;justify-content:center}
 .dots i{width:9px;height:9px;border-radius:50%;background:#2a3442;cursor:pointer}.dots i.on{background:var(--accent);width:26px;border-radius:6px}
 .nav .count{color:var(--muted);font-size:15px;min-width:64px;text-align:right}
+.nav button[aria-pressed="true"],.lang button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.lang{display:flex;gap:4px}.lang button{padding:8px 10px}
 #bg{position:absolute;inset:0;width:100%;height:100%}
 @media (prefers-reduced-motion: reduce){.slide,.phone img{transition:none}}
 </style>
@@ -139,10 +141,10 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
     <div>
       <p class="kicker">Klarbefund for Mac · TestFlight</p>
       <h2>No scripts. Three steps.</h2>
-      <ul class="pts"><li><b>Pair</b>: scan the Mac's QR code with the iPhone, tap <i>Send everything now</i></li><li><b>See</b>: one Relate file in the app's sandbox, sealed with AES-256-GCM while the app is closed; <i>Open 3D view</i> shows it as an interactive graph, your main risk in the middle</li><li><b>Ask</b>: <i>Connect Claude Desktop</i> installs a read-only extension with one click; the Klarbefund skill takes your personal anamnesis and stores the findings in your graph</li></ul>
+      <ul class="pts"><li><b>Pair</b>: scan the Mac's QR code with the iPhone, tap <i>Send everything now</i></li><li><b>See</b>: one Relate file, sealed with AES-256-GCM while you're away; <i>Open 3D view</i> shows it as an interactive graph, your main risk in the middle</li><li><b>Ask</b>: an <i>Anamnesis</i> asks only what your values can't tell, a <i>Doctor's letter</i> sums it up, and <i>Connect Claude Desktop</i> adds a read-only extension with one click</li></ul>
       <p style="color:var(--muted);font-size:18px;margin-top:18px">TLS, hashing and signatures come from macOS itself: no bundled crypto. Same TestFlight link as the iPhone app.</p>
     </div>
-    <img src="presentation/mac.png" alt="Klarbefund for Mac with synthetic data: pair your iPhone, your health graph, ask Claude" style="width:100%;border-radius:14px;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 0 1px #2c323c">
+    <img id="macshot" src="presentation/mac.png" alt="Klarbefund for Mac with fictional data: pair your iPhone, your health graph with Open 3D view, Doctor's letter and Anamnesis, ask your AI" style="width:100%;border-radius:14px;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 0 1px #2c323c">
   </div>
 </section>
 
@@ -154,13 +156,18 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   <svg id="model" viewBox="0 0 1600 700"></svg>
 </section>
 
-<!-- 6 knowledge -->
-<section class="slide" data-title="Knowledge">
-  <p class="kicker">Knowledge graph</p>
-  <h2>Health risk → score → measure → my value</h2>
-  <p class="lead" style="max-width:1200px">The graph also holds the medical knowledge, each link with its source. Pick a risk:</p>
-  <div class="row" id="kchips"></div>
-  <div class="kgrid"><div class="card"><h3>Risk scores that estimate it</h3><div id="kscores"></div></div><div class="card"><h3>Measures the guidelines name</h3><div id="kmarks"></div></div></div>
+<!-- 6 knowledge, in 3D -->
+<section class="slide" data-title="Knowledge in 3D">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:30px">
+    <div><p class="kicker">Knowledge graph · Klarbefund for Mac, Open 3D view</p>
+    <h2 style="margin:0 0 14px">Health risk → score → measure → my value</h2></div>
+    <button class="chip" id="k3dfull" title="Show the 3D graph full screen">⛶ Full screen</button>
+  </div>
+  <div class="row" id="kchips" style="margin-bottom:14px"></div>
+  <div id="k3dbox" style="position:relative;height:610px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0e1116">
+    <iframe id="k3d" title="The 3D health graph, as Klarbefund for Mac shows it, on the synthetic sample graph" style="width:100%;height:100%;border:0;display:block" allow="fullscreen" data-src="3d/"></iframe>
+  </div>
+  <p style="color:var(--muted);font-size:16px;margin:8px 0 0">Synthetic sample graph, no real person: the page Klarbefund for Mac opens with <i>Open 3D view</i>. Drag to turn it, scroll to zoom, click a node.</p>
 </section>
 
 <!-- 7 video -->
@@ -287,19 +294,89 @@ relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt
   "MATCH (h:HealthRisk)&lt;-[:MARKER_OF]-(:LoincCode)&lt;-[:CODED_BY]-(o:Observation)
    RETURN h.name AS risk, count(o) AS values"
 relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
-      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a> · <a href="https://www.youtube.com/watch?v=HRmlXPt0r_k" style="color:#9ccaff">3-minute version</a></p>
+      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a> · <a href="https://www.youtube.com/watch?v=HRmlXPt0r_k" style="color:#9ccaff">3-minute version</a></p>
     </div>
     <div style="text-align:center"><div class="qr"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></div><p style="font-size:24px;font-weight:700;margin:16px 0 4px">Klarbefund on TestFlight</p><p style="font-size:17px;margin:0 0 6px;color:var(--muted)">iPhone and Mac</p><p style="color:#9ccaff;font-size:17px;margin:0">testflight.apple.com/join/ssADSXX6</p></div>
   </div>
 </section>
 
+<!-- 14 next: windows and android -->
+<section class="slide" data-title="Windows and Android">
+  <div class="cols" style="grid-template-columns:980px 1fr;gap:44px">
+    <div><video class="vid" id="devvid" muted loop playsinline preload="metadata" poster="presentation/devices-en.jpg" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video></div>
+    <div>
+      <p class="kicker">Next · in development</p>
+      <h2 style="font-size:44px">Windows and Android, encrypted too</h2>
+      <ul class="pts"><li>Relate runs on both: the .NET client on Windows, a native build on Android</li><li>The same QR pairing and pinned TLS as the iPhone and the Mac</li><li>Keys in each device's own store: TPM and DPAPI, the Android Keystore</li></ul>
+      <p style="color:var(--muted);font-size:18px;margin-top:22px">The plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41" style="color:#9ccaff">issue #41</a></p>
+      <p style="font-size:24px;font-weight:700;margin-top:26px"><a href="https://klarbefund.mabu.red/" id="sitelink" style="color:#9ccaff;text-decoration:none">klarbefund.mabu.red</a></p>
+    </div>
+  </div>
+</section>
+
 </div>
 
-<nav class="nav" aria-label="Slides"><button id="prev" aria-label="Previous slide">←</button><div class="dots" id="dots"></div><span class="count" id="count"></span><button id="next" aria-label="Next slide">→</button></nav>
+<nav class="nav" aria-label="Slides"><button id="prev" aria-label="Previous slide">←</button><button id="narr" aria-pressed="false" title="Play a spoken narration on each slide">▶ Narration</button><span class="lang" role="group" aria-label="Narration language"><button data-lang="en">EN</button><button data-lang="de">DE</button></span><div class="dots" id="dots"></div><span class="count" id="count"></span><button id="next" aria-label="Next slide">→</button></nav>
+<audio id="voice" preload="none"></audio>
 
 <script>
-const VIDEO_ID = "TZWaN4sBj1s";   // the Devpost demo video
+const VIDEO_ID = { en: "CdoUhxxTORI", de: "CdoUhxxTORI" };   // the Devpost demo video, by narration language
 const slides = [...document.querySelectorAll(".slide")];
+// Auto-play: a slide with steps (the phones, the model, the risks in 3D) steps through them by
+// itself while it is open, so a talk needs no clicks. With narration on, the steps share the
+// narration's length. A click on a step, a chip or a phone takes over that slide.
+const PLAY = [];
+let playTimer = null, playing = null;
+function stopPlay() { clearTimeout(playTimer); playTimer = null; playing = null; }
+function startPlay(entry) {
+  stopPlay();
+  playing = entry;
+  let i = 0;
+  const step = () => {
+    if (playing !== entry) return;
+    entry.show(i);
+    i += 1;
+    if (i < entry.n || entry.loop) { i %= entry.n; playTimer = setTimeout(step, stepMs(entry)); }
+  };
+  playTimer = setTimeout(step, entry.delay || 0);
+}
+function stepMs(entry) {
+  const d = narrating && voice.duration && isFinite(voice.duration) ? voice.duration * 1000 / entry.n : 0;
+  return Math.max(entry.min || 2500, d || entry.every);
+}
+function takeOver(el) { el.addEventListener("pointerdown", () => { if (playing && playing.el.contains(el)) stopPlay(); }, true); }
+// Narration: one MP3 per slide and language (presentation/audio/<lang>/NN.mp3, from
+// scripts/deck_narration.py), played as a slide opens while the switch is on.
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let lang = store.get("deck.lang") || ((navigator.language || "").startsWith("de") ? "de" : "en");
+let narrating = false;
+const voice = document.getElementById("voice"), narr = document.getElementById("narr"), langs = [...document.querySelectorAll(".lang button")];
+function speak() {
+  voice.pause();
+  if (!narrating) return;
+  voice.src = `presentation/audio/${lang}/${String(cur + 1).padStart(2, "0")}.mp3`;
+  voice.play().catch(() => {});
+}
+function setLang(l) {
+  lang = l; store.set("deck.lang", l);
+  langs.forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+  document.getElementById("macshot").src = l === "de" ? "presentation/mac-de.png" : "presentation/mac.png";
+  const sl = document.getElementById("sitelink"); sl.href = l === "de" ? "https://klarbefund.mabu.red/de/" : "https://klarbefund.mabu.red/"; sl.textContent = l === "de" ? "klarbefund.mabu.red/de/" : "klarbefund.mabu.red";
+  if (k3d.getAttribute("src")) load3d();
+  const dv = document.getElementById("devvid");
+  dv.poster = `presentation/devices-${l}.jpg`;
+  if (dv.dataset.lang !== l) { dv.dataset.lang = l; dv.src = `presentation/devices-${l}.mp4`; if (slides[cur].contains(dv)) dv.play().catch(() => {}); }
+  const yt = document.getElementById("yt");
+  if (yt.src && !yt.src.includes(VIDEO_ID[l])) yt.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID[l]}?rel=0`;
+  speak();
+}
+// The switch shows only once the narration exists (scripts/deck_narration.py writes it).
+narr.hidden = true;
+fetch("presentation/audio/en/01.mp3", { method: "HEAD" }).then(r => { narr.hidden = !r.ok; }).catch(() => {});
+// With narration on, the deck turns the page itself when a slide's narration ends.
+voice.addEventListener("ended", () => { if (narrating && cur < slides.length - 1) setTimeout(() => { if (narrating) go(cur + 1); }, 1200); });
+narr.onclick = () => { narrating = !narrating; narr.setAttribute("aria-pressed", narrating); narr.textContent = narrating ? "■ Narration" : "▶ Narration"; speak(); };
+langs.forEach(b => b.onclick = () => setLang(b.dataset.lang));
 let cur = 0;
 const stage = document.getElementById("stage");
 function fit() { const s = Math.min(innerWidth / 1600, (innerHeight - 56) / 900); stage.style.transform = `translate(-50%, calc(-50% - 22px)) scale(${s})`; }
@@ -307,13 +384,19 @@ addEventListener("resize", fit); fit();
 const dots = document.getElementById("dots");
 slides.forEach((s, i) => { const d = document.createElement("i"); d.title = s.dataset.title; d.onclick = () => go(i); dots.appendChild(d); });
 function go(i) {
+  stopPlay();
   cur = Math.max(0, Math.min(slides.length - 1, i));
   slides.forEach((s, j) => s.classList.toggle("on", j === cur));
   [...dots.children].forEach((d, j) => d.classList.toggle("on", j === cur));
   document.getElementById("count").textContent = `${cur + 1} / ${slides.length}`;
   history.replaceState(null, "", "#" + (cur + 1));
   const yt = document.getElementById("yt");
-  if (slides[cur].contains(yt) && !yt.src) yt.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?rel=0`;
+  if (slides[cur].contains(yt) && !yt.src) yt.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID[lang]}?rel=0`;
+  if (slides[cur].contains(k3d)) load3d();
+  for (const v of document.querySelectorAll("video.vid")) { if (slides[cur].contains(v)) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }
+  speak();
+  const entry = PLAY.find(p => slides[cur] === p.el);
+  if (entry) startPlay(entry);
 }
 document.getElementById("prev").onclick = () => go(cur - 1);
 document.getElementById("next").onclick = () => go(cur + 1);
@@ -335,6 +418,8 @@ for (const [id, flow] of Object.entries(FLOWS)) {
   let at = 0;
   function show(i) { at = (i + flow.length) % flow.length; imgs.forEach((im, j) => { im.style.transform = `translateX(${j < at ? -30 : j > at ? 100 : 0}%)`; im.style.opacity = j === at ? 1 : 0; }); btns.forEach((b, j) => b.classList.toggle("on", j === at)); cap.textContent = flow[at][1]; }
   ph.onclick = () => show(at + 1); show(0);
+  PLAY.push({ el: ph.closest(".slide"), n: flow.length, show, every: 4500, delay: 1200 });
+  takeOver(ph); takeOver(steps);
 }
 
 // ── metadata model, step by step from the root (counts only) ──
@@ -365,19 +450,36 @@ function drawModel(step) {
   document.getElementById("model").innerHTML = g;
 }
 drawModel(0);
+PLAY.push({ el: document.getElementById("model").closest(".slide"), n: STEPS.length, show: drawModel, every: 3200, delay: 800 });
+takeOver(mchips);
 
-// ── knowledge: risks, scores and measures with their sources ──
-fetch("presentation/knowledge.json").then(r => r.json()).then(K => {
-  const kc = document.getElementById("kchips");
-  K.forEach((r, i) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = r.name; b.onclick = () => pick(i); kc.appendChild(b); });
-  const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  function pick(i) {
-    [...kc.children].forEach((b, j) => b.classList.toggle("on", j === i)); const r = K[i];
-    document.getElementById("kscores").innerHTML = r.scores.length ? r.scores.map(s => `<div class="item"><span><b>${esc(s.name)}</b><br><span style="color:#9aa4b2;font-size:17px">uses ${esc(s.uses.join(", "))}</span></span><span class="src">${esc(s.source)}</span></div>`).join("") : `<div class="item"><span style="color:#9aa4b2">No published score stored; the measures carry it.</span></div>`;
-    document.getElementById("kmarks").innerHTML = r.markers.slice(0, 8).map(m => `<div class="item"><span>${esc(m.name)}</span><span class="src">${esc(m.source)}</span></div>`).join("") + (r.markers.length > 8 ? `<div class="item"><span style="color:#9aa4b2">+ ${r.markers.length - 8} more</span></div>` : "");
-  }
-  pick(0);
+// ── knowledge in 3D: the Mac app's 3D page, a chip per risk opens it as a click in the app does ──
+const k3d = document.getElementById("k3d"), kc = document.getElementById("kchips");
+const RISKS = ["Cardiovascular disease", "Type 2 diabetes", "Chronic kidney disease", "Liver fibrosis", "Low cardiorespiratory fitness", "Osteoporosis"];
+function load3d() {
+  const want = `3d/${lang === "de" ? "?lang=de" : ""}`;
+  if (k3d.getAttribute("src") !== want) k3d.setAttribute("src", want);
+}
+k3d.addEventListener("load", () => {
+  try { const st = k3d.contentDocument.createElement("style"); st.textContent = "#kb-banner{display:none!important}"; k3d.contentDocument.head.appendChild(st); } catch {}
+  // Turning or clicking the graph by hand ends the tour of the risks.
+  try { k3d.contentDocument.addEventListener("pointerdown", () => { if (playing && playing.el.contains(k3d)) stopPlay(); }, true); } catch {}
+  [...kc.children].forEach(b => b.classList.remove("on"));
 });
+function openRisk(i) {
+  [...kc.children].forEach((b, j) => b.classList.toggle("on", j === i));
+  const w = k3d.contentWindow;
+  if (!w || !w.eval) return;
+  w.eval(`(() => { const had = drill.length; if (had) goTo(0);
+    const r = DATA.nodes.find(n => n.g === "HealthRisk" && n.n === ${JSON.stringify(RISKS[i])});
+    if (r) setTimeout(() => focusNode(r), had ? 900 : 50); })()`);
+}
+RISKS.forEach((name, i) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = name; b.onclick = () => openRisk(i); kc.appendChild(b); });
+// The risks one after another, once the 3D page stands; round and round while the slide is open.
+PLAY.push({ el: k3d.closest(".slide"), n: RISKS.length, every: 9000, min: 6000, delay: 6000, loop: true,
+  show: i => { try { openRisk(i); } catch {} } });
+takeOver(kc);
+document.getElementById("k3dfull").onclick = () => { const box = document.getElementById("k3dbox"); (box.requestFullscreen || box.webkitRequestFullscreen).call(box); };
 
 // ── hero: a living graph ──
 (() => {
@@ -407,7 +509,7 @@ fetch("presentation/knowledge.json").then(r => r.json()).then(K => {
 })();
 
 const fromHash = () => go(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
-addEventListener("hashchange", fromHash); fromHash();
+addEventListener("hashchange", fromHash); setLang(lang); fromHash();
 </script>
 </body>
 </html>

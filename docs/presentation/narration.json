@@ -1,0 +1,34 @@
+{
+  "en": [
+    "This is MyHealthCoach. My lab reports on paper and my Apple Watch, in one private Neo4j Relate graph on my own iPhone and my own Mac. Not in the cloud. Claude answers my questions through Relate's MCP server, read-only.",
+    "My health data lived in silos: lab reports on paper, wearables in their own apps. Klarbefund scans a paper report on the iPhone and codes every value with LOINC, with the page and line it came from.",
+    "Inside the app runs Relate, Neo4j's embedded graph database. The whole graph is one file, protected by iOS while the phone is locked, excluded from backups, and never sent anywhere.",
+    "When I want more, I send a copy to hardware I own. The phone pairs with my Mac by QR code, with a pinned certificate and a secret token, over Wi-Fi with Apple's TLS.",
+    "Klarbefund for Mac needs no scripts. Three steps: pair, see, ask. The graph stays sealed with AES-256 whenever I'm away, and the 3D view shows it. An anamnesis asks only what my values can't tell, a doctor's letter sums it up, and one click connects Claude Desktop, read-only.",
+    "The graph grows from one root: me. My reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and the medical knowledge.",
+    "The graph also holds the medical knowledge, each link with its source. Here it is in 3D, as Klarbefund for Mac shows it full screen. Pick a risk, and it opens with the scores that estimate it, the measures the guidelines name, and my values on them. This is the synthetic sample graph.",
+    "Here is the demo. I ask Claude what is in my graph, which risk scores are stored and from which values, and for a briefing before my doctor's visit. Claude writes the Cypher; Relate answers read-only.",
+    "From graph to action: before my doctor's visit, Claude charts my trends, computes SCORE2, compares it with the guideline targets, and writes a six-minute briefing, one question per topic, with sources.",
+    "Private by construction. On the iPhone, iOS Data Protection. On the Mac, an AES-256 seal with the key in the keychain. And Claude only reads a snapshot, read-only, while the app is open.",
+    "For research, the data stays and the analysis comes to it. Many people's graphs, inside a trusted research environment that follows the Five Safes. Only reviewed aggregates leave.",
+    "The same code runs in a researcher's remote desktop: Relate, the health graph, the 3D view and the read-only MCP server, inside an attested workspace with no internet. The workspace and the airlock are planned, not built yet.",
+    "Try it yourself: clone the repository, query the synthetic sample graph, or serve it to Claude over MCP. The iPhone and Mac apps are on TestFlight; scan the QR code.",
+    "Next: Windows and Android. Relate already runs on both. The same QR pairing, the same graph, and every key in the device's own store: the Keychain, the TPM, the Android Keystore. Encrypted on every device."
+  ],
+  "de": [
+    "Das ist MyHealthCoach. Meine Laborberichte auf Papier und meine Apple Watch, in einem privaten Neo4j-Relate-Graphen auf meinem eigenen iPhone und meinem eigenen Mac. Nicht in der Cloud. Claude beantwortet meine Fragen über den MCP-Server von Relate, nur lesend.",
+    "Meine Gesundheitsdaten lagen in Silos: Laborberichte auf Papier, Wearables in ihren eigenen Apps. Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.",
+    "In der App läuft Relate, die eingebettete Graphdatenbank von Neo4j. Der ganze Graph ist eine Datei, von iOS geschützt, solange das iPhone gesperrt ist, aus Backups ausgeschlossen und nie verschickt.",
+    "Wenn ich mehr will, schicke ich eine Kopie auf Hardware, die mir gehört. Das iPhone koppelt sich per QR-Code mit meinem Mac, mit fest gebundenem Zertifikat und geheimem Token, über WLAN mit Apples TLS.",
+    "Klarbefund für Mac braucht keine Skripte. Drei Schritte: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, wenn ich nicht am Mac bin, und die 3D-Ansicht zeigt ihn. Eine Anamnese fragt nur, was meine Werte nicht verraten, ein Arztbrief fasst es zusammen, und ein Klick verbindet Claude Desktop, nur lesend.",
+    "Der Graph wächst aus einer Wurzel: mir. Meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und das medizinische Wissen.",
+    "Der Graph enthält auch das medizinische Wissen, jede Verbindung mit ihrer Quelle. Hier ist er in 3D, so wie Klarbefund für Mac ihn im Vollbild zeigt. Wähle ich ein Risiko, öffnet es sich mit den Scores, die es schätzen, den Messwerten, die die Leitlinien nennen, und meinen Werten darauf. Das ist der synthetische Beispielgraph.",
+    "Hier ist die Demo. Ich frage Claude, was in meinem Graphen steht, welche Risikoscores gespeichert sind und aus welchen Werten, und nach einem Briefing vor meinem Arzttermin. Claude schreibt das Cypher, Relate antwortet nur lesend.",
+    "Vom Graphen zur Handlung: Vor meinem Arzttermin zeichnet Claude meine Verläufe, berechnet SCORE2, vergleicht ihn mit den Zielwerten der Leitlinien und schreibt ein Briefing für sechs Minuten, eine Frage pro Thema, mit Quellen.",
+    "Privat von Grund auf. Auf dem iPhone der Datenschutz von iOS. Auf dem Mac ein AES-256-Siegel, der Schlüssel im Schlüsselbund. Und Claude liest nur eine Momentaufnahme, nur lesend, solange die App offen ist.",
+    "Für die Forschung bleiben die Daten, wo sie sind, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen, in einer vertrauenswürdigen Forschungsumgebung nach den Five Safes. Nur geprüfte Aggregate verlassen sie.",
+    "Derselbe Code läuft im Remote-Desktop einer Forscherin oder eines Forschers: Relate, der Gesundheitsgraph, die 3D-Ansicht und der nur lesende MCP-Server, in einem attestierten Arbeitsbereich ohne Internet. Arbeitsbereich und Schleuse sind geplant, noch nicht gebaut.",
+    "Probieren Sie es selbst: Klonen Sie das Repository, fragen Sie den synthetischen Beispielgraphen ab oder geben Sie ihn per MCP an Claude. Die Apps für iPhone und Mac gibt es auf TestFlight; scannen Sie den QR-Code.",
+    "Als Nächstes: Windows und Android. Relate läuft schon auf beiden. Dieselbe Kopplung per QR-Code, derselbe Graph, und jeder Schlüssel im eigenen Speicher des Geräts: im Schlüsselbund, im TPM, im Android Keystore. Verschlüsselt auf jedem Gerät."
+  ]
+}
