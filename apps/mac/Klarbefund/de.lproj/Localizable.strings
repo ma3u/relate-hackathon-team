@@ -239,3 +239,15 @@
 "measured on %@" = "gemessen am %@";
 "German guideline first; another country's answer only for a reason. Open 3D view, Evidence, for the answers. Which fits you is a question for your doctor." = "Zuerst die deutsche Leitlinie; die Antwort eines anderen Landes nur mit Grund. Die Antworten zeigt die 3D-Ansicht unter Evidenz. Welche zu Ihnen passt, klären Sie mit Ihrer Ärztin oder Ihrem Arzt.";
 "Which statin and cholesterol questions of the guidelines concern you, from your age, your answers and your values." = "Welche Statin- und Cholesterinfragen der Leitlinien Sie betreffen, nach Alter, Ihren Antworten und Ihren Werten.";
+
+/* Who may read the graph (ClientAccess) */
+"Allow" = "Erlauben";
+"Don't Allow" = "Nicht erlauben";
+"Forget" = "Vergessen";
+"Allow %@ to read your health graph?" = "%@ erlauben, Ihren Gesundheitsgraphen zu lesen?";
+"%@ is an app signed by its maker (team %@). It reads your graph read-only while Klarbefund is open. Klarbefund remembers your answer." = "%1$@ ist eine von ihrem Hersteller signierte App (Team %2$@). Sie liest Ihren Graphen nur lesend, solange Klarbefund geöffnet ist. Klarbefund merkt sich Ihre Antwort.";
+"“%@”, started from %@, is not a signed app. It reads your graph read-only while Klarbefund is open. If you did not just ask an AI tool about your health, don't allow it. Klarbefund asks again next time." = "„%1$@“, gestartet aus %2$@, ist keine signierte App. Es liest Ihren Graphen nur lesend, solange Klarbefund geöffnet ist. Wenn Sie nicht gerade ein KI-Werkzeug nach Ihrer Gesundheit gefragt haben, erlauben Sie es nicht. Klarbefund fragt beim nächsten Mal wieder.";
+"“%@” is not a signed app. It reads your graph read-only while Klarbefund is open. If you did not just ask an AI tool about your health, don't allow it. Klarbefund asks again next time." = "„%@“ ist keine signierte App. Es liest Ihren Graphen nur lesend, solange Klarbefund geöffnet ist. Wenn Sie nicht gerade ein KI-Werkzeug nach Ihrer Gesundheit gefragt haben, erlauben Sie es nicht. Klarbefund fragt beim nächsten Mal wieder.";
+"Allowed to read your graph:" = "Darf Ihren Graphen lesen:";
+"Allowed %@ to read your health graph." = "%@ darf Ihren Gesundheitsgraphen lesen.";
+"Did not allow %@ to read your health graph." = "%@ darf Ihren Gesundheitsgraphen nicht lesen.";

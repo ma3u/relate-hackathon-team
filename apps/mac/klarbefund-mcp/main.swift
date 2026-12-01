@@ -107,9 +107,15 @@ func text(_ s: String, error: Bool = false) -> [String: Any] {
 
 // ── the graph ────────────────────────────────────────────────────────────────
 enum GraphError: Error, CustomStringConvertible {
-  case closed, write
+  case closed, write, waiting(String), denied(String)
   var description: String {
     switch self {
+    case .waiting(let name):
+      return "Klarbefund for Mac is asking the user whether \(name) may read their health graph. Ask them to "
+        + "click Allow in Klarbefund for Mac, then try again."
+    case .denied(let name):
+      return "The user did not allow \(name) to read their health graph in Klarbefund for Mac. "
+        + "In a new session Klarbefund asks again."
     case .closed:
       return "Klarbefund for Mac is not open, so the health graph is sealed. Ask the user to open "
         + "Klarbefund for Mac (and, if they have not yet, to pair their iPhone and send their reports), then try again."
@@ -138,7 +144,47 @@ func openGraph() throws -> HealthStore {
   guard let snapshot, appIsOpen(), FileManager.default.fileExists(atPath: snapshot.path) else {
     throw GraphError.closed
   }
+  try requireAccess()
   return try HealthStore(path: snapshot.path, readOnly: true)
+}
+
+// ── who may read ─────────────────────────────────────────────────────────────
+/// The program that started this helper, worked out once from its parent processes and their code
+/// signatures (ClientAccess). Nothing is read or handed over before Klarbefund for Mac has said that
+/// it may: any program on this Mac can start the helper, so the helper asks.
+let client = ClientAccess.classify(ClientAccess.ancestry())
+#if DEBUG
+  // `--whoami`: what the helper sees of its starter, from inside its sandbox (Debug builds only).
+  if CommandLine.arguments.contains("--whoami") {
+    print(ClientAccess.ancestry().map { "\($0.pid) \($0.team ?? "-") \($0.path)" }.joined(separator: "\n"))
+    print(client)
+    exit(0)
+  }
+#endif
+let requestID = UUID().uuidString
+var access: Bool?
+var asked = false
+
+func requireAccess() throws {
+  if access == true { return }
+  if access == false { throw GraphError.denied(client.name) }
+  guard let container else { throw GraphError.closed }
+  if !asked {
+    try ClientAccess.ask(client, id: requestID, in: container)
+    asked = true
+  }
+  // The app asks the user; the first call waits up to 30 s for the answer, so it goes through.
+  let until = Date().addingTimeInterval(30)
+  repeat {
+    if let answer = ClientAccess.answer(for: requestID, in: container) {
+      access = answer == "allow"
+      if access == true { return }
+      throw GraphError.denied(client.name)
+    }
+    guard appIsOpen() else { throw GraphError.closed }
+    Thread.sleep(forTimeInterval: 0.3)
+  } while Date() < until
+  throw GraphError.waiting(client.name)
 }
 
 let writeClause = try! NSRegularExpression(
@@ -218,6 +264,7 @@ func saveAnamnesis(_ answers: [String: Any]) throws -> String {
   guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
+  try requireAccess()
   let sent = try AnamnesisInbox.submit(answers, source: "claude", into: inbox)
   return "Handed \(sent.answers) answers to Klarbefund for Mac, which stores them in the health graph within a "
     + "few seconds. Call anamnesis_plan again afterwards: answered questions then appear under skipped."
@@ -252,6 +299,7 @@ func saveProtocol(_ id: String, _ answers: [String: Any]) throws -> String {
   guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
+  try requireAccess()
   let sent = try AnamnesisInbox.submitProtocol(id, answers, source: "claude", into: inbox)
   return "Handed \(sent.answers) answers of \(id) to Klarbefund for Mac, which scores them and stores them, "
     + "coded with SNOMED CT, within a few seconds."
@@ -261,6 +309,7 @@ func saveAssessment(_ assessment: [String: Any]) throws -> String {
   guard appIsOpen(), snapshot.map({ FileManager.default.fileExists(atPath: $0.path) }) == true, let inbox else {
     throw GraphError.closed
   }
+  try requireAccess()
   let sent = try AnamnesisInbox.submitAssessment(assessment, source: "claude", into: inbox)
   return "Handed \(sent.findings) findings to Klarbefund for Mac, which stores them with links to their values, "
     + "risks and protocol answers within a few seconds."

@@ -7,6 +7,8 @@ import Foundation
 enum ClaudeConnect {
   static let claudeBundleID = "com.anthropic.claudefordesktop"
   static var claudeApp: URL? { NSWorkspace.shared.urlForApplication(withBundleIdentifier: claudeBundleID) }
+  /// How ClientAccess knows Claude Desktop: Anthropic's signing team and its bundle's name.
+  static let accessKey = "Q6L2SF6YDW|Claude.app"
   static var helper: URL { Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/klarbefund-mcp") }
 
   /// The extension's version: the app's version and build (1.0.8), so Claude Desktop sees a new build as
