@@ -107,12 +107,19 @@ final class AppModel: ObservableObject {
   @Published var activity: [String] = []
   @Published var problem: String?
   @Published var claudeMessage: String?
+  /// A program that asks to read the health graph through the helper, waiting for the user's answer.
+  @Published var accessPrompt: AccessPrompt?
+  /// Signed apps the user let read the graph, by ClientAccess key → name. Kept in the app's own
+  /// defaults, which the helper cannot write.
+  @Published private(set) var allowedClients: [String: String] =
+    UserDefaults.standard.dictionary(forKey: "access.allowed") as? [String: String] ?? [:]
   /// Counts up each time Claude's snapshot is refreshed, so the windows that read it reload.
   @Published var snapshotVersion = 0
 
   private var server: ReceiverServer?
   private var refresh: Task<Void, Never>?
   private var inboxTimer: Timer?
+  private var accessTimer: Timer?
   private var started = false
 
   /// Opens the sealed graph, prepares it, and starts receiving from the paired iPhone.
@@ -140,6 +147,10 @@ final class AppModel: ObservableObject {
           AppModel.shared.applyInbox()
           Self.beat()
         }
+      }
+      // A program asking to read the graph (ClientAccess): answered within a second.
+      accessTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+        Task { @MainActor in AppModel.shared.checkAccess() }
       }
     } catch {
       problem = String(localized: "Klarbefund could not open your health graph: \(String(describing: error))")
@@ -256,6 +267,8 @@ final class AppModel: ObservableObject {
     started = false
     inboxTimer?.invalidate()
     inboxTimer = nil
+    accessTimer?.invalidate()
+    accessTimer = nil
     refresh?.cancel()  // a refresh under way must not make the snapshot again
     refresh = nil
     applyInbox()
@@ -361,6 +374,8 @@ final class AppModel: ObservableObject {
   func connectClaude() {
     guard !connecting else { return }
     connecting = true
+    // The user chose Claude Desktop here: its signed app may read without a second question.
+    remember(key: ClaudeConnect.accessKey, name: "Claude")
     claudeMessage = String(localized: "Preparing the extension for Claude Desktop…")
     let icon = NSApp.applicationIconImage?.pngData(size: 512)
     Task.detached(priority: .userInitiated) {
@@ -379,5 +394,64 @@ final class AppModel: ObservableObject {
     } catch {
       claudeMessage = "\(error)"
     }
+  }
+}
+
+
+// ── who may read the graph (ClientAccess) ────────────────────────────────────
+struct AccessPrompt: Identifiable, Equatable {
+  let id: String
+  let client: ClientAccess.Client
+}
+
+extension AppModel {
+  private static var container: URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Paths.appGroup)
+  }
+
+  /// Answers the helper's requests: a remembered signed app at once, anything else by asking the
+  /// user, one request at a time. Requests nobody answered within ten minutes go.
+  func checkAccess() {
+    guard let container = Self.container else { return }
+    let dir = ClientAccess.requests(in: container)
+    let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+    for file in files where file.pathExtension == "json" {
+      let id = file.deletingPathExtension().lastPathComponent
+      let age = (try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate).map { -$0.timeIntervalSinceNow } ?? 0
+      guard age < 600, let data = try? Data(contentsOf: file),
+        let client = try? JSONDecoder().decode(ClientAccess.Client.self, from: data)
+      else {
+        try? FileManager.default.removeItem(at: file)
+        continue
+      }
+      if let key = client.key, allowedClients[key] != nil {
+        ClientAccess.reply(id, allow: true, in: container)
+        try? FileManager.default.removeItem(at: file)
+      } else if accessPrompt == nil {
+        accessPrompt = AccessPrompt(id: id, client: client)
+      }
+    }
+  }
+
+  func answerAccess(_ prompt: AccessPrompt, allow: Bool) {
+    if allow, let key = prompt.client.key { remember(key: key, name: prompt.client.name) }
+    if let container = Self.container {
+      ClientAccess.reply(prompt.id, allow: allow, in: container)
+      try? FileManager.default.removeItem(at: ClientAccess.requests(in: container).appendingPathComponent("\(prompt.id).json"))
+    }
+    accessPrompt = nil
+    activity.insert(allow
+      ? String(localized: "Allowed \(prompt.client.name) to read your health graph.")
+      : String(localized: "Did not allow \(prompt.client.name) to read your health graph."), at: 0)
+  }
+
+  func remember(key: String, name: String) {
+    allowedClients[key] = name
+    UserDefaults.standard.set(allowedClients, forKey: "access.allowed")
+  }
+
+  func forget(key: String) {
+    allowedClients[key] = nil
+    UserDefaults.standard.set(allowedClients, forKey: "access.allowed")
   }
 }

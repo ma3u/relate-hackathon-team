@@ -34,12 +34,51 @@ struct ContentView: View {
       HStack(alignment: .top, spacing: 18) {
         Step(number: 1, title: "Pair your iPhone", symbol: "iphone.gen3") { pairing }
         Step(number: 2, title: "Your health graph", symbol: "point.3.connected.trianglepath.dotted") { graph }
-        Step(number: 3, title: "Ask your AI", symbol: "bubble.left.and.text.bubble.right") { ai }
+        Step(number: 3, title: "Ask your AI", symbol: "bubble.left.and.text.bubble.right") { ai; allowedApps }
       }
       footer
     }
     .padding(24)
     .frame(minWidth: 1020, minHeight: 640)
+    .alert(accessTitle, isPresented: Binding(get: { model.accessPrompt != nil }, set: { _ in }), presenting: model.accessPrompt) { prompt in
+      Button("Allow") { model.answerAccess(prompt, allow: true) }
+      Button("Don't Allow", role: .cancel) { model.answerAccess(prompt, allow: false) }
+    } message: { prompt in
+      Text(accessMessage(prompt.client))
+    }
+  }
+
+  // ── who may read the graph ──────────────────────────────────────────────────
+  private var accessTitle: String {
+    guard let c = model.accessPrompt?.client else { return "" }
+    return String(localized: "Allow \(c.name) to read your health graph?")
+  }
+
+  private func accessMessage(_ c: ClientAccess.Client) -> String {
+    if c.signed {
+      return String(localized: "\(c.name) is an app signed by its maker (team \(ClientAccess.maker(c.team))). It reads your graph read-only while Klarbefund is open. Klarbefund remembers your answer.")
+    }
+    if let app = c.app {
+      return String(localized: "“\(c.name)”, started from \(app), is not a signed app. It reads your graph read-only while Klarbefund is open. If you did not just ask an AI tool about your health, don't allow it. Klarbefund asks again next time.")
+    }
+    return String(localized: "“\(c.name)” is not a signed app. It reads your graph read-only while Klarbefund is open. If you did not just ask an AI tool about your health, don't allow it. Klarbefund asks again next time.")
+  }
+
+  /// The signed apps allowed to read, each with Forget.
+  @ViewBuilder private var allowedApps: some View {
+    if !model.allowedClients.isEmpty {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Allowed to read your graph:").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        ForEach(model.allowedClients.sorted(by: { $0.value < $1.value }), id: \.key) { key, name in
+          HStack {
+            Label(name, systemImage: "checkmark.shield").font(.caption)
+            Spacer()
+            Button("Forget") { model.forget(key: key) }.buttonStyle(.link).font(.caption)
+          }
+        }
+      }
+      .padding(.top, 6)
+    }
   }
 
   private var header: some View {
