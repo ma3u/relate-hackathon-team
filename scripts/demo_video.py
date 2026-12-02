@@ -10,8 +10,10 @@ comes from ElevenLabs (ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env), one
 file per segment, cached by its text, so a changed line costs only that line.
 Without --voice, silent placeholders as long as the text would take are used.
 
-Storyboard (JSON): {"title": ..., "segments": [{"id", "text", "visual": {...},
-"min": seconds}]}; visual types:
+Storyboard (JSON): {"title": ..., "voice_id", "voice_settings", "voice_fx", "pronunciation",
+"segments": [{"id", "text", "visual": {...}, "min": seconds}]}. "pronunciation" names a
+dictionary file in the repository (docs/presentation/pronunciation-de.json, uploaded with
+scripts/pronunciation_dictionary.py) whose rules ElevenLabs applies. Visual types:
   card   {"type": "card", "kicker", "title", "body"}           rendered HTML
   slide  {"type": "slide", "kicker", "title", "bullets", "images" | "stats" | "video", "phones"}
                                                                a presentation slide: text left, visual right
@@ -234,6 +236,10 @@ def main() -> None:
     work.mkdir(exist_ok=True)
     audio.mkdir(exist_ok=True)
 
+    dictionaries = None
+    if board.get("pronunciation"):  # English names spoken in English inside German narration
+        spec = json.loads((ROOT / board["pronunciation"]).read_text(encoding="utf-8"))
+        dictionaries = [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}]
     segments = [s for s in board["segments"] if not args.only or s["id"] == args.only]
     for i, s in enumerate(board["segments"], 1):
         s["_n"], s["_total"] = i, len(board["segments"])
@@ -242,7 +248,7 @@ def main() -> None:
 
     clips, voices, srt, t = [], [], [], 0.0
     for i, seg in enumerate(segments, 1):
-        mp3 = narrate(seg["text"], audio, args.voice, board.get("voice_id"), board.get("voice_settings"))
+        mp3 = narrate(seg["text"], audio, args.voice, board.get("voice_id"), board.get("voice_settings"), dictionaries)
         fx = board.get("voice_fx")
         if fx and args.voice:  # deeper and warmer, same timing; cached beside the ElevenLabs file
             deeper = audio / f"{mp3.stem}-fx{fx['semitones']:+g}.wav"
