@@ -17,7 +17,7 @@ Status: draft, Nov 11, 2026 · Owner: [@ma3u](https://github.com/ma3u) · Feedba
 | **Usefulness** | Lab values are only meaningful in context: trends over time, which values belong to which report and lab, how a value is coded (LOINC/SNOMED), and wearable weekly means alongside. Today that context only exists on a server |
 | **Completeness** | A runnable path end to end: scan or import a report → local `.rl` → query (app, CLI, MCP) → optional consented push |
 | **Clarity** | A 3-minute demo with a graph view (WASM) and an ElevenLabs voice-over |
-| **Effective use of connected context** | Relate's Swift embedding, Cypher MERGE upserts, hybrid (vector + full-text) search over analyte names, MCP for a local agent, and `relate push` for the consented hop to Neo4j/Aura |
+| **Effective use of connected context** | Relate's Swift embedding, Cypher MERGE upserts in transactions, full-text search over analyte names, MCP for a local agent (read-only). Planned, not used yet: vector search over LOINC names and `relate push` for the consented hop to Neo4j/Aura |
 
 ## What exists already (disclosed reuse)
 
@@ -204,7 +204,7 @@ All demo data is **synthetic / fictional** (Synthea-style). No real health data 
 
 - **Schema drift in the Hub.** Spec vs code: `id` vs `resourceId`, `code` vs `loincNumber`, `HAS_MEDICATION` vs `HAS_MEDICATION_REQUEST`, `CODED_BY` vs `STANDARD_CONCEPT`. → We pin to the **code** (`load_fhir_neo4j.py`, `storeReportRows`, `fhir-to-omop-transform.cypher`) and document it.
 - **App Observations** use `valueQuantity` / `effectiveDate`, while the Hub transform reads `value` / `dateTime`. → Our local transform reads both, and we file a Hub fix.
-- **No APOC/GDS in Relate.** The FHIR→OMOP transform is plain `MERGE`/`SET`/`CASE` and should port; FastRP embeddings are out (we use Relate's vector index instead).
+- **No APOC/GDS in Relate.** The FHIR→OMOP transform is plain `MERGE`/`SET`/`CASE` and should port; FastRP embeddings are out; Relate's vector index would take their place, but no vector search is used yet.
 - **Relate Swift on a real iPhone.** The package targets iOS 16+, Swift 6, with an `ios-arm64` XCFramework. We verify it in week 2 on device (Klarbefund is Swift 6, iOS 26).
 - **Relate is brand new (v1.0.0)** and some features are marked experimental. We keep a CLI/Python fallback for the demo.
 
