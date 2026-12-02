@@ -104,7 +104,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
     <p style="font-size:50px;font-weight:800;margin:0 0 26px;line-height:1.1">My local health graph.<br><span style="color:var(--accent)">Not the cloud's.</span></p>
     <p class="lead">Paper lab reports and Apple Watch, in one private Relate graph on my iPhone and my Mac. An AI of my choice (Claude, ChatGPT or a local model) answers through Relate's MCP server, read-only.</p>
     <div class="row" style="margin-top:30px">
-      <a class="btn" id="demolink" href="https://www.youtube.com/watch?v=5uW-Ni8XPOk" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
+      <a class="btn" id="demolink" href="https://www.youtube.com/watch?v=3EvvAZJ-j38" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
       <a class="btn ghost" href="./">The website: klarbefund.mabu.red</a>
       <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
       <a class="btn ghost" href="https://testflight.apple.com/join/ssADSXX6">iPhone and Mac apps on TestFlight</a>
@@ -311,7 +311,7 @@ relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt
   "MATCH (h:HealthRisk)&lt;-[:MARKER_OF]-(:LoincCode)&lt;-[:CODED_BY]-(o:Observation)
    RETURN h.name AS risk, count(o) AS values"
 relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
-      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a> · <a href="https://www.youtube.com/watch?v=HRmlXPt0r_k" style="color:#9ccaff">3-minute version</a></p>
+      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a></p>
     </div>
     <div style="text-align:center"><div class="qr"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></div><p style="font-size:24px;font-weight:700;margin:16px 0 4px">Klarbefund on TestFlight</p><p style="font-size:17px;margin:0 0 6px;color:var(--muted)">iPhone and Mac</p><p style="color:#9ccaff;font-size:17px;margin:0">testflight.apple.com/join/ssADSXX6</p></div>
   </div>
@@ -337,7 +337,7 @@ relate serve --mcp stdio --database examples/health-graph/health.rl --read-only<
 <audio id="voice" preload="none"></audio>
 
 <script>
-const VIDEO_ID = { en: "5uW-Ni8XPOk", de: "0_sDZnRtYAI" };   // the newest upload of the 2-minute demo, by language
+const VIDEO_ID = { en: "3EvvAZJ-j38", de: "WEHVR1WbWfs" };   // the newest upload of the 2-minute demo, by language
 const slides = [...document.querySelectorAll(".slide")];
 // Auto-play: a slide with steps (the phones, the model, the risks in 3D) steps through them by
 // itself while it is open, so a talk needs no clicks. With narration on, the steps share the
