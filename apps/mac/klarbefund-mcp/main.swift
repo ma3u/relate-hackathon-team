@@ -208,11 +208,14 @@ func readCypher(_ statement: String, _ parameters: [String: Any]) throws -> Stri
   if writeClause.firstMatch(in: statement, range: range) != nil { throw GraphError.write }
   let graph = try openGraph()
   let res = try graph.connection.query(statement, parameters.mapValues(JSON.cypher))
+  // Text in the rows came from scanned paper and earlier answers: screened before an AI reads it.
+  var flagged = 0
   let rows = res.rows.prefix(500).map { row in
-    Dictionary(uniqueKeysWithValues: zip(res.columns, row.map(json)))
+    UntrustedText.screen(Dictionary(uniqueKeysWithValues: zip(res.columns, row.map(json))), flagged: &flagged)
   }
   var out: [String: Any] = ["columns": res.columns, "rows": rows]
   if res.rows.count > 500 { out["note"] = "first 500 of \(res.rows.count) rows; narrow the query" }
+  if flagged > 0 { out["withheld"] = UntrustedText.note(flagged) }
   let data = try JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])
   return String(decoding: data, as: UTF8.self)
 }
@@ -235,10 +238,17 @@ let handsOver: [String: Any] = [
   "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": false,
 ]
 
-func anamnesisPlan() throws -> String {
-  let graph = try openGraph()
-  let data = try JSONSerialization.data(withJSONObject: try graph.anamnesisPlan(), options: [.sortedKeys])
+/// A tool's JSON answer, screened (UntrustedText): hidden characters stripped, instruction-like text withheld.
+func screened(_ body: [String: Any]) throws -> String {
+  var flagged = 0
+  var out = UntrustedText.screen(body, flagged: &flagged) as? [String: Any] ?? [:]
+  if flagged > 0 { out["withheld"] = UntrustedText.note(flagged) }
+  let data = try JSONSerialization.data(withJSONObject: out, options: [.sortedKeys])
   return String(decoding: data, as: UTF8.self)
+}
+
+func anamnesisPlan() throws -> String {
+  try screened(try openGraph().anamnesisPlan())
 }
 
 /// The doctor's letter as Markdown, built from the read-only snapshot (HealthGraph's DoctorLetter).
@@ -257,7 +267,10 @@ func doctorLetter(_ args: [String: Any]) throws -> String {
   default: throw HealthGraphError.invalid("variant is gp or specialist, not \(kind)")
   }
   let detail: DoctorLetter.Detail = (args["detail"] as? String)?.lowercased() == "full" ? .full : .brief
-  return try openGraph().doctorLetter(variant).markdown(language: language, detail: detail)
+  var flagged = 0
+  let letter = UntrustedText.screen(
+    markdown: try openGraph().doctorLetter(variant).markdown(language: language, detail: detail), flagged: &flagged)
+  return flagged > 0 ? letter + "\n\n> " + UntrustedText.note(flagged) : letter
 }
 
 func saveAnamnesis(_ answers: [String: Any]) throws -> String {
@@ -283,14 +296,19 @@ func anamnesisProtocols() throws -> String {
     RETURN a.authored AS authored, a.title AS assessment, f.order AS n, f.kind AS kind, f.severity AS severity,
            f.title AS finding ORDER BY a.authored DESC, f.order LIMIT 60
     """)) ?? []
-  let body: [String: Any] = [
-    "protocols": Protocols.catalog(), "stored": stored, "assessments": assessments,
+  // Only what came from the graph is screened; the definitions and the hint are the helper's own.
+  var flagged = 0
+  var body: [String: Any] = [
+    "protocols": Protocols.catalog(),
+    "stored": UntrustedText.screen(stored, flagged: &flagged),
+    "assessments": UntrustedText.screen(assessments, flagged: &flagged),
     "findingKinds": AssessmentRules.kinds,
     "prefill": "Each question's prefill says what in the graph can answer it (a LOINC code, Apple Watch weekly "
       + "means, an earlier answer). Read those values with read_cypher, choose the option they fall in, and "
       + "show the person the value, its date and the option, to confirm or change. Never prefill what only "
       + "the person knows.",
   ]
+  if flagged > 0 { body["withheld"] = UntrustedText.note(flagged) }
   let data = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
   return String(decoding: data, as: UTF8.self)
 }
