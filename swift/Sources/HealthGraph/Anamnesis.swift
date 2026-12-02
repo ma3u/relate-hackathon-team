@@ -362,10 +362,12 @@ extension Anamnesis {
       case let a as [String]: codes = a
       case let o as JSONObject:
         codes = o["codes"] as? [String] ?? []
-        text = o.text("text")
+        text = try UntrustedText.check(o.text("text"), field: "\(key): text", max: UntrustedText.maxAnswer)
         basedOn = o["basedOn"] as? [String] ?? []
         findings = o["findings"] as? [String] ?? []
-        if let q = o.text("question") { question = q }
+        if let q = try UntrustedText.check(o.text("question"), field: "\(key): question", max: UntrustedText.maxQuestion) {
+          question = q
+        }
       default: throw HealthGraphError.invalid("\(key): an answer is a code, a list of codes or an object")
       }
       let options = (item["options"] as? [[Any]] ?? []).compactMap { o -> (String, String, Bool)? in

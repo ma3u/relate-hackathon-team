@@ -238,9 +238,9 @@ public enum Protocols {
       case let a as [String]: codes = a
       case let o as JSONObject:
         codes = o["codes"] as? [String] ?? []
-        text = o.text("text")
-        prefilled = o.text("prefilled")
-        observation = o.text("observation")
+        text = try UntrustedText.check(o.text("text"), field: "\(linkId): text", max: UntrustedText.maxAnswer)
+        prefilled = try UntrustedText.check(o.text("prefilled"), field: "\(linkId): prefilled", max: UntrustedText.maxQuestion)
+        observation = try UntrustedText.check(o.text("observation"), field: "\(linkId): observation", max: UntrustedText.maxNote)
       default: throw HealthGraphError.invalid("\(linkId): an answer is a code, a list of codes or an object")
       }
       let question = item.string("text") ?? ""

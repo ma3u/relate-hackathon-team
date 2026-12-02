@@ -17,6 +17,8 @@ public enum Assessments {
     guard summary.count <= AssessmentRules.maxSummary else {
       throw fail("summary: at most \(AssessmentRules.maxSummary) characters")
     }
+    _ = try UntrustedText.check(title, field: "title", max: AssessmentRules.maxTitle)
+    _ = try UntrustedText.check(summary, field: "summary", max: AssessmentRules.maxSummary)
     guard let findings = assessment["findings"] as? [Any], (1...AssessmentRules.maxFindings).contains(findings.count)
     else { throw fail("findings: a list of 1 to \(AssessmentRules.maxFindings)") }
     let protocols = assessment["protocols"] ?? [String]()
@@ -40,6 +42,8 @@ public enum Assessments {
       guard text.count <= AssessmentRules.maxText else {
         throw fail("finding \(n): text of at most \(AssessmentRules.maxText) characters")
       }
+      _ = try UntrustedText.check(ftitle, field: "finding \(n): title", max: AssessmentRules.maxTitle)
+      _ = try UntrustedText.check(text, field: "finding \(n): text", max: AssessmentRules.maxText)
       guard let observations = (f["observations"] ?? [String]()) as? [String], !observations.contains(where: \.isEmpty)
       else { throw fail("finding \(n): observations are Observation resourceIds (strings)") }
       guard let risks = (f["risks"] ?? [String]()) as? [String], !risks.contains(where: \.isEmpty)
