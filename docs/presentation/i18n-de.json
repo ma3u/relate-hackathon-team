@@ -1,6 +1,5 @@
 {
   "My local health graph.Not the cloud's.": "Mein lokaler Gesundheitsgraph.<br><span style=\"color:var(--accent)\">Nicht in der Cloud.</span>",
-  "Paper lab reports and Apple Watch, in one private Relate graph on my iPhone and my Mac. Claude answers through Relate's MCP server, read-only.": "Laborberichte auf Papier und die Apple Watch, in einem privaten Relate-Graphen auf meinem iPhone und meinem Mac. Claude antwortet über den MCP-Server von Relate, nur lesend.",
   "▶ Watch the 2-minute demo": "▶ Die 2-Minuten-Demo ansehen",
   "The website: klarbefund.mabu.red": "Die Website: klarbefund.mabu.red",
   "iPhone and Mac apps on TestFlight": "Apps für iPhone und Mac auf TestFlight",
@@ -113,5 +112,20 @@
   "From graph to action · Klarbefund for Mac": "Vom Graphen zur Handlung · Klarbefund für Mac",
   "Anamnesis: asks only what my values can't tell": "<b>Anamnese</b>: fragt nur, was meine Werte nicht verraten",
   "Doctor's letter: the important first, with charts, targets and sources, as a PDF": "<b>Arztbrief</b>: das Wichtigste zuerst, mit Verläufen, Zielwerten und Quellen, als PDF",
-  "Claude reads the same graph and writes a six-minute briefing": "<b>Claude</b> liest denselben Graphen und schreibt ein Briefing für sechs Minuten"
+  "Claude reads the same graph and writes a six-minute briefing": "<b>Claude</b> liest denselben Graphen und schreibt ein Briefing für sechs Minuten",
+  "How Klarbefund uses Relate": "So nutzt Klarbefund Relate",
+  "A library in every app, one file per person": "Eine Bibliothek in jeder App, eine Datei pro Person",
+  "Search": "Suche",
+  "Python and Linux": "Python und Linux",
+  "3D view": "3D-Ansicht",
+  "AI, optional": "KI, optional",
+  "The Swift package (import Relate) writes every scanned value with Cypher MERGE, inside a transaction": "Das Swift-Paket (<code>import Relate</code>) schreibt jeden gescannten Wert mit Cypher <code>MERGE</code>, in einer Transaktion",
+  "Unique constraints, indexes and a FULLTEXT index (SEARCH … IN (FULLTEXT INDEX …)) find a value by name": "Eindeutige Constraints, Indizes und ein FULLTEXT-Index (<code>SEARCH … IN (FULLTEXT INDEX …)</code>) finden einen Wert über seinen Namen",
+  "The same file and the same queries from Python (the relate-db wheel), checked in a Linux container": "Dieselbe Datei und dieselben Abfragen aus Python (das Wheel <code>relate-db</code>), geprüft in einem Linux-Container",
+  "Opens its copy read-only. The app, not Relate, seals the file with AES-256-GCM when it closes": "Öffnet seine Kopie nur lesend. Die App, nicht Relate, versiegelt die Datei beim Schließen mit AES-256-GCM",
+  "relate query --json reads the nodes and links": "<code>relate query --json</code> liest die Knoten und Verbindungen",
+  "Read-only over MCP (relate serve --mcp stdio --read-only, or the Mac's helper, which also refuses writes): Claude, ChatGPT, Gemini CLI or a local model in LM Studio": "Nur lesend über MCP (<code>relate serve --mcp stdio --read-only</code> oder der Helfer des Macs, der Schreibzugriffe ebenfalls ablehnt): Claude, ChatGPT, Gemini CLI oder ein lokales Modell in LM Studio",
+  "No server, no account: queries run in the app's own process.": "Kein Server, kein Konto: Die Abfragen laufen im eigenen Prozess der App.",
+  "Paper lab reports and Apple Watch, in one private Relate graph on my iPhone and my Mac. An AI of my choice (Claude, ChatGPT or a local model) answers through Relate's MCP server, read-only.": "Laborberichte auf Papier und die Apple Watch, in einem privaten Relate-Graphen auf meinem iPhone und meinem Mac. Eine KI meiner Wahl (Claude, ChatGPT oder ein lokales Modell) antwortet über den MCP-Server von Relate, nur lesend.",
+  "one file, one person": "eine Datei, eine Person"
 }

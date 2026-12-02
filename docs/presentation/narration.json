@@ -1,8 +1,9 @@
 {
   "en": [
-    "This is MyHealthCoach. My lab reports on paper and my Apple Watch, in one private Neo4j Relate graph on my own iPhone and my own Mac. Not in the cloud. Claude answers my questions through Relate's MCP server, read-only.",
+    "This is MyHealthCoach. My lab reports on paper and my Apple Watch, in one private Neo4j Relate graph on my own iPhone and my own Mac. Not in the cloud. An AI of my choice, Claude, ChatGPT or a local model, answers my questions through Relate's MCP server, read-only.",
     "My health data lived in silos: lab reports on paper, wearables in their own apps. Klarbefund scans a paper report on the iPhone and codes every value with LOINC, with the page and line it came from.",
     "Inside the app runs Relate, Neo4j's embedded graph database. The whole graph is one file, protected by iOS while the phone is locked, excluded from backups, and never sent anywhere.",
+    "How we use Relate: it is a library inside each app, not a server. The iPhone writes every value into one file with Cypher MERGE, in a transaction. The Mac opens a copy read-only, full-text search finds a value, the 3D view queries the graph, and any AI reads it over MCP but never writes to it.",
     "When I want more, I send a copy to hardware I own. The phone pairs with my Mac by QR code, with a pinned certificate and a secret token, over Wi-Fi with Apple's TLS.",
     "Klarbefund for Mac needs no scripts. Three steps: pair, see, ask. The graph stays sealed with AES-256 whenever I'm away, and the 3D view shows it. An anamnesis asks only what my values can't tell, a doctor's letter sums it up, and one click connects Claude Desktop, read-only.",
     "The graph grows from one root: me. My reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and the medical knowledge.",
@@ -15,9 +16,10 @@
     "Next: Windows and Android. Relate already runs on both. The same QR pairing, the same graph, and every key in the device's own store: the Keychain, the TPM, the Android Keystore. Encrypted on every device."
   ],
   "de": [
-    "Das ist MyHealthCoach. Meine Laborberichte auf Papier und meine Apple Watch, in einem privaten Neo4j-Relate-Graphen auf meinem eigenen iPhone und meinem eigenen Mac. Nicht in der Cloud. Claude beantwortet meine Fragen über den MCP-Server von Relate, nur lesend.",
+    "Das ist MyHealthCoach. Meine Laborberichte auf Papier und meine Apple Watch, in einem privaten Neo4j-Relate-Graphen auf meinem eigenen iPhone und meinem eigenen Mac. Nicht in der Cloud. Eine KI meiner Wahl, Claude, ChatGPT oder ein lokales Modell, beantwortet meine Fragen über den MCP-Server von Relate, nur lesend.",
     "Meine Gesundheitsdaten lagen in Silos: Laborberichte auf Papier, Wearables in ihren eigenen Apps. Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.",
     "In der App läuft Relate, die eingebettete Graphdatenbank von Neo4j. Der ganze Graph ist eine Datei, von iOS geschützt, solange das iPhone gesperrt ist, aus Backups ausgeschlossen und nie verschickt.",
+    "So nutzen wir Relate: als Bibliothek in jeder App, nicht als Server. Das iPhone schreibt jeden Wert mit Cypher MERGE in eine Datei, in einer Transaktion. Der Mac öffnet eine Kopie nur lesend, die Volltextsuche findet einen Wert, die 3D-Ansicht fragt den Graphen ab, und jede KI liest ihn über MCP, schreibt aber nie.",
     "Wenn ich mehr will, schicke ich eine Kopie auf Hardware, die mir gehört. Das iPhone koppelt sich per QR-Code mit meinem Mac, mit fest gebundenem Zertifikat und geheimem Token, über WLAN mit Apples TLS.",
     "Klarbefund für Mac braucht keine Skripte. Drei Schritte: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, wenn ich nicht am Mac bin, und die 3D-Ansicht zeigt ihn. Eine Anamnese fragt nur, was meine Werte nicht verraten, ein Arztbrief fasst es zusammen, und ein Klick verbindet Claude Desktop, nur lesend.",
     "Der Graph wächst aus einer Wurzel: mir. Meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und das medizinische Wissen.",

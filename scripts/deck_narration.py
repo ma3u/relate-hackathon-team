@@ -6,8 +6,8 @@ Reads docs/presentation/narration.json ({"en": [...], "de": [...]}, one line per
 slide of docs/slides.html) and writes docs/presentation/audio/<lang>/NN.mp3 with
 the language's own voice (VOICES below; ELEVENLABS_API_KEY in .env) and, for German,
 a pronunciation dictionary for English names. A slide whose text, voice and
-dictionary did not change is not sent again: audio/<lang>/texts.json keeps the
-hash of what each file was made from. --dry-run counts the characters
+dictionary rules (those whose words it contains) did not change is not sent again:
+audio/<lang>/texts.json keeps the hash of what each file was made from. --dry-run counts the characters
 it would send.
 """
 from __future__ import annotations
@@ -34,12 +34,24 @@ VOICES = {
 DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
 
 
-def locators(lang: str) -> list[dict]:
+def dictionary(lang: str) -> dict | None:
     path = DICTIONARIES.get(lang)
-    if not path:
-        return []
-    spec = json.loads(path.read_text(encoding="utf-8"))
-    return [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}]
+    return json.loads(path.read_text(encoding="utf-8")) if path else None
+
+
+def locators(lang: str) -> list[dict]:
+    spec = dictionary(lang)
+    return [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}] if spec else []
+
+
+def made_from(lang: str, text: str) -> str:
+    """What a slide's audio depends on: the voice, the dictionary rules whose words
+    occur in the text, and the text. A new rule re-speaks only the slides it touches."""
+    spec = dictionary(lang)
+    rules = [[r["string_to_replace"], r["alias"]] for r in (spec or {}).get("rules", [])
+             if r["string_to_replace"].lower() in text.lower()]
+    seed = VOICES[lang] + (f"\n{json.dumps(rules, ensure_ascii=False)}" if rules else "")
+    return hashlib.sha256(f"{seed}\n{text}".encode()).hexdigest()
 
 
 def main() -> None:
@@ -56,11 +68,10 @@ def main() -> None:
         made_path = out / "texts.json"
         made = json.loads(made_path.read_text()) if made_path.exists() else {}
         dicts = locators(lang)
-        made_from = VOICES[lang] + (f"\n{json.dumps(dicts)}" if dicts else "")
         todo = []
         for i, text in enumerate(texts[lang], 1):
             name = f"{i:02}.mp3"
-            digest = hashlib.sha256(f"{made_from}\n{text}".encode()).hexdigest()
+            digest = made_from(lang, text)
             if made.get(name) != digest or not (out / name).exists():
                 todo.append((name, text, digest))
         chars = sum(len(t) for _, t, _ in todo)

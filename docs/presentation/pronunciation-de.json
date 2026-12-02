@@ -2,7 +2,7 @@
   "name": "Klarbefund German narration: English names",
   "description": "English product names and technical standards in German narration, spoken in English. Aliases are German spellings of the English sound (eleven_multilingual_v2 takes aliases, not IPA). German spelling: ei = eye, äi or eh = ay, ie = ee, oh = long o.",
   "dictionary_id": "IDC6HoBf7r2ytbdD3elI",
-  "version_id": "P4mLEykcsBDjfIfSnvOB",
+  "version_id": "drBQQnmd5sdpu6bZg4wX",
   "rules": [
     {
       "string_to_replace": "MyHealthCoach",
@@ -115,6 +115,18 @@
     {
       "string_to_replace": "HL7",
       "alias": "Äitsch-Ell-Sewen"
+    },
+    {
+      "string_to_replace": "ChatGPT",
+      "alias": "Tschätt-Dschie-Pie-Tie"
+    },
+    {
+      "string_to_replace": "Cypher",
+      "alias": "Saifer"
+    },
+    {
+      "string_to_replace": "MERGE",
+      "alias": "Mördsch"
     }
   ]
 }
