@@ -38,6 +38,8 @@ from __future__ import annotations
 import datetime as dt
 import math
 
+from . import untrusted
+
 QUESTIONNAIRE = {
     "id": "klarbefund-anamnesis",
     "version": "2026-11-15",
@@ -658,9 +660,10 @@ def normalise(answers: dict) -> list[dict]:
         findings: list[str] = []
         question = item["text"].replace("{date}", context or "that day")
         if isinstance(value, dict):
-            codes, text = value.get("codes") or [], value.get("text")
+            codes = value.get("codes") or []
+            text = untrusted.check(value.get("text"), f"{key}: text", untrusted.MAX_ANSWER)
             based_on, findings = value.get("basedOn") or [], value.get("findings") or []
-            question = value.get("question") or question
+            question = untrusted.check(value.get("question"), f"{key}: question", untrusted.MAX_QUESTION) or question
         else:
             codes, text = ([value] if isinstance(value, str) else list(value)), None
         options = {code: (label, factor) for code, label, factor in item["options"]}

@@ -54,6 +54,8 @@ import datetime as dt
 import hashlib
 import json
 
+from . import untrusted
+
 CATEGORY = {"id": "anamnesis-protocols", "name": "Anamnesis protocols",
             "description": "Validated questionnaires and structured history, coded with LOINC and SNOMED CT, "
                            "prefilled from the person's own data."}
@@ -1433,8 +1435,10 @@ def normalise(protocol_id: str, answers: dict) -> list[dict]:
             raise ValueError(f"{protocol_id}: unknown question {link_id!r}")
         text, prefilled, observation = None, None, None
         if isinstance(value, dict):
-            codes, text = value.get("codes") or [], value.get("text")
-            prefilled, observation = value.get("prefilled"), value.get("observation")
+            codes = value.get("codes") or []
+            text = untrusted.check(value.get("text"), f"{link_id}: text", untrusted.MAX_ANSWER)
+            prefilled = untrusted.check(value.get("prefilled"), f"{link_id}: prefilled", untrusted.MAX_QUESTION)
+            observation = untrusted.check(value.get("observation"), f"{link_id}: observation", untrusted.MAX_NOTE)
         else:
             codes = [value] if isinstance(value, str) else list(value)
         if item.get("type") == "month":

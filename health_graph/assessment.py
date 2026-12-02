@@ -24,6 +24,8 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 
+from . import untrusted
+
 KINDS = {
     "risk": "what the values and answers mean for a health risk",
     "treated": "values measured under a medicine or a diet that changes them",
@@ -48,6 +50,9 @@ def validate(assessment: dict, risk_ids: set[str] | None = None) -> dict:
         raise ValueError(f"title: 1 to {MAX_TITLE} characters")
     if len(summary) > MAX_SUMMARY:
         raise ValueError(f"summary: at most {MAX_SUMMARY} characters")
+    # Raw values: trimming would hide some invisible characters from the check.
+    untrusted.check(str(assessment.get("title") or ""), "title", MAX_TITLE)
+    untrusted.check(str(assessment.get("summary") or ""), "summary", MAX_SUMMARY)
     if not isinstance(findings, list) or not 1 <= len(findings) <= MAX_FINDINGS:
         raise ValueError(f"findings: a list of 1 to {MAX_FINDINGS}")
     protocols = assessment.get("protocols") or []
@@ -67,6 +72,8 @@ def validate(assessment: dict, risk_ids: set[str] | None = None) -> dict:
             raise ValueError(f"finding {n}: title of 1 to {MAX_TITLE} characters")
         if len(text) > MAX_TEXT:
             raise ValueError(f"finding {n}: text of at most {MAX_TEXT} characters")
+        untrusted.check(str(f.get("title") or ""), f"finding {n}: title", MAX_TITLE)
+        untrusted.check(str(f.get("text") or ""), f"finding {n}: text", MAX_TEXT)
         observations, risks = f.get("observations") or [], f.get("risks") or []
         if not all(isinstance(x, str) and x for x in observations):
             raise ValueError(f"finding {n}: observations are Observation resourceIds (strings)")
