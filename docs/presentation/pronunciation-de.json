@@ -1,0 +1,120 @@
+{
+  "name": "Klarbefund German narration: English names",
+  "description": "English product names and technical standards in German narration, spoken in English. Aliases are German spellings of the English sound (eleven_multilingual_v2 takes aliases, not IPA). German spelling: ei = eye, äi or eh = ay, ie = ee, oh = long o.",
+  "dictionary_id": "IDC6HoBf7r2ytbdD3elI",
+  "version_id": "P4mLEykcsBDjfIfSnvOB",
+  "rules": [
+    {
+      "string_to_replace": "MyHealthCoach",
+      "alias": "Mai Hälth Kohtsch"
+    },
+    {
+      "string_to_replace": "Neo4j",
+      "alias": "Nio-for-Dschäi"
+    },
+    {
+      "string_to_replace": "Relate",
+      "alias": "Rileht"
+    },
+    {
+      "string_to_replace": "Claude",
+      "alias": "Klohd"
+    },
+    {
+      "string_to_replace": "Apple Watch",
+      "alias": "Äppel Wotsch"
+    },
+    {
+      "string_to_replace": "Apple-Watch",
+      "alias": "Äppel-Wotsch"
+    },
+    {
+      "string_to_replace": "TestFlight",
+      "alias": "Test-Fleit"
+    },
+    {
+      "string_to_replace": "Android",
+      "alias": "Ändroid"
+    },
+    {
+      "string_to_replace": "Keystore",
+      "alias": "Kie-Stohr"
+    },
+    {
+      "string_to_replace": "Windows",
+      "alias": "Windohs"
+    },
+    {
+      "string_to_replace": "iOS",
+      "alias": "Ei-Oh-Ess"
+    },
+    {
+      "string_to_replace": "Wearables",
+      "alias": "Wärabels"
+    },
+    {
+      "string_to_replace": "Repository",
+      "alias": "Ripositori"
+    },
+    {
+      "string_to_replace": "Remote",
+      "alias": "Rimoht"
+    },
+    {
+      "string_to_replace": "Scores",
+      "alias": "Skohrs"
+    },
+    {
+      "string_to_replace": "Token",
+      "alias": "Tohken"
+    },
+    {
+      "string_to_replace": "Five Safes",
+      "alias": "Feiw Sehfs"
+    },
+    {
+      "string_to_replace": "MCP",
+      "alias": "Emm-Ssie-Pie"
+    },
+    {
+      "string_to_replace": "LOINC",
+      "alias": "Leunk"
+    },
+    {
+      "string_to_replace": "OMOP",
+      "alias": "Ohmopp"
+    },
+    {
+      "string_to_replace": "TLS",
+      "alias": "Tie-Ell-Ess"
+    },
+    {
+      "string_to_replace": "AES",
+      "alias": "Eh-Ie-Ess"
+    },
+    {
+      "string_to_replace": "TPM",
+      "alias": "Tie-Pie-Emm"
+    },
+    {
+      "string_to_replace": "FHIR",
+      "alias": "Faier"
+    },
+    {
+      "string_to_replace": "SNOMED CT",
+      "alias": "Snohmed Ssie-Tie"
+    },
+    {
+      "string_to_replace": "SNOMED",
+      "alias": "Snohmed"
+    },
+    {
+      "string_to_replace": "EHDS",
+      "alias": "Ie-Äitsch-Die-Ess"
+    },
+    {
+      "string_to_replace": "HL7",
+      "alias": "Äitsch-Ell-Sewen"
+    }
+  ]
+}

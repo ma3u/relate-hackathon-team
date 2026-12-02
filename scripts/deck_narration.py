@@ -4,9 +4,10 @@
 
 Reads docs/presentation/narration.json ({"en": [...], "de": [...]}, one line per
 slide of docs/slides.html) and writes docs/presentation/audio/<lang>/NN.mp3 with
-the language's own voice (VOICES below; ELEVENLABS_API_KEY in .env). A slide whose
-text and voice did not change is not sent again: audio/<lang>/texts.json keeps the
-hash of the voice and text each file was made from. --dry-run counts the characters
+the language's own voice (VOICES below; ELEVENLABS_API_KEY in .env) and, for German,
+a pronunciation dictionary for English names. A slide whose text, voice and
+dictionary did not change is not sent again: audio/<lang>/texts.json keeps the
+hash of what each file was made from. --dry-run counts the characters
 it would send.
 """
 from __future__ import annotations
@@ -28,6 +29,17 @@ VOICES = {
     "en": "IlX9677hKhSVAB91Cjz8",  # Matthias English (new)
     "de": "hOBvVgglXT4Q7i7n4fYL",  # Matthias German (new)
 }
+# English names and standards spoken in English inside German narration
+# (scripts/pronunciation_dictionary.py uploads the rules and records the version).
+DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
+
+
+def locators(lang: str) -> list[dict]:
+    path = DICTIONARIES.get(lang)
+    if not path:
+        return []
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    return [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}]
 
 
 def main() -> None:
@@ -43,10 +55,12 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
         made_path = out / "texts.json"
         made = json.loads(made_path.read_text()) if made_path.exists() else {}
+        dicts = locators(lang)
+        made_from = VOICES[lang] + (f"\n{json.dumps(dicts)}" if dicts else "")
         todo = []
         for i, text in enumerate(texts[lang], 1):
             name = f"{i:02}.mp3"
-            digest = hashlib.sha256(f"{VOICES[lang]}\n{text}".encode()).hexdigest()
+            digest = hashlib.sha256(f"{made_from}\n{text}".encode()).hexdigest()
             if made.get(name) != digest or not (out / name).exists():
                 todo.append((name, text, digest))
         chars = sum(len(t) for _, t, _ in todo)
@@ -54,7 +68,7 @@ def main() -> None:
         if args.dry_run:
             continue
         for name, text, digest in todo:
-            mp3 = narrate(text, cache, voice=True, voice_id=VOICES[lang])
+            mp3 = narrate(text, cache, voice=True, voice_id=VOICES[lang], dictionaries=dicts or None)
             shutil.copyfile(mp3, out / name)
             made[name] = digest
             made_path.write_text(json.dumps(made, indent=2, sort_keys=True) + "\n")

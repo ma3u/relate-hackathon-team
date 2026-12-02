@@ -107,11 +107,14 @@ def env() -> dict[str, str]:
     return values
 
 
-def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, settings: dict | None = None) -> Path:
+def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, settings: dict | None = None,
+            dictionaries: list[dict] | None = None) -> Path:
     # The cache key covers the voice too, so switching voices never reuses old audio.
     key = hashlib.sha256(text.encode()).hexdigest()[:16]
     if voice_id:
         key += "-" + hashlib.sha256((voice_id + json.dumps(settings or {}, sort_keys=True)).encode()).hexdigest()[:8]
+    if dictionaries:  # pronunciation dictionaries (id + version): new rules, new audio
+        key += "-" + hashlib.sha256(json.dumps(dictionaries, sort_keys=True).encode()).hexdigest()[:8]
     mp3 = out_dir / f"{key}.mp3"
     if mp3.exists():
         return mp3
@@ -122,8 +125,11 @@ def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, 
             run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", f"{seconds:.2f}", str(silent)])
         return silent
     e = env()
-    body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
-                       "voice_settings": settings or {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}})
+    request = {"text": text, "model_id": "eleven_multilingual_v2",
+               "voice_settings": settings or {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}}
+    if dictionaries:
+        request["pronunciation_dictionary_locators"] = dictionaries
+    body = json.dumps(request)
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id or e['ELEVENLABS_VOICE_ID']}?output_format=mp3_44100_128"
     # The key goes to curl on stdin (a config file), never on the command line.
     cfg = f'header = "xi-api-key: {e["ELEVENLABS_API_KEY"]}"\nheader = "Content-Type: application/json"\n'
