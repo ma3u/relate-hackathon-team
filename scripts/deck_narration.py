@@ -4,10 +4,11 @@
 
 Reads docs/presentation/narration.json ({"en": [...], "de": [...]}, one line per
 slide of docs/slides.html) and writes docs/presentation/audio/<lang>/NN.mp3 with
-the voice demo_video.py uses (ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env).
-A slide whose text did not change is not sent again: audio/<lang>/texts.json keeps
-the hash of the text each file was made from. --dry-run counts the characters it
-would send.
+the language's own voice (VOICES below; ELEVENLABS_API_KEY in .env) and, for German,
+a pronunciation dictionary for English names. A slide whose text, voice and
+dictionary rules (those whose words it contains) did not change is not sent again:
+audio/<lang>/texts.json keeps the hash of what each file was made from. --dry-run counts the characters
+it would send.
 """
 from __future__ import annotations
 
@@ -19,10 +20,38 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from demo_video import narrate  # noqa: E402  (same voice, same request, same cache)
+from demo_video import narrate  # noqa: E402  (same request, same cache)
 
 ROOT = Path(__file__).resolve().parents[1]
 DECK = ROOT / "docs" / "presentation"
+# Matthias's own cloned voices in ElevenLabs (My Voices), one per language.
+VOICES = {
+    "en": "IlX9677hKhSVAB91Cjz8",  # Matthias English (new)
+    "de": "hOBvVgglXT4Q7i7n4fYL",  # Matthias German (new)
+}
+# English names and standards spoken in English inside German narration
+# (scripts/pronunciation_dictionary.py uploads the rules and records the version).
+DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
+
+
+def dictionary(lang: str) -> dict | None:
+    path = DICTIONARIES.get(lang)
+    return json.loads(path.read_text(encoding="utf-8")) if path else None
+
+
+def locators(lang: str) -> list[dict]:
+    spec = dictionary(lang)
+    return [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}] if spec else []
+
+
+def made_from(lang: str, text: str) -> str:
+    """What a slide's audio depends on: the voice, the dictionary rules whose words
+    occur in the text, and the text. A new rule re-speaks only the slides it touches."""
+    spec = dictionary(lang)
+    rules = [[r["string_to_replace"], r["alias"]] for r in (spec or {}).get("rules", [])
+             if r["string_to_replace"].lower() in text.lower()]
+    seed = VOICES[lang] + (f"\n{json.dumps(rules, ensure_ascii=False)}" if rules else "")
+    return hashlib.sha256(f"{seed}\n{text}".encode()).hexdigest()
 
 
 def main() -> None:
@@ -38,10 +67,11 @@ def main() -> None:
         out.mkdir(parents=True, exist_ok=True)
         made_path = out / "texts.json"
         made = json.loads(made_path.read_text()) if made_path.exists() else {}
+        dicts = locators(lang)
         todo = []
         for i, text in enumerate(texts[lang], 1):
             name = f"{i:02}.mp3"
-            digest = hashlib.sha256(text.encode()).hexdigest()
+            digest = made_from(lang, text)
             if made.get(name) != digest or not (out / name).exists():
                 todo.append((name, text, digest))
         chars = sum(len(t) for _, t, _ in todo)
@@ -49,7 +79,7 @@ def main() -> None:
         if args.dry_run:
             continue
         for name, text, digest in todo:
-            mp3 = narrate(text, cache, voice=True)
+            mp3 = narrate(text, cache, voice=True, voice_id=VOICES[lang], dictionaries=dicts or None)
             shutil.copyfile(mp3, out / name)
             made[name] = digest
             made_path.write_text(json.dumps(made, indent=2, sort_keys=True) + "\n")

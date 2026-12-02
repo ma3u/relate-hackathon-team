@@ -10,8 +10,10 @@ comes from ElevenLabs (ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in .env), one
 file per segment, cached by its text, so a changed line costs only that line.
 Without --voice, silent placeholders as long as the text would take are used.
 
-Storyboard (JSON): {"title": ..., "segments": [{"id", "text", "visual": {...},
-"min": seconds}]}; visual types:
+Storyboard (JSON): {"title": ..., "voice_id", "voice_settings", "voice_fx", "pronunciation",
+"segments": [{"id", "text", "visual": {...}, "min": seconds}]}. "pronunciation" names a
+dictionary file in the repository (docs/presentation/pronunciation-de.json, uploaded with
+scripts/pronunciation_dictionary.py) whose rules ElevenLabs applies. Visual types:
   card   {"type": "card", "kicker", "title", "body"}           rendered HTML
   slide  {"type": "slide", "kicker", "title", "bullets", "images" | "stats" | "video", "phones"}
                                                                a presentation slide: text left, visual right
@@ -107,11 +109,14 @@ def env() -> dict[str, str]:
     return values
 
 
-def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, settings: dict | None = None) -> Path:
+def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, settings: dict | None = None,
+            dictionaries: list[dict] | None = None) -> Path:
     # The cache key covers the voice too, so switching voices never reuses old audio.
     key = hashlib.sha256(text.encode()).hexdigest()[:16]
     if voice_id:
         key += "-" + hashlib.sha256((voice_id + json.dumps(settings or {}, sort_keys=True)).encode()).hexdigest()[:8]
+    if dictionaries:  # pronunciation dictionaries (id + version): new rules, new audio
+        key += "-" + hashlib.sha256(json.dumps(dictionaries, sort_keys=True).encode()).hexdigest()[:8]
     mp3 = out_dir / f"{key}.mp3"
     if mp3.exists():
         return mp3
@@ -122,8 +127,11 @@ def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, 
             run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", f"{seconds:.2f}", str(silent)])
         return silent
     e = env()
-    body = json.dumps({"text": text, "model_id": "eleven_multilingual_v2",
-                       "voice_settings": settings or {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}})
+    request = {"text": text, "model_id": "eleven_multilingual_v2",
+               "voice_settings": settings or {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}}
+    if dictionaries:
+        request["pronunciation_dictionary_locators"] = dictionaries
+    body = json.dumps(request)
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id or e['ELEVENLABS_VOICE_ID']}?output_format=mp3_44100_128"
     # The key goes to curl on stdin (a config file), never on the command line.
     cfg = f'header = "xi-api-key: {e["ELEVENLABS_API_KEY"]}"\nheader = "Content-Type: application/json"\n'
@@ -228,6 +236,10 @@ def main() -> None:
     work.mkdir(exist_ok=True)
     audio.mkdir(exist_ok=True)
 
+    dictionaries = None
+    if board.get("pronunciation"):  # English names spoken in English inside German narration
+        spec = json.loads((ROOT / board["pronunciation"]).read_text(encoding="utf-8"))
+        dictionaries = [{"pronunciation_dictionary_id": spec["dictionary_id"], "version_id": spec["version_id"]}]
     segments = [s for s in board["segments"] if not args.only or s["id"] == args.only]
     for i, s in enumerate(board["segments"], 1):
         s["_n"], s["_total"] = i, len(board["segments"])
@@ -236,7 +248,7 @@ def main() -> None:
 
     clips, voices, srt, t = [], [], [], 0.0
     for i, seg in enumerate(segments, 1):
-        mp3 = narrate(seg["text"], audio, args.voice, board.get("voice_id"), board.get("voice_settings"))
+        mp3 = narrate(seg["text"], audio, args.voice, board.get("voice_id"), board.get("voice_settings"), dictionaries)
         fx = board.get("voice_fx")
         if fx and args.voice:  # deeper and warmer, same timing; cached beside the ElevenLabs file
             deeper = audio / f"{mp3.stem}-fx{fx['semitones']:+g}.wav"
