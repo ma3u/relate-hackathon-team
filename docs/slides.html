@@ -65,6 +65,11 @@ ul.pts li::before{content:"";position:absolute;left:0;top:11px;width:12px;height
 .tri .card{min-height:330px}.tri .big{font-size:34px;font-weight:800;margin:6px 0 10px}
 .tri p{font-size:20px;color:#c7cdd6;line-height:1.45;margin:0}
 pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);border-radius:14px;padding:18px 20px;color:#cfe3ff;white-space:pre-wrap;margin:0 0 18px}
+.team{display:flex;gap:26px;margin-top:24px}
+.member{display:flex;align-items:center;gap:16px;padding:12px 20px 12px 12px;border:1px solid #243041;border-radius:18px;background:#0d1117;text-decoration:none;color:inherit}
+.member:hover{border-color:#3d9bff}
+.member img{width:84px;height:84px;border-radius:50%;object-fit:cover;transform:scale(1);display:block}
+.member p{margin:0}.member .who{font-size:21px;font-weight:700;color:#fff}.member .role{font-size:16px;color:var(--muted);margin-top:2px}.member .li{font-size:15px;color:#9ccaff;margin-top:4px}
 .qr{background:#fff;border-radius:22px;padding:18px;width:300px}
 .qr img{width:100%;display:block}
 /* how relate is used */
@@ -300,25 +305,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   </div>
 </section>
 
-<!-- 12 try -->
-<section class="slide" data-title="Try it">
-  <div class="cols" style="grid-template-columns:1fr 360px">
-    <div>
-      <p class="kicker">Try it</p>
-      <h2>Clone, run, see the graph</h2>
-      <pre>git clone https://github.com/ma3u/relate-hackathon-team
-cd relate-hackathon-team
-relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt; \
-  "MATCH (h:HealthRisk)&lt;-[:MARKER_OF]-(:LoincCode)&lt;-[:CODED_BY]-(o:Observation)
-   RETURN h.name AS risk, count(o) AS values"
-relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
-      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a></p>
-    </div>
-    <div style="text-align:center"><a href="https://testflight.apple.com/join/ssADSXX6" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund on TestFlight</p><p style="font-size:16px;margin:0 0 22px;color:var(--muted)">iPhone and Mac</p><a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-android.png" alt="QR code: Klarbefund for Android beta"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund for Android</p><p style="font-size:16px;margin:0 0 14px;color:var(--muted)">Beta on Firebase App Distribution</p><p style="font-size:16px;margin:0;color:var(--muted)">Windows: coming soon to the Microsoft Store</p></div>
-  </div>
-</section>
-
-<!-- 14 android beta, windows soon -->
+<!-- 13 android beta, windows soon (Tarun) -->
 <section class="slide" data-title="Windows and Android">
   <div class="cols" style="grid-template-columns:980px 1fr;gap:44px">
     <div><video class="vid" id="devvid" muted loop playsinline preload="metadata" poster="presentation/devices-en.jpg" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video></div>
@@ -331,6 +318,26 @@ relate serve --mcp stdio --database examples/health-graph/health.rl --read-only<
     </div>
   </div>
 </section>
+
+<!-- 14 try it, and the team -->
+<section class="slide" data-title="Try it">
+  <div class="cols" style="grid-template-columns:1fr 360px">
+    <div>
+      <p class="kicker">Try it · the team</p>
+      <h2>Clone, run, see the graph</h2>
+      <pre>git clone https://github.com/ma3u/relate-hackathon-team
+cd relate-hackathon-team
+relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt; \
+  "MATCH (h:HealthRisk)&lt;-[:MARKER_OF]-(:LoincCode)&lt;-[:CODED_BY]-(o:Observation)
+   RETURN h.name AS risk, count(o) AS values"
+relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
+      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a></p>
+      <div class="team"><a class="member" href="https://www.linkedin.com/in/mbuchhorn/" target="_blank" rel="noopener"><img src="presentation/team-matthias.jpg" alt="Matthias Buchhorn-Roth"><div><p class="who">Matthias Buchhorn-Roth</p><p class="role">iPhone, Mac and the graph</p><p class="li">linkedin.com/in/mbuchhorn</p></div></a><a class="member" href="https://www.linkedin.com/in/tarun1992/" target="_blank" rel="noopener"><img src="presentation/team-tarun.jpg" alt="Tarun Narang"><div><p class="who">Tarun Narang</p><p class="role">Windows and Android</p><p class="li">linkedin.com/in/tarun1992</p></div></a></div>
+    </div>
+    <div style="text-align:center"><a href="https://testflight.apple.com/join/ssADSXX6" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund on TestFlight</p><p style="font-size:16px;margin:0 0 22px;color:var(--muted)">iPhone and Mac</p><a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-android.png" alt="QR code: Klarbefund for Android beta"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund for Android</p><p style="font-size:16px;margin:0 0 14px;color:var(--muted)">Beta on Firebase App Distribution</p><p style="font-size:16px;margin:0;color:var(--muted)">Windows: coming soon to the Microsoft Store</p></div>
+  </div>
+</section>
+
 
 </div>
 
