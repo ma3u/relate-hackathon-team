@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -193,6 +194,39 @@ class CypherAndControllerTest {
             assertFalse(controller.unlockAndOpen())
             assertTrue(controller.unlockAndOpen(bypassGate = true))
         } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun sealingAfterTheDeviceLocksUsesTheSessionKey() = runBlocking {
+        val paths = VaultPaths(tempFolder.newFolder("controller-locked-device"))
+        val protector = VersionedTestKeyProtector()
+        val controller = VaultController(
+            paths = paths,
+            keyProtector = protector,
+            sessionFactory = { path, _ -> FakeGraphSession(File(path)) },
+        )
+        try {
+            assertTrue(controller.unlockAndOpen(bypassGate = true))
+            assertTrue(paths.storeFile.exists())
+
+            // Screen off: the device locks and the Keystore wrapping key becomes unusable
+            protector.deviceLocked = true
+            controller.lockAndSeal()
+            assertNull(controller.state.value.problem)
+            assertFalse(controller.state.value.isUnlocked)
+            assertFalse(paths.storeFile.exists())
+            assertTrue(paths.sealedFile.exists())
+
+            // Unlocking again needs the unlocked device
+            assertFalse(controller.unlockAndOpen(bypassGate = true))
+            assertFalse(paths.storeFile.exists())
+            protector.deviceLocked = false
+            assertTrue(controller.unlockAndOpen(bypassGate = true))
+            assertTrue(paths.storeFile.exists())
+        } finally {
+            protector.deviceLocked = false
             controller.close()
         }
     }

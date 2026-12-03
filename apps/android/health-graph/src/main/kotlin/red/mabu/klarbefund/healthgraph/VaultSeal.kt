@@ -46,6 +46,29 @@ object VaultSeal {
         }
 
         val key = loadOrCreateKey(wrappedKeyFile, protector)
+        try {
+            openWithKey(sealedFile, storeFile, key)
+        } finally {
+            Arrays.fill(key, 0)
+        }
+    }
+
+    /**
+     * [open] with an already unwrapped graph key (see [loadOrCreateKey]); the caller owns and
+     * clears [key]. Lets `VaultController` keep the key for the unlocked session, so sealing on
+     * screen-off does not need the Keystore key, which is unusable once the device locks.
+     */
+    fun openWithKey(
+        sealedFile: File,
+        storeFile: File,
+        key: ByteArray,
+    ) {
+        if (!sealedFile.exists()) return
+        if (storeFile.exists() && storeFile.lastModified() >= sealedFile.lastModified()) {
+            sealedFile.delete()
+            return
+        }
+
         var plain: ByteArray? = null
         try {
             val blob = sealedFile.readBytes()
@@ -78,7 +101,6 @@ object VaultSeal {
         } catch (ex: GeneralSecurityException) {
             throw ex
         } finally {
-            Arrays.fill(key, 0)
             plain?.let { Arrays.fill(it, 0) }
         }
     }
@@ -92,6 +114,22 @@ object VaultSeal {
         if (!storeFile.exists()) return
 
         val key = loadOrCreateKey(wrappedKeyFile, protector)
+        try {
+            closeWithKey(storeFile, sealedFile, key)
+        } finally {
+            Arrays.fill(key, 0)
+        }
+    }
+
+    /** [close] with an already unwrapped graph key; the caller owns and clears [key]. */
+    fun closeWithKey(
+        storeFile: File,
+        sealedFile: File,
+        key: ByteArray,
+    ) {
+        if (!storeFile.exists()) return
+        require(key.size == KEY_BYTES) { "Graph key must be $KEY_BYTES bytes." }
+
         val plain = storeFile.readBytes()
         val nonce = ByteArray(NONCE_BYTES).also { RANDOM.nextBytes(it) }
         try {
@@ -113,7 +151,6 @@ object VaultSeal {
             storeFile.delete()
             deleteAuxiliaryStoreFiles(storeFile)
         } finally {
-            Arrays.fill(key, 0)
             Arrays.fill(plain, 0)
         }
     }
@@ -124,13 +161,21 @@ object VaultSeal {
         File(storeFile.path + ".wal").delete()
     }
 
-    private fun loadOrCreateKey(wrappedKeyFile: File, protector: KeyProtector): ByteArray {
+    /**
+     * Unwraps the graph key (making and wrapping a new one on first use). A key wrapped by an
+     * older wrapping key ([KeyProtector.needsRewrap]) is wrapped again with the current one and
+     * written back atomically; if that fails, the old wrapping stays and still works.
+     */
+    fun loadOrCreateKey(wrappedKeyFile: File, protector: KeyProtector): ByteArray {
         if (wrappedKeyFile.exists()) {
             val wrapped = wrappedKeyFile.readBytes()
             val key = protector.unprotect(wrapped)
             if (key.size != KEY_BYTES) {
                 Arrays.fill(key, 0)
                 throw KeyProtectionException("Unwrapped graph key has invalid length: ${key.size}")
+            }
+            if (protector.needsRewrap(wrapped)) {
+                runCatching { writeAtomic(wrappedKeyFile, protector.protect(key)) }
             }
             return key
         }

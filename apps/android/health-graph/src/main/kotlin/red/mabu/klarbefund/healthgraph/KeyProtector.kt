@@ -21,24 +21,40 @@ interface KeyProtector {
     val backendName: String
     fun protect(plaintext: ByteArray): ByteArray
     fun unprotect(protectedBlob: ByteArray): ByteArray
+
+    /**
+     * True when [protectedBlob] still decrypts but was made with an older key; callers that hold
+     * the plaintext then [protect] it again and write it back (atomically), so data moves over to
+     * the current key without being lost.
+     */
+    fun needsRewrap(protectedBlob: ByteArray): Boolean = false
 }
 
 /**
  * Wraps sensitive 256-bit keys using a non-exportable AES-256-GCM key stored in
  * `AndroidKeyStore`, preferring StrongBox HSM when available on the device and
  * falling back cleanly to hardware TEE `AndroidKeyStore`.
+ *
+ * The key requires an unlocked device (`setUnlockedDeviceRequired`). A Keystore key's
+ * parameters cannot be changed after it is made, so installs from before this have their old
+ * key (no such requirement) under [legacyKeyAlias], with blobs marked `"KBA1"`. Those blobs stay
+ * readable; new blobs are `"KBA2"` under [keyAlias], and [needsRewrap] tells callers to re-protect
+ * a `"KBA1"` blob, which moves it over to the new key on first use.
  */
 class AndroidKeystoreProtector(
     private val keyAlias: String = DEFAULT_ALIAS,
     private val preferStrongBox: Boolean = true,
+    private val legacyKeyAlias: String? = if (keyAlias == DEFAULT_ALIAS) LEGACY_ALIAS else null,
 ) : KeyProtector {
     companion object {
-        const val DEFAULT_ALIAS = "red.mabu.klarbefund.graph.kek.v1"
+        const val DEFAULT_ALIAS = "red.mabu.klarbefund.graph.kek.v2"
+        const val LEGACY_ALIAS = "red.mabu.klarbefund.graph.kek.v1"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_TAG_BITS = 128
         private const val IV_LENGTH = 12
-        private val MAGIC = byteArrayOf('K'.code.toByte(), 'B'.code.toByte(), 'A'.code.toByte(), '1'.code.toByte())
+        private val MAGIC = byteArrayOf('K'.code.toByte(), 'B'.code.toByte(), 'A'.code.toByte(), '2'.code.toByte())
+        private val LEGACY_MAGIC = byteArrayOf('K'.code.toByte(), 'B'.code.toByte(), 'A'.code.toByte(), '1'.code.toByte())
         private const val FLAG_STRONGBOX: Byte = 1
         private const val FLAG_TEE: Byte = 2
     }
@@ -76,13 +92,13 @@ class AndroidKeystoreProtector(
         if (protectedBlob.size < 5 + IV_LENGTH + 16) {
             throw KeyProtectionException("Protected key blob is truncated.")
         }
-        for (i in MAGIC.indices) {
-            if (protectedBlob[i] != MAGIC[i]) {
-                throw KeyProtectionException("Unrecognized Android protected key blob header.")
-            }
+        val alias = when {
+            hasMagic(protectedBlob, MAGIC) -> keyAlias
+            hasMagic(protectedBlob, LEGACY_MAGIC) -> legacyKeyAlias ?: keyAlias
+            else -> throw KeyProtectionException("Unrecognized Android protected key blob header.")
         }
-        val key = getExistingKey()
-            ?: throw KeyProtectionException("Android Keystore wrapping key '$keyAlias' is missing.")
+        val key = getExistingKey(alias)
+            ?: throw KeyProtectionException("Android Keystore wrapping key '$alias' is missing.")
         val header = protectedBlob.copyOfRange(0, 5)
         val iv = protectedBlob.copyOfRange(5, 5 + IV_LENGTH)
         val ciphertext = protectedBlob.copyOfRange(5 + IV_LENGTH, protectedBlob.size)
@@ -92,10 +108,16 @@ class AndroidKeystoreProtector(
         return cipher.doFinal(ciphertext)
     }
 
+    override fun needsRewrap(protectedBlob: ByteArray): Boolean =
+        protectedBlob.size >= LEGACY_MAGIC.size && hasMagic(protectedBlob, LEGACY_MAGIC)
+
+    private fun hasMagic(blob: ByteArray, magic: ByteArray): Boolean =
+        magic.indices.all { blob[it] == magic[it] }
+
     @Synchronized
-    private fun getExistingKey(): SecretKey? {
+    private fun getExistingKey(alias: String = keyAlias): SecretKey? {
         val ks = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        val entry = ks.getEntry(keyAlias, null) as? KeyStore.SecretKeyEntry ?: return null
+        val entry = ks.getEntry(alias, null) as? KeyStore.SecretKeyEntry ?: return null
         updateBackendName(entry.secretKey)
         return entry.secretKey
     }
@@ -130,6 +152,10 @@ class AndroidKeystoreProtector(
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setRandomizedEncryptionRequired(true)
+            // Unusable while the device is locked, so a locked phone cannot unwrap the graph key.
+            // Not setUserAuthenticationRequired: unlocking stays the BiometricUnlockGate prompt,
+            // and an auth-bound key would also be lost when biometrics are re-enrolled.
+            .setUnlockedDeviceRequired(true)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && strongBoxBacked) {
             builder.setIsStrongBoxBacked(true)

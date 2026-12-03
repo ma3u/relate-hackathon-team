@@ -336,4 +336,36 @@ class SyncManagerTest {
             controller.close()
         }
     }
+
+    @Test
+    fun pairingFileFromAnOlderWrappingKeyIsProtectedAgainOnLoad() {
+        val paths = VaultPaths(tempFolder.newFolder("pairing-rewrap"))
+        val inner = TestKeyProtector()
+        var writeLegacy = true
+        val protector = object : KeyProtector {
+            override val backendName: String = "Test versioned"
+            override fun protect(plaintext: ByteArray): ByteArray =
+                byteArrayOf((if (writeLegacy) 1 else 2).toByte()) + inner.protect(plaintext)
+            override fun unprotect(protectedBlob: ByteArray): ByteArray =
+                inner.unprotect(protectedBlob.copyOfRange(1, protectedBlob.size))
+            override fun needsRewrap(protectedBlob: ByteArray): Boolean = protectedBlob[0] == 1.toByte()
+        }
+        val storage = PairingStorage(paths.pairingDir, protector)
+        val file = File(paths.pairingDir, "pairing.enc")
+        storage.save(
+            PairedReceiverRecord(
+                endpoint = PairingLink.parse(linkFor(fpA)),
+                pairedAtIso = "2026-09-01T00:00:00Z",
+                autoSendReports = true,
+            ),
+        )
+        assertEquals(1, file.readBytes()[0].toInt())
+
+        writeLegacy = false
+        val loaded = storage.load()!!
+        assertEquals(fpA, loaded.endpoint.fingerprint)
+        assertTrue(loaded.autoSendReports)
+        assertEquals(2, file.readBytes()[0].toInt())
+        assertEquals(loaded, storage.load())
+    }
 }

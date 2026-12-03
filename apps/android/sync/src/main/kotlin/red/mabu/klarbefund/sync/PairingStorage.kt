@@ -24,7 +24,8 @@ data class PairedReceiverRecord(
 
 /**
  * Persists the paired receiver endpoint, bearer token, certificate pin, and sync state
- * encrypted via `KeyProtector` (`AndroidKeystoreProtector` `"KBA1"` on Android devices).
+ * encrypted via `KeyProtector` (`AndroidKeystoreProtector` `"KBA2"` on Android devices; older
+ * `"KBA1"` files are re-protected on load).
  */
 class PairingStorage(
     private val pairingDir: File,
@@ -35,7 +36,13 @@ class PairingStorage(
     @Synchronized
     fun load(): PairedReceiverRecord? {
         if (!file.exists()) return null
-        val plain = keyProtector.unprotect(file.readBytes())
+        val blob = file.readBytes()
+        val plain = keyProtector.unprotect(blob)
+        if (keyProtector.needsRewrap(blob)) {
+            // Made with the older wrapping key: protect it again with the current one. If that
+            // fails, the old file stays and still loads.
+            runCatching { writeAtomic(file, keyProtector.protect(plain)) }
+        }
         val map = JsonHelpers.parseObject(plain)
         val epMap = map.getObject("endpoint") ?: return null
         val url = epMap.getNonEmptyText("url") ?: return null

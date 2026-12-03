@@ -64,6 +64,11 @@ class VaultController(
     private val storeDispatcher: CoroutineDispatcher = workerExecutor.asCoroutineDispatcher()
 
     private var store: HealthStore? = null
+
+    // The unwrapped graph key while unlocked (worker thread only). The Keystore wrapping key
+    // requires an unlocked device, so sealing on ACTION_SCREEN_OFF must not need to unwrap
+    // again; the plaintext health.rl is on disk for the same span anyway. Cleared on seal.
+    private var sessionKey: ByteArray? = null
     private val activityLog = ArrayList<String>()
 
     @Volatile
@@ -155,7 +160,9 @@ class VaultController(
         return withContext(storeDispatcher) {
             runCatching {
                 paths.ensureBaseDir()
-                VaultSeal.open(paths.sealedFile, paths.storeFile, paths.wrappedKeyFile, keyProtector)
+                val key = sessionKey
+                    ?: VaultSeal.loadOrCreateKey(paths.wrappedKeyFile, keyProtector).also { sessionKey = it }
+                VaultSeal.openWithKey(paths.sealedFile, paths.storeFile, key)
 
                 val opened = store ?: HealthStore.open(
                     path = paths.storeFile.path,
@@ -182,6 +189,9 @@ class VaultController(
             }.getOrElse { err ->
                 runCatching { store?.close() }
                 store = null
+                if (!paths.storeFile.exists()) {
+                    clearSessionKey()
+                }
                 publish(
                     isUnlocked = false,
                     isBusy = false,
@@ -264,7 +274,12 @@ class VaultController(
 
         if (paths.storeFile.exists()) {
             runCatching {
-                VaultSeal.close(paths.storeFile, paths.sealedFile, paths.wrappedKeyFile, keyProtector)
+                val key = sessionKey
+                if (key != null) {
+                    VaultSeal.closeWithKey(paths.storeFile, paths.sealedFile, key)
+                } else {
+                    VaultSeal.close(paths.storeFile, paths.sealedFile, paths.wrappedKeyFile, keyProtector)
+                }
                 appendActivity("Vault sealed (${keyProtector.backendName})")
             }.onFailure { err ->
                 publish(
@@ -278,6 +293,7 @@ class VaultController(
                 return
             }
         }
+        clearSessionKey()
         paths.cleanupTransientDirs()
         publish(
             isUnlocked = false,
@@ -287,6 +303,11 @@ class VaultController(
             biometricHardware = _state.value.biometricHardwareSupported,
             problem = null,
         )
+    }
+
+    private fun clearSessionKey() {
+        sessionKey?.let { java.util.Arrays.fill(it, 0) }
+        sessionKey = null
     }
 
     private fun publishCounts(s: HealthStore?) {
