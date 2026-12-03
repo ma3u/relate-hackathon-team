@@ -83,10 +83,7 @@ public static class Seal
             WriteAtomic(sealedPath, outBuf);
             CryptographicOperations.ZeroMemory(plain);
             File.Delete(storePath);
-
-            var walPath = storePath + "-wal";
-            if (File.Exists(walPath))
-                File.Delete(walPath);
+            // As Seal.swift: nothing else is touched. A .rl store keeps its WAL inside the one file.
         }
         finally
         {
