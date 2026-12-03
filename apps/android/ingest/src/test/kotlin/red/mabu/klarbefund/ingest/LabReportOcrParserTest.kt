@@ -18,7 +18,7 @@ class LabReportOcrParserTest {
             Parameter        Ergebnis   Einheit   Referenzbereich
             LDL-Cholesterin  141        mg/dl     < 116
             HbA1c            5,4        %         4,0 - 6,0
-            NT-proBNP        1.240      pg/ml     < 125
+            NT-proBNP        1240       pg/ml     < 125
             Ferritin         <10        ug/l      30 - 400
             CRP              0,31       mg/dl     Erw. unter 0,5
             Akkermansia muciniphila  3,2  %
@@ -91,6 +91,32 @@ class LabReportOcrParserTest {
         assertNull(unmappedRow["code"])
         assertNotNull(unmappedRow["unmappedReason"])
         assertTrue(unmappedRow["unmappedReason"].toString().contains("Not coded"))
+    }
+
+    @Test
+    fun localizedNumbersPreferTheDecimalReadingWhenADotIsAmbiguous() {
+        assertEquals(0.85, LabReportOcrParser.parseLocalizedNumber("0.850")!!, 1e-9)
+        assertEquals(1.02, LabReportOcrParser.parseLocalizedNumber("1.020")!!, 1e-9)
+        assertEquals(1240.5, LabReportOcrParser.parseLocalizedNumber("1.240,5")!!, 1e-9)
+        assertEquals(1234567.0, LabReportOcrParser.parseLocalizedNumber("1.234.567")!!, 1e-9)
+        assertEquals(5.4, LabReportOcrParser.parseLocalizedNumber("5,4")!!, 1e-9)
+        assertEquals(0.31, LabReportOcrParser.parseLocalizedNumber("0,31")!!, 1e-9)
+        assertEquals(1240.0, LabReportOcrParser.parseLocalizedNumber("1240")!!, 1e-9)
+        assertNull(LabReportOcrParser.parseLocalizedNumber(""))
+        assertNull(LabReportOcrParser.parseLocalizedNumber("abc"))
+    }
+
+    @Test
+    fun ocrLineWithLeadingZeroDecimalKeepsItsValue() {
+        val draft = LabReportOcrParser.parseText(
+            """
+            Befunddatum: 04.09.2026
+            Kreatinin        0.850      mg/dl     0,5 - 1,2
+            """.trimIndent(),
+        )
+        assertEquals(1, draft.observations.size)
+        assertEquals("0.85", draft.observations[0].valueText)
+        assertEquals(0.85, draft.observations[0].editedValueOrNull()!!, 1e-9)
     }
 
     @Test
