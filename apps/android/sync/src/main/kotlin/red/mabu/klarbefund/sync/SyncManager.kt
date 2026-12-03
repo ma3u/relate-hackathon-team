@@ -64,8 +64,9 @@ class SyncManager(
             val record = PairedReceiverRecord(
                 endpoint = endpoint.copy(name = status.name, store = status.store),
                 pairedAtIso = now,
-                autoSendReports = existing?.autoSendReports ?: true,
-                autoSendWearables = existing?.autoSendWearables ?: true,
+                // Toggles belong to one receiver: a new url or fingerprint starts with both off.
+                autoSendReports = sameEndpoint && existing?.autoSendReports == true,
+                autoSendWearables = sameEndpoint && existing?.autoSendWearables == true,
                 sentReportHashes = if (sameEndpoint) existing?.sentReportHashes.orEmpty() else emptyMap(),
                 lastWearablesHash = if (sameEndpoint) existing?.lastWearablesHash else null,
                 lastSyncedAtIso = if (sameEndpoint) existing?.lastSyncedAtIso else null,

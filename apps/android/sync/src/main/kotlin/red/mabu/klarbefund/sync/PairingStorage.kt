@@ -13,8 +13,9 @@ import java.util.UUID
 data class PairedReceiverRecord(
     val endpoint: PairingEndpoint,
     val pairedAtIso: String,
-    val autoSendReports: Boolean = true,
-    val autoSendWearables: Boolean = true,
+    // Off until the person turns them on for this receiver (a new endpoint starts off again).
+    val autoSendReports: Boolean = false,
+    val autoSendWearables: Boolean = false,
     val sentReportHashes: Map<String, String> = emptyMap(),
     val lastWearablesHash: String? = null,
     val lastSyncedAtIso: String? = null,
@@ -58,8 +59,8 @@ class PairingStorage(
         return PairedReceiverRecord(
             endpoint = endpoint,
             pairedAtIso = map.getNonEmptyText("pairedAtIso") ?: "",
-            autoSendReports = (map["autoSendReports"] as? Boolean) ?: true,
-            autoSendWearables = (map["autoSendWearables"] as? Boolean) ?: true,
+            autoSendReports = (map["autoSendReports"] as? Boolean) ?: false,
+            autoSendWearables = (map["autoSendWearables"] as? Boolean) ?: false,
             sentReportHashes = hashesMap,
             lastWearablesHash = map.getNonEmptyText("lastWearablesHash"),
             lastSyncedAtIso = map.getNonEmptyText("lastSyncedAtIso"),

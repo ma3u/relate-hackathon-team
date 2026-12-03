@@ -176,4 +176,85 @@ class SyncManagerTest {
             controller.close()
         }
     }
+
+    private val fpA = "a".repeat(64)
+    private val fpB = "b".repeat(64)
+
+    private fun linkFor(fp: String, host: String = "192.168.1.10") =
+        "klarbefund://relate?url=https%3A%2F%2F$host%3A8787&token=StrongBearerToken_1234567890&fp=$fp&name=Win&store=health.rl"
+
+    private val statusOnlyTransport = object : ReceiverTransport {
+        override fun fetchStatus(endpoint: PairingEndpoint) = ReceiverStatus("Win-Test", "health.rl", 0)
+        override fun pushRecord(endpoint: PairingEndpoint, reportId: String, fhirBundleJson: ByteArray): RecordUploadResult =
+            throw AssertionError("nothing is sent in this test")
+        override fun pushWearables(endpoint: PairingEndpoint, wearablesBundleJson: ByteArray): WearablesUploadResult =
+            throw AssertionError("nothing is sent in this test")
+    }
+
+    private fun lockedController(paths: VaultPaths, protector: KeyProtector) = VaultController(
+        paths = paths,
+        keyProtector = protector,
+        sessionFactory = { _, _ -> throw IllegalStateException("the graph is not opened in this test") },
+    )
+
+    @Test
+    fun autoSendIsOffForNewPairingsAndResetsWhenTheEndpointChanges() = runBlocking {
+        val paths = VaultPaths(tempFolder.newFolder("auto-send-defaults"))
+        val protector = TestKeyProtector()
+        val storage = PairingStorage(paths.pairingDir, protector)
+        val controller = lockedController(paths, protector)
+        try {
+            val mgr = SyncManager(controller, storage, statusOnlyTransport)
+
+            mgr.pairWithLink(linkFor(fpA))
+            var rec = storage.load()!!
+            assertFalse(rec.autoSendReports)
+            assertFalse(rec.autoSendWearables)
+            assertFalse(mgr.state.value.pairedRecord!!.autoSendReports)
+            assertNull(mgr.syncIfAutoEnabled())
+
+            // Re-pairing the same receiver keeps what the person chose
+            mgr.setAutoSend(reports = true, wearables = true)
+            mgr.pairWithLink(linkFor(fpA))
+            rec = storage.load()!!
+            assertTrue(rec.autoSendReports)
+            assertTrue(rec.autoSendWearables)
+
+            // A new certificate fingerprint is a new receiver: both off again
+            mgr.pairWithLink(linkFor(fpB))
+            rec = storage.load()!!
+            assertEquals(fpB, rec.endpoint.fingerprint)
+            assertFalse(rec.autoSendReports)
+            assertFalse(rec.autoSendWearables)
+
+            // So is a new url with the same fingerprint
+            mgr.setAutoSend(reports = true, wearables = true)
+            mgr.pairWithLink(linkFor(fpB, host = "192.168.1.11"))
+            rec = storage.load()!!
+            assertEquals("https://192.168.1.11:8787", rec.endpoint.url)
+            assertFalse(rec.autoSendReports)
+            assertFalse(rec.autoSendWearables)
+        } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun storedPairingWithoutAutoSendValuesLoadsWithBothOff() {
+        val paths = VaultPaths(tempFolder.newFolder("auto-send-missing"))
+        val protector = TestKeyProtector()
+        val json = """{"endpoint":{"url":"https://192.168.1.10:8787","token":"StrongBearerToken_1234567890",""" +
+            """"fingerprint":"$fpA","name":"Win","store":"health.rl"},"pairedAtIso":"2026-09-01T00:00:00Z"}"""
+        paths.pairingDir.mkdirs()
+        File(paths.pairingDir, "pairing.enc").writeBytes(protector.protect(json.toByteArray(Charsets.UTF_8)))
+
+        val loaded = PairingStorage(paths.pairingDir, protector).load()
+        assertNotNull(loaded)
+        assertFalse(loaded!!.autoSendReports)
+        assertFalse(loaded.autoSendWearables)
+
+        val fresh = PairedReceiverRecord(endpoint = loaded.endpoint, pairedAtIso = "2026-09-01T00:00:00Z")
+        assertFalse(fresh.autoSendReports)
+        assertFalse(fresh.autoSendWearables)
+    }
 }
