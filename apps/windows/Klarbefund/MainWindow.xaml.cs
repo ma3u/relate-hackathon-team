@@ -492,7 +492,7 @@ public sealed partial class MainWindow : Window
     {
         var lang = _controller.LanguageCode;
         var kind = SelectedAiClientKind();
-        var mcpExe = AiClientsSetup.ResolveMcpExePath();
+        var mcpExe = AiClientsSetup.ResolveMcpLaunchPath();
         var info = AiClientsSetup.GetInfo(kind, mcpExe, lang);
 
         try
@@ -522,8 +522,9 @@ public sealed partial class MainWindow : Window
     {
         var lang = _controller.LanguageCode;
         var kind = SelectedAiClientKind();
+        // The .mcpb packs the real files next to klarbefund-mcp.exe; configs use the stable alias.
         var mcpExe = AiClientsSetup.ResolveMcpExePath();
-        var info = AiClientsSetup.GetInfo(kind, mcpExe, lang);
+        var info = AiClientsSetup.GetInfo(kind, AiClientsSetup.ResolveMcpLaunchPath(), lang);
 
         if (kind == AiClientKind.Claude)
         {

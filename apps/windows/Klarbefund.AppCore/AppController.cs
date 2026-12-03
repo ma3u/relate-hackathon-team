@@ -149,6 +149,7 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
                 lock (_lifecycleSync)
                 {
                     ThrowIfSealedSince(generation);
+                    _paths.AdoptVirtualizedGraphIfPackaged();
                     Directory.CreateDirectory(_paths.BaseDirectory);
                     AppPaths.TryDeleteDirectory(_paths.SnapshotDirectory);
                     AppPaths.TryDeleteDirectory(_paths.Graph3DStagingDirectory);

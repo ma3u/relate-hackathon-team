@@ -53,12 +53,37 @@ public static class AiClientsSetup
         return bundled;
     }
 
+    public const string McpAliasName = "klarbefund-mcp.exe";
+
+    /// <summary>
+    /// The command AI clients get: for the packaged app, its App Execution Alias
+    /// (<c>%LOCALAPPDATA%\Microsoft\WindowsApps\klarbefund-mcp.exe</c>, declared in Package.appxmanifest),
+    /// which stays put across updates while the versioned WindowsApps folder does not; otherwise
+    /// the executable itself. The <c>.mcpb</c> archive still packs the real files (ResolveMcpExePath).
+    /// </summary>
+    public static string ResolveMcpLaunchPath() =>
+        McpLaunchPath(
+            AppPaths.CurrentPackageFamilyName(),
+            ResolveMcpExePath(),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            File.Exists);
+
+    public static string McpLaunchPath(
+        string? packageFamilyName, string bundledExePath, string localAppData, Func<string, bool> exists)
+    {
+        if (packageFamilyName is null || string.IsNullOrEmpty(localAppData))
+            return bundledExePath;
+        var alias = Path.Combine(localAppData, "Microsoft", "WindowsApps", McpAliasName);
+        // The person can turn the alias off in Settings → Apps → App execution aliases.
+        return exists(alias) ? alias : bundledExePath;
+    }
+
     public static string ClaudeDesktopConfigPath() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Claude", "claude_desktop_config.json");
 
     public static AiClientInfo GetInfo(AiClientKind kind, string? mcpExePath = null, string languageCode = "en")
     {
-        var exe = string.IsNullOrWhiteSpace(mcpExePath) ? ResolveMcpExePath() : mcpExePath;
+        var exe = string.IsNullOrWhiteSpace(mcpExePath) ? ResolveMcpLaunchPath() : mcpExePath;
         var de = string.Equals(languageCode, "de", StringComparison.OrdinalIgnoreCase);
 
         var serverEntry = new JsonObject
