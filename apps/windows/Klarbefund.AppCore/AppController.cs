@@ -81,6 +81,10 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
     public bool HelloHardwareSupported { get; private set; }
     public string KeyProtectionBackend { get; private set; } = "TPM / DPAPI";
     public string FirewallStatus { get; private set; } = string.Empty;
+    /// <summary>The receiver's port has no Private-profile rule yet; the window offers to add it.</summary>
+    public bool FirewallRuleMissing { get; private set; }
+    /// <summary>Windows treats this network as Public, where the Private-profile rule does not apply.</summary>
+    public bool OnPublicNetwork { get; private set; }
     public int SnapshotVersion { get; private set; }
 
     public event Action? StateChanged;
@@ -246,15 +250,10 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
             : lanIp;
         Address = advertiseHost;
 
+        // Adding a rule needs administrator rights: the start only looks, and the person adds it
+        // with one UAC prompt (AllowOnPrivateNetworkAsync) when it is missing.
         if (_options.EnableFirewallRule)
-        {
-            var exe = Environment.ProcessPath;
-            var (ok, output) = await Task.Run(() => FirewallHelper.EnsurePrivateProfilePortRule(port, exe), ct)
-                .ConfigureAwait(false);
-            FirewallStatus = ok
-                ? Strings.Format("Private Wi-Fi firewall rule active (TCP {0})", LanguageCode, port)
-                : Strings.Format("Private Wi-Fi firewall rule could not be added automatically ({0})", LanguageCode, output);
-        }
+            await Task.Run(() => CheckFirewall(port), ct).ConfigureAwait(false);
 
         var url = $"https://{advertiseHost}:{port}";
         var link = NetworkHelpers.PairingLink(url, identity.Token, identity.Fingerprint, hostName, Path.GetFileName(_paths.StorePath));
@@ -287,6 +286,42 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         catch (Exception ex)
         {
             Problem = $"Could not rotate pairing identity: {ex.Message}";
+        }
+        NotifyChanged();
+    }
+
+    /// <summary>Whether the receiver's port has its Private-profile rule, and whether this network is Public.</summary>
+    private void CheckFirewall(int port)
+    {
+        var present = FirewallHelper.IsPrivateProfilePortRulePresent(port, Environment.ProcessPath);
+        FirewallRuleMissing = !present;
+        OnPublicNetwork = FirewallHelper.QueryNetworkCategory(Address) == NetworkCategory.Public;
+        FirewallStatus = present
+            ? Strings.Format("Private Wi-Fi firewall rule active (TCP {0})", LanguageCode, port)
+            : Strings.Format("No firewall rule yet: your phone may not reach this PC (TCP {0})", LanguageCode, port);
+    }
+
+    /// <summary>
+    /// Adds the Private-profile rule for the receiver's port, after the person clicked for it: Windows
+    /// shows its UAC prompt, and a No there leaves everything as it was.
+    /// </summary>
+    public async Task AllowOnPrivateNetworkAsync()
+    {
+        var port = Port;
+        if (!IsUnlocked || port <= 0) return;
+        var result = await Task.Run(() => FirewallHelper.AddPrivateProfilePortRuleElevated(port, Environment.ProcessPath))
+            .ConfigureAwait(false);
+        switch (result.Outcome)
+        {
+            case FirewallRuleOutcome.Added:
+                await Task.Run(() => CheckFirewall(port)).ConfigureAwait(false);
+                break;
+            case FirewallRuleOutcome.Declined:
+                FirewallStatus = Strings.T("No firewall rule added: Windows asked for permission and it was declined.", LanguageCode);
+                break;
+            default:
+                FirewallStatus = Strings.Format("Private Wi-Fi firewall rule could not be added ({0})", LanguageCode, result.Detail);
+                break;
         }
         NotifyChanged();
     }
@@ -351,6 +386,8 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         QrPngBytes = null;
         Counts = GraphCountsSummary.Empty;
         Activity = [];
+        FirewallRuleMissing = false;
+        OnPublicNetwork = false;
         NotifyChanged();
     }
 

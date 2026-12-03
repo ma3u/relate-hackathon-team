@@ -224,6 +224,17 @@
                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                             TextWrapping="Wrap" />
 
+                        <Button
+                            x:Name="FirewallButton"
+                            Click="OnAllowFirewallClicked"
+                            Visibility="Collapsed" />
+
+                        <InfoBar
+                            x:Name="PublicNetworkInfoBar"
+                            Severity="Warning"
+                            IsOpen="False"
+                            IsClosable="False" />
+
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon
                                 x:Name="ReceiveStatusIcon"

@@ -353,6 +353,56 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
         Assert.DoesNotContain(args, a => a.Contains("public", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public void ElevatedFirewallCommandReplacesTheRuleOnPrivateOnly()
+    {
+        var line = FirewallHelper.BuildElevatedRuleCommandLine(8787, @"C:\Program Files\Klarbefund\Klarbefund.exe");
+        Assert.NotNull(line);
+        Assert.StartsWith("/d /s /c \"\"", line, StringComparison.Ordinal);
+        Assert.EndsWith("\"", line, StringComparison.Ordinal);
+        var delete = line!.IndexOf("advfirewall firewall delete rule", StringComparison.Ordinal);
+        var add = line.IndexOf("advfirewall firewall add rule", StringComparison.Ordinal);
+        Assert.True(delete >= 0 && add > delete, line);
+        Assert.Contains($"name=\"{FirewallHelper.RuleName}\"", line, StringComparison.Ordinal);
+        Assert.Contains(" localport=8787 ", line, StringComparison.Ordinal);
+        Assert.Contains(" profile=private ", line, StringComparison.Ordinal);
+        Assert.Contains("program=\"C:\\Program Files\\Klarbefund\\Klarbefund.exe\"", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("public", line, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("domain", line, StringComparison.OrdinalIgnoreCase);
+
+        // A path cmd would expand or split is refused rather than passed through.
+        Assert.Null(FirewallHelper.BuildElevatedRuleCommandLine(8787, @"C:\%TEMP%\Klarbefund.exe"));
+        Assert.Null(FirewallHelper.BuildElevatedRuleCommandLine(8787, "C:\\a\"b\\Klarbefund.exe"));
+        Assert.DoesNotContain("program=", FirewallHelper.BuildElevatedRuleCommandLine(8787)!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FirewallRuleListingIsMatchedByPortAndProgram()
+    {
+        const string exe = @"C:\Program Files\Klarbefund\Klarbefund.exe";
+        // netsh's labels are localized; only the values are compared.
+        var listing = "\r\nRegelname:            Klarbefund Relate Receiver (Private)\r\n"
+            + "Profile:              Privat\r\nLokaler Port:         8787\r\n"
+            + $"Programm:             {exe}\r\n";
+        Assert.True(FirewallHelper.RuleOutputMatches(listing, 8787, exe));
+        Assert.True(FirewallHelper.RuleOutputMatches(listing, 8787, null));
+        Assert.False(FirewallHelper.RuleOutputMatches(listing, 878, exe));
+        Assert.False(FirewallHelper.RuleOutputMatches(listing, 8788, exe));
+        Assert.False(FirewallHelper.RuleOutputMatches(listing, 8787, @"C:\Other\Klarbefund.exe"));
+        Assert.False(FirewallHelper.RuleOutputMatches(string.Empty, 8787, null));
+    }
+
+    [Fact]
+    public void NetworkCategoryIsReadFromPowerShellsEnumName()
+    {
+        Assert.Equal(NetworkCategory.Public, FirewallHelper.ParseNetworkCategory("Public\r\n"));
+        Assert.Equal(NetworkCategory.Private, FirewallHelper.ParseNetworkCategory("\r\n  Private  \r\n"));
+        Assert.Equal(NetworkCategory.Domain, FirewallHelper.ParseNetworkCategory("DomainAuthenticated"));
+        Assert.Equal(NetworkCategory.Unknown, FirewallHelper.ParseNetworkCategory(string.Empty));
+        Assert.Equal(NetworkCategory.Unknown, FirewallHelper.ParseNetworkCategory("Get-NetIPAddress : No matching MSFT_NetIPAddress objects"));
+        Assert.Equal(NetworkCategory.Unknown, FirewallHelper.QueryNetworkCategory("not an address"));
+    }
+
     private sealed class MockLifecycle : ISessionSealLifecycle
     {
         public int SealedCount;

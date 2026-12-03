@@ -46,8 +46,16 @@ public static class Strings
         ["Copy pairing link"] = "Kopplungslink kopieren",
         ["Pairing link copied"] = "Kopplungslink kopiert",
         ["Private Wi-Fi firewall rule active (TCP {0})"] = "Firewall-Regel nur für privates Netzwerk aktiv (TCP {0})",
-        ["Private Wi-Fi firewall rule could not be added automatically ({0})"] =
-            "Firewall-Regel für privates Netzwerk konnte nicht automatisch angelegt werden ({0})",
+        ["Private Wi-Fi firewall rule could not be added ({0})"] =
+            "Firewall-Regel für privates Netzwerk konnte nicht angelegt werden ({0})",
+        ["No firewall rule yet: your phone may not reach this PC (TCP {0})"] =
+            "Noch keine Firewall-Regel: Ihr Telefon erreicht diesen PC vielleicht nicht (TCP {0})",
+        ["Allow on private networks…"] = "In privaten Netzwerken zulassen …",
+        ["No firewall rule added: Windows asked for permission and it was declined."] =
+            "Keine Firewall-Regel angelegt: Windows hat um Erlaubnis gefragt, und sie wurde abgelehnt.",
+        ["This network is Public"] = "Dieses Netzwerk ist öffentlich",
+        ["Windows treats this Wi-Fi as a public network, and Klarbefund opens its port only on private networks. If you trust this Wi-Fi, set it to Private in Settings → Network & internet; otherwise pair at home."] =
+            "Windows behandelt dieses WLAN als öffentliches Netzwerk, und Klarbefund öffnet seinen Port nur in privaten Netzwerken. Wenn Sie diesem WLAN vertrauen, stellen Sie es unter Einstellungen → Netzwerk und Internet auf „Privat“; sonst koppeln Sie zu Hause.",
         ["Waiting for your phone…"] = "Warte auf Ihr Telefon …",
         ["Data received {0}"] = "Daten empfangen: {0}",
         ["New pairing code…"] = "Neuer Code zum Koppeln …",

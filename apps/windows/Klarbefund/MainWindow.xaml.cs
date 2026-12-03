@@ -128,6 +128,21 @@ public sealed partial class MainWindow : Window
         CopiedNoticeText.Visibility = Visibility.Visible;
     }
 
+    private async void OnAllowFirewallClicked(object sender, RoutedEventArgs e)
+    {
+        // One UAC prompt; the controller reports a No or a failure in FirewallStatus.
+        FirewallButton.IsEnabled = false;
+        try
+        {
+            await _controller.AllowOnPrivateNetworkAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            FirewallButton.IsEnabled = true;
+        }
+        ApplyTextsAndState();
+    }
+
     private async void OnNewPairingCodeClicked(object sender, RoutedEventArgs e)
     {
         var lang = _controller.LanguageCode;
@@ -230,6 +245,11 @@ public sealed partial class MainWindow : Window
         var endpoint = _controller.Port > 0 ? $"{_controller.Address}:{_controller.Port}" : _controller.Address;
         LanNoticeText.Text = Strings.Format("Phone and PC need the same Wi-Fi. The connection is TLS-encrypted and pinned to this PC ({0}).", lang, endpoint);
         FirewallStatusText.Text = _controller.FirewallStatus;
+        FirewallButton.Content = Strings.T("Allow on private networks…", lang);
+        FirewallButton.Visibility = _controller.FirewallRuleMissing ? Visibility.Visible : Visibility.Collapsed;
+        PublicNetworkInfoBar.Title = Strings.T("This network is Public", lang);
+        PublicNetworkInfoBar.Message = Strings.T("Windows treats this Wi-Fi as a public network, and Klarbefund opens its port only on private networks. If you trust this Wi-Fi, set it to Private in Settings → Network & internet; otherwise pair at home.", lang);
+        PublicNetworkInfoBar.IsOpen = _controller.OnPublicNetwork;
 
         if (_controller.LastReceived is { } receivedAt)
         {

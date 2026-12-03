@@ -262,5 +262,16 @@ public sealed class AppCoreTests(ITestOutputHelper output)
         Assert.Equal("Klarbefund für Windows", Strings.T("Klarbefund for Windows", "de"));
         Assert.Equal("3D-Ansicht öffnen", Strings.T("Open 3D view", "de"));
         Assert.Equal("Mit Windows Hello entsperren", Strings.T("Unlock with Windows Hello", "de"));
+        foreach (var key in new[]
+                 {
+                     "Allow on private networks…",
+                     "No firewall rule added: Windows asked for permission and it was declined.",
+                     "This network is Public",
+                     "No firewall rule yet: your phone may not reach this PC (TCP {0})",
+                     "Private Wi-Fi firewall rule could not be added ({0})",
+                 })
+        {
+            Assert.NotEqual(key, Strings.T(key, "de"));
+        }
     }
 }
