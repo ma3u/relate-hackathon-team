@@ -133,5 +133,8 @@
   "Klarbefund for Android": "Klarbefund für Android",
   "Beta on Firebase App Distribution": "Beta über Firebase App Distribution",
   "Windows: coming soon to the Microsoft Store": "Windows: demnächst im Microsoft Store",
-  "Android: a beta on Firebase App Distribution. Windows: coming soon to the Microsoft Store": "Android: eine <a href=\"https://appdistribution.firebase.dev/i/794c9bdb3de357e0\" style=\"color:#9ccaff\">Beta über Firebase App Distribution</a>. Windows: demnächst im Microsoft Store"
+  "Android: a beta on Firebase App Distribution. Windows: coming soon to the Microsoft Store": "Android: eine <a href=\"https://appdistribution.firebase.dev/i/794c9bdb3de357e0\" style=\"color:#9ccaff\">Beta über Firebase App Distribution</a>. Windows: demnächst im Microsoft Store",
+  "Try it · the team": "Ausprobieren · das Team",
+  "iPhone, Mac and the graph": "iPhone, Mac und der Graph",
+  "Windows and Android": "Windows und Android"
 }

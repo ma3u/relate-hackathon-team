@@ -12,8 +12,16 @@
     "Private by construction. On the iPhone, iOS Data Protection. On the Mac, an AES-256 seal with the key in the keychain. And an AI of my choice, Claude, ChatGPT or a local model, only reads a snapshot while the app is open, and can never write.",
     "For research, the data stays and the analysis comes to it. Many people's graphs, inside a trusted research environment that follows the Five Safes. Only reviewed aggregates leave.",
     "The same code runs in a researcher's remote desktop: Relate, the health graph, the 3D view and the read-only MCP server, inside an attested workspace with no internet. The workspace and the airlock are planned, not built yet.",
-    "Try it yourself: clone the repository, query the synthetic sample graph, or serve it over MCP to an AI of your choice, Claude, ChatGPT or a local model. The iPhone and Mac apps are on TestFlight; scan the QR code.",
-    "Android is in beta now, and Windows is coming soon to the Microsoft Store. Relate already runs on both. The same QR pairing, the same graph, and every key in the device's own store: the Keychain, the TPM, the Android Keystore. Encrypted on every device."
+    {
+      "voice": "tarun",
+      "lang": "en",
+      "text": "Hi, I'm Tarun. I build Klarbefund for Windows and Android: Android is in beta, Windows is coming soon."
+    },
+    {
+      "voice": "tarun",
+      "lang": "en",
+      "text": "Try it yourself, and find Matthias and me on LinkedIn. Thanks for watching!"
+    }
   ],
   "de": [
     "Das ist MyHealthCoach. Meine Laborberichte auf Papier und meine Apple Watch, in einem privaten Neo4j-Relate-Graphen auf meinem eigenen iPhone und meinem eigenen Mac. Nicht in der Cloud. Eine KI meiner Wahl, Claude, ChatGPT oder ein lokales Modell, beantwortet meine Fragen über den MCP-Server von Relate, nur lesend.",
@@ -28,7 +36,15 @@
     "Privat von Grund auf. Auf dem iPhone der Datenschutz von iOS. Auf dem Mac ein AES-256-Siegel, der Schlüssel im Schlüsselbund. Und eine KI meiner Wahl, Claude, ChatGPT oder ein lokales Modell, liest nur eine Momentaufnahme, solange die App offen ist, und kann nie schreiben.",
     "Für die Forschung bleiben die Daten, wo sie sind, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen, in einer vertrauenswürdigen Forschungsumgebung nach den Five Safes. Nur geprüfte Aggregate verlassen sie.",
     "Derselbe Code läuft im Remote-Desktop einer Forscherin oder eines Forschers: Relate, der Gesundheitsgraph, die 3D-Ansicht und der nur lesende MCP-Server, in einem attestierten Arbeitsbereich ohne Internet. Arbeitsbereich und Schleuse sind geplant, noch nicht gebaut.",
-    "Probieren Sie es selbst: Klonen Sie das Repository, fragen Sie den synthetischen Beispielgraphen ab oder geben Sie ihn per MCP an eine KI Ihrer Wahl, Claude, ChatGPT oder ein lokales Modell. Die Apps für iPhone und Mac gibt es auf TestFlight; scannen Sie den QR-Code.",
-    "Android ist jetzt in der Beta, Windows kommt demnächst in den Microsoft Store. Relate läuft schon auf beiden. Dieselbe Kopplung per QR-Code, derselbe Graph, und jeder Schlüssel im eigenen Speicher des Geräts: im Schlüsselbund, im TPM, im Android Keystore. Verschlüsselt auf jedem Gerät."
+    {
+      "voice": "tarun",
+      "lang": "en",
+      "text": "Hi, I'm Tarun. I build Klarbefund for Windows and Android: Android is in beta, Windows is coming soon."
+    },
+    {
+      "voice": "tarun",
+      "lang": "en",
+      "text": "Try it yourself, and find Matthias and me on LinkedIn. Thanks for watching!"
+    }
   ]
 }
