@@ -37,37 +37,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import red.mabu.klarbefund.healthgraph.AndroidKeystoreProtector
 import red.mabu.klarbefund.healthgraph.BiometricUnlockGate
 import red.mabu.klarbefund.healthgraph.VaultController
 import red.mabu.klarbefund.healthgraph.VaultLifecycleObserver
-import red.mabu.klarbefund.healthgraph.VaultPaths
 import red.mabu.klarbefund.healthgraph.VaultState
-import red.mabu.klarbefund.sync.PairingStorage
 import red.mabu.klarbefund.sync.SyncManager
 import red.mabu.klarbefund.sync.SyncState
-import java.io.File
 
 class MainActivity : ComponentActivity() {
     private lateinit var vaultController: VaultController
     private lateinit var syncManager: SyncManager
+    private lateinit var unlockGate: BiometricUnlockGate
     private val pendingDeepLink = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val paths = VaultPaths(File(filesDir, "health-vault"))
-        val keyProtector = AndroidKeystoreProtector()
-        val gate = BiometricUnlockGate(this)
-        vaultController = VaultController(
-            paths = paths,
-            keyProtector = keyProtector,
-            unlockGate = gate,
-        )
-        syncManager = SyncManager(
-            vaultController = vaultController,
-            storage = PairingStorage(paths.pairingDir, keyProtector),
-        )
+        // One controller and sync manager per process (see KlarbefundApplication): a rotation
+        // or theme change reuses them; only the Activity-bound unlock gate is per Activity.
+        val app = application as KlarbefundApplication
+        vaultController = app.vaultController
+        syncManager = app.syncManager
+        unlockGate = BiometricUnlockGate(this)
+        vaultController.attachUnlockGate(unlockGate)
         lifecycle.addObserver(VaultLifecycleObserver(this, vaultController))
         capturePairingIntent(intent)
 
@@ -147,8 +139,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (isFinishing && ::vaultController.isInitialized) {
-            vaultController.close()
+        // The process-wide controller stays; VaultLifecycleObserver has sealed it unless this
+        // is a configuration change. Only drop this Activity's gate.
+        if (::unlockGate.isInitialized) {
+            vaultController.detachUnlockGate(unlockGate)
         }
         super.onDestroy()
     }

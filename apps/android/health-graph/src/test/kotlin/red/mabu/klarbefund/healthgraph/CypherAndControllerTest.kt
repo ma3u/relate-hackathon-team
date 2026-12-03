@@ -154,4 +154,46 @@ class CypherAndControllerTest {
             controller.close()
         }
     }
+
+    @Test
+    fun processWideControllerUsesTheAttachedGateAndRefusesWithoutOne() = runBlocking {
+        val paths = VaultPaths(tempFolder.newFolder("controller-attached-gate"))
+        val controller = VaultController(
+            paths = paths,
+            keyProtector = InMemoryTestKeyProtector(),
+            sessionFactory = { path, _ -> FakeGraphSession(File(path)) },
+            requireUnlockGate = true,
+        )
+        try {
+            // No Activity attached a gate yet: refuse rather than open without authentication
+            assertFalse(controller.unlockAndOpen())
+            assertFalse(controller.state.value.isUnlocked)
+            assertFalse(paths.storeFile.exists())
+
+            // The first Activity attaches its gate; a denial keeps the vault sealed
+            val firstGate = FakeUnlockGate(nextApprove = false)
+            controller.attachUnlockGate(firstGate)
+            assertEquals("Test Strong Biometrics Ready", controller.state.value.biometricStatus)
+            assertFalse(controller.unlockAndOpen())
+
+            // A recreated Activity (rotation) attaches its own gate before the old one detaches;
+            // the late detach of the old gate must not drop the new one
+            val secondGate = FakeUnlockGate(nextApprove = true)
+            controller.attachUnlockGate(secondGate)
+            controller.detachUnlockGate(firstGate)
+            assertTrue(controller.unlockAndOpen())
+            assertTrue(controller.state.value.isUnlocked)
+
+            // The same controller stays unlocked across the recreation and seals once
+            controller.lockAndSeal()
+            assertFalse(paths.storeFile.exists())
+            assertTrue(paths.sealedFile.exists())
+
+            controller.detachUnlockGate(secondGate)
+            assertFalse(controller.unlockAndOpen())
+            assertTrue(controller.unlockAndOpen(bypassGate = true))
+        } finally {
+            controller.close()
+        }
+    }
 }

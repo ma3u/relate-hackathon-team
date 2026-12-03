@@ -42,13 +42,22 @@ data class VaultState(
  *
  * All Relate C FFI and file sealing work executes on a serialized single-thread dispatcher so
  * Compose UI stays responsive and lock/seal never races with graph mutations.
+ *
+ * The app keeps exactly one controller per process (it owns the Relate handle and the plaintext
+ * `health.rl` while unlocked), so it must outlive any Activity. The Activity-bound unlock gate is
+ * therefore attached and detached by the current Activity ([attachUnlockGate]/[detachUnlockGate]).
+ * With [requireUnlockGate], unlocking is refused while no gate is attached.
  */
 class VaultController(
     val paths: VaultPaths,
     private val keyProtector: KeyProtector = AndroidKeystoreProtector(),
-    private val unlockGate: VaultUnlockGate? = null,
+    unlockGate: VaultUnlockGate? = null,
     private val sessionFactory: GraphSessionFactory = RelateGraphSessionFactory,
+    private val requireUnlockGate: Boolean = false,
 ) : Closeable {
+    @Volatile
+    private var unlockGate: VaultUnlockGate? = unlockGate
+
     private val workerExecutor = Executors.newSingleThreadExecutor { r ->
         Thread(r, "Klarbefund-VaultStore").apply { isDaemon = true }
     }
@@ -76,6 +85,23 @@ class VaultController(
         )
     }
 
+    /** Attaches the current Activity's unlock gate (replacing a previous one) and shows its status. */
+    fun attachUnlockGate(gate: VaultUnlockGate) {
+        unlockGate = gate
+        val cap = runCatching { gate.checkCapability() }.getOrNull() ?: return
+        _state.value = _state.value.copy(
+            biometricStatus = cap.statusText,
+            biometricHardwareSupported = cap.hardwareBacked,
+        )
+    }
+
+    /** Detaches [gate] if it is still the attached one (a newer Activity may already have replaced it). */
+    fun detachUnlockGate(gate: VaultUnlockGate) {
+        if (unlockGate === gate) {
+            unlockGate = null
+        }
+    }
+
     suspend fun refreshStatusOnly() = withContext(storeDispatcher) {
         val cap = unlockGate?.checkCapability()
         publishLockedOrUnlocked(
@@ -91,7 +117,15 @@ class VaultController(
     ): Boolean {
         if (disposed) return false
 
-        val cap = unlockGate?.checkCapability()
+        val gate = unlockGate
+        if (gate == null && requireUnlockGate && !bypassGate) {
+            _state.value = _state.value.copy(
+                isBusy = false,
+                problem = "Open Klarbefund to unlock the health vault.",
+            )
+            return false
+        }
+        val cap = gate?.checkCapability()
         _state.value = _state.value.copy(
             isBusy = true,
             problem = null,
@@ -102,8 +136,8 @@ class VaultController(
         var gateStatus = cap?.statusText ?: "Unlocked"
         var gateHardware = cap?.hardwareBacked ?: false
 
-        if (!bypassGate && unlockGate != null) {
-            val attempt = unlockGate.verifyUnlock(reason)
+        if (!bypassGate && gate != null) {
+            val attempt = gate.verifyUnlock(reason)
             gateStatus = attempt.statusText
             gateHardware = attempt.hardwareBacked
             if (!attempt.succeeded) {
@@ -324,8 +358,9 @@ class VaultController(
 }
 
 /**
- * Automatically seals `health.rl` -> `health.rl.sealed` when the activity backgrounds (excluding
- * configuration changes like screen rotation) or when the device screen locks (`ACTION_SCREEN_OFF`).
+ * Automatically seals `health.rl` -> `health.rl.sealed` when the activity backgrounds or is destroyed
+ * (excluding configuration changes like screen rotation, which keep the process-wide controller
+ * unlocked for the recreated Activity) or when the device screen locks (`ACTION_SCREEN_OFF`).
  */
 class VaultLifecycleObserver(
     private val activity: ComponentActivity,
@@ -365,7 +400,9 @@ class VaultLifecycleObserver(
             runCatching { activity.unregisterReceiver(screenOffReceiver) }
             receiverRegistered = false
         }
-        if (activity.isFinishing) {
+        // Any destroy that is not a configuration change (finish, or the system dropping the
+        // Activity) seals now: a seal launched in onStop may be cancelled with this scope.
+        if (!activity.isChangingConfigurations) {
             controller.lockAndSealBlocking()
         }
         scope.cancel()
