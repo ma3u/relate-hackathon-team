@@ -18,7 +18,7 @@ class LabReportOcrParserTest {
             Parameter        Ergebnis   Einheit   Referenzbereich
             LDL-Cholesterin  141        mg/dl     < 116
             HbA1c            5,4        %         4,0 - 6,0
-            NT-proBNP        1240       pg/ml     < 125
+            NT-proBNP        1.240      pg/ml     < 125
             Ferritin         <10        ug/l      30 - 400
             CRP              0,31       mg/dl     Erw. unter 0,5
             Akkermansia muciniphila  3,2  %
@@ -94,9 +94,10 @@ class LabReportOcrParserTest {
     }
 
     @Test
-    fun localizedNumbersPreferTheDecimalReadingWhenADotIsAmbiguous() {
+    fun localizedNumbersReadGermanThousandsButNeverALeadingZeroGroup() {
         assertEquals(0.85, LabReportOcrParser.parseLocalizedNumber("0.850")!!, 1e-9)
-        assertEquals(1.02, LabReportOcrParser.parseLocalizedNumber("1.020")!!, 1e-9)
+        assertEquals(1020.0, LabReportOcrParser.parseLocalizedNumber("1.020")!!, 1e-9)
+        assertEquals(1240.0, LabReportOcrParser.parseLocalizedNumber("1.240")!!, 1e-9)
         assertEquals(1240.5, LabReportOcrParser.parseLocalizedNumber("1.240,5")!!, 1e-9)
         assertEquals(1234567.0, LabReportOcrParser.parseLocalizedNumber("1.234.567")!!, 1e-9)
         assertEquals(5.4, LabReportOcrParser.parseLocalizedNumber("5,4")!!, 1e-9)

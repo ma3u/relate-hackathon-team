@@ -452,13 +452,13 @@ object LabReportOcrParser {
     internal fun parseLocalizedNumber(raw: String): Double? {
         var s = raw.trim()
         if (s.isEmpty()) return null
-        // A dot is read as a thousands separator only when that is unambiguous: a comma decimal
-        // follows (1.240,5 -> 1240.5) or there is more than one dot group (1.234.567 -> 1234567).
-        // A single "d.ddd" (0.850, 1.020) stays a decimal, and a leading 0 group is never thousands.
+        // German reports use a dot as the thousands separator (1.240 pg/ml -> 1240), so "d.ddd" stays
+        // thousands: reading it as a decimal would turn a high value into a normal-looking one. Only a
+        // leading 0 group can never be thousands (0.850 -> 0.85). With a comma decimal, 1.240,5 -> 1240.5.
         s = when {
             Regex("""^[1-9]\d{0,2}(?:\.\d{3})+,\d+$""").matches(s) ->
                 s.replace(".", "").replace(',', '.')
-            Regex("""^[1-9]\d{0,2}(?:\.\d{3}){2,}$""").matches(s) ->
+            Regex("""^[1-9]\d{0,2}(?:\.\d{3})+$""").matches(s) ->
                 s.replace(".", "")
             Regex("""^\d{1,3}(?:,\d{3})+\.\d+$""").matches(s) ->
                 s.replace(",", "")
