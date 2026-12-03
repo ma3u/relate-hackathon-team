@@ -47,6 +47,9 @@ class TLSServer(ThreadingHTTPServer):
     so one slow or broken client can never block the others."""
 
     daemon_threads = True
+    # socketserver's default backlog is 5; past it macOS resets new connections
+    # instead of queueing them, so a burst of sends would fail on connect.
+    request_queue_size = 64
 
     def __init__(self, address, handler, context: ssl.SSLContext, log=print):
         super().__init__(address, handler)
@@ -214,7 +217,17 @@ def make_handler(db: Path, token: str, name: str, log=print):
                                           {"error": "the graph could not be written, try again"})
 
         def _import(self, bundle: dict):
+            # Close the store before answering: the client (or the MCP server, a
+            # CLI query) may open the file the moment it has the reply, and an
+            # open writer still holds the lock.
             conn = store.connect(db)
+            try:
+                status, payload = self._write(conn, bundle)
+            finally:
+                conn.close()
+            self._json(status, payload)
+
+        def _write(self, conn, bundle: dict) -> tuple[int, dict]:
             try:
                 store.init_schema(conn)
                 if self.path == "/v1/record":
@@ -225,19 +238,16 @@ def make_handler(db: Path, token: str, name: str, log=print):
                     skipped = [{"id": o["fhirId"], "reason": o["unmappedReason"] or "no LOINC code"}
                                for o in parsed.observations if not o["code"]]
                     log(f"report {parsed.report_id}: {stored} values")
-                    self._json(201, {"stored": stored, "skipped": skipped,
-                                     "hubReady": sum(o["hubEligible"] for o in parsed.observations)})
-                else:
-                    patient = store.single_patient(conn)
-                    rows, skipped = fhir.parse_wearables(bundle, patient)
-                    stored = store.import_wearables(conn, patient, rows)
-                    store.omop_transform(conn)
-                    log(f"apple health: {stored} weekly values")
-                    self._json(201, {"stored": stored, "skipped": skipped})
+                    return 201, {"stored": stored, "skipped": skipped,
+                                 "hubReady": sum(o["hubEligible"] for o in parsed.observations)}
+                patient = store.single_patient(conn)
+                rows, skipped = fhir.parse_wearables(bundle, patient)
+                stored = store.import_wearables(conn, patient, rows)
+                store.omop_transform(conn)
+                log(f"apple health: {stored} weekly values")
+                return 201, {"stored": stored, "skipped": skipped}
             except ValueError as e:
-                self._json(400, {"error": str(e)})
-            finally:
-                conn.close()
+                return 400, {"error": str(e)}
 
     return Handler
 
