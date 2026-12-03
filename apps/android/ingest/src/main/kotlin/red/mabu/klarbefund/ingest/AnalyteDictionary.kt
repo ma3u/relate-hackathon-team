@@ -478,13 +478,27 @@ object AnalyteDictionary {
 
     private fun fuzzyMatch(normalizedKey: String): AnalyteSpec? {
         if (normalizedKey.length < 4) return null
-        return aliasIndex.entries
+        val hit = aliasIndex.entries
             .sortedByDescending { it.key.length }
             .firstOrNull { (alias, _) ->
                 alias.length >= 5 && (normalizedKey == alias || normalizedKey.startsWith("$alias "))
             }
-            ?.value
+            ?: return null
+        // Every dictionary code is a blood/serum/plasma code: "Kreatinin (Urin)" or
+        // "Glucose im Urin" must stay unmapped rather than borrow the serum LOINC.
+        val remainder = normalizedKey.removePrefix(hit.key)
+        if (namesOtherSpecimen(remainder)) return null
+        return hit.value
     }
+
+    private val otherSpecimenWords = setOf(
+        "urin", "urine", "harn", "sammelurin", "spontanurin", "morgenurin", "mittelstrahlurin",
+        "liquor", "csf", "stuhl", "stool", "faeces", "fazes", "feces",
+        "speichel", "saliva", "punktat", "pleura", "aszites", "ascites", "sperma", "ejakulat",
+    )
+
+    internal fun namesOtherSpecimen(remainder: String): Boolean =
+        remainder.split(Regex("[^a-z]+")).any { it in otherSpecimenWords }
 
     internal fun normalizeName(raw: String): String {
         val ascii = raw.lowercase(Locale.ROOT)

@@ -133,4 +133,34 @@ class LabReportOcrParserTest {
 
         assertNull(AnalyteDictionary.match("Unknown Microbiome Taxon XYZ", "%"))
     }
+
+    @Test
+    fun analytesFromOtherSpecimensDoNotBorrowSerumLoincs() {
+        assertNull(AnalyteDictionary.match("Kreatinin (Urin)", "mg/dl"))
+        assertNull(AnalyteDictionary.match("Glucose im Urin", "mg/dl"))
+        assertNull(AnalyteDictionary.match("Glucose Urine", "mmol/L"))
+        assertNull(AnalyteDictionary.match("Kreatinin im Sammelurin", "mg/dl"))
+        assertNull(AnalyteDictionary.match("Glucose (Liquor)", "mg/dl"))
+        assertNull(AnalyteDictionary.match("Glucose CSF", "mg/dl"))
+        assertNull(AnalyteDictionary.match("Haemoglobin im Stuhl", "ug/g"))
+        assertNull(AnalyteDictionary.match("Glucose 24h-Urin", "mmol/L"))
+
+        // A serum qualifier, or none, still maps to the serum code
+        assertEquals("2160-0", AnalyteDictionary.match("Kreatinin (Serum)", "mg/dl")?.loincCode)
+        assertEquals("2160-0", AnalyteDictionary.match("Kreatinin", "mg/dl")?.loincCode)
+        assertEquals("2345-7", AnalyteDictionary.match("Glucose nüchtern", "mg/dl")?.loincCode)
+
+        // The OCR draft keeps such a line, unmapped, for the review dialog
+        val draft = LabReportOcrParser.parseText(
+            """
+            Befunddatum: 04.09.2026
+            Kreatinin (Urin)  85         mg/dl
+            Kreatinin         0,9        mg/dl     0,5 - 1,2
+            """.trimIndent(),
+        )
+        assertEquals(2, draft.observations.size)
+        assertNull(draft.observations[0].loincCode)
+        assertFalse(draft.observations[0].isMapped)
+        assertEquals("2160-0", draft.observations[1].loincCode)
+    }
 }
