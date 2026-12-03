@@ -84,9 +84,10 @@
       <p class="lead">Klarbefund reads the paper lab reports from your doctor on the iPhone and keeps them, with your Apple Watch data, in one Neo4j Relate graph on your own iPhone and Mac. Encrypted, local, no cloud. Then you ask Claude, or a model on your Mac, what it means. Before a visit, Klarbefund for Mac writes a doctor's letter for your GP or specialist.</p>
       <div class="btns">
         <a class="btn" href="https://testflight.apple.com/join/ssADSXX6">Get the beta on TestFlight</a>
+        <a class="btn ghost" href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android beta</a>
         <a class="btn ghost" href="https://www.youtube.com/watch?v=3EvvAZJ-j38">Watch the 2-minute demo</a>
       </div>
-      <p class="meta">One TestFlight link for both apps · iPhone with iOS 26 · Mac with macOS 14 or later · <em>Klarbefund</em> is German for "clear findings"</p>
+      <p class="meta">One TestFlight link for both apps · iPhone with iOS 26 · Mac with macOS 14 or later · Android beta on Firebase · Windows coming soon · <em>Klarbefund</em> is German for "clear findings"</p>
     </div>
     <div class="devices">
       <img class="mac" src="/presentation/mac.png" alt="Klarbefund for Mac: pair your iPhone by QR code, your health graph with its counts and Open 3D view, ask your AI (synthetic data)">
@@ -330,18 +331,20 @@
     <div>
       <h2>Try it.</h2>
       <ol class="steps">
-        <li><b>Join the beta</b> with the <a href="https://testflight.apple.com/join/ssADSXX6">TestFlight link</a>, on the iPhone and on the Mac. It is one link for both apps.</li>
+        <li><b>Join the beta</b> with the <a href="https://testflight.apple.com/join/ssADSXX6">TestFlight link</a>, on the iPhone and on the Mac. It is one link for both apps. On Android, join the <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android beta</a> with a Google account instead.</li>
         <li><b>Scan a lab report</b> in Klarbefund on the iPhone, or several. Allow Apple Health if you wear a watch or ring that syncs to it.</li>
         <li><b>Open Klarbefund for Mac</b> and pair: More (…), <em>Export to my Mac (Relate)</em>, scan the code, <em>Send everything now</em>. Mac and iPhone need the same Wi-Fi.</li>
         <li><b>Connect Claude Desktop</b> in step 3 and ask: "Where are my risks?"</li>
       </ol>
       <p style="margin-top:28px;color:var(--soft)">No iPhone at hand? The repository has a synthetic sample graph, <code>examples/health-graph/health.rl</code>, that you can query with the Relate CLI and serve to Claude: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph">try it with the sample graph</a>, or open its <a href="/3d/">3D view in your browser</a>.</p>
       <p style="color:var(--soft)">Found a bug or have an idea? Use <em>Send Beta Feedback</em> in TestFlight, or <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">open an issue on GitHub</a>.</p>
-      <div class="warn">Klarbefund is not a medical device. It helps you understand your data and prepare questions for your doctor. Both apps are in development and testing, so they are on TestFlight only, not on the App Store.</div>
+      <div class="warn">Klarbefund is not a medical device. It helps you understand your data and prepare questions for your doctor. The apps are in beta: iPhone and Mac on TestFlight, Android on Firebase App Distribution, not in the App Store or on Google Play. Windows is coming soon to the Microsoft Store.</div>
     </div>
     <div>
       <img class="qr" src="/img/klarbefund/testflight-qr.svg" alt="QR code for the Klarbefund TestFlight beta">
       <p>Scan to join the beta</p>
+      <img class="qr" style="margin-top:22px" src="/img/klarbefund/android-beta-qr.svg" alt="QR code for the Klarbefund for Android beta">
+      <p>Android: scan to join the beta</p>
     </div>
   </div>
 </section>

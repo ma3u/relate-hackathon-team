@@ -74,6 +74,8 @@ On the command line, the certificate, key and token live in `~/.config/relate-he
 
 <img src="img/klarbefund/testflight-qr.svg" width="140" alt="QR code: Klarbefund TestFlight beta">
 
+On Android: [Klarbefund for Android beta](https://appdistribution.firebase.dev/i/794c9bdb3de357e0) (Firebase App Distribution). Windows: coming soon to the Microsoft Store.
+
 **Menu (⋯) → Export to my Mac (Relate)**
 
 | Menu entry | Not paired yet | Paired | Reports sent | Apple Health sent |
