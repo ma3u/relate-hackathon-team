@@ -146,6 +146,15 @@ public sealed class ReceiverCore
 
     private ReceiverResponse Status()
     {
+        // Under the write lock too: an open handle must not keep sealing from removing health.rl.
+        lock (_writeLock)
+        {
+            return StatusExclusive();
+        }
+    }
+
+    private ReceiverResponse StatusExclusive()
+    {
         var observations = 0;
         if (File.Exists(_storePath))
         {

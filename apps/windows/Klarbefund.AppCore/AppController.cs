@@ -36,14 +36,24 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
     private CancellationTokenSource? _refreshCts;
     private Timer? _heartbeatTimer;
     private AppLanguageChoice _languageChoice = AppLanguageChoice.Auto;
+    // Guarded by _lifecycleSync, the lock every writer of health.rl and the sealing take:
+    // _started: the receiver and the heartbeat run; _storeOpen: health.rl is decrypted on disk.
+    // They differ while a start is under way or failed, and sealing follows _storeOpen.
     private bool _started;
+    private bool _storeOpen;
+    private int _generation;
     private bool _lockedByUser = true;
+    private volatile bool _isUnlocked;
     private bool _disposed;
 
     public AppPaths Paths => _paths;
     public IKeyProtector KeyProtector => _protector;
 
-    public bool IsUnlocked { get; private set; }
+    public bool IsUnlocked
+    {
+        get => _isUnlocked;
+        private set => _isUnlocked = value;
+    }
     public string LanguageCode => Strings.ResolveLanguageCode(_languageChoice);
     public AppLanguageChoice LanguageChoice
     {
@@ -121,11 +131,13 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
 
     private async Task StartInternalAsync(CancellationToken ct)
     {
+        int generation;
         lock (_lifecycleSync)
         {
             if (_started)
                 return;
             _started = true;
+            generation = ++_generation;
         }
 
         Problem = null;
@@ -133,26 +145,37 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         {
             await Task.Run(() =>
             {
-                Directory.CreateDirectory(_paths.BaseDirectory);
-                AppPaths.TryDeleteDirectory(_paths.SnapshotDirectory);
-                AppPaths.TryDeleteDirectory(_paths.Graph3DStagingDirectory);
-                Directory.CreateDirectory(_paths.InboxDirectory);
-                Seal.Open(_paths.SealedPath, _paths.StorePath, _paths.WrappedKeyPath, _protector);
+                // Unsealing and preparing the store are writes: under the lock sealing takes too.
+                lock (_lifecycleSync)
+                {
+                    ThrowIfSealedSince(generation);
+                    Directory.CreateDirectory(_paths.BaseDirectory);
+                    AppPaths.TryDeleteDirectory(_paths.SnapshotDirectory);
+                    AppPaths.TryDeleteDirectory(_paths.Graph3DStagingDirectory);
+                    Directory.CreateDirectory(_paths.InboxDirectory);
+                    Seal.Open(_paths.SealedPath, _paths.StorePath, _paths.WrappedKeyPath, _protector);
+                    // From here health.rl is plaintext: every way out, a failed start included, seals it.
+                    _storeOpen = true;
 
-                using var store = new HealthStore(_paths.StorePath);
-                store.InitSchema();
-                store.SeedKnowledge();
-                store.SeedProtocols();
-                AnamnesisInbox.Apply(_paths.InboxDirectory, store, LanguageCode);
+                    using var store = new HealthStore(_paths.StorePath);
+                    store.InitSchema();
+                    store.SeedKnowledge();
+                    store.SeedProtocols();
+                    AnamnesisInbox.Apply(_paths.InboxDirectory, store, LanguageCode);
+                }
             }, ct).ConfigureAwait(false);
 
             await StartReceiverAsync(ct).ConfigureAwait(false);
 
-            _sessionMonitor ??= new SessionSealMonitor(this, _options.HookSystemEvents);
-            _heartbeatTimer?.Dispose();
-            _heartbeatTimer = new Timer(_ => OnHeartbeatAndInboxTick(), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+            lock (_lifecycleSync)
+            {
+                ThrowIfSealedSince(generation);
+                _sessionMonitor ??= new SessionSealMonitor(this, _options.HookSystemEvents);
+                _heartbeatTimer?.Dispose();
+                _heartbeatTimer = new Timer(_ => OnHeartbeatAndInboxTick(), null, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+                IsUnlocked = true;
+            }
 
-            IsUnlocked = true;
             if (_protector.BackendName != "Uninitialized")
                 KeyProtectionBackend = _protector.BackendName;
             NotifyChanged();
@@ -161,14 +184,29 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         }
         catch (Exception ex)
         {
+            bool sealedMeanwhile;
             lock (_lifecycleSync)
             {
-                _started = false;
+                sealedMeanwhile = generation != _generation;
             }
-            IsUnlocked = false;
-            Problem = $"Klarbefund could not open your health graph: {ex.Message}";
+
+            // Stop whatever started and seal what was opened: a failed start leaves no plaintext.
+            SealNow();
+            if (!sealedMeanwhile)
+            {
+                Problem = Problem is { } sealProblem
+                    ? $"Klarbefund could not open your health graph: {ex.Message} {sealProblem}"
+                    : $"Klarbefund could not open your health graph: {ex.Message}";
+            }
             NotifyChanged();
         }
+    }
+
+    /// <summary>A start that a seal overtook stops: what it opened is sealed again by its catch.</summary>
+    private void ThrowIfSealedSince(int generation)
+    {
+        if (generation != _generation)
+            throw new OperationCanceledException("The health graph was sealed while it was opening.");
     }
 
     private async Task StartReceiverAsync(CancellationToken ct)
@@ -184,10 +222,22 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         if (_protector.BackendName != "Uninitialized")
             KeyProtectionBackend = _protector.BackendName;
 
-        var core = new ReceiverCore(_paths.StorePath, identity.Token, hostName, LogReceived);
+        // Imports share the lifecycle lock with every other writer and with sealing.
+        var core = new ReceiverCore(_paths.StorePath, identity.Token, hostName, LogReceived, _lifecycleSync);
         var server = new KestrelReceiverServer(core, identity);
         var port = await server.StartAsync(_options.BindAddress, _options.PreferredPort, ct).ConfigureAwait(false);
-        _server = server;
+        bool sealedMeanwhile;
+        lock (_lifecycleSync)
+        {
+            sealedMeanwhile = !_started;
+            if (!sealedMeanwhile)
+                _server = server;
+        }
+        if (sealedMeanwhile)
+        {
+            await server.StopAsync().ConfigureAwait(false);
+            throw new OperationCanceledException("The health graph was sealed while the receiver started.");
+        }
         Port = port;
 
         var advertiseHost = _options.BindAddress is { } explicitAddr && !IPAddress.Any.Equals(explicitAddr)
@@ -214,11 +264,14 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
     public async Task PairAgainAsync(CancellationToken ct = default)
     {
         if (!IsUnlocked) return;
-        if (_server is { } current)
+        KestrelReceiverServer? current;
+        lock (_lifecycleSync)
         {
+            current = _server;
             _server = null;
-            await current.StopAsync().ConfigureAwait(false);
         }
+        if (current is not null)
+            await current.StopAsync().ConfigureAwait(false);
         Link = null;
         QrPngBytes = null;
         LastReceived = null;
@@ -243,57 +296,133 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         return StopAndSealAsync();
     }
 
-    public async Task StopAndSealAsync()
+    /// <summary>Seals on a worker thread, for callers that must not block (the Lock button).</summary>
+    public Task StopAndSealAsync() => Task.Run(SealNow);
+
+    /// <summary>
+    /// Seals the graph now, on the calling thread: closing the window, an unhandled exception, the
+    /// screen lock and sleep come here, and the file is ciphertext when this returns. Writers stop
+    /// first (IsUnlocked turns false under the lifecycle lock, a running heartbeat tick finishes),
+    /// queued AI answers are stored as on the Mac, then health.rl is sealed under the same lock every
+    /// writer takes. The receiver stops last and best-effort: a late request can no longer write.
+    /// </summary>
+    public void SealNow()
     {
+        Timer? timer;
+        KestrelReceiverServer? server;
+        CancellationTokenSource? refresh;
         lock (_lifecycleSync)
         {
-            if (!_started)
+            IsUnlocked = false;
+            _generation++;
+            if (!_started && !_storeOpen && _server is null && _heartbeatTimer is null)
                 return;
             _started = false;
-        }
-
-        _heartbeatTimer?.Dispose();
-        _heartbeatTimer = null;
-
-        _refreshCts?.Cancel();
-        _refreshCts?.Dispose();
-        _refreshCts = null;
-
-        if (_server is { } server)
-        {
+            timer = _heartbeatTimer;
+            _heartbeatTimer = null;
+            server = _server;
             _server = null;
-            try
-            {
-                await server.StopAsync().ConfigureAwait(false);
-            }
-            catch
-            {
-                // Always continue to sealing even if listener teardown throws.
-            }
+            refresh = _refreshCts;
+            _refreshCts = null;
         }
-
-        AppPaths.TryDeleteDirectory(_paths.SnapshotDirectory);
-        AppPaths.TryDeleteDirectory(_paths.InboxDirectory);
-        AppPaths.TryDeleteDirectory(_paths.Graph3DStagingDirectory);
 
         try
         {
-            Seal.Close(_paths.StorePath, _paths.SealedPath, _paths.WrappedKeyPath, _protector);
-            if (_protector.BackendName != "Uninitialized")
-                KeyProtectionBackend = _protector.BackendName;
+            refresh?.Cancel();
         }
-        catch (Exception ex)
+        catch (ObjectDisposedException)
         {
-            Problem = $"Klarbefund could not seal your health graph: {ex.Message}";
+            // Superseded by a newer refresh that already disposed it.
         }
 
+        // A heartbeat/inbox tick under way finishes before sealing (it takes the lock, not held here).
+        WaitForTimer(timer);
+
+        lock (_lifecycleSync)
+        {
+            SealStoreLocked();
+        }
+
+        StopServerBestEffort(server);
+
         // Clear sensitive state from view models while sealed/locked.
-        IsUnlocked = false;
         Link = null;
         QrPngBytes = null;
         Counts = GraphCountsSummary.Empty;
         Activity = [];
         NotifyChanged();
+    }
+
+    /// <summary>Under _lifecycleSync: store the inbox, remove the plaintext folders, seal health.rl.</summary>
+    private void SealStoreLocked()
+    {
+        // Answers an AI handed over but nobody stored yet are stored first, as AppModel.stop() on the Mac.
+        if (_storeOpen && File.Exists(_paths.StorePath))
+        {
+            try
+            {
+                using var store = HealthStore.OpenForWriting(_paths.StorePath);
+                AnamnesisInbox.Apply(_paths.InboxDirectory, store, LanguageCode);
+            }
+            catch
+            {
+                // As on the Mac: the inbox goes below either way, and sealing must not wait on it.
+            }
+        }
+
+        lock (_snapshotSync)
+        {
+            AppPaths.TryDeleteDirectory(_paths.SnapshotDirectory);
+        }
+        AppPaths.TryDeleteDirectory(_paths.InboxDirectory);
+        AppPaths.TryDeleteDirectory(_paths.Graph3DStagingDirectory);
+
+        if (!_storeOpen)
+            return;
+        try
+        {
+            Seal.Close(_paths.StorePath, _paths.SealedPath, _paths.WrappedKeyPath, _protector);
+            _storeOpen = false;
+            if (_protector.BackendName != "Uninitialized")
+                KeyProtectionBackend = _protector.BackendName;
+        }
+        catch (Exception ex)
+        {
+            // _storeOpen stays true: the next lock, close or start failure tries again.
+            Problem = $"Klarbefund could not seal your health graph: {ex.Message}";
+        }
+    }
+
+    private static void WaitForTimer(Timer? timer)
+    {
+        if (timer is null)
+            return;
+        var done = new ManualResetEvent(false);
+        if (timer.Dispose(done) && done.WaitOne(TimeSpan.FromSeconds(30)))
+            done.Dispose();
+    }
+
+    private static void StopServerBestEffort(KestrelReceiverServer? server)
+    {
+        if (server is null)
+            return;
+        try
+        {
+            // On a worker thread: no UI synchronisation context to deadlock on while closing.
+            Task.Run(() => server.StopAsync()).Wait(TimeSpan.FromSeconds(5));
+        }
+        catch
+        {
+            // Sealing is done; listener teardown is best-effort.
+        }
+    }
+
+    /// <summary>The writable store, for a writer holding _lifecycleSync: only while open, never a new file.</summary>
+    private HealthStore OpenStoreForWritingLocked()
+    {
+        if (!IsUnlocked || !_storeOpen || !File.Exists(_paths.StorePath))
+            throw new InvalidOperationException("Health graph is locked.");
+        return HealthStore.OpenForWriting(_paths.StorePath);
     }
 
     public string BuildOfflineGraph3DHtml(string? languageOverride = null)
@@ -345,7 +474,7 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
             Dictionary<string, object?> counts;
             lock (_lifecycleSync)
             {
-                using var store = new HealthStore(_paths.StorePath);
+                using var store = OpenStoreForWritingLocked();
                 counts = ProtocolEngine.Store(store, protocolId, answers, source: "graph3d");
             }
 
@@ -391,7 +520,7 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
             Dictionary<string, int> counts;
             lock (_lifecycleSync)
             {
-                using var store = new HealthStore(_paths.StorePath);
+                using var store = OpenStoreForWritingLocked();
                 counts = AnamnesisEngine.Store(store, answers, source);
             }
 
@@ -429,10 +558,10 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         InboxApplySummary summary;
         lock (_lifecycleSync)
         {
-            if (!IsUnlocked || _disposed || !File.Exists(_paths.StorePath))
+            if (!IsUnlocked || _disposed || !_storeOpen || !File.Exists(_paths.StorePath))
                 return new InboxApplySummary(0, 0, 0, 0, [], []);
 
-            using var store = new HealthStore(_paths.StorePath);
+            using var store = HealthStore.OpenForWriting(_paths.StorePath);
             summary = AnamnesisInbox.Apply(_paths.InboxDirectory, store, LanguageCode);
         }
 
@@ -531,7 +660,8 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
     {
         lock (_snapshotSync)
         {
-            if (!File.Exists(_paths.StorePath))
+            // Sealing turns IsUnlocked off before it removes the snapshot under this lock: no copy after.
+            if (!IsUnlocked || !File.Exists(_paths.StorePath))
                 return null;
 
             try
@@ -633,8 +763,7 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         }, cts.Token);
     }
 
-    void ISessionSealLifecycle.SealOnAway() =>
-        StopAndSealAsync().GetAwaiter().GetResult();
+    void ISessionSealLifecycle.SealOnAway() => SealNow();
 
     void ISessionSealLifecycle.UnsealOnReturn()
     {
@@ -650,6 +779,6 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         _disposed = true;
         _sessionMonitor?.Dispose();
         _sessionMonitor = null;
-        StopAndSealAsync().GetAwaiter().GetResult();
+        SealNow();
     }
 }
