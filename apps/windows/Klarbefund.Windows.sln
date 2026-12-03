@@ -1,0 +1,60 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthGraph", "HealthGraph\HealthGraph.csproj", "{B4C5926E-7814-4C94-94AE-4390425F11A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthGraph.Tests", "HealthGraph.Tests\HealthGraph.Tests.csproj", "{81A4A4F8-E9CE-49D1-A53B-8F75159500B2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthGraphReceiver", "HealthGraphReceiver\HealthGraphReceiver.csproj", "{E5860B9D-0A79-4E56-B8C0-5E7B1C28A201}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HealthGraphReceiver.Tests", "HealthGraphReceiver.Tests\HealthGraphReceiver.Tests.csproj", "{D1F5A120-7E31-428C-A472-8A069D4F5A01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Klarbefund.AppCore", "Klarbefund.AppCore\Klarbefund.AppCore.csproj", "{4EAFA783-5A9B-4140-B742-D4C3E8049EA1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Klarbefund.Tests", "Klarbefund.Tests\Klarbefund.Tests.csproj", "{476665DD-B2E6-4788-AD28-ADFE441959F5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Klarbefund", "Klarbefund\Klarbefund.csproj", "{794716DB-8EF6-451D-A405-4578ACE4B67C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Klarbefund.Mcp", "Klarbefund.Mcp\Klarbefund.Mcp.csproj", "{CAD20A5F-E36E-464C-9910-53789A9407FE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B4C5926E-7814-4C94-94AE-4390425F11A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4C5926E-7814-4C94-94AE-4390425F11A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4C5926E-7814-4C94-94AE-4390425F11A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4C5926E-7814-4C94-94AE-4390425F11A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81A4A4F8-E9CE-49D1-A53B-8F75159500B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81A4A4F8-E9CE-49D1-A53B-8F75159500B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81A4A4F8-E9CE-49D1-A53B-8F75159500B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81A4A4F8-E9CE-49D1-A53B-8F75159500B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5860B9D-0A79-4E56-B8C0-5E7B1C28A201}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5860B9D-0A79-4E56-B8C0-5E7B1C28A201}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5860B9D-0A79-4E56-B8C0-5E7B1C28A201}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5860B9D-0A79-4E56-B8C0-5E7B1C28A201}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1F5A120-7E31-428C-A472-8A069D4F5A01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1F5A120-7E31-428C-A472-8A069D4F5A01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1F5A120-7E31-428C-A472-8A069D4F5A01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1F5A120-7E31-428C-A472-8A069D4F5A01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4EAFA783-5A9B-4140-B742-D4C3E8049EA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4EAFA783-5A9B-4140-B742-D4C3E8049EA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4EAFA783-5A9B-4140-B742-D4C3E8049EA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4EAFA783-5A9B-4140-B742-D4C3E8049EA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{476665DD-B2E6-4788-AD28-ADFE441959F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{476665DD-B2E6-4788-AD28-ADFE441959F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{476665DD-B2E6-4788-AD28-ADFE441959F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{476665DD-B2E6-4788-AD28-ADFE441959F5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{794716DB-8EF6-451D-A405-4578ACE4B67C}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{794716DB-8EF6-451D-A405-4578ACE4B67C}.Debug|Any CPU.Build.0 = Debug|x64
+		{794716DB-8EF6-451D-A405-4578ACE4B67C}.Release|Any CPU.ActiveCfg = Release|x64
+		{794716DB-8EF6-451D-A405-4578ACE4B67C}.Release|Any CPU.Build.0 = Release|x64
+		{CAD20A5F-E36E-464C-9910-53789A9407FE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAD20A5F-E36E-464C-9910-53789A9407FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAD20A5F-E36E-464C-9910-53789A9407FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAD20A5F-E36E-464C-9910-53789A9407FE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

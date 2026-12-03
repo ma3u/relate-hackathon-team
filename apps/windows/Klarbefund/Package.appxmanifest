@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:virtualization="http://schemas.microsoft.com/appx/manifest/virtualization/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 desktop desktop6 virtualization rescap">
+
+  <Identity
+    Name="klarbefund.klarbefund"
+    Publisher="CN=96F39436-A8E3-42B4-9FDB-E0102C686C55"
+    Version="1.0.1.0" />
+
+  <mp:PhoneIdentity
+    PhoneProductId="9a6a7b6c-89ab-4def-8000-000000000041"
+    PhonePublisherId="00000000-0000-0000-0000-000000000000" />
+
+  <Properties>
+    <DisplayName>klarbefund</DisplayName>
+    <PublisherDisplayName>klarbefund</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <!-- The graph folder is shared with klarbefund-mcp.exe, which AI clients start outside the package
+         (a .mcpb unpacks it into Claude's own folder), and Claude Desktop's config is Claude's file:
+         neither may land in the package's private AppData copy. Windows 10 1903+ honours desktop6
+         (all of AppData unvirtualized); Windows 11 uses the narrower exclusions below instead. -->
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+    <virtualization:FileSystemWriteVirtualization>
+      <virtualization:ExcludedDirectories>
+        <virtualization:ExcludedDirectory>$(KnownFolder:LocalAppData)\Klarbefund</virtualization:ExcludedDirectory>
+        <virtualization:ExcludedDirectory>$(KnownFolder:RoamingAppData)\Claude</virtualization:ExcludedDirectory>
+      </virtualization:ExcludedDirectories>
+    </virtualization:FileSystemWriteVirtualization>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="de-DE" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="App"
+      Executable="$targetnametoken$.exe"
+      EntryPoint="$targetentrypoint$">
+      <uap:VisualElements
+        DisplayName="Klarbefund"
+        Description="Encrypted Neo4j Relate personal health graph paired over pinned local HTTPS."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- A stable path for AI clients (%LOCALAPPDATA%\Microsoft\WindowsApps\klarbefund-mcp.exe): the
+             package folder under WindowsApps changes with every update. -->
+        <uap3:Extension
+          Category="windows.appExecutionAlias"
+          Executable="klarbefund-mcp.exe"
+          EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="klarbefund-mcp.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+    <Capability Name="privateNetworkClientServer" />
+  </Capabilities>
+</Package>

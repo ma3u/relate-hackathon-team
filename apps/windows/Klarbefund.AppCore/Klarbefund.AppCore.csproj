@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <WindowsSdkPackageVersion>10.0.19041.57</WindowsSdkPackageVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>Klarbefund.Windows.AppCore</RootNamespace>
+    <AssemblyName>Klarbefund.Windows.AppCore</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HealthGraph\HealthGraph.csproj" />
+    <ProjectReference Include="..\HealthGraphReceiver\HealthGraphReceiver.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\scripts\graph3d.html" LogicalName="Klarbefund.Assets.graph3d.html" />
+    <EmbeddedResource Include="..\..\..\scripts\vendor\3d-force-graph.min.js" LogicalName="Klarbefund.Assets.3d-force-graph.min.js" />
+    <EmbeddedResource Include="..\..\..\plugins\klarbefund\skills\klarbefund-anamnesis\SKILL.md" LogicalName="Klarbefund.Assets.klarbefund-anamnesis.SKILL.md" />
+  </ItemGroup>
+</Project>

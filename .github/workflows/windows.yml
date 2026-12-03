@@ -1,0 +1,112 @@
+name: windows
+
+# Klarbefund for Windows (apps/windows): the .NET tests, the WinUI app build, and
+# the generated C# Cypher checked against the Python reference it comes from.
+on:
+  push:
+    paths:
+      - "apps/windows/**"
+      - "scripts/gen_csharp_cypher.py"
+      - "health_graph/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    paths:
+      - "apps/windows/**"
+      - "scripts/gen_csharp_cypher.py"
+      - "health_graph/**"
+      - ".github/workflows/windows.yml"
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  RELATE_TELEMETRY: "0"
+  # Relate.Net 1.5.0 is not on nuget.org (only 1.0.0-preview.1): it and the CLI of the
+  # same release come from relatedb/relate v1.5.0, pinned by their SHA-256 digests.
+  RELATE_TAG: v1.5.0
+  RELATE_NUPKG_SHA256: cb055f1a3b2a42485eb15cb93f3bc21c5e28002218853506d0ce6b450c51bd47
+  RELATE_CLI_SHA256: 0d4780e20e8cdc4513870bd1d21b9a828ee4a481e3e9f3848c5adaf5a0f2bc8a
+
+jobs:
+  dotnet-test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: apps/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Relate.Net package and CLI (pinned release assets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "relate"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          gh release download $env:RELATE_TAG -R relatedb/relate -D $dir `
+            -p Relate.Net.1.5.0.nupkg -p relate-windows-amd64.exe
+          foreach ($pair in @(
+              @("Relate.Net.1.5.0.nupkg", $env:RELATE_NUPKG_SHA256),
+              @("relate-windows-amd64.exe", $env:RELATE_CLI_SHA256))) {
+            $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $dir $pair[0])).Hash.ToLowerInvariant()
+            if ($hash -ne $pair[1]) { throw "$($pair[0]): digest $hash, expected $($pair[1])" }
+          }
+          dotnet nuget add source $dir --name relate-local
+          $cli = Join-Path $dir "relate-windows-amd64.exe"
+          & $cli --version
+          & $cli telemetry off
+          "RELATE_CLI=$cli" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Restore
+        run: |
+          dotnet restore HealthGraph.Tests/HealthGraph.Tests.csproj
+          dotnet restore HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj
+          dotnet restore Klarbefund.Tests/Klarbefund.Tests.csproj
+      - name: HealthGraph.Tests
+        run: dotnet test HealthGraph.Tests/HealthGraph.Tests.csproj -c Release --no-restore
+      - name: HealthGraphReceiver.Tests
+        run: dotnet test HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj -c Release --no-restore
+      - name: Klarbefund.Tests
+        run: dotnet test Klarbefund.Tests/Klarbefund.Tests.csproj -c Release --no-restore
+
+  app-build:
+    # The WinUI 3 app with its bundled klarbefund-mcp.exe, as in apps/windows/README.md.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: apps/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Relate.Net package (pinned release asset)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "relate"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          gh release download $env:RELATE_TAG -R relatedb/relate -D $dir -p Relate.Net.1.5.0.nupkg
+          $hash = (Get-FileHash -Algorithm SHA256 (Join-Path $dir "Relate.Net.1.5.0.nupkg")).Hash.ToLowerInvariant()
+          if ($hash -ne $env:RELATE_NUPKG_SHA256) { throw "Relate.Net.1.5.0.nupkg: digest $hash, expected $env:RELATE_NUPKG_SHA256" }
+          dotnet nuget add source $dir --name relate-local
+      - name: Restore
+        run: |
+          dotnet restore Klarbefund/Klarbefund.csproj -p:Platform=x64
+          dotnet restore Klarbefund.Mcp/Klarbefund.Mcp.csproj -r win-x64 -p:SelfContained=true
+      - name: Build
+        run: dotnet build Klarbefund/Klarbefund.csproj -c Release -p:Platform=x64 --no-restore
+
+  generated-cypher:
+    # apps/windows/HealthGraph/Generated/*.g.cs must match the Python sources.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/gen_csharp_cypher.py --check
