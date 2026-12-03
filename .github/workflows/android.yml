@@ -1,0 +1,71 @@
+name: android
+
+on:
+  push:
+    paths:
+      - "apps/android/**"
+      - "scripts/gen_kotlin_cypher.py"
+      - "health_graph/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths:
+      - "apps/android/**"
+      - "scripts/gen_kotlin_cypher.py"
+      - "health_graph/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    # JVM unit tests of the Android modules plus a compile of the app. They use fakes for the
+    # graph session and the Keystore, so no librelate_ffi.so (cargo-ndk) and no emulator: the
+    # instrumented tests and :app:assemble* (which build the JNI bridge) are not run here.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate the committed Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle.kts
+            apps/android/gradle/libs.versions.toml
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Android SDK (compileSdk 35/36, build-tools 36.0.0)
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 platforms;android-36 build-tools;36.0.0"
+
+      - name: Kotlin Cypher and datasets are generated from the Python
+        working-directory: .
+        run: python3 scripts/gen_kotlin_cypher.py --check
+
+      - name: JVM unit tests
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :relate-android:testDebugUnitTest
+          :health-graph:testDebugUnitTest
+          :sync:testDebugUnitTest
+          :ingest:testDebugUnitTest
+
+      - name: Compile the app and its instrumented tests
+        run: ./gradlew --no-daemon --stacktrace :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-reports
+          path: apps/android/*/build/reports/tests/
+          if-no-files-found: ignore

@@ -1,0 +1,1 @@
+-keep class red.mabu.klarbefund.relate.** { *; }
