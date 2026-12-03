@@ -2,6 +2,7 @@ package red.mabu.klarbefund
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Health values must not show in Recents thumbnails, screenshots or screen recordings.
+        // Compose dialogs inherit the flag (SecureFlagPolicy.Inherit is their default).
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE,
+        )
 
         // One controller and sync manager per process (see KlarbefundApplication): a rotation
         // or theme change reuses them; only the Activity-bound unlock gate is per Activity.
