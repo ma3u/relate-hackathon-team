@@ -83,9 +83,10 @@
       <p class="lead">Klarbefund liest die Laborbefunde Ihrer Ärztin oder Ihres Arztes auf Papier mit dem iPhone und hält sie, zusammen mit den Daten Ihrer Apple Watch, in einem Neo4j-Relate-Graphen auf Ihrem eigenen iPhone und Mac. Verschlüsselt, lokal, ohne Cloud. Dann fragen Sie Claude oder ein Modell auf Ihrem Mac, was die Werte bedeuten. Vor dem Termin schreibt Klarbefund für Mac einen Arztbrief für Hausarzt oder Facharzt.</p>
       <div class="btns">
         <a class="btn" href="https://testflight.apple.com/join/ssADSXX6">Beta über TestFlight laden</a>
+        <a class="btn ghost" href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android-Beta</a>
         <a class="btn ghost" href="https://www.youtube.com/watch?v=WEHVR1WbWfs">Demo ansehen (2 Minuten)</a>
       </div>
-      <p class="meta">Ein TestFlight-Link für beide Apps · iPhone mit iOS 26 · Mac mit macOS 14 oder neuer</p>
+      <p class="meta">Ein TestFlight-Link für beide Apps · iPhone mit iOS 26 · Mac mit macOS 14 oder neuer · Android-Beta über Firebase · Windows demnächst</p>
     </div>
     <div class="devices">
       <img class="mac" src="/presentation/mac-de.png" alt="Klarbefund für Mac: iPhone per QR-Code koppeln, Ihr Gesundheitsgraph mit seinen Zahlen und der 3D-Ansicht, Ihre KI fragen (synthetische Daten)">
@@ -329,18 +330,20 @@
     <div>
       <h2>Ausprobieren.</h2>
       <ol class="steps">
-        <li><b>Der Beta beitreten</b> über den <a href="https://testflight.apple.com/join/ssADSXX6">TestFlight-Link</a>, auf dem iPhone und auf dem Mac. Ein Link für beide Apps.</li>
+        <li><b>Der Beta beitreten</b> über den <a href="https://testflight.apple.com/join/ssADSXX6">TestFlight-Link</a>, auf dem iPhone und auf dem Mac. Ein Link für beide Apps. Auf Android treten Sie stattdessen der <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android-Beta</a> mit einem Google-Konto bei.</li>
         <li><b>Einen Laborbefund scannen</b> in Klarbefund auf dem iPhone, oder mehrere. Apple Health erlauben, wenn Sie eine Uhr oder einen Ring tragen, die dorthin synchronisieren.</li>
         <li><b>Klarbefund für Mac öffnen</b> und koppeln: Mehr (…), <em>An meinen Mac exportieren (Relate)</em>, Code scannen, <em>Jetzt alles senden</em>. Mac und iPhone brauchen dasselbe WLAN.</li>
         <li><b>Claude Desktop verbinden</b> in Schritt 3 und fragen: „Wo liegen meine Risiken?“</li>
       </ol>
       <p style="margin-top:28px;color:var(--soft)">Kein iPhone zur Hand? Das Repository enthält einen synthetischen Beispielgraphen, <code>examples/health-graph/health.rl</code>, den Sie mit der Relate-CLI abfragen und Claude bereitstellen können: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph" hreflang="en">mit dem Beispielgraphen ausprobieren</a>, oder seine <a href="/3d/?lang=de">3D-Ansicht im Browser öffnen</a>.</p>
       <p style="color:var(--soft)">Fehler gefunden oder eine Idee? In TestFlight Beta-Feedback senden, oder <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">ein Issue auf GitHub anlegen</a>.</p>
-      <div class="warn">Klarbefund ist kein Medizinprodukt. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Beide Apps sind in Entwicklung und im Test, deshalb nur über TestFlight, nicht im App Store.</div>
+      <div class="warn">Klarbefund ist kein Medizinprodukt. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Die Apps sind in der Beta: iPhone und Mac über TestFlight, Android über Firebase App Distribution, nicht im App Store oder bei Google Play. Windows kommt demnächst in den Microsoft Store.</div>
     </div>
     <div>
       <img class="qr" src="/img/klarbefund/testflight-qr.svg" alt="QR-Code für die TestFlight-Beta von Klarbefund">
       <p>Scannen, um der Beta beizutreten</p>
+      <img class="qr" style="margin-top:22px" src="/img/klarbefund/android-beta-qr.svg" alt="QR-Code für die Android-Beta von Klarbefund">
+      <p>Android: scannen, um der Beta beizutreten</p>
     </div>
   </div>
 </section>

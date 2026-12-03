@@ -2,6 +2,8 @@
 
 Android companion app, native Neo4j Relate JNI bridge, Keystore-sealed sovereign health graph, and pinned-TLS desktop pairing sender (`red.mabu.klarbefund`).
 
+**Get the beta:** [appdistribution.firebase.dev/i/794c9bdb3de357e0](https://appdistribution.firebase.dev/i/794c9bdb3de357e0) (Firebase App Distribution: sign in with a Google account, then install through the App Tester app). QR code: [`docs/img/klarbefund/android-beta-qr.svg`](../../docs/img/klarbefund/android-beta-qr.svg).
+
 ## Modules & Architecture (`Steps 6–10`)
 
 - **`:relate-android` (`red.mabu.klarbefund.relate`)**

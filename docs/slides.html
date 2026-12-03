@@ -108,6 +108,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
       <a class="btn ghost" href="./">The website: klarbefund.mabu.red</a>
       <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
       <a class="btn ghost" href="https://testflight.apple.com/join/ssADSXX6">iPhone and Mac apps on TestFlight</a>
+      <a class="btn ghost" href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android beta</a>
     </div>
     <p style="color:var(--muted);font-size:18px;margin-top:26px">Use ← → or the dots below. Everything on this page is clickable.</p>
   </div>
@@ -313,18 +314,18 @@ relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt
 relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
       <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a></p>
     </div>
-    <div style="text-align:center"><div class="qr"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></div><p style="font-size:24px;font-weight:700;margin:16px 0 4px">Klarbefund on TestFlight</p><p style="font-size:17px;margin:0 0 6px;color:var(--muted)">iPhone and Mac</p><p style="color:#9ccaff;font-size:17px;margin:0">testflight.apple.com/join/ssADSXX6</p></div>
+    <div style="text-align:center"><a href="https://testflight.apple.com/join/ssADSXX6" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund on TestFlight</p><p style="font-size:16px;margin:0 0 22px;color:var(--muted)">iPhone and Mac</p><a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-android.png" alt="QR code: Klarbefund for Android beta"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund for Android</p><p style="font-size:16px;margin:0 0 14px;color:var(--muted)">Beta on Firebase App Distribution</p><p style="font-size:16px;margin:0;color:var(--muted)">Windows: coming soon to the Microsoft Store</p></div>
   </div>
 </section>
 
-<!-- 14 next: windows and android -->
+<!-- 14 android beta, windows soon -->
 <section class="slide" data-title="Windows and Android">
   <div class="cols" style="grid-template-columns:980px 1fr;gap:44px">
     <div><video class="vid" id="devvid" muted loop playsinline preload="metadata" poster="presentation/devices-en.jpg" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video></div>
     <div>
-      <p class="kicker">Next · in development</p>
+      <p class="kicker">Android in beta · Windows coming soon</p>
       <h2 style="font-size:44px">Windows and Android, encrypted too</h2>
-      <ul class="pts"><li>Relate runs on both: the .NET client on Windows, a native build on Android</li><li>The same QR pairing and pinned TLS as the iPhone and the Mac</li><li>Keys in each device's own store: TPM and DPAPI, the Android Keystore</li></ul>
+      <ul class="pts"><li>Relate runs on both: the .NET client on Windows, a native build on Android</li><li>The same QR pairing and pinned TLS as the iPhone and the Mac</li><li>Keys in each device's own store: TPM and DPAPI, the Android Keystore</li><li>Android: a <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" style="color:#9ccaff">beta on Firebase App Distribution</a>. Windows: coming soon to the Microsoft Store</li></ul>
       <p style="color:var(--muted);font-size:18px;margin-top:22px">The plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41" style="color:#9ccaff">issue #41</a></p>
       <p style="font-size:24px;font-weight:700;margin-top:26px"><a href="https://klarbefund.mabu.red/" id="sitelink" style="color:#9ccaff;text-decoration:none">klarbefund.mabu.red</a></p>
     </div>

@@ -104,7 +104,6 @@
   "Clone, run, see the graph": "Klonen, starten, den Graphen sehen",
   "The sample store is synthetic: no real person. Website: klarbefund.mabu.red · README · Devpost": "Der Beispielgraph ist synthetisch: keine reale Person. <a href=\"https://klarbefund.mabu.red/de/\" style=\"color:#9ccaff\">Website: klarbefund.mabu.red/de/</a> · <a href=\"https://github.com/ma3u/relate-hackathon-team#readme\" style=\"color:#9ccaff\">README</a> · <a href=\"https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s\" style=\"color:#9ccaff\">Devpost</a>",
   "Klarbefund on TestFlight": "Klarbefund auf TestFlight",
-  "Next · in development": "Als Nächstes · in Entwicklung",
   "Windows and Android, encrypted too": "Windows und Android, ebenso verschlüsselt",
   "Relate runs on both: the .NET client on Windows, a native build on Android": "Relate läuft auf beiden: der .NET-Client auf Windows, ein nativer Build auf Android",
   "The same QR pairing and pinned TLS as the iPhone and the Mac": "Dieselbe Kopplung per QR-Code und dasselbe fest gebundene TLS wie iPhone und Mac",
@@ -128,5 +127,11 @@
   "Read-only over MCP (relate serve --mcp stdio --read-only, or the Mac's helper, which also refuses writes): Claude, ChatGPT, Gemini CLI or a local model in LM Studio": "Nur lesend über MCP (<code>relate serve --mcp stdio --read-only</code> oder der Helfer des Macs, der Schreibzugriffe ebenfalls ablehnt): Claude, ChatGPT, Gemini CLI oder ein lokales Modell in LM Studio",
   "No server, no account: queries run in the app's own process.": "Kein Server, kein Konto: Die Abfragen laufen im eigenen Prozess der App.",
   "Paper lab reports and Apple Watch, in one private Relate graph on my iPhone and my Mac. An AI of my choice (Claude, ChatGPT or a local model) answers through Relate's MCP server, read-only.": "Laborberichte auf Papier und die Apple Watch, in einem privaten Relate-Graphen auf meinem iPhone und meinem Mac. Eine KI meiner Wahl (Claude, ChatGPT oder ein lokales Modell) antwortet über den MCP-Server von Relate, nur lesend.",
-  "one file, one person": "eine Datei, eine Person"
+  "one file, one person": "eine Datei, eine Person",
+  "Android in beta · Windows coming soon": "Android in der Beta · Windows demnächst",
+  "Android beta": "Android-Beta",
+  "Klarbefund for Android": "Klarbefund für Android",
+  "Beta on Firebase App Distribution": "Beta über Firebase App Distribution",
+  "Windows: coming soon to the Microsoft Store": "Windows: demnächst im Microsoft Store",
+  "Android: a beta on Firebase App Distribution. Windows: coming soon to the Microsoft Store": "Android: eine <a href=\"https://appdistribution.firebase.dev/i/794c9bdb3de357e0\" style=\"color:#9ccaff\">Beta über Firebase App Distribution</a>. Windows: demnächst im Microsoft Store"
 }

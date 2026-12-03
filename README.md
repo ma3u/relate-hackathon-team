@@ -7,11 +7,13 @@ Our submission to the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)
 | | |
 |---|---|
 | 🎬 **Demo video (2 min)** | [youtu.be/3EvvAZJ-j38](https://www.youtube.com/watch?v=3EvvAZJ-j38) · in German: [youtu.be/WEHVR1WbWfs](https://www.youtube.com/watch?v=WEHVR1WbWfs) |
-| 🌐 **Website** | [klarbefund.mabu.red](https://klarbefund.mabu.red/) (English) and [klarbefund.mabu.red/de/](https://klarbefund.mabu.red/de/) (Deutsch): Klarbefund for iPhone and Mac explained, with the TestFlight link |
+| 🌐 **Website** | [klarbefund.mabu.red](https://klarbefund.mabu.red/) (English) and [klarbefund.mabu.red/de/](https://klarbefund.mabu.red/de/) (Deutsch): Klarbefund for iPhone and Mac explained, with the TestFlight and Android beta links |
 | 🧊 **Live 3D demo** | [klarbefund.mabu.red/3d/](https://klarbefund.mabu.red/3d/): the 3D view of the Mac app on the synthetic sample graph, in the browser. Rebuild with `scripts/build_site_demo.py` |
 | 🖥️ **Interactive presentation** | [klarbefund.mabu.red/slides.html](https://klarbefund.mabu.red/slides.html) |
 | 🏆 **Devpost** | [MyHealthCoach on Devpost](https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s) |
-| 📱💻 **iPhone and Mac apps (TestFlight)** | [testflight.apple.com/join/ssADSXX6](https://testflight.apple.com/join/ssADSXX6): one link for Klarbefund on iPhone and [Klarbefund for Mac](docs/MAC.md) (pair, seal, connect Claude with one click, no scripts). Both are in development and testing, so TestFlight only, not on the App Store |
+| 📱💻 **iPhone and Mac apps (TestFlight)** | [testflight.apple.com/join/ssADSXX6](https://testflight.apple.com/join/ssADSXX6): one link for Klarbefund on iPhone and [Klarbefund for Mac](docs/MAC.md) (pair, seal, connect Claude with one click, no scripts). Both are in beta, so TestFlight only, not on the App Store |
+| 🤖 **Android app (beta)** | [appdistribution.firebase.dev/i/794c9bdb3de357e0](https://appdistribution.firebase.dev/i/794c9bdb3de357e0): Klarbefund for Android, a beta on Firebase App Distribution (sign in with a Google account, then install the tester app). Its own Relate graph, the same QR pairing; keys in the Android Keystore |
+| 🪟 **Windows app** | Coming soon to the Microsoft Store. Until then it builds from [`apps/windows`](apps/windows) |
 | 🔬 **For research** | [Klarbefund's graph in a Trusted Research Environment](#for-research-klarbefund-in-a-trusted-research-environment): why the analysis goes to the data, and how |
 | 🧪 **Sample graph** | [`examples/health-graph/health.rl`](examples/health-graph/health.rl), synthetic, no real person |
 
@@ -66,6 +68,8 @@ The project runs on **your own devices**, with your own (or synthetic) health da
 | 📄 *Optional:* a few **paper lab reports** | Real-world test material for the scanner | Your data stays on your devices; nothing goes into this repo |
 
 <img src="docs/img/klarbefund/testflight-qr.svg" width="140" alt="QR code: Klarbefund TestFlight beta, testflight.apple.com/join/ssADSXX6"> *Scan with the iPhone camera to join the Klarbefund beta on TestFlight; open the same link on the Mac for Klarbefund for Mac.*
+
+<img src="docs/img/klarbefund/android-beta-qr.svg" width="140" alt="QR code: Klarbefund for Android beta on Firebase App Distribution"> *On Android, scan this code (or open [the invite link](https://appdistribution.firebase.dev/i/794c9bdb3de357e0)) to join the Klarbefund for Android beta. Windows: coming soon to the Microsoft Store.*
 
 No iPhone? The sample graph above runs anywhere Relate runs, and Klarbefund has a demo mode with fictional data in the iOS Simulator (Mac with Xcode).
 
