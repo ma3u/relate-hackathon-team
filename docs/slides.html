@@ -24,6 +24,7 @@ ul.pts li{font-size:24px;line-height:1.4;color:#c7cdd6;padding-left:30px;positio
 ul.pts li::before{content:"";position:absolute;left:0;top:11px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
 .cols{display:grid;grid-template-columns:640px 1fr;gap:60px;height:100%;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:10px;font:600 20px var(--sans);color:var(--bg);background:var(--accent);border:0;border-radius:12px;padding:12px 20px;cursor:pointer;text-decoration:none}
+#trylinks .btn{font-size:18px;padding:10px 15px}
 .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid #2c3644}
 .btn:focus-visible,.chip:focus-visible,.nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .row{display:flex;gap:14px;flex-wrap:wrap}
@@ -32,7 +33,7 @@ ul.pts li::before{content:"";position:absolute;left:0;top:11px;width:12px;height
 /* phone */
 .phone{width:400px;height:868px;border-radius:58px;background:#1d2128;padding:10px;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 0 2px #2c323c inset;position:relative;cursor:pointer;justify-self:center}
 .phone .scr{width:100%;height:100%;border-radius:48px;overflow:hidden;position:relative;background:#f2f2f7}
-.phone img{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.phone img,.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
 .phone .hint{position:absolute;bottom:-46px;left:0;right:0;text-align:center;color:var(--muted);font-size:18px}
 .steps{display:flex;gap:10px;margin-top:26px}
 .steps button{font:600 17px var(--sans);color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
@@ -83,6 +84,8 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   box-shadow:0 0 60px rgba(61,155,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .uses .file b{font:700 38px var(--mono);color:#fff}
 .uses .file p{font-size:18px;color:#9ccaff;margin:8px 0 0;line-height:1.35}.uses .file b + p{margin-top:12px}
+.uses [data-k],.uses-foot{transition:opacity .5s,box-shadow .5s,border-color .5s}
+.uses-dim{opacity:.1!important}.uses .card.uses-hot,.uses .file.uses-hot{border-color:var(--accent);box-shadow:0 0 44px rgba(61,155,255,.45)}
 .uses-foot{position:absolute;left:90px;right:90px;top:795px;text-align:center;font-size:22px;color:#dfe5ee}
 /* nav */
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(transparent,rgba(4,6,10,.92) 40%);z-index:5}
@@ -108,14 +111,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
     <h1 style="font-size:104px;letter-spacing:-3px">MyHealthCoach</h1>
     <p style="font-size:50px;font-weight:800;margin:0 0 26px;line-height:1.1">My local health graph.<br><span style="color:var(--accent)">Not the cloud's.</span></p>
     <p class="lead">Paper lab reports and Apple Watch, in one private Relate graph on my iPhone and my Mac. An AI of my choice (Claude, ChatGPT or a local model) answers through Relate's MCP server, read-only.</p>
-    <div class="row" style="margin-top:30px">
-      <a class="btn" id="demolink" href="https://www.youtube.com/watch?v=3EvvAZJ-j38" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
-      <a class="btn ghost" href="./">The website: klarbefund.mabu.red</a>
-      <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
-      <a class="btn ghost" href="https://testflight.apple.com/join/ssADSXX6">iPhone and Mac apps on TestFlight</a>
-      <a class="btn ghost" href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android beta</a>
-    </div>
-    <p style="color:var(--muted);font-size:18px;margin-top:26px">Use ← → or the dots below. Everything on this page is clickable.</p>
+    <p style="color:var(--muted);font-size:18px;margin-top:40px">Use ← → or the dots below. The demo video, the apps and the code: on the last slide.</p>
   </div>
 </section>
 
@@ -152,16 +148,16 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   <p class="kicker">How Klarbefund uses Relate</p>
   <h2>A library in every app, one file per person</h2>
   <div class="uses">
-    <svg viewBox="0 0 1420 560" aria-hidden="true"><g fill="none" stroke="#3d9bff" stroke-width="2" stroke-opacity=".55"><path d="M500 85 C530 85, 530 280, 560 280"/><path d="M500 280 C530 280, 530 280, 560 280"/><path d="M500 475 C530 475, 530 280, 560 280"/><path d="M920 85 C890 85, 890 280, 860 280"/><path d="M920 280 C890 280, 890 280, 860 280"/><path d="M920 475 C890 475, 890 280, 860 280"/></g></svg>
-    <div class="card" style="left:0px;top:0px;height:170px"><h3>iPhone</h3><p>The Swift package (<code>import Relate</code>) writes every scanned value with Cypher <code>MERGE</code>, inside a transaction</p></div>
-    <div class="card" style="left:0px;top:195px;height:170px"><h3>Search</h3><p>Unique constraints, indexes and a FULLTEXT index (<code>SEARCH … IN (FULLTEXT INDEX …)</code>) find a value by name</p></div>
-    <div class="card" style="left:0px;top:390px;height:170px"><h3>Python and Linux</h3><p>The same file and the same queries from Python (the <code>relate-db</code> wheel), checked in a Linux container</p></div>
-    <div class="card" style="left:920px;top:0px;height:170px"><h3>Mac</h3><p>Opens its copy read-only. The app, not Relate, seals the file with AES-256-GCM when it closes</p></div>
-    <div class="card" style="left:920px;top:195px;height:170px"><h3>3D view</h3><p><code>relate query --json</code> reads the nodes and links</p></div>
-    <div class="card" style="left:920px;top:390px;height:170px"><h3>AI, optional</h3><p>Read-only over MCP (<code>relate serve --mcp stdio --read-only</code>, or the Mac's helper, which also refuses writes): Claude, ChatGPT, Gemini CLI or a local model in LM Studio</p></div>
-    <div class="file"><b>health.rl</b><p>Relate 1.1.0</p><p>one file, one person</p></div>
+    <svg viewBox="0 0 1420 560" aria-hidden="true"><g fill="none" stroke="#3d9bff" stroke-width="2" stroke-opacity=".55"><path data-k="1" d="M500 85 C530 85, 530 280, 560 280"/><path data-k="3" d="M500 280 C530 280, 530 280, 560 280"/><path data-k="6" d="M500 475 C530 475, 530 280, 560 280"/><path data-k="2" d="M920 85 C890 85, 890 280, 860 280"/><path data-k="4" d="M920 280 C890 280, 890 280, 860 280"/><path data-k="5" d="M920 475 C890 475, 890 280, 860 280"/></g></svg>
+    <div class="card" style="left:0px;top:0px;height:170px" data-k="1"><h3>iPhone</h3><p>The Swift package (<code>import Relate</code>) writes every scanned value with Cypher <code>MERGE</code>, inside a transaction</p></div>
+    <div class="card" style="left:0px;top:195px;height:170px" data-k="3"><h3>Search</h3><p>Unique constraints, indexes and a FULLTEXT index (<code>SEARCH … IN (FULLTEXT INDEX …)</code>) find a value by name</p></div>
+    <div class="card" style="left:0px;top:390px;height:170px" data-k="6"><h3>Python and Linux</h3><p>The same file and the same queries from Python (the <code>relate-db</code> wheel), checked in a Linux container</p></div>
+    <div class="card" style="left:920px;top:0px;height:170px" data-k="2"><h3>Mac</h3><p>Opens its copy read-only. The app, not Relate, seals the file with AES-256-GCM when it closes</p></div>
+    <div class="card" style="left:920px;top:195px;height:170px" data-k="4"><h3>3D view</h3><p><code>relate query --json</code> reads the nodes and links</p></div>
+    <div class="card" style="left:920px;top:390px;height:170px" data-k="5"><h3>AI, optional</h3><p>Read-only over MCP (<code>relate serve --mcp stdio --read-only</code>, or the Mac's helper, which also refuses writes): Claude, ChatGPT, Gemini CLI or a local model in LM Studio</p></div>
+    <div class="file" data-k="0"><b>health.rl</b><p>Relate 1.1.0</p><p>one file, one person</p></div>
   </div>
-  <p class="uses-foot">No server, no account: queries run in the app's own process.</p>
+  <p class="uses-foot" data-k="6">No server, no account: queries run in the app's own process.</p>
 </section>
 
 <!-- 4 export -->
@@ -238,38 +234,12 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   </div>
 </section>
 
-<!-- 10 research: why -->
-<section class="slide" data-title="For research: why">
-  <p class="kicker">For research</p>
-  <h2>The data stays. The analysis comes to it.</h2>
-  <div style="display:grid;grid-template-columns:1fr 90px 1fr;gap:20px;align-items:stretch;margin-top:26px">
-    <div class="card" style="padding:28px">
-      <h3>Primary use · this app</h3>
-      <div class="big" style="font-size:34px;font-weight:800;margin:4px 0 12px">My graph, not the cloud's</div>
-      <p style="font-size:21px;color:#c7cdd6;line-height:1.45;margin:0">One person, their own data, on their own iPhone and Mac. An AI of their choice (Claude, ChatGPT or a local model) reads it read-only, for their own doctor's visit.</p>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:center;font-size:54px;color:var(--accent)" aria-hidden="true">→</div>
-    <div class="card" style="padding:28px;border-color:#2b5d94">
-      <h3>Secondary use · research</h3>
-      <div class="big" style="font-size:34px;font-weight:800;margin:4px 0 12px">A Trusted Research Environment</div>
-      <p style="font-size:21px;color:#c7cdd6;line-height:1.45;margin:0">Many people's graphs, for a researcher. The rows never travel to them: the work happens inside a sealed workspace. Under the EHDS, that's the secure processing environment (Art. 73).</p>
-    </div>
-  </div>
-  <p style="font-size:22px;color:#c7cdd6;margin:34px 0 14px">How a TRE earns trust: the <b>Five Safes</b></p>
-  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px">
-    <div class="card" style="padding:18px 20px"><h3 style="font-size:19px">Safe projects</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.4">A permit for one purpose</p></div>
-    <div class="card" style="padding:18px 20px"><h3 style="font-size:19px">Safe people</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.4">Named in the permit, second factor</p></div>
-    <div class="card" style="padding:18px 20px"><h3 style="font-size:19px">Safe settings</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.4">Confidential container, attested, no internet</p></div>
-    <div class="card" style="padding:18px 20px"><h3 style="font-size:19px">Safe data</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.4">Pseudonymised, opt-outs removed</p></div>
-    <div class="card" style="padding:18px 20px"><h3 style="font-size:19px">Safe outputs</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.4">Only reviewed aggregates leave</p></div>
-  </div>
-</section>
-
-<!-- 11 research: how -->
-<section class="slide" data-title="For research: how">
-  <p class="kicker">For research</p>
-  <h2>Klarbefund's graph in a researcher's remote desktop</h2>
-  <svg viewBox="0 0 1420 330" style="width:100%;height:330px;margin-top:10px" role="img" aria-label="The person's Klarbefund shares data with the hub; the access body issues a permit; inside an attested workspace the researcher's remote desktop runs Relate, health_graph, the 3D view and the read-only MCP server; only results that pass the airlock leave.">
+<!-- 10 research: why and how -->
+<section class="slide" data-title="For research">
+  <p class="kicker">For research · secondary use</p>
+  <h2 style="margin-bottom:12px">The data stays. The analysis comes to it.</h2>
+  <p class="lead" style="font-size:21px;max-width:none;margin:0 0 6px">Primary use is mine: my graph, for my doctor's visit. Secondary use is research: many people's graphs in a Trusted Research Environment, the EHDS secure processing environment (Art. 73). The rows never travel; Klarbefund's code runs inside a researcher's remote desktop.</p>
+  <svg viewBox="0 0 1420 330" style="width:100%;height:320px;margin-top:14px" role="img" aria-label="The person's Klarbefund shares data with the hub; the access body issues a permit; inside an attested workspace the researcher's remote desktop runs Relate, health_graph, the 3D view and the read-only MCP server; only results that pass the airlock leave.">
     <defs><marker id="tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7d8796"/></marker></defs>
     <rect x="0" y="95" width="220" height="140" rx="16" fill="#0d1117" stroke="#3d9bff" stroke-width="3"/>
     <text x="110" y="140" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">The person</text>
@@ -299,22 +269,25 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
     <text x="1309" y="172" text-anchor="middle" font-size="17" fill="#aab1bc">reviewed</text>
     <text x="1309" y="196" text-anchor="middle" font-size="17" fill="#aab1bc">aggregates only</text>
   </svg>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px">
-    <div class="card"><h3>Checked on Linux</h3><p style="font-size:20px;color:#c7cdd6;margin:0;line-height:1.45">Relate 1.0.1 for Linux in a container: all 67 tests pass, and the anamnesis plan, the 3D view and the read-only MCP server run, on the synthetic sample graph.</p></div>
-    <div class="card"><h3>Planned, not built</h3><p style="font-size:20px;color:#c7cdd6;margin:0;line-height:1.45">A workspace per permit (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1132" style="color:#9ccaff">#1132</a>) and an airlock reviewed by the access body (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1133" style="color:#9ccaff">#1133</a>). Any AI (Claude, ChatGPT or a local model) only through a model endpoint the access body approves.</p></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px">
+    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe projects</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">A permit for one purpose</p></div>
+    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe people</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Named in the permit, second factor</p></div>
+    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe settings</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Confidential container, attested, no internet</p></div>
+    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe data</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Pseudonymised, opt-outs removed</p></div>
+    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe outputs</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Only reviewed aggregates leave</p></div>
   </div>
+  <p style="font-size:18px;color:var(--muted);margin:16px 0 0;line-height:1.45"><b style="color:#c7cdd6">The Five Safes</b> make a TRE trustworthy. <b style="color:#c7cdd6">Checked on Linux:</b> Relate 1.0.1 in a container, all 67 tests pass; the anamnesis plan, the 3D view and the read-only MCP server run on the synthetic sample graph. <b style="color:#c7cdd6">Planned, not built:</b> a workspace per permit (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1132" style="color:#9ccaff">#1132</a>) and an airlock the access body reviews (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1133" style="color:#9ccaff">#1133</a>); any AI only through a model endpoint it approves.</p>
 </section>
 
 <!-- 13 android beta, windows soon (Tarun) -->
 <section class="slide" data-title="Windows and Android">
-  <div class="cols" style="grid-template-columns:980px 1fr;gap:44px">
-    <div><video class="vid" id="devvid" muted loop playsinline preload="metadata" poster="presentation/devices-en.jpg" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video></div>
+  <div class="cols" style="grid-template-columns:800px 1fr;gap:44px">
+    <div><video class="vid" id="devvid" muted loop playsinline preload="metadata" poster="presentation/devices-en.jpg" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video>
+      <p style="color:var(--muted);font-size:17px;margin:16px 0 0">Android: a <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" style="color:#9ccaff">beta on Firebase App Distribution</a>. Windows: coming soon to the Microsoft Store. The plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41" style="color:#9ccaff">issue #41</a> · <a href="https://klarbefund.mabu.red/" id="sitelink" style="color:#9ccaff">klarbefund.mabu.red</a></p></div>
     <div>
       <p class="kicker">Android in beta · Windows coming soon</p>
-      <h2 style="font-size:44px">Windows and Android, encrypted too</h2>
-      <ul class="pts"><li>Relate runs on both: the .NET client on Windows, a native build on Android</li><li>The same QR pairing and pinned TLS as the iPhone and the Mac</li><li>Keys in each device's own store: TPM and DPAPI, the Android Keystore</li><li>Android: a <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" style="color:#9ccaff">beta on Firebase App Distribution</a>. Windows: coming soon to the Microsoft Store</li></ul>
-      <p style="color:var(--muted);font-size:18px;margin-top:22px">The plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41" style="color:#9ccaff">issue #41</a></p>
-      <p style="font-size:24px;font-weight:700;margin-top:26px"><a href="https://klarbefund.mabu.red/" id="sitelink" style="color:#9ccaff;text-decoration:none">klarbefund.mabu.red</a></p>
+      <h2 style="font-size:42px">Windows and Android: local and encrypted</h2>
+      <ul class="pts" style="gap:12px"><li><b>Stored on the device only</b>: one Relate file, no cloud and no account; Android backups are off</li><li><b>Encrypted at rest</b>: sealed with AES-256-GCM, the same sealed format on both</li><li><b>Key in hardware</b>: the Windows TPM (DPAPI where there is none), the Android Keystore with StrongBox; unusable while the phone is locked</li><li><b>Paired like the iPhone and the Mac</b>: QR code, pinned TLS, a secret token</li></ul>
     </div>
   </div>
 </section>
@@ -324,15 +297,17 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   <div class="cols" style="grid-template-columns:1fr 360px">
     <div>
       <p class="kicker">Try it · the team</p>
-      <h2>Clone, run, see the graph</h2>
-      <pre>git clone https://github.com/ma3u/relate-hackathon-team
-cd relate-hackathon-team
-relate query --database examples/health-graph/health.rl --mode table &lt;&lt;&lt; \
-  "MATCH (h:HealthRisk)&lt;-[:MARKER_OF]-(:LoincCode)&lt;-[:CODED_BY]-(o:Observation)
-   RETURN h.name AS risk, count(o) AS values"
-relate serve --mcp stdio --database examples/health-graph/health.rl --read-only</pre>
-      <p class="lead" style="font-size:22px">The sample store is synthetic: no real person. <a href="https://klarbefund.mabu.red/" style="color:#9ccaff">Website: klarbefund.mabu.red</a> · <a href="https://github.com/ma3u/relate-hackathon-team#readme" style="color:#9ccaff">README</a> · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s" style="color:#9ccaff">Devpost</a></p>
-      <div class="team"><a class="member" href="https://www.linkedin.com/in/mbuchhorn/" target="_blank" rel="noopener"><img src="presentation/team-matthias.jpg" alt="Matthias Buchhorn-Roth"><div><p class="who">Matthias Buchhorn-Roth</p><p class="role">iPhone, Mac and the graph</p><p class="li">linkedin.com/in/mbuchhorn</p></div></a><a class="member" href="https://www.linkedin.com/in/tarun1992/" target="_blank" rel="noopener"><img src="presentation/team-tarun.jpg" alt="Tarun Narang"><div><p class="who">Tarun Narang</p><p class="role">Windows and Android</p><p class="li">linkedin.com/in/tarun1992</p></div></a></div>
+      <h2>Open source. Come build with us.</h2>
+      <p class="lead" style="font-size:24px;max-width:none">Klarbefund, the health graph and the apps for iPhone, Mac, Windows and Android are open source under the Apache License 2.0: <a href="https://github.com/ma3u/relate-hackathon-team" style="color:#9ccaff">github.com/ma3u/relate-hackathon-team</a>. Clone it and query the synthetic sample graph, or serve it over MCP to an AI of your choice. Issues and pull requests are welcome.</p>
+      <div class="row" id="trylinks" style="margin:6px 0 4px;gap:10px">
+        <a class="btn" id="demolink" href="https://www.youtube.com/watch?v=3EvvAZJ-j38" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
+        <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
+        <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team/issues">Contribute: the issues</a>
+        <a class="btn ghost" href="https://klarbefund.mabu.red/" id="sitelink2">The website</a>
+        <a class="btn ghost" href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s">Devpost</a>
+      </div>
+      <p style="color:var(--muted);font-size:17px;margin:10px 0 0">The sample graph is synthetic: no real person.</p>
+      <div class="team" style="margin-top:28px"><a class="member" href="https://www.linkedin.com/in/mbuchhorn/" target="_blank" rel="noopener"><img src="presentation/team-matthias.jpg" alt="Matthias Buchhorn-Roth"><div><p class="who">Matthias Buchhorn-Roth</p><p class="role">iPhone, Mac and the graph</p><p class="li">linkedin.com/in/mbuchhorn</p></div></a><a class="member" href="https://www.linkedin.com/in/tarun1992/" target="_blank" rel="noopener"><img src="presentation/team-tarun.jpg" alt="Tarun Narang"><div><p class="who">Tarun Narang</p><p class="role">Windows and Android</p><p class="li">linkedin.com/in/tarun1992</p></div></a></div>
     </div>
     <div style="text-align:center"><a href="https://testflight.apple.com/join/ssADSXX6" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-testflight.png" alt="QR code: Klarbefund on TestFlight"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund on TestFlight</p><p style="font-size:16px;margin:0 0 22px;color:var(--muted)">iPhone and Mac</p><a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0" class="qr" style="width:190px;padding:14px;margin:0 auto;display:block"><img src="presentation/qr-android.png" alt="QR code: Klarbefund for Android beta"></a><p style="font-size:22px;font-weight:700;margin:12px 0 2px">Klarbefund for Android</p><p style="font-size:16px;margin:0 0 14px;color:var(--muted)">Beta on Firebase App Distribution</p><p style="font-size:16px;margin:0;color:var(--muted)">Windows: coming soon to the Microsoft Store</p></div>
   </div>
@@ -356,6 +331,7 @@ function stopPlay() { clearTimeout(playTimer); playTimer = null; playing = null;
 function startPlay(entry) {
   stopPlay();
   playing = entry;
+  if (entry.narrated && narrating) { entry.show(0); return; }   // the narration's own clock drives it
   let i = 0;
   const step = () => {
     if (playing !== entry) return;
@@ -387,6 +363,7 @@ function setLang(l) {
   langs.forEach(b => b.classList.toggle("on", b.dataset.lang === l));
   document.getElementById("macshot").src = l === "de" ? "presentation/mac-de.png" : "presentation/mac.png";
   const sl = document.getElementById("sitelink"); sl.href = l === "de" ? "https://klarbefund.mabu.red/de/" : "https://klarbefund.mabu.red/"; sl.textContent = l === "de" ? "klarbefund.mabu.red/de/" : "klarbefund.mabu.red";
+  document.getElementById("sitelink2").href = sl.href;
   if (k3d.getAttribute("src")) load3d();
   const dv = document.getElementById("devvid");
   dv.poster = `presentation/devices-${l}.jpg`;
@@ -436,6 +413,7 @@ function go(i) {
   document.getElementById("count").textContent = `${cur + 1} / ${slides.length}`;
   history.replaceState(null, "", "#" + (cur + 1));
   if (slides[cur].contains(k3d)) load3d();
+  for (const v of document.querySelectorAll(".phone video")) if (!slides[cur].contains(v)) v.pause();
   for (const v of document.querySelectorAll("video.vid")) { if (slides[cur].contains(v)) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }
   speak();
   const entry = PLAY.find(p => slides[cur] === p.el);
@@ -451,27 +429,37 @@ document.querySelectorAll("[data-goto]").forEach(a => a.onclick = e => { e.preve
 // ── phones: tap through the real flow (synthetic data) ──
 const FLOWS_DE = {
   p1: ["Den Laborbericht auf Papier scannen", "Jeder Bericht: Labor, Datum, wie er gelesen wurde", "Jeder Wert mit LOINC-Code, Referenzbereich und Seite und Zeile"],
-  p2: ["Menü → Gesundheitsgraph auf diesem iPhone", "Berichte, Werte, LOINC-Codes und OMOP-Zeilen: ein Relate-Graph auf dem iPhone"],
+  p2: ["Menü → Gesundheitsgraph auf diesem iPhone", "Berichte, Werte, LOINC-Codes und OMOP-Zeilen: ein Relate-Graph auf dem iPhone", "Derselbe Graph in 3D: mit einem Finger drehen, ein Risiko antippen (synthetische Daten)"],
   p3: ["An meinen Mac exportieren: den QR-Code scannen, den Klarbefund für Mac zeigt", "Per QR-Code mit meinem Mac gekoppelt", "Kein gemeinsames WLAN? Über ein USB-Kabel senden (Empfänger für die Kommandozeile)", "Gesendet: Berichte und Apple-Watch-Wochen sind im Graphen des Macs"],
 };
 const SHOTS_DE = new Set(["scan", "list", "detail", "graph"]);   // presentation/<name>-de.png exists
+// A step that plays a screen recording instead of a screenshot: the website's iPhone 3D clip (synthetic data),
+// from where the 3D view opens (seconds into each language's clip), round and round.
+const CLIPS = { graph3d: l => ({ base: `site/iphone/graph3d${l === "de" ? "-de" : ""}`, start: l === "de" ? 2.2 : 9.2 }) };
 const FLOW_UI = [];
 const FLOWS = {
   p1: [["scan", "Scan the paper report"], ["list", "Each report: lab, date, how it was read"], ["detail", "Every value with its LOINC code, reference and page and line"]],
-  p2: [["graph-menu", "Menu → Health graph on this iPhone"], ["graph", "Reports, values, LOINC codes and OMOP rows: a Relate graph on the phone"]],
+  p2: [["graph-menu", "Menu → Health graph on this iPhone"], ["graph", "Reports, values, LOINC codes and OMOP rows: a Relate graph on the phone"], ["graph3d", "The same graph in 3D: turn it with one finger, tap a risk (synthetic data)"]],
   p3: [["relate", "Export to my Mac: scan the QR code Klarbefund for Mac shows"], ["relatePaired", "Paired with my Mac by QR code"], ["relateUSB", "No shared Wi-Fi? Send over a USB cable (command-line receiver)"], ["relateUSBDone", "Sent: reports and Apple Watch weeks are in the Mac's graph"]],
 };
 for (const [id, flow] of Object.entries(FLOWS)) {
   const ph = document.getElementById(id), scr = ph.querySelector(".scr"), steps = document.querySelector(`[data-phone=${id}]`), cap = document.getElementById("cap-" + id);
-  const imgs = flow.map(([f]) => { const im = new Image(); im.src = `presentation/${f}.png`; im.alt = ""; scr.appendChild(im); return im; });
+  const imgs = flow.map(([f]) => {
+    if (CLIPS[f]) { const v = document.createElement("video"); Object.assign(v, { muted: true, playsInline: true, preload: "metadata" }); v.setAttribute("aria-hidden", "true");
+      v.addEventListener("ended", () => { v.currentTime = +v.dataset.start || 0; v.play().catch(() => {}); }); scr.appendChild(v); return v; }
+    const im = new Image(); im.src = `presentation/${f}.png`; im.alt = ""; scr.appendChild(im); return im; });
   const btns = flow.map(([, t], i) => { const b = document.createElement("button"); b.textContent = i + 1; b.setAttribute("aria-label", t); b.onclick = e => { e.stopPropagation(); show(i); }; steps.appendChild(b); return b; });
   let at = 0;
   FLOW_UI.push(() => {
-    imgs.forEach((im, j) => { const f = flow[j][0]; im.src = `presentation/${lang === "de" && SHOTS_DE.has(f) ? f + "-de" : f}.png`; });
+    imgs.forEach((im, j) => {
+      const f = flow[j][0];
+      if (CLIPS[f]) { const { base, start } = CLIPS[f](lang); if (im.dataset.base !== base) { im.dataset.base = base; im.dataset.start = start; im.poster = base + ".jpg"; im.src = base + ".mp4"; } return; }
+      im.src = `presentation/${lang === "de" && SHOTS_DE.has(f) ? f + "-de" : f}.png`; });
     cap.textContent = lang === "de" ? FLOWS_DE[id][at] : flow[at][1];
     ph.querySelector(".hint").textContent = lang === "de" ? "Auf das iPhone tippen" : "Tap the phone";
   });
-  function show(i) { at = (i + flow.length) % flow.length; imgs.forEach((im, j) => { im.style.transform = `translateX(${j < at ? -30 : j > at ? 100 : 0}%)`; im.style.opacity = j === at ? 1 : 0; }); btns.forEach((b, j) => b.classList.toggle("on", j === at)); cap.textContent = lang === "de" ? FLOWS_DE[id][at] : flow[at][1]; }
+  function show(i) { at = (i + flow.length) % flow.length; imgs.forEach((im, j) => { im.style.transform = `translateX(${j < at ? -30 : j > at ? 100 : 0}%)`; im.style.opacity = j === at ? 1 : 0;
+    if (im.tagName === "VIDEO") { if (j === at) { im.currentTime = +im.dataset.start || 0; im.play().catch(() => {}); } else im.pause(); } }); btns.forEach((b, j) => b.classList.toggle("on", j === at)); cap.textContent = lang === "de" ? FLOWS_DE[id][at] : flow[at][1]; }
   ph.onclick = () => show(at + 1); show(0);
   PLAY.push({ el: ph.closest(".slide"), n: flow.length, show, every: 4500, delay: 1200 });
   takeOver(ph); takeOver(steps);
@@ -510,6 +498,35 @@ for (const [id, flow] of Object.entries(FLOWS)) {
   show(0);
   PLAY.push({ el: win.closest(".slide"), n: W.length, show, every: 5500, delay: 1200 });
   takeOver(win); takeOver(steps);
+})();
+
+// ── how Klarbefund uses Relate: the parts light up one by one, as the narration names them ──
+(() => {
+  const box = document.querySelector(".uses"), slide = box.closest(".slide");
+  const parts = [...slide.querySelectorAll("[data-k]")];   // 0 the file, 1 iPhone, 2 Mac, 3 search, 4 3D, 5 AI, 6 Python and the footer
+  // Where the narration names each part, as a share of its length (from narration.json once it loads).
+  const CUES = { en: ["library", "The iPhone", "The Mac", "full-text", "3D view", "any AI"], de: ["Bibliothek", "Das iPhone", "Der Mac", "Volltextsuche", "3D-Ansicht", "jede KI"] };
+  const at = { en: [0, .15, .3, .45, .6, .75, .97], de: [0, .15, .3, .45, .6, .75, .97] };
+  fetch("presentation/narration.json").then(r => r.json()).then(n => {
+    const i = slides.indexOf(slide);
+    for (const l of Object.keys(CUES)) {
+      const item = n[l][i], t = typeof item === "string" ? item : item.text;
+      at[l] = [...CUES[l].map(c => Math.max(0, t.indexOf(c)) / t.length), .97];
+    }
+  }).catch(() => {});
+  function show(k) { parts.forEach(el => { const s = +el.dataset.k; el.classList.toggle("uses-dim", s > k); el.classList.toggle("uses-hot", s === k && k < 6); }); }
+  show(6);
+  // Without narration the parts come one by one; with it, each as its name is spoken.
+  const entry = { el: slide, n: 7, show, every: 1900, min: 1900, delay: 400, narrated: true };
+  PLAY.push(entry);
+  voice.addEventListener("timeupdate", () => {
+    if (playing !== entry || !narrating || !voice.duration) return;
+    const f = voice.currentTime / voice.duration, a = at[lang];
+    let k = 0; while (k + 1 < a.length && a[k + 1] <= f) k++;
+    show(k);
+  });
+  box.addEventListener("pointerdown", () => show(6));
+  takeOver(box);
 })();
 
 // ── metadata model, step by step from the root (counts only) ──
