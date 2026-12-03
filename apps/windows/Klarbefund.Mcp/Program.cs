@@ -434,14 +434,15 @@ public static partial class Program
                 "MATCH (o:Observation) WHERE o.duplicateOf IS NULL RETURN min(left(o.effectiveDate, 10)) AS first, max(left(o.effectiveDate, 10)) AS last")
                 .FirstOrDefault();
 
-            return new Dictionary<string, object?>(StringComparer.Ordinal)
+            // The patient row is graph text: screened like every other answer from the graph.
+            return Screened(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["nodeCounts"] = counts,
                 ["relationshipTypes"] = relTypes,
                 ["patient"] = patient ?? [],
                 ["dateSpan"] = span ?? [],
                 ["snapshotReadOnly"] = true,
-            };
+            });
         }
 
         private Dictionary<string, object?> CallReadCypher(IReadOnlyDictionary<string, object?> args)
@@ -457,12 +458,18 @@ public static partial class Program
             var truncated = rows.Count > MaxCypherRows;
             var limited = truncated ? rows.Take(MaxCypherRows).ToList() : rows;
 
-            return new Dictionary<string, object?>(StringComparer.Ordinal)
+            // Text in the rows came from scanned paper and earlier answers: screened before an AI reads it.
+            var flagged = 0;
+            var screenedRows = UntrustedText.Screen(limited, ref flagged);
+            var result = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["rowCount"] = limited.Count,
                 ["truncated"] = truncated,
-                ["rows"] = limited,
+                ["rows"] = screenedRows,
             };
+            if (flagged > 0)
+                result["withheld"] = UntrustedText.Note(flagged);
+            return result;
         }
 
         internal static void ValidateReadOnlyCypher(string query)
@@ -481,7 +488,7 @@ public static partial class Program
             var lang = NormalizeLang(args.GetNonEmptyText("language"));
             using var store = new HealthStore(paths.SnapshotStorePath, readOnly: true);
             var today = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            return AnamnesisEngine.BuildPlan(store, today, lang);
+            return Screened(AnamnesisEngine.BuildPlan(store, today, lang));
         }
 
         private string CallDoctorLetter(IReadOnlyDictionary<string, object?> args)
@@ -508,7 +515,10 @@ public static partial class Program
             }
 
             using var store = new HealthStore(paths.SnapshotStorePath, readOnly: true);
-            return DoctorLetterEngine.Build(store, variant, detail, lang).ToMarkdown();
+            var flagged = 0;
+            var letter = UntrustedText.ScreenMarkdown(
+                DoctorLetterEngine.Build(store, variant, detail, lang).ToMarkdown(), ref flagged);
+            return flagged > 0 ? letter + "\n\n> " + UntrustedText.Note(flagged) : letter;
         }
 
         private Dictionary<string, object?> CallAnamnesisProtocols(IReadOnlyDictionary<string, object?> args)
@@ -522,7 +532,9 @@ public static partial class Program
 
             var plan = Graph3DBuilder.BuildProtocolPlan(store, today, birthYear, sex, lang);
             plan["assessments"] = Assessments.List(store);
-            return plan;
+            // Stored answers and assessments sit inside the plan: the whole answer is screened. The
+            // definitions are Klarbefund's own and never read like an instruction (UntrustedTextTests).
+            return Screened(plan);
         }
 
         private Dictionary<string, object?> CallSaveAnamnesisAnswers(IReadOnlyDictionary<string, object?> args)
@@ -571,6 +583,17 @@ public static partial class Program
                 ["findings"] = queued.ItemCount,
                 ["inboxFile"] = Path.GetFileName(queued.FilePath),
             };
+        }
+
+        /// <summary>A tool's JSON answer, screened (UntrustedText): hidden characters stripped, instruction-like text withheld.</summary>
+        private static Dictionary<string, object?> Screened(Dictionary<string, object?> body)
+        {
+            var flagged = 0;
+            var output = UntrustedText.Screen(body, ref flagged) as Dictionary<string, object?>
+                ?? new Dictionary<string, object?>(StringComparer.Ordinal);
+            if (flagged > 0)
+                output["withheld"] = UntrustedText.Note(flagged);
+            return output;
         }
 
         private static string NormalizeLang(string? lang) =>

@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Klarbefund.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\HealthGraph\HealthGraph.csproj" />
     <ProjectReference Include="..\Klarbefund.AppCore\Klarbefund.AppCore.csproj" />
   </ItemGroup>
