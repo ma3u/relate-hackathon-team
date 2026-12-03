@@ -167,10 +167,11 @@ public static class AnamnesisEngine
                     break;
                 case IReadOnlyDictionary<string, object?> map:
                     codes.AddRange(map.GetStringList("codes"));
-                    text = map.GetNonEmptyText("text");
+                    // Free text an AI may have written: refused when it reads like an instruction to an AI.
+                    text = UntrustedText.Check(map.GetString("text"), $"{kv.Key}: text", UntrustedText.MaxAnswer);
                     basedOn.AddRange(map.GetStringList("basedOn"));
                     findings.AddRange(map.GetStringList("findings"));
-                    if (map.GetNonEmptyText("question") is { } customQ)
+                    if (UntrustedText.Check(map.GetString("question"), $"{kv.Key}: question", UntrustedText.MaxQuestion) is { } customQ)
                         question = customQ;
                     break;
                 default:

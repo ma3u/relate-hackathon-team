@@ -443,9 +443,10 @@ public static class ProtocolEngine
                     break;
                 case IReadOnlyDictionary<string, object?> map:
                     codes.AddRange(map.GetStringList("codes"));
-                    text = map.GetNonEmptyText("text");
-                    prefilled = map.GetNonEmptyText("prefilled");
-                    observation = map.GetNonEmptyText("observation");
+                    // Free text an AI may have written: refused when it reads like an instruction to an AI.
+                    text = UntrustedText.Check(map.GetString("text"), $"{linkId}: text", UntrustedText.MaxAnswer);
+                    prefilled = UntrustedText.Check(map.GetString("prefilled"), $"{linkId}: prefilled", UntrustedText.MaxQuestion);
+                    observation = UntrustedText.Check(map.GetString("observation"), $"{linkId}: observation", UntrustedText.MaxNote);
                     break;
                 default:
                     throw new HealthGraphException($"{linkId}: an answer is a code, a list of codes or an object");

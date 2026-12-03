@@ -32,6 +32,9 @@ public static class Assessments
         var summary = (JsonHelpers.ToPlainString(assessment.GetValueOrDefault("summary"))).Trim();
         if (summary.Length > AssessmentRules.MaxSummary)
             throw new HealthGraphException($"summary: at most {AssessmentRules.MaxSummary} characters");
+        // Raw values: trimming would hide some invisible characters from the check.
+        UntrustedText.Check(assessment.GetString("title") ?? string.Empty, "title", AssessmentRules.MaxTitle);
+        UntrustedText.Check(JsonHelpers.ToPlainString(assessment.GetValueOrDefault("summary")), "summary", AssessmentRules.MaxSummary);
 
         var rawFindings = assessment.GetValueOrDefault("findings");
         if (rawFindings is not IReadOnlyList<object?> findingsList
@@ -82,6 +85,8 @@ public static class Assessments
             var fText = JsonHelpers.ToPlainString(f.GetValueOrDefault("text")).Trim();
             if (fText.Length > AssessmentRules.MaxText)
                 throw new HealthGraphException($"finding {order}: text of at most {AssessmentRules.MaxText} characters");
+            UntrustedText.Check(f.GetString("title") ?? string.Empty, $"finding {order}: title", AssessmentRules.MaxTitle);
+            UntrustedText.Check(JsonHelpers.ToPlainString(f.GetValueOrDefault("text")), $"finding {order}: text", AssessmentRules.MaxText);
 
             var observations = ReadStringIds(f.GetValueOrDefault("observations"), order, "observations", "Observation resourceIds");
             var risks = ReadStringIds(f.GetValueOrDefault("risks"), order, "risks", "health risk ids");
