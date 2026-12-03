@@ -190,11 +190,13 @@ fun OcrReviewDialog(
                                     OutlinedTextField(
                                         value = obs.unit,
                                         onValueChange = { u ->
+                                            // A known analyte follows the unit, even to "no code"
+                                            // when the unit fits none: never keep the old unit's code.
                                             val match = AnalyteDictionary.match(obs.analyteName, u)
                                             rows[index] = obs.copy(
                                                 unit = u,
-                                                loincCode = match?.loincCode ?: obs.loincCode,
-                                                loincDisplay = match?.loincDisplay ?: obs.loincDisplay,
+                                                loincCode = if (match != null) match.loincCode else obs.loincCode,
+                                                loincDisplay = if (match != null) match.loincDisplay else obs.loincDisplay,
                                             )
                                         },
                                         label = { Text("Unit") },

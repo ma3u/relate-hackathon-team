@@ -163,4 +163,58 @@ class LabReportOcrParserTest {
         assertFalse(draft.observations[0].isMapped)
         assertEquals("2160-0", draft.observations[1].loincCode)
     }
+
+    @Test
+    fun loincFollowsTheUnitAndAnUnknownUnitLeavesItUnset() {
+        // No unit read: the default unit and its code
+        val noUnit = AnalyteDictionary.match("Apo B", null)
+        assertEquals("1884-6", noUnit?.loincCode)
+        assertEquals("mg/dL", noUnit?.canonicalUnit)
+
+        // g/L is a mass concentration like mg/dL, so the [Mass/volume] code still holds
+        assertEquals("1884-6", AnalyteDictionary.match("Apo B", "g/l")?.loincCode)
+
+        // A molar unit does not fit a [Mass/volume] code: known analyte, no code, needs review
+        val apoBMolar = AnalyteDictionary.match("Apo B", "nmol/l")
+        assertNotNull(apoBMolar)
+        assertEquals("apolipoprotein-b", apoBMolar!!.analyteKey)
+        assertNull(apoBMolar.loincCode)
+        assertNull(apoBMolar.loincDisplay)
+        assertNull(AnalyteDictionary.match("Glucose", "U/L")?.loincCode)
+        assertNull(AnalyteDictionary.match("HbA1c", "mg/dl")?.loincCode)
+
+        // The display follows the chosen code
+        val ldlMolar = AnalyteDictionary.match("LDL-Cholesterin", "mmol/l")
+        assertEquals("22748-8", ldlMolar?.loincCode)
+        assertEquals("Cholesterol in LDL [Moles/volume] in Serum or Plasma", ldlMolar?.loincDisplay)
+        val ldlMass = AnalyteDictionary.match("LDL-Cholesterin", "mg/dl")
+        assertEquals("Cholesterol in LDL [Mass/volume] in Serum or Plasma", ldlMass?.loincDisplay)
+        val calcium = AnalyteDictionary.match("Calcium", null)
+        assertEquals("2000-8", calcium?.loincCode)
+        assertEquals("Calcium [Moles/volume] in Serum or Plasma", calcium?.loincDisplay)
+        assertEquals(
+            "Hemoglobin A1c/Hemoglobin.total standardized per IFCC-RMP for CDT in Blood",
+            AnalyteDictionary.match("HbA1c", "mmol/mol")?.loincDisplay,
+        )
+        assertTrue(AnalyteDictionary.unitLoincsWithoutDisplay().isEmpty())
+
+        // An OCR line in an unknown unit stays unmapped in the draft and in the FHIR export
+        val draft = LabReportOcrParser.parseText(
+            """
+            Befunddatum: 04.09.2026
+            Apolipoprotein B  95         nmol/l
+            LDL-Cholesterin   3,6        mmol/l
+            """.trimIndent(),
+        )
+        assertEquals(2, draft.observations.size)
+        assertNull(draft.observations[0].loincCode)
+        assertEquals("22748-8", draft.observations[1].loincCode)
+        assertEquals("Cholesterol in LDL [Moles/volume] in Serum or Plasma", draft.observations[1].loincDisplay)
+        val parsed = FhirParser.parseBundle(
+            FhirParser.loadBundle(LabReportOcrParser.toFhirBundleJson(draft, verifiedAtIso = "2026-09-05T08:00:00Z")),
+        )
+        assertEquals(1, parsed.unmapped.size)
+        assertNull(parsed.observations[0]["code"])
+        assertEquals("22748-8", parsed.observations[1]["code"])
+    }
 }

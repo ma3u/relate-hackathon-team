@@ -2,10 +2,14 @@ package red.mabu.klarbefund.ingest
 
 import java.util.Locale
 
+/**
+ * A recognised analyte. [loincCode] and [loincDisplay] are null when the unit does not fit any
+ * code the dictionary knows for it: the value then needs review instead of a guessed code.
+ */
 data class AnalyteMatch(
     val analyteKey: String,
-    val loincCode: String,
-    val loincDisplay: String,
+    val loincCode: String?,
+    val loincDisplay: String?,
     val canonicalUnit: String,
 )
 
@@ -381,6 +385,35 @@ object AnalyteDictionary {
         ),
     )
 
+    /** Displays for the unit-specific codes in `unitLoincs` that are not a spec's `defaultLoinc`. */
+    private val alternateLoincDisplays: Map<String, String> = mapOf(
+        "22748-8" to "Cholesterol in LDL [Moles/volume] in Serum or Plasma",
+        "14646-4" to "Cholesterol in HDL [Moles/volume] in Serum or Plasma",
+        "70204-3" to "Cholesterol non HDL [Moles/volume] in Serum or Plasma",
+        "14647-2" to "Cholesterol [Moles/volume] in Serum or Plasma",
+        "43583-4" to "Lipoprotein a [Moles/volume] in Serum or Plasma",
+        "14927-8" to "Triglyceride [Moles/volume] in Serum or Plasma",
+        "59261-8" to "Hemoglobin A1c/Hemoglobin.total standardized per IFCC-RMP for CDT in Blood",
+        "14749-6" to "Glucose [Moles/volume] in Serum or Plasma",
+        "14631-6" to "Bilirubin.total [Moles/volume] in Serum or Plasma",
+        "14682-9" to "Creatinine [Moles/volume] in Serum or Plasma",
+        "22664-7" to "Urea [Moles/volume] in Serum or Plasma",
+        "14933-6" to "Urate [Moles/volume] in Serum or Plasma",
+        "68438-1" to "25-Hydroxyvitamin D3+25-Hydroxyvitamin D2 [Moles/volume] in Serum or Plasma",
+        "14685-2" to "Cobalamin (Vitamin B12) [Moles/volume] in Serum or Plasma",
+        "59260-0" to "Hemoglobin [Moles/volume] in Blood",
+        "2000-8" to "Calcium [Moles/volume] in Serum or Plasma",
+        "19123-9" to "Magnesium [Mass/volume] in Serum or Plasma",
+        "14798-3" to "Iron [Moles/volume] in Serum or Plasma",
+    )
+
+    // A [Mass/volume] or [Moles/volume] code holds for any unit of that same kind (mg/dL and g/L
+    // are both mass concentrations), so these units keep the default code. Anything else is unset.
+    private val massPerVolumeUnits = setOf(
+        "mg/dL", "g/dL", "g/L", "mg/L", "ug/dL", "ug/L", "ng/mL", "ng/L", "pg/mL",
+    )
+    private val molesPerVolumeUnits = setOf("mmol/L", "umol/L", "nmol/L", "pmol/L")
+
     private val aliasIndex: Map<String, AnalyteSpec> by lazy {
         val map = LinkedHashMap<String, AnalyteSpec>()
         for (spec in specs) {
@@ -467,14 +500,29 @@ object AnalyteDictionary {
         if (key.isEmpty()) return null
         val spec = aliasIndex[key] ?: fuzzyMatch(key) ?: return null
         val canonicalUnit = canonicalizeUnit(rawUnit).ifEmpty { spec.defaultUnit }
-        val loincCode = spec.unitLoincs[canonicalUnit] ?: spec.defaultLoinc
+        val loincCode = spec.unitLoincs[canonicalUnit]
+            ?: spec.defaultLoinc.takeIf { defaultLoincFitsUnit(spec, canonicalUnit) }
         return AnalyteMatch(
             analyteKey = spec.analyteKey,
             loincCode = loincCode,
-            loincDisplay = spec.loincDisplay,
+            loincDisplay = loincCode?.let { displayFor(spec, it) },
             canonicalUnit = canonicalUnit,
         )
     }
+
+    private fun defaultLoincFitsUnit(spec: AnalyteSpec, canonicalUnit: String): Boolean = when {
+        canonicalUnit == spec.defaultUnit -> true
+        "[Mass/volume]" in spec.loincDisplay -> canonicalUnit in massPerVolumeUnits
+        "[Moles/volume]" in spec.loincDisplay -> canonicalUnit in molesPerVolumeUnits
+        else -> false
+    }
+
+    private fun displayFor(spec: AnalyteSpec, loincCode: String): String? =
+        if (loincCode == spec.defaultLoinc) spec.loincDisplay else alternateLoincDisplays[loincCode]
+
+    /** Unit-specific codes without a display; empty when every code shows its own text. */
+    internal fun unitLoincsWithoutDisplay(): List<String> =
+        specs.flatMap { spec -> spec.unitLoincs.values.filter { displayFor(spec, it) == null } }
 
     private fun fuzzyMatch(normalizedKey: String): AnalyteSpec? {
         if (normalizedKey.length < 4) return null
