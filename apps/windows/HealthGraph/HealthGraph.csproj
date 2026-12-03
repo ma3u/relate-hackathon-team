@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Klarbefund.Windows.HealthGraph</RootNamespace>
+    <AssemblyName>Klarbefund.Windows.HealthGraph</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Relate.Net" Version="1.5.0" />
+  </ItemGroup>
+</Project>

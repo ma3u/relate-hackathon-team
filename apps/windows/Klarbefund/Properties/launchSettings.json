@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Klarbefund (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Klarbefund (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
