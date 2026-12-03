@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -256,5 +257,83 @@ class SyncManagerTest {
         val fresh = PairedReceiverRecord(endpoint = loaded.endpoint, pairedAtIso = "2026-09-01T00:00:00Z")
         assertFalse(fresh.autoSendReports)
         assertFalse(fresh.autoSendWearables)
+    }
+
+    @Test
+    fun pairingLinksArePreviewedAndPairOnlyAfterConfirmationWithAnUnlockedVault() = runBlocking {
+        val paths = VaultPaths(tempFolder.newFolder("confirm-pairing"))
+        val protector = TestKeyProtector()
+        val storage = PairingStorage(paths.pairingDir, protector)
+        val emptySession = object : GraphSession {
+            override fun query(cypher: String, params: Map<String, Any?>?): List<Map<String, Any?>> = emptyList()
+            override fun <T> transaction(block: (GraphSession) -> T): T = block(this)
+            override fun checkpoint() = Unit
+            override fun close() = Unit
+        }
+        val controller = VaultController(
+            paths = paths,
+            keyProtector = protector,
+            sessionFactory = { path, _ ->
+                File(path).writeText("stub")
+                emptySession
+            },
+        )
+        try {
+            val mgr = SyncManager(controller, storage, statusOnlyTransport)
+
+            // A link (e.g. from a web page) is only offered; nothing is stored
+            mgr.offerPairingLink(linkFor(fpA))
+            assertEquals(linkFor(fpA), mgr.pendingLink.value)
+            val first = mgr.previewLink(mgr.pendingLink.value!!)
+            assertNull(first.current)
+            assertFalse(first.replacesExisting)
+            assertEquals("https://192.168.1.10:8787", first.endpoint.url)
+            assertNull(storage.load())
+
+            // Confirming while the vault is sealed is refused
+            try {
+                mgr.confirmPairing(first)
+                fail("Expected pairing to wait for an unlocked vault")
+            } catch (_: IllegalStateException) {
+                // Expected
+            }
+            assertNull(storage.load())
+            assertFalse(mgr.state.value.isPaired)
+
+            assertTrue(controller.unlockAndOpen(bypassGate = true))
+            mgr.confirmPairing(first)
+            mgr.dismissPendingLink()
+            assertNull(mgr.pendingLink.value)
+            assertEquals(fpA, storage.load()!!.endpoint.fingerprint)
+
+            // A link for another receiver says it replaces the pairing, and changes nothing yet
+            mgr.setAutoSend(reports = true, wearables = true)
+            val other = mgr.previewLink(linkFor(fpB))
+            assertTrue(other.replacesExisting)
+            assertFalse(other.sameReceiver)
+            assertEquals(fpA, other.current!!.fingerprint)
+            assertEquals(fpA, storage.load()!!.endpoint.fingerprint)
+
+            val again = mgr.previewLink(linkFor(fpA))
+            assertTrue(again.sameReceiver)
+            assertFalse(again.replacesExisting)
+
+            mgr.confirmPairing(other)
+            val replaced = storage.load()!!
+            assertEquals(fpB, replaced.endpoint.fingerprint)
+            assertFalse(replaced.autoSendReports)
+            assertFalse(replaced.autoSendWearables)
+
+            // Invalid links fail in the preview, before anything is contacted or stored
+            try {
+                mgr.previewLink("klarbefund://relate?url=https%3A%2F%2F8.8.8.8%3A8787&token=StrongBearerToken_1234567890&fp=$fpA")
+                fail("Expected PairingLinkException for a public host")
+            } catch (_: PairingLinkException) {
+                // Expected
+            }
+            assertEquals(fpB, storage.load()!!.endpoint.fingerprint)
+        } finally {
+            controller.close()
+        }
     }
 }

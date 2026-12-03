@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -23,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,12 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import red.mabu.klarbefund.healthgraph.BiometricUnlockGate
 import red.mabu.klarbefund.healthgraph.VaultController
 import red.mabu.klarbefund.healthgraph.VaultLifecycleObserver
 import red.mabu.klarbefund.healthgraph.VaultState
+import red.mabu.klarbefund.sync.PairingPreview
 import red.mabu.klarbefund.sync.SyncManager
 import red.mabu.klarbefund.sync.SyncState
 
@@ -48,7 +50,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var vaultController: VaultController
     private lateinit var syncManager: SyncManager
     private lateinit var unlockGate: BiometricUnlockGate
-    private val pendingDeepLink = MutableStateFlow<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,29 +62,28 @@ class MainActivity : ComponentActivity() {
         unlockGate = BiometricUnlockGate(this)
         vaultController.attachUnlockGate(unlockGate)
         lifecycle.addObserver(VaultLifecycleObserver(this, vaultController))
-        capturePairingIntent(intent)
+        // A recreated Activity (rotation) gets the same launch intent again: offer its link once.
+        if (savedInstanceState == null) {
+            capturePairingIntent(intent)
+        }
 
         setContent {
             MaterialTheme {
                 val vaultState by vaultController.state.collectAsState()
                 val syncState by syncManager.state.collectAsState()
-
-                LaunchedEffect(Unit) {
-                    pendingDeepLink.collect { uri ->
-                        if (uri != null) {
-                            pendingDeepLink.value = null
-                            runCatching { syncManager.pairWithLink(uri) }
-                        }
-                    }
-                }
+                val pendingLink by syncManager.pendingLink.collectAsState()
 
                 KlarbefundDashboardScreen(
                     vaultState = vaultState,
                     syncState = syncState,
+                    pendingLink = pendingLink,
                     onUnlock = { vaultController.unlockAndOpen("Open encrypted Klarbefund Relate graph") },
                     onLoadSyntheticFixtures = { loadSyntheticDemoData() },
                     onLockAndSeal = { vaultController.lockAndSeal() },
-                    onPairWithLink = { link -> syncManager.pairWithLink(link) },
+                    onOfferLink = { link -> syncManager.offerPairingLink(link) },
+                    onPreviewLink = { link -> syncManager.previewLink(link) },
+                    onConfirmPairing = { preview -> syncManager.confirmPairing(preview) },
+                    onDismissPendingLink = { syncManager.dismissPendingLink() },
                     onRefreshStatus = { syncManager.refreshStatus() },
                     onToggleAutoReports = { enabled -> syncManager.setAutoSend(reports = enabled) },
                     onToggleAutoWearables = { enabled -> syncManager.setAutoSend(wearables = enabled) },
@@ -114,10 +114,14 @@ class MainActivity : ComponentActivity() {
         capturePairingIntent(intent)
     }
 
+    /**
+     * A klarbefund://relate link can come from any web page (the filter is BROWSABLE), so it is
+     * only offered: the person sees the receiver and confirms, with the vault unlocked.
+     */
     private fun capturePairingIntent(intent: Intent?) {
         val data = intent?.dataString ?: return
         if (data.startsWith("klarbefund://relate", ignoreCase = true)) {
-            pendingDeepLink.value = data
+            syncManager.offerPairingLink(data)
         }
     }
 
@@ -152,10 +156,14 @@ class MainActivity : ComponentActivity() {
 private fun KlarbefundDashboardScreen(
     vaultState: VaultState,
     syncState: SyncState,
+    pendingLink: String?,
     onUnlock: suspend () -> Boolean,
     onLoadSyntheticFixtures: suspend () -> Unit,
     onLockAndSeal: suspend () -> Unit,
-    onPairWithLink: suspend (String) -> Any,
+    onOfferLink: (String) -> Unit,
+    onPreviewLink: (String) -> PairingPreview,
+    onConfirmPairing: suspend (PairingPreview) -> Any,
+    onDismissPendingLink: () -> Unit,
     onRefreshStatus: suspend () -> Any,
     onToggleAutoReports: suspend (Boolean) -> Unit,
     onToggleAutoWearables: suspend (Boolean) -> Unit,
@@ -177,12 +185,37 @@ private fun KlarbefundDashboardScreen(
                 showScanner = false
                 pastedLink = scanned
                 localPairingError = null
+                onOfferLink(scanned)
+            },
+            onDismiss = { showScanner = false },
+        )
+    }
+
+    // Every link (deep link, scan, paste) is parsed first and paired only after the person
+    // confirms the receiver it names, and only while the vault is unlocked.
+    val pendingPreview = remember(pendingLink, syncState.pairedRecord?.endpoint) {
+        pendingLink?.let { link -> runCatching { onPreviewLink(link) } }
+    }
+    LaunchedEffect(pendingPreview) {
+        pendingPreview?.exceptionOrNull()?.let { err ->
+            localPairingError = err.message ?: "Invalid pairing link."
+            onDismissPendingLink()
+        }
+    }
+    val confirmable = pendingPreview?.getOrNull()
+    if (confirmable != null && vaultState.isUnlocked) {
+        PairingConfirmDialog(
+            preview = confirmable,
+            onConfirm = {
+                onDismissPendingLink()
+                localPairingError = null
                 scope.launch {
-                    runCatching { onPairWithLink(scanned) }
+                    runCatching { onConfirmPairing(confirmable) }
+                        .onSuccess { pastedLink = "" }
                         .onFailure { localPairingError = it.message }
                 }
             },
-            onDismiss = { showScanner = false },
+            onCancel = onDismissPendingLink,
         )
     }
 
@@ -275,6 +308,20 @@ private fun KlarbefundDashboardScreen(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Desktop Pairing & Sync (Pinned TLS)", style = MaterialTheme.typography.titleMedium)
+                    if (confirmable != null && !vaultState.isUnlocked) {
+                        Text(
+                            "A pairing link for ${confirmable.endpoint.url} is waiting. " +
+                                "Unlock the health vault to review it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        OutlinedButton(
+                            onClick = onDismissPendingLink,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Discard Link")
+                        }
+                    }
                     val record = syncState.pairedRecord
                     if (record == null) {
                         Text(
@@ -301,11 +348,7 @@ private fun KlarbefundDashboardScreen(
                         OutlinedButton(
                             onClick = {
                                 localPairingError = null
-                                scope.launch {
-                                    runCatching { onPairWithLink(pastedLink) }
-                                        .onSuccess { pastedLink = "" }
-                                        .onFailure { localPairingError = it.message }
-                                }
+                                onOfferLink(pastedLink)
                             },
                             enabled = pastedLink.isNotBlank() && !syncState.isBusy,
                             modifier = Modifier.fillMaxWidth(),
@@ -431,4 +474,55 @@ private fun KlarbefundDashboardScreen(
             }
         }
     }
+}
+
+@Composable
+private fun PairingConfirmDialog(
+    preview: PairingPreview,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    val target = preview.endpoint
+    val current = preview.current
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = {
+            Text(
+                when {
+                    preview.replacesExisting -> "Replace paired desktop?"
+                    preview.sameReceiver -> "Pair again with this desktop?"
+                    else -> "Pair with this desktop?"
+                },
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Address: ${target.url}")
+                Text("Certificate: ${target.shortFingerprint()}")
+                Text("Name in link: ${target.name}", style = MaterialTheme.typography.bodySmall)
+                if (preview.replacesExisting && current != null) {
+                    Text(
+                        "This replaces your current pairing with ${current.name} " +
+                            "(${current.url}, ${current.shortFingerprint()}). " +
+                            "Automatic sending starts off for the new desktop.",
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Text(
+                    "Confirm only if the address and certificate match what Klarbefund shows on your computer.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(if (preview.replacesExisting) "Replace" else "Pair")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) {
+                Text("Cancel")
+            }
+        },
+    )
 }

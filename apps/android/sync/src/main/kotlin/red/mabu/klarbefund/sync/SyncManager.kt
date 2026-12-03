@@ -21,6 +21,25 @@ data class SyncState(
         get() = pairedRecord != null
 }
 
+/**
+ * What a pairing link would do, shown to the person before anything is stored: the receiver it
+ * names and, when one is paired already, the pairing it would replace.
+ */
+data class PairingPreview(
+    val endpoint: PairingEndpoint,
+    val current: PairingEndpoint?,
+) {
+    /** The link names the receiver that is paired now (same url and certificate fingerprint). */
+    val sameReceiver: Boolean
+        get() = current != null &&
+            current.normalizedUrl == endpoint.normalizedUrl &&
+            current.fingerprint == endpoint.fingerprint
+
+    /** Confirming would overwrite a pairing with a different receiver. */
+    val replacesExisting: Boolean
+        get() = current != null && !sameReceiver
+}
+
 data class SyncRunResult(
     val reportsSent: Int,
     val reportsSkippedUnchanged: Int,
@@ -42,6 +61,37 @@ class SyncManager(
     private val _state = MutableStateFlow(loadInitialState())
     val state: StateFlow<SyncState> = _state.asStateFlow()
 
+    private val _pendingLink = MutableStateFlow<String?>(null)
+
+    /**
+     * A pairing link (deep link, QR scan or paste) waiting for the person to confirm it. Nothing
+     * is paired from it until [confirmPairing]; the UI asks only while the vault is unlocked.
+     */
+    val pendingLink: StateFlow<String?> = _pendingLink.asStateFlow()
+
+    fun offerPairingLink(rawLink: String) {
+        _pendingLink.value = rawLink
+    }
+
+    fun dismissPendingLink() {
+        _pendingLink.value = null
+    }
+
+    /** Parses and validates [rawLink] (see [PairingLink.parse]) without storing or contacting anything. */
+    fun previewLink(rawLink: String): PairingPreview =
+        PairingPreview(
+            endpoint = PairingLink.parse(rawLink),
+            current = _state.value.pairedRecord?.endpoint,
+        )
+
+    /** Pairs with the receiver the person confirmed in the UI; requires an unlocked vault. */
+    suspend fun confirmPairing(preview: PairingPreview): ReceiverStatus {
+        if (!vaultController.state.value.isUnlocked) {
+            throw IllegalStateException("Unlock the health vault before pairing.")
+        }
+        return pairWithEndpoint(preview.endpoint)
+    }
+
     private fun loadInitialState(): SyncState {
         val loaded = runCatching { storage.load() }.getOrNull()
         return SyncState(
@@ -50,8 +100,13 @@ class SyncManager(
         )
     }
 
-    suspend fun pairWithLink(rawLink: String): ReceiverStatus {
-        val endpoint = PairingLink.parse(rawLink)
+    /**
+     * Pairs straight from a link, without asking. The app never calls this for a link it did not
+     * show the person first: it goes through [previewLink] and [confirmPairing].
+     */
+    suspend fun pairWithLink(rawLink: String): ReceiverStatus = pairWithEndpoint(PairingLink.parse(rawLink))
+
+    private suspend fun pairWithEndpoint(endpoint: PairingEndpoint): ReceiverStatus {
         _state.value = _state.value.copy(isBusy = true, error = null)
         return try {
             val status = withContext(Dispatchers.IO) {
