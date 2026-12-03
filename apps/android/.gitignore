@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+**/build/
+**/.cxx/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+**/src/main/jniLibs/**/*.so
+**/src/main/cpp/include/relate.h

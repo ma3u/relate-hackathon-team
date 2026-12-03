@@ -1,0 +1,110 @@
+package red.mabu.klarbefund.ingest
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import red.mabu.klarbefund.healthgraph.FhirParser
+import red.mabu.klarbefund.healthgraph.JsonHelpers
+
+class LabReportOcrParserTest {
+    @Test
+    fun parsesGermanAndEnglishLabPrintoutAndExportsValidFhirBundle() {
+        val sampleText = """
+            Gemeinschaftspraxis Musterstadt
+            Befunddatum: 04.09.2026
+            Parameter        Ergebnis   Einheit   Referenzbereich
+            LDL-Cholesterin  141        mg/dl     < 116
+            HbA1c            5,4        %         4,0 - 6,0
+            NT-proBNP        1.240      pg/ml     < 125
+            Ferritin         <10        ug/l      30 - 400
+            CRP              0,31       mg/dl     Erw. unter 0,5
+            Akkermansia muciniphila  3,2  %
+            Körpergewicht    80         kg
+        """.trimIndent()
+
+        val draft = LabReportOcrParser.parseText(sampleText, documentTitle = "praxis-muster.pdf")
+        assertEquals("2026-09-04", draft.effectiveDate)
+        assertEquals("Gemeinschaftspraxis Musterstadt", draft.performer)
+        assertEquals(7, draft.observations.size)
+
+        val ldl = draft.observations[0]
+        assertEquals("2089-1", ldl.loincCode)
+        assertEquals("141", ldl.valueText)
+        assertEquals("mg/dL", ldl.unit)
+
+        val hba1c = draft.observations[1]
+        assertEquals("4548-4", hba1c.loincCode)
+        assertEquals("5.4", hba1c.valueText)
+        assertEquals("%", hba1c.unit)
+
+        val probnp = draft.observations[2]
+        assertEquals("33762-6", probnp.loincCode)
+        assertEquals("1240", probnp.valueText)
+        assertEquals("pg/mL", probnp.unit)
+
+        val ferritin = draft.observations[3]
+        assertEquals("2276-4", ferritin.loincCode)
+        assertEquals("<", ferritin.comparator)
+        assertEquals("10", ferritin.valueText)
+        assertEquals("ug/L", ferritin.unit)
+
+        val crp = draft.observations[4]
+        assertEquals("1988-5", crp.loincCode)
+        assertEquals("0.31", crp.valueText)
+
+        val unmapped = draft.observations[5]
+        assertNull(unmapped.loincCode)
+        assertFalse(unmapped.isMapped)
+
+        val weight = draft.observations[6]
+        assertEquals("29463-7", weight.loincCode)
+        assertEquals("kg", weight.unit)
+
+        // Simulate patient editing LDL from 141 to 139 during review
+        val editedDraft = draft.copy(
+            observations = draft.observations.mapIndexed { idx, obs ->
+                if (idx == 0) obs.copy(valueText = "139") else obs
+            },
+        )
+        val verifiedAt = "2026-09-05T08:01:00Z"
+        val bundleJson = LabReportOcrParser.toFhirBundleJson(
+            draft = editedDraft,
+            patientId = "example-patient",
+            verifiedAtIso = verifiedAt,
+        )
+        val parsed = FhirParser.parseBundle(FhirParser.loadBundle(bundleJson))
+
+        assertEquals(7, parsed.observations.size)
+        assertEquals(1, parsed.unmapped.size)
+        assertEquals(6, parsed.hubReady)
+
+        val ldlRow = parsed.observations[0]
+        assertEquals(139.0, JsonHelpers.tryGetNumber(ldlRow["valueQuantity"])!!, 0.001)
+        assertEquals("141 mg/dL", ldlRow["originalReading"])
+        assertEquals(verifiedAt, ldlRow["verifiedByPatientAt"])
+        assertEquals("ocr-transcribed", ldlRow["sourceKind"])
+
+        val unmappedRow = parsed.observations[5]
+        assertNull(unmappedRow["code"])
+        assertNotNull(unmappedRow["unmappedReason"])
+        assertTrue(unmappedRow["unmappedReason"].toString().contains("Not coded"))
+    }
+
+    @Test
+    fun analyteDictionarySelectsUnitSpecificLoincs() {
+        val mgDl = AnalyteDictionary.match("LDL-Cholesterin", "mg/dl")
+        assertEquals("2089-1", mgDl?.loincCode)
+        val mmolL = AnalyteDictionary.match("LDL-Cholesterin", "mmol/L")
+        assertEquals("22748-8", mmolL?.loincCode)
+
+        val hba1cPct = AnalyteDictionary.match("HbA1c", "%")
+        assertEquals("4548-4", hba1cPct?.loincCode)
+        val hba1cMmol = AnalyteDictionary.match("HbA1c", "mmol/mol")
+        assertEquals("59261-8", hba1cMmol?.loincCode)
+
+        assertNull(AnalyteDictionary.match("Unknown Microbiome Taxon XYZ", "%"))
+    }
+}
