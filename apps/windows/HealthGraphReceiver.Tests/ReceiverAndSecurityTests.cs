@@ -224,21 +224,101 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
                 Assert.Equal(7, reopened.Count("Observation"));
             }
 
-            // Crash recovery: unsealed store newer than sealed keeps newer store
+            // Crash recovery: an unsealed health graph newer than the seal (the app stopped without
+            // sealing) is kept, and the stale seal goes, as in Seal.swift.
             Seal.Close(storePath, sealedPath, keyPath, protector);
             using (var newer = new HealthStore(storePath))
             {
                 newer.InitSchema();
+                newer.SeedKnowledge();
             }
             File.SetLastWriteTimeUtc(sealedPath, DateTime.UtcNow.AddMinutes(-5));
             File.SetLastWriteTimeUtc(storePath, DateTime.UtcNow);
             Seal.Open(sealedPath, storePath, keyPath, protector);
             Assert.False(File.Exists(sealedPath));
             Assert.True(File.Exists(storePath));
+            using (var kept = new HealthStore(storePath, readOnly: true))
+            {
+                Assert.Equal(0, kept.Count("Observation"));
+            }
         }
         finally
         {
             if (allowTpm) WindowsKeyProtector.DeleteTpmKeyIfExists(tpmKey);
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("empty")]
+    [InlineData("schema-less")]
+    public void SealNeverDropsTheSealedGraphForAnEmptyOrSchemaLessStore(string kind)
+    {
+        var dir = TestPaths.CreateTempDir();
+        try
+        {
+            var storePath = Path.Combine(dir, "health.rl");
+            var sealedPath = Path.Combine(dir, "health.rl.sealed");
+            var keyPath = Path.Combine(dir, "health.key.protected");
+            var protector = new WindowsKeyProtector(allowTpm: false);
+
+            using (var store = new HealthStore(storePath))
+            {
+                store.InitSchema();
+                store.SeedKnowledge();
+                store.ReceiveReport(FhirParser.LoadBundle(File.ReadAllBytes(TestPaths.GoldenPath)));
+            }
+            Seal.Close(storePath, sealedPath, keyPath, protector);
+
+            // A late writer made a new health.rl after sealing: nothing in it but what Relate creates.
+            if (kind == "empty")
+            {
+                File.WriteAllBytes(storePath, []);
+            }
+            else
+            {
+                using var stray = new HealthStore(storePath);
+                stray.InitSchema();
+            }
+            File.SetLastWriteTimeUtc(sealedPath, DateTime.UtcNow.AddMinutes(-5));
+            File.SetLastWriteTimeUtc(storePath, DateTime.UtcNow);
+            Assert.False(HealthStore.HoldsHealthGraph(storePath));
+
+            Seal.Open(sealedPath, storePath, keyPath, protector);
+            Assert.False(File.Exists(sealedPath));
+            using var reopened = new HealthStore(storePath, readOnly: true);
+            Assert.Equal(7, reopened.Count("Observation"));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
+    public void WritersNeverCreateAStoreNextToASealedGraph()
+    {
+        var dir = TestPaths.CreateTempDir();
+        try
+        {
+            var storePath = Path.Combine(dir, "health.rl");
+            File.WriteAllBytes(storePath + HealthStore.SealedSuffix, [1, 2, 3]);
+
+            Assert.Throws<InvalidOperationException>(() => HealthStore.OpenForWriting(storePath));
+            Assert.False(File.Exists(storePath));
+
+            // The receiver refuses the import instead of creating an empty graph.
+            var core = new ReceiverCore(storePath, "tok", "test");
+            var response = core.Respond(new ReceiverRequest(
+                "POST", "/v1/record",
+                new Dictionary<string, string> { ["authorization"] = "Bearer tok" },
+                "127.0.0.1",
+                File.ReadAllBytes(TestPaths.GoldenPath)));
+            Assert.Equal(500, response.Status);
+            Assert.False(File.Exists(storePath));
+        }
+        finally
+        {
             Directory.Delete(dir, true);
         }
     }

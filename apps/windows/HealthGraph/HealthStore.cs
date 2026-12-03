@@ -16,6 +16,9 @@ public sealed class HealthStore : IDisposable
         Environment.SetEnvironmentVariable("DO_NOT_TRACK", "1");
     }
 
+    /// <summary>The sealed graph sits next to the store as <c>health.rl.sealed</c> (Seal, AppPaths).</summary>
+    public const string SealedSuffix = ".sealed";
+
     public RelateDatabase Database { get; }
     public RelateConnection Connection { get; }
 
@@ -27,6 +30,41 @@ public sealed class HealthStore : IDisposable
 
         Database = readOnly ? RelateDatabase.OpenReadOnly(full) : RelateDatabase.Open(full);
         Connection = Database.Connect();
+    }
+
+    /// <summary>
+    /// Opens the store to write to it, but never makes a new one next to a sealed graph: Relate would
+    /// create an empty <c>health.rl</c>, and the next unlock would take that newer file for a crash
+    /// leftover. Where no sealed graph exists (the first import), the store is created as before.
+    /// </summary>
+    public static HealthStore OpenForWriting(string path)
+    {
+        var full = Path.GetFullPath(path);
+        if (!File.Exists(full) && !Directory.Exists(full) && File.Exists(full + SealedSuffix))
+            throw new InvalidOperationException("the health graph is sealed; open Klarbefund to write to it");
+        return new HealthStore(full);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="path"/> holds a health graph worth keeping: a store Relate opens that carries
+    /// the knowledge layer every Klarbefund start and every import writes. An empty file, a file Relate
+    /// cannot open, or a store without that layer (one a late writer created after sealing) does not.
+    /// </summary>
+    public static bool HoldsHealthGraph(string path)
+    {
+        try
+        {
+            var full = Path.GetFullPath(path);
+            if (!File.Exists(full) || new FileInfo(full).Length == 0)
+                return false;
+            using var store = new HealthStore(full, readOnly: true);
+            var res = store.Connection.Query("MATCH (k:Knowledge {id: 'health-graph'}) RETURN count(k) AS n");
+            return res.Count > 0 && JsonHelpers.TryGetNumber(res[0]["n"]) is { } n && n > 0;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     public static List<string> Statements(string script)

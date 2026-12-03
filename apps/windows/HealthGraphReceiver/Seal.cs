@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Security.Cryptography;
+using Klarbefund.Windows.HealthGraph;
 
 namespace Klarbefund.Windows.HealthGraphReceiver;
 
@@ -20,7 +21,10 @@ public static class Seal
 
         // Crash recovery parity with Seal.swift: if plaintext store is newer than the sealed
         // file (the app exited abnormally before sealing), keep the newer store and drop stale seal.
-        if (File.Exists(storePath) && File.GetLastWriteTimeUtc(storePath) >= File.GetLastWriteTimeUtc(sealedPath))
+        // Only a store that holds a health graph counts: an empty or schema-less health.rl (a writer
+        // that created it after sealing) never costs the sealed graph; it is replaced below.
+        if (File.Exists(storePath) && File.GetLastWriteTimeUtc(storePath) >= File.GetLastWriteTimeUtc(sealedPath)
+            && HealthStore.HoldsHealthGraph(storePath))
         {
             File.Delete(sealedPath);
             return;

@@ -75,13 +75,19 @@ public sealed class ReceiverCore
     private readonly string _name;
     private readonly Action<string> _log;
     private readonly SemaphoreSlim _storeGate = new(1, 1);
+    private readonly object _writeLock;
 
-    public ReceiverCore(string storePath, string token, string name, Action<string>? log = null)
+    /// <param name="writeLock">
+    /// The lock every writer of the store and the sealing share (AppController's lifecycle lock), so an
+    /// import never runs while the graph is being sealed.
+    /// </param>
+    public ReceiverCore(string storePath, string token, string name, Action<string>? log = null, object? writeLock = null)
     {
         _storePath = Path.GetFullPath(storePath);
         _token = token;
         _name = name;
         _log = log ?? (_ => { });
+        _writeLock = writeLock ?? new object();
     }
 
     public string StorePath => _storePath;
@@ -217,11 +223,20 @@ public sealed class ReceiverCore
 
     private ReceiverResponse ImportBundle(IReadOnlyDictionary<string, object?> bundle, ReceiverRequest r)
     {
+        // Not "...Locked": IsBusy reads "lock" in a stack trace as a busy graph and would retry.
+        lock (_writeLock)
+        {
+            return ImportBundleExclusive(bundle, r);
+        }
+    }
+
+    private ReceiverResponse ImportBundleExclusive(IReadOnlyDictionary<string, object?> bundle, ReceiverRequest r)
+    {
         var dir = Path.GetDirectoryName(_storePath);
         if (!string.IsNullOrEmpty(dir))
             Directory.CreateDirectory(dir);
 
-        using var store = new HealthStore(_storePath);
+        using var store = HealthStore.OpenForWriting(_storePath);
         store.InitSchema();
         store.SeedKnowledge();
         store.SeedProtocols();
