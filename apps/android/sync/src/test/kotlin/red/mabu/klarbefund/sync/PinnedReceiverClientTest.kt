@@ -34,6 +34,7 @@ class PinnedReceiverClientTest {
     private fun startTlsServer(
         sanExt: String,
         expectedToken: String,
+        startDate: String? = null,
         responder: (method: String, path: String, headers: Map<String, String>, body: ByteArray) -> Pair<Int, String>,
     ): EphemeralTlsServer {
         val ksFile = tempFolder.newFile("test-receiver-${System.nanoTime()}.p12").apply { delete() }
@@ -41,7 +42,12 @@ class PinnedReceiverClientTest {
         val keytool = File(System.getProperty("java.home"), "bin/keytool" +
             if ((System.getProperty("os.name") ?: "").lowercase().contains("win")) ".exe" else "")
 
-        val proc = ProcessBuilder(
+        val validityArgs = if (startDate != null) {
+            listOf("-startdate", startDate, "-validity", "10")
+        } else {
+            listOf("-validity", "10")
+        }
+        val keytoolArgs = listOf(
             keytool.absolutePath,
             "-genkeypair",
             "-alias", "receiver",
@@ -53,12 +59,13 @@ class PinnedReceiverClientTest {
             "-ext", "KU=digitalSignature,keyEncipherment",
             "-ext", "EKU=serverAuth",
             "-ext", sanExt,
-            "-validity", "10",
+        ) + validityArgs + listOf(
             "-storetype", "PKCS12",
             "-keystore", ksFile.absolutePath,
             "-storepass", pass,
             "-keypass", pass,
-        ).redirectErrorStream(true).start()
+        )
+        val proc = ProcessBuilder(keytoolArgs).redirectErrorStream(true).start()
         val out = proc.inputStream.bufferedReader().readText()
         require(proc.waitFor() == 0) { "keytool failed: $out" }
 
@@ -155,7 +162,7 @@ class PinnedReceiverClientTest {
     }
 
     @Test
-    fun pinnedTlsSucceedsAndRejectsPinMismatchSanMismatchAndBadToken() {
+    fun pinnedTlsSucceedsOnPinAndRejectsPinMismatchAndBadToken() {
         val token = "SecretBearerToken_1234567890"
         val seenReportHeaders = ArrayList<String?>()
         val server = startTlsServer("SAN=ip:127.0.0.1,dns:localhost", token) { method, path, headers, _ ->
@@ -172,8 +179,13 @@ class PinnedReceiverClientTest {
             }
         }
 
+        // A Mac certificate made on another network: its SANs no longer name the address we reach
         val wrongSanServer = startTlsServer("SAN=ip:192.168.99.99", token) { _, _, _, _ ->
             200 to """{"name":"Other","store":"health.rl","observations":0}"""
+        }
+        // A receiver certificate past its notAfter date (never rotated)
+        val expiredServer = startTlsServer("SAN=ip:127.0.0.1", token, startDate = "-30d") { _, _, _, _ ->
+            200 to """{"name":"Expired","store":"health.rl","observations":3}"""
         }
 
         try {
@@ -204,14 +216,24 @@ class PinnedReceiverClientTest {
                 // Expected
             }
 
-            // SAN mismatch against 127.0.0.1 MUST fail even with matching fp
+            // The pin is the identity: a SAN that omits the host still connects when the pin matches
             val sanMismatchEp = goodEp.copy(
                 url = "https://127.0.0.1:${wrongSanServer.port}",
                 fingerprint = wrongSanServer.fingerprintHex,
             )
+            assertEquals("Other", client.fetchStatus(sanMismatchEp).name)
+
+            // ...and so does an expired certificate
+            val expiredEp = goodEp.copy(
+                url = "https://127.0.0.1:${expiredServer.port}",
+                fingerprint = expiredServer.fingerprintHex,
+            )
+            assertEquals("Expired", client.fetchStatus(expiredEp).name)
+
+            // Neither helps without the pin: a SAN-mismatched certificate pinned to another key fails
             try {
-                client.fetchStatus(sanMismatchEp)
-                fail("Expected HostnameVerifier failure when cert SAN omits 127.0.0.1")
+                client.fetchStatus(sanMismatchEp.copy(fingerprint = server.fingerprintHex))
+                fail("Expected pinned TLS handshake failure on a certificate that is not the pinned one")
             } catch (_: SSLException) {
                 // Expected
             }
@@ -227,6 +249,7 @@ class PinnedReceiverClientTest {
         } finally {
             server.closeServer()
             wrongSanServer.closeServer()
+            expiredServer.closeServer()
         }
     }
 }

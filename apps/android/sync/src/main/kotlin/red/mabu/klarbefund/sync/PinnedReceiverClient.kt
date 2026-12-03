@@ -14,7 +14,6 @@ import java.security.cert.X509Certificate
 import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
-import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
@@ -51,7 +50,9 @@ interface ReceiverTransport {
 
 /**
  * Pinned-TLS 1.2+ client talking to Windows/Mac Klarbefund receivers over private Wi-Fi/USB/emulator LAN.
- * Enforces leaf X.509 DER SHA-256 pinning, certificate validity dates, serverAuth EKU, and strict SAN checks.
+ * Trust is the SHA-256 pin of the leaf certificate's DER, as on the iPhone and the Mac: the receiver's
+ * self-signed certificate is never rotated, and the Mac bakes its LAN IP into the SANs once, so validity
+ * dates and SAN/hostname matching are not checked (they would break pairing without adding identity).
  */
 class PinnedReceiverClient(
     private val connectTimeoutMs: Int = 10_000,
@@ -130,7 +131,7 @@ class PinnedReceiverClient(
         }
 
         conn.sslSocketFactory = Tls12PlusSocketFactory(sslContext.socketFactory)
-        conn.hostnameVerifier = PinnedSanHostnameVerifier(expectedPin)
+        conn.hostnameVerifier = PinnedLeafHostnameVerifier(expectedPin)
         conn.instanceFollowRedirects = false
         conn.useCaches = false
         conn.connectTimeout = connectTimeoutMs
@@ -181,8 +182,7 @@ class PinnedReceiverClient(
                 throw CertificateException("Receiver presented an empty certificate chain")
             }
             val leaf = chain[0]
-            leaf.checkValidity()
-
+            // No checkValidity(): the pin, not the dates, identifies the receiver (see class doc).
             val eku = leaf.extendedKeyUsage
             if (eku != null && "1.3.6.1.5.5.7.3.1" !in eku) {
                 throw CertificateException("Receiver certificate lacks TLS Web Server Authentication EKU")
@@ -197,57 +197,20 @@ class PinnedReceiverClient(
         override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
     }
 
-    private class PinnedSanHostnameVerifier(
+    /**
+     * Accepts the connection only when the peer leaf matches the pin (compared in constant time).
+     * The host name is deliberately not matched against the SANs and there is no fallback to the
+     * default verifier: the pin is the identity.
+     */
+    private class PinnedLeafHostnameVerifier(
         private val expectedSha256: ByteArray,
     ) : HostnameVerifier {
         override fun verify(hostname: String?, session: SSLSession?): Boolean {
-            if (hostname.isNullOrBlank() || session == null) return false
-            val cert = session.peerCertificates.firstOrNull() as? X509Certificate ?: return false
+            if (session == null) return false
+            val cert = runCatching { session.peerCertificates.firstOrNull() }.getOrNull()
+                as? X509Certificate ?: return false
             val actual = MessageDigest.getInstance("SHA-256").digest(cert.encoded)
-            if (!MessageDigest.isEqual(actual, expectedSha256)) {
-                return false
-            }
-
-            val normalizedHost = hostname.trim().trim('[', ']')
-            val sans = runCatching { cert.subjectAlternativeNames }.getOrNull().orEmpty()
-            var hasLoopbackIpSan = false
-
-            for (entry in sans) {
-                if (entry.size < 2) continue
-                val type = (entry[0] as? Number)?.toInt() ?: continue
-                val value = entry[1]?.toString()?.trim() ?: continue
-                if (type == 7) { // IP address SAN
-                    if (value == "127.0.0.1") hasLoopbackIpSan = true
-                    if (ipMatches(normalizedHost, value)) return true
-                } else if (type == 2) { // DNS name SAN
-                    if (dnsMatches(normalizedHost, value)) return true
-                }
-            }
-
-            // Allow Android Emulator host gateway alias ONLY onto a cert pinned by 256-bit SHA-256
-            // that explicitly carries 127.0.0.1 in its SANs.
-            if (normalizedHost == "10.0.2.2" && hasLoopbackIpSan) {
-                return true
-            }
-
-            throw SSLPeerUnverifiedException("Certificate SANs do not include '$normalizedHost'")
-        }
-
-        private fun ipMatches(host: String, sanIp: String): Boolean {
-            if (host.equals(sanIp, ignoreCase = true)) return true
-            return runCatching {
-                InetAddress.getByName(host) == InetAddress.getByName(sanIp)
-            }.getOrDefault(false)
-        }
-
-        private fun dnsMatches(host: String, sanDns: String): Boolean {
-            if (host.equals(sanDns, ignoreCase = true)) return true
-            if (sanDns.startsWith("*.")) {
-                val suffix = sanDns.substring(1) // ".example"
-                return host.endsWith(suffix, ignoreCase = true) &&
-                    host.count { it == '.' } == sanDns.count { it == '.' }
-            }
-            return false
+            return MessageDigest.isEqual(actual, expectedSha256)
         }
     }
 
