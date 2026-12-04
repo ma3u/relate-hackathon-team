@@ -6,7 +6,7 @@ Our submission to the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)
 
 | | |
 |---|---|
-| 🎬 **Demo video (2 min)** | [youtu.be/3EvvAZJ-j38](https://www.youtube.com/watch?v=3EvvAZJ-j38) · in German: [youtu.be/WEHVR1WbWfs](https://www.youtube.com/watch?v=WEHVR1WbWfs) |
+| 🎬 **Demo video (2 min)** | [youtu.be/iuxPCXkxTqo](https://www.youtube.com/watch?v=iuxPCXkxTqo) · in German: [youtu.be/e26UWi_tLWc](https://www.youtube.com/watch?v=e26UWi_tLWc) |
 | 🌐 **Website** | [klarbefund.mabu.red](https://klarbefund.mabu.red/) (English) and [klarbefund.mabu.red/de/](https://klarbefund.mabu.red/de/) (Deutsch): Klarbefund for iPhone and Mac explained, with the TestFlight and Android beta links |
 | 🧊 **Live 3D demo** | [klarbefund.mabu.red/3d/](https://klarbefund.mabu.red/3d/): the 3D view of the Mac app on the synthetic sample graph, in the browser. Rebuild with `scripts/build_site_demo.py` |
 | 🖥️ **Interactive presentation** | [klarbefund.mabu.red/slides.html](https://klarbefund.mabu.red/slides.html) |
@@ -140,7 +140,7 @@ python -m health_graph anamnesis --plan --db examples/health-graph/health.rl
 
 **Relate capabilities used:** the embedded engine in Swift on iOS and macOS (through `RelateFFI.xcframework`, our `HealthGraph` Swift package), the Python library (`relate-db`, the reference implementation in `health_graph/`), the `relate` CLI, single-file `.rl` stores, and `relate serve --mcp --read-only` for an AI client (Claude, ChatGPT, Gemini CLI or a local model). Not used: vector search, geospatial queries and `relate push`.
 
-**Third-party tools:** FHIR R4, LOINC, NCBI Taxonomy and the OMOP CDM as data models; swift-nio with Apple's Network framework for the pinned-TLS receiver in the Mac app (swift-nio-ssl only in the command-line receiver); 3d-force-graph (Three.js) for the 3D view; ffmpeg, Playwright and headless Chrome for the video; ElevenLabs for the narration in my own cloned voice.
+**Third-party tools:** FHIR R4, LOINC, NCBI Taxonomy and the OMOP CDM as data models; swift-nio with Apple's Network framework for the pinned-TLS receiver in the Mac app (swift-nio-ssl only in the command-line receiver); 3d-force-graph (Three.js) for the 3D view; ffmpeg, Playwright and headless Chrome for the video; ElevenLabs for the narration in our own cloned voices (Matthias and Tarun).
 
 **AI tools (disclosed as the rules ask):** the code, docs and video were written with Claude Code (Anthropic); Claude Desktop is the assistant that queries the graph in the demo.
 

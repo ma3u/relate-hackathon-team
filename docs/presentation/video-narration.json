@@ -1,0 +1,30 @@
+{
+  "en": [
+    "This is Klarbefund: my lab reports and my Apple Watch in one encrypted Neo4j Relate graph on my own iPhone and Mac. An AI of my choice can read it, but never change it.",
+    "Klarbefund scans a paper report on the iPhone and codes every value with LOINC, keeping the page and line it came from.",
+    "Relate runs inside the app: one graph file, unreadable while the phone is locked, and never backed up. And the same graph turns in 3D.",
+    {"voice": "tarun", "lang": "en", "text": "Hi, I'm Tarun. Relate is a library in every app, not a server. The iPhone writes each value with Cypher MERGE, and the Mac opens a read-only copy for full-text search, the 3D view and any AI over MCP."},
+    "The phone pairs with my Mac by QR code and a pinned certificate, then sends a copy over Wi-Fi or a USB cable.",
+    "On the Mac it's pair, look, ask. The graph stays sealed with AES-256, and one click connects an AI of my choice, read-only.",
+    "The graph grows from me: my reports, my Apple Watch weeks, the LOINC codes, OMOP for research, and the medical knowledge.",
+    "Each risk shows the scores that estimate it, the measures the guidelines name, and my values, every link with its source. All of it is synthetic sample data.",
+    "Before a doctor's visit, Klarbefund asks only what my values can't tell, then writes a doctor's letter with each target and its source.",
+    "For research, the analysis comes to the data, inside a trusted research environment. Only reviewed aggregates leave it.",
+    {"voice": "tarun", "lang": "en", "text": "On Windows and Android, the graph stays on the device too, sealed with AES-256-GCM, its key in the TPM or the Android Keystore. Android is in beta, and Windows is coming soon."},
+    {"voice": "tarun", "lang": "en", "text": "Klarbefund is open source: try it, open an issue, or send a pull request. Thanks for watching!"}
+  ],
+  "de": [
+    "Das ist Klarbefund: meine Laborberichte und meine Apple Watch in einem verschlüsselten Neo4j-Relate-Graphen auf meinem eigenen iPhone und Mac. Eine KI meiner Wahl kann ihn lesen, aber nie verändern.",
+    "Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.",
+    "Relate läuft in der App: eine einzige Graph-Datei, unlesbar, solange das iPhone gesperrt ist, und nie gesichert. Und derselbe Graph dreht sich in 3D.",
+    {"voice": "tarun", "lang": "de", "text": "Hallo, ich bin Tarun. Relate ist kein Server, sondern eine Bibliothek in jeder App. Das iPhone schreibt jeden Wert mit Cypher MERGE, und der Mac öffnet eine Kopie nur lesend, für die Volltextsuche, die 3D-Ansicht und jede KI über MCP."},
+    "Das iPhone koppelt sich per QR-Code und fest gebundenem Zertifikat mit meinem Mac und schickt eine Kopie über WLAN oder ein USB-Kabel.",
+    "Auf dem Mac heißt das: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.",
+    "Der Graph wächst aus mir: meine Befunde, meine Apple-Watch-Wochen, die LOINC-Codes, OMOP für die Forschung und das medizinische Wissen.",
+    "Jedes Risiko zeigt die Scores, die es schätzen, die Messwerte der Leitlinien und meine Werte, jede Verbindung mit ihrer Quelle. Alles hier sind synthetische Beispieldaten.",
+    "Vor dem Arzttermin fragt Klarbefund nur, was meine Werte nicht verraten, und schreibt dann einen Arztbrief mit jedem Zielwert und seiner Quelle.",
+    "Für die Forschung kommt die Analyse zu den Daten, in eine vertrauenswürdige Forschungsumgebung. Nur geprüfte Aggregate verlassen sie.",
+    {"voice": "tarun", "lang": "de", "text": "Auch unter Windows und Android bleibt der Graph auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im TPM oder im Android Keystore. Android ist schon in der Beta, und Windows kommt bald."},
+    {"voice": "tarun", "lang": "de", "text": "Klarbefund ist Open Source: Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuschauen!"}
+  ]
+}
