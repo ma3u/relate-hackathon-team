@@ -315,7 +315,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=ROOT / ".cache" / "deck-video")
     args = ap.parse_args()
     for lang in args.lang or ["en", "de"]:
-        missing = [n for n in range(1, 13) if not (AUDIO / lang / f"{n:02}.mp3").exists()]
+        lines = len(json.loads((DOCS / "presentation" / "video-narration.json").read_text())[lang])
+        missing = [n for n in range(1, lines + 1) if not (AUDIO / lang / f"{n:02}.mp3").exists()]
         if missing:
             raise SystemExit(f"{lang}: no video narration yet; run scripts/deck_narration.py --video")
         build(lang, args.out)

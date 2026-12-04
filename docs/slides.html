@@ -47,6 +47,20 @@ ul.pts li::before{content:"";position:absolute;left:0;top:11px;width:12px;height
 .macwin .pane{position:relative;flex:1;overflow:hidden;background:#1e1e1e}
 .macwin .pane img{position:absolute;left:0;top:0;width:100%;opacity:0;transition:opacity .6s}
 .macwin .pane img.letter{left:50%;width:78%;margin-left:-39%;top:24px;border-radius:4px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.term{height:700px;border-radius:14px;overflow:hidden;background:#111418;box-shadow:0 40px 110px rgba(0,0,0,.6),0 0 0 1px #2c323c;display:flex;flex-direction:column}
+.term .bar{height:38px;flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1b2028;color:#8b95a3;font-size:15px;font-weight:600}
+.term .bar i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:8px}
+.term .tbody{position:relative;flex:1;overflow:hidden;padding:18px 22px;font:15.5px/1.5 var(--mono);color:#d6dde6;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 46px);mask-image:linear-gradient(to bottom,transparent 0,#000 46px)}
+.term .gl{display:inline-block;width:2ch}
+.term .roll{transition:transform .7s ease}
+.term .tb{display:none}.term .tb.on{display:block;animation:tin .5s ease}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.term .tp{color:#f2f4f7;white-space:pre-wrap}.term .tp b{color:#e8875a}
+.term .tt{color:#9ccaff;margin-top:12px}.term .tt i{color:#8b95a3;font-style:normal}
+.term .tc{color:#b9c6d6;margin-left:22px;white-space:pre}
+.term .tr{color:#8b95a3;margin-left:22px;white-space:pre}.term .tr b{color:#ff8a80;font-weight:600}
+.term .ta{margin-top:14px;color:#f2f4f7;white-space:pre-wrap;border-left:3px solid #e8875a;padding-left:12px}
 /* model */
 #model{width:100%;height:640px}
 .chip{font:600 18px var(--sans);color:#c7cdd6;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer}
@@ -208,7 +222,22 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
   <p style="color:var(--muted);font-size:16px;margin:8px 0 0">Synthetic sample graph, no real person: the page Klarbefund for Mac opens with <i>Open 3D view</i>. Drag to turn it, scroll to zoom, click a node.</p>
 </section>
 
-<!-- 8 doctor -->
+<!-- 8 Claude Code in action (synthetic sample graph) -->
+<section class="slide" data-title="Claude Code in action">
+  <div class="cols" style="grid-template-columns:500px 1fr;gap:44px">
+    <div>
+      <p class="kicker">Claude Code · MCP, read-only</p>
+      <h2>Claude Code asks my graph</h2>
+      <ul class="pts"><li><b>My values</b>: from my own graph, with date and source</li><li><b>Anamnesis</b>: only the questions my values leave open</li><li><b>Guidelines and studies</b>: targets and evidence from the knowledge layer</li></ul>
+      <div class="steps" id="ccsteps"></div>
+      <div class="cap" id="cccap" style="min-height:0"></div>
+      <p style="color:var(--muted);font-size:17px;margin:14px 0 0;line-height:1.45">Synthetic sample graph. Claude Code reads it through Klarbefund for Mac's MCP server; any MCP client reads it the same way, and none can change a value.</p>
+    </div>
+    <div class="term" id="cc"><div class="bar"><i></i><i></i><i></i><span id="cctitle"></span></div><div class="tbody"><div class="roll" id="ccroll"></div></div></div>
+  </div>
+</section>
+
+<!-- 9 doctor -->
 <section class="slide" data-title="Doctor's visit">
   <div class="cols" style="grid-template-columns:560px 1fr;gap:50px">
     <div>
@@ -517,6 +546,59 @@ for (const [id, flow] of Object.entries(FLOWS)) {
   show(0);
   PLAY.push({ el: win.closest(".slide"), n: W.length, show, every: 5500, delay: 1200, cues: { en: [0, "doctor's letter", "target"], de: [0, "Arztbrief", "Zielwert"] } });
   takeOver(win); takeOver(steps);
+})();
+
+// ── Claude Code in action: what it asks the graph over MCP, step by step (the synthetic sample graph's real answers) ──
+(() => {
+  const T = (cls, en, de) => [cls, en, de === undefined ? en : de];
+  const tool = (name) => T("tt", `● klarbefund-health · ${name} <i>(MCP, read-only)</i>`, `● klarbefund-health · ${name} <i>(MCP, nur lesend)</i>`);
+  const B = [
+    [T("tp", "<b>&gt;</b> Before my doctor's visit: how is my LDL cholesterol doing? What should my doctor still ask me, and what do the guidelines and studies in my graph say?",
+            "<b>&gt;</b> Vor meinem Arzttermin: Wie steht mein LDL-Cholesterin? Was sollte meine Ärztin mich noch fragen, und was sagen die Leitlinien und Studien in meinem Graphen?"),
+     tool("get_schema"), T("tr", "⎿ Patient, Observation, LoincCode, ReferenceRange, HealthRisk, Study …")],
+    [tool("read_cypher"),
+     T("tc", "MATCH (:Patient)-[:HAS_OBSERVATION]->(o:Observation)\n      -[:CODED_BY]->(:LoincCode {code: '2089-1'})\nRETURN o.effectiveDate, o.valueQuantity, o.unit, o.sourceKind"),
+     T("tr", "⎿ 2026-03-12   <b>162</b> mg/dL   lab-issued-digital\n  2026-06-10   <b>150</b> mg/dL   ocr-transcribed\n  2026-09-04   <b>141</b> mg/dL   ocr-transcribed")],
+    [tool("anamnesis_plan"),
+     T("tr", "⎿ finding  LDL cholesterol 141 mg/dL (2026-09-04, high)\n  ask      Do you take, or did you take, medication to lower cholesterol?\n  ask      Is high cholesterol or high Lp(a) known in your family?\n  ask      Did a parent or sibling have a heart attack or stroke early?\n  ask      Do you smoke, or did you?\n  test     Lp(a), once in every adult's life (ESC/EAS 2025)",
+            "⎿ Befund   LDL-Cholesterin 141 mg/dL (2026-09-04, hoch)\n  Frage    Nehmen Sie Medikamente zur Senkung des Cholesterins …?\n  Frage    Sind in Ihrer Familie hohes Cholesterin oder ein hohes Lp(a) bekannt?\n  Frage    Hatte ein Elternteil oder Geschwister früh einen Herzinfarkt …?\n  Frage    Rauchen Sie, oder haben Sie früher geraucht?\n  Test     Lp(a), einmal im Leben bei jedem Erwachsenen (ESC/EAS 2025)")],
+    [tool("read_cypher"),
+     T("tc", "MATCH (r:ReferenceRange)-[:APPLIES_TO]->(:LoincCode {code: '2089-1'})\nRETURN r.summary, r.sourceLabel"),
+     T("tr", "⎿ Targets: below 116 at low risk, 100 at moderate, 70 at high\n  and 55 at very high risk (mg/dL)\n  ESC/EAS 2019 dyslipidaemia guidelines (Mach et al., Eur Heart J 2020)")],
+    [tool("read_cypher"),
+     T("tc", "MATCH (s:Study)-[:EXAMINES]->(:LoincCode {code: '2089-1'})\nRETURN s.citation, s.design, s.pmid"),
+     T("tr", "⎿ Mach et al., Eur Heart J 2025        guideline, focused update  40878289\n  Ference et al., Eur Heart J 2017     EAS consensus statement    28444290\n  Sniderman et al., JAMA Cardiol 2019  narrative review           31642874\n  Balling et al., Clin Chem 2025       review                     39723642")],
+    [T("ta", "Your LDL cholesterol fell from 162 to 141 mg/dL in six months, but it is still above every ESC/EAS target (116, 100, 70 or 55 mg/dL by risk). Which target is yours depends on your overall risk: ask your doctor, and bring the four questions above. The 2025 update adds: measure Lp(a) once.",
+            "Ihr LDL-Cholesterin fiel in sechs Monaten von 162 auf 141 mg/dL, liegt aber über jedem Zielwert der ESC/EAS (116, 100, 70 oder 55 mg/dL je nach Risiko). Welcher Zielwert für Sie gilt, hängt von Ihrem Gesamtrisiko ab: Fragen Sie Ihre Ärztin, mit den vier Fragen oben. Das Update von 2025 ergänzt: Lp(a) einmal messen.")],
+  ];
+  const CAP = [["The question", "Die Frage"], ["My values", "Meine Werte"], ["Anamnesis", "Anamnese"], ["Guidelines", "Leitlinien"], ["Studies", "Studien"], ["The answer", "Die Antwort"]];
+  const roll = document.getElementById("ccroll"), body = roll.parentElement, steps = document.getElementById("ccsteps"), title = document.getElementById("cctitle"), cap = document.getElementById("cccap");
+  const blocks = B.map(() => { const d = document.createElement("div"); d.className = "tb"; roll.appendChild(d); return d; });
+  const btns = B.map((_, i) => { const b = document.createElement("button"); b.textContent = i + 1; b.onclick = e => { e.stopPropagation(); show(i); }; steps.appendChild(b); return b; });
+  let at = 0;
+  const L = () => lang === "de" ? 2 : 1;
+  function paint() {
+    title.textContent = lang === "de" ? "claude · klarbefund-health (MCP, nur lesend) · synthetischer Beispielgraph" : "claude · klarbefund-health (MCP, read-only) · synthetic sample graph";
+    B.forEach((b, i) => { blocks[i].innerHTML = b.map(t => `<div class="${t[0]}">${t[L()].replace(/^⎿ /, '<span class="gl">⎿</span>')}</div>`).join(""); });
+    btns.forEach((b, j) => { b.setAttribute("aria-label", CAP[j][L() - 1]); b.classList.toggle("on", j === at); });
+    cap.textContent = CAP[at][L() - 1];
+    fit();
+  }
+  // Like a terminal: the newest output at the bottom, older lines roll up and out.
+  function fit() { requestAnimationFrame(() => { const over = roll.offsetHeight - (body.clientHeight - 36); roll.style.transform = `translateY(${-Math.max(0, over)}px)`; }); }
+  function show(i) {
+    at = (i + B.length) % B.length;
+    blocks.forEach((d, j) => d.classList.toggle("on", j <= at));
+    btns.forEach((b, j) => b.classList.toggle("on", j === at));
+    cap.textContent = CAP[at][L() - 1];
+    fit();
+  }
+  document.getElementById("cc").onclick = () => show(at + 1);
+  FLOW_UI.push(paint);
+  paint(); show(0);
+  PLAY.push({ el: steps.closest(".slide"), n: B.length, show, every: 3600, delay: 800,
+    cues: { en: [0, "my values", "anamnesis", "guidelines", "studies", "answers"], de: [0, "meine Werte", "Anamnese", "Leitlinien", "Studien", "antwortet"] } });
+  takeOver(document.getElementById("cc")); takeOver(steps);
 })();
 
 // ── how Klarbefund uses Relate: the parts light up one by one, as the narration names them ──

@@ -131,5 +131,11 @@
   "Secure Processing Environment · Confidential Container": "Secure Processing Environment · Confidential Container",
   "● Relate: one .rl per anonymised donation": "● Relate: eine .rl pro anonymisierter Spende",
   "Donated, anonymised": "Gespendet, anonymisiert",
-  "anonymised": "anonymisiert"
+  "anonymised": "anonymisiert",
+  "Claude Code asks my graph": "Claude Code fragt meinen Graphen",
+  "My values: from my own graph, with date and source": "<b>Meine Werte</b>: aus meinem eigenen Graphen, mit Datum und Quelle",
+  "Anamnesis: only the questions my values leave open": "<b>Anamnese</b>: nur die Fragen, die meine Werte offenlassen",
+  "Guidelines and studies: targets and evidence from the knowledge layer": "<b>Leitlinien und Studien</b>: Zielwerte und Evidenz aus der Wissensschicht",
+  "Synthetic sample graph. Claude Code reads it through Klarbefund for Mac's MCP server; any MCP client reads it the same way, and none can change a value.": "Synthetischer Beispielgraph. Claude Code liest ihn über den MCP-Server von Klarbefund für Mac; jeder MCP-Client liest ihn genauso, und keiner kann einen Wert ändern.",
+  "Claude Code · MCP, read-only": "Claude Code · MCP, nur lesend"
 }
