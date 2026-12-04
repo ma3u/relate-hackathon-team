@@ -8,8 +8,9 @@
     "On the Mac it's pair, look, ask. The graph stays sealed with AES-256, and one click connects an AI of my choice, read-only.",
     "The graph grows from me: my reports, my Apple Watch weeks, the LOINC codes, OMOP for research, and the medical knowledge.",
     "Each risk shows the scores that estimate it, the measures the guidelines name, and my values, every link with its source. All of it is synthetic sample data.",
+    "Claude Code reads my own graph over MCP, read-only: my values, the anamnesis, the guidelines and the studies, and answers with every source.",
     "Before a doctor's visit, Klarbefund asks only what my values can't tell, then writes a doctor's letter with each target and its source.",
-    "For research, the analysis comes to the data, inside a trusted research environment. Only reviewed aggregates leave it.",
+    "Under the EHDS, I can donate my data, anonymised, for research. In a secure processing environment, Neo4j Enterprise or Aura holds it in FHIR and OMOP, and only reviewed aggregates leave.",
     {"voice": "tarun", "lang": "en", "text": "On Windows and Android, the graph stays on the device too, sealed with AES-256-GCM, its key in the TPM or the Android Keystore. Android is in beta, and Windows is coming soon."},
     {"voice": "tarun", "lang": "en", "text": "Klarbefund is open source: try it, open an issue, or send a pull request. Thanks for watching!"}
   ],
@@ -22,8 +23,9 @@
     "Auf dem Mac heißt das: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.",
     "Der Graph wächst aus mir: meine Befunde, meine Apple-Watch-Wochen, die LOINC-Codes, OMOP für die Forschung und das medizinische Wissen.",
     "Jedes Risiko zeigt die Scores, die es schätzen, die Messwerte der Leitlinien und meine Werte, jede Verbindung mit ihrer Quelle. Alles hier sind synthetische Beispieldaten.",
+    "Claude Code liest meinen eigenen Graphen über MCP, nur lesend: meine Werte, die Anamnese, die Leitlinien und die Studien, und antwortet mit jeder Quelle.",
     "Vor dem Arzttermin fragt Klarbefund nur, was meine Werte nicht verraten, und schreibt dann einen Arztbrief mit jedem Zielwert und seiner Quelle.",
-    "Für die Forschung kommt die Analyse zu den Daten, in eine vertrauenswürdige Forschungsumgebung. Nur geprüfte Aggregate verlassen sie.",
+    "Im EHDS kann ich meine Daten anonymisiert für die Forschung spenden. In einem Secure Processing Environment hält Neo4j Enterprise oder Aura sie in FHIR und OMOP, und nur geprüfte Aggregate gehen hinaus.",
     {"voice": "tarun", "lang": "de", "text": "Auch unter Windows und Android bleibt der Graph auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im TPM oder im Android Keystore. Android ist schon in der Beta, und Windows kommt bald."},
     {"voice": "tarun", "lang": "de", "text": "Klarbefund ist Open Source: Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuschauen!"}
   ]

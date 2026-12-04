@@ -12,8 +12,9 @@
     "Klarbefund for Mac needs only three steps: I pair my phone, look at my graph, and ask my questions. While I'm away, the graph stays sealed with AES-256, and with one click I can connect an AI of my choice, read-only.",
     "The graph grows from a single root, which is me. Around me come my reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and finally the medical knowledge.",
     "Every risk opens up with the scores that estimate it, the measures the guidelines name, and my own values on them, and every link carries its source. What you see here is the synthetic sample graph.",
+    "Here is Claude Code in action. It reads my own graph over MCP, read-only: first my values, with date and source, then the anamnesis, the questions only I can answer. Then it checks the guidelines and the medical studies in the graph, and answers with every source.",
     "Before my doctor's visit, an anamnesis asks only what my values can't tell. Then Klarbefund writes a doctor's letter that puts the important things first, with each target and its source, and an AI of my choice prepares a six-minute briefing.",
-    "For research, the data stays where it is and the analysis comes to it. Many people's graphs sit in a trusted research environment that follows the Five Safes, and only reviewed aggregates ever leave it.",
+    "Under the EHDS, health data may also serve research. I can donate mine, anonymised, and the analysis comes to it: in a secure processing environment, a confidential container, Neo4j Enterprise or Aura holds many donations in FHIR and OMOP, so researchers can study disease patterns. Only reviewed aggregates leave.",
     {
       "voice": "tarun",
       "lang": "en",
@@ -38,8 +39,9 @@
     "Klarbefund für Mac braucht nur drei Schritte: Ich kopple mein iPhone, sehe mir meinen Graphen an und stelle meine Fragen. Solange ich weg bin, bleibt der Graph mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.",
     "Der Graph wächst aus einer einzigen Wurzel, und das bin ich. Um mich herum kommen meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und schließlich das medizinische Wissen.",
     "Jedes Risiko öffnet sich mit den Scores, die es schätzen, den Messwerten, die die Leitlinien nennen, und meinen eigenen Werten darauf, und jede Verbindung trägt ihre Quelle. Was Sie hier sehen, ist der synthetische Beispielgraph.",
+    "Hier ist Claude Code in Aktion. Es liest meinen eigenen Graphen über MCP, nur lesend: zuerst meine Werte, mit Datum und Quelle, dann die Anamnese, die Fragen, die nur ich beantworten kann. Dann prüft es die Leitlinien und die medizinischen Studien im Graphen und antwortet mit jeder Quelle.",
     "Vor meinem Arzttermin fragt eine Anamnese nur, was meine Werte nicht verraten. Dann schreibt Klarbefund einen Arztbrief, der das Wichtigste nach vorn stellt, mit jedem Zielwert und seiner Quelle, und eine KI meiner Wahl bereitet ein Briefing für sechs Minuten vor.",
-    "Für die Forschung bleiben die Daten, wo sie sind, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen liegen in einer vertrauenswürdigen Forschungsumgebung nach den Five Safes, und nur geprüfte Aggregate verlassen sie.",
+    "Im EHDS dürfen Gesundheitsdaten auch der Forschung dienen. Ich kann meine anonymisiert spenden, und die Analyse kommt zu ihnen: In einem Secure Processing Environment, einem Confidential Container, hält Neo4j Enterprise oder Aura viele Spenden in FHIR und OMOP, damit Forschende Krankheitsbilder untersuchen können. Nur geprüfte Aggregate gehen hinaus.",
     {
       "voice": "tarun",
       "lang": "de",
