@@ -1,46 +1,54 @@
 {
   "en": [
-    "This is MyHealthCoach. My lab reports on paper and my Apple Watch, in one private Neo4j Relate graph on my own iPhone and my own Mac. Not in the cloud. An AI of my choice, Claude, ChatGPT or a local model, answers my questions through Relate's MCP server, read-only.",
-    "My health data lived in silos: lab reports on paper, wearables in their own apps. Klarbefund scans a paper report on the iPhone and codes every value with LOINC, with the page and line it came from.",
-    "Inside the app runs Relate, Neo4j's embedded graph database. The whole graph is one file, protected by iOS while the phone is locked, excluded from backups, and never sent anywhere.",
-    "How we use Relate: it is a library inside each app, not a server. The iPhone writes every value into one file with Cypher MERGE, in a transaction. The Mac opens a copy read-only, full-text search finds a value, the 3D view queries the graph, and any AI reads it over MCP but never writes to it.",
-    "When I want more, I send a copy to hardware I own. The phone pairs with my Mac by QR code, with a pinned certificate and a secret token, over Wi-Fi with Apple's TLS.",
-    "Klarbefund for Mac needs no scripts. Three steps: pair, see, ask. The graph stays sealed with AES-256 whenever I'm away, and the 3D view shows it. An anamnesis asks only what my values can't tell, a doctor's letter sums it up, and one click connects Claude Desktop, read-only.",
-    "The graph grows from one root: me. My reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and the medical knowledge.",
-    "The graph also holds the medical knowledge, each link with its source. Here it is in 3D, as Klarbefund for Mac shows it full screen. Pick a risk, and it opens with the scores that estimate it, the measures the guidelines name, and my values on them. This is the synthetic sample graph.",
-    "From graph to action. Before my doctor's visit, Klarbefund for Mac asks an anamnesis: only what my values can't tell. Then it writes a doctor's letter, the important first, with the course of each red value, its target and its source. And an AI of my choice, Claude, ChatGPT or a local model, reads the same graph and writes a six-minute briefing.",
-    "For research, the data stays and the analysis comes to it. Many people's graphs, inside a trusted research environment that follows the Five Safes. Only reviewed aggregates leave. The same code runs in a researcher's remote desktop: Relate, the health graph, the 3D view and the read-only MCP server, inside an attested workspace with no internet. The workspace and the airlock are planned, not built yet.",
+    "This is Klarbefund. It brings my paper lab reports and my Apple Watch together in one encrypted Neo4j Relate graph that lives on my own iPhone and Mac, not in the cloud. And an AI of my choice can read it, but never change it.",
+    "My health data used to sit in silos. Now Klarbefund scans a paper report on the iPhone and codes every value with LOINC, keeping the page and line it came from.",
+    "Inside the app runs Relate, Neo4j's embedded graph database. The whole graph is a single file that stays unreadable while the phone is locked, is never backed up, and never leaves the device. And the same graph can be explored in 3D.",
     {
       "voice": "tarun",
       "lang": "en",
-      "text": "Hi, I'm Tarun. I build Klarbefund for Windows and Android: Android is in beta, Windows is coming soon."
+      "text": "Hi, I'm Tarun. In Klarbefund, Relate is a library inside every app rather than a server. The iPhone writes each value with Cypher MERGE, and the Mac opens a read-only copy. There, full-text search finds a value, the 3D view queries the graph, and any AI can read it over MCP."
+    },
+    "When I want more, I send a copy to my Mac. The phone pairs with it by QR code, using a pinned certificate and a secret token, and sends the data over Wi-Fi or a USB cable.",
+    "Klarbefund for Mac needs only three steps: I pair my phone, look at my graph, and ask my questions. While I'm away, the graph stays sealed with AES-256, and with one click I can connect an AI of my choice, read-only.",
+    "The graph grows from a single root, which is me. Around me come my reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and finally the medical knowledge.",
+    "Every risk opens up with the scores that estimate it, the measures the guidelines name, and my own values on them, and every link carries its source. What you see here is the synthetic sample graph.",
+    "Before my doctor's visit, an anamnesis asks only what my values can't tell. Then Klarbefund writes a doctor's letter that puts the important things first, with each target and its source, and an AI of my choice prepares a six-minute briefing.",
+    "For research, the data stays where it is and the analysis comes to it. Many people's graphs sit in a trusted research environment that follows the Five Safes, and only reviewed aggregates ever leave it.",
+    {
+      "voice": "tarun",
+      "lang": "en",
+      "text": "I build Klarbefund for Windows and Android. On both, the graph stays on the device, with no cloud and no account. It is sealed with AES-256-GCM, and its key is kept in hardware: in the TPM on Windows, and in the Android Keystore with StrongBox on the phone, so a locked phone can't open it. Android is already in beta, and Windows is coming soon."
     },
     {
       "voice": "tarun",
       "lang": "en",
-      "text": "Try it yourself, and find Matthias and me on LinkedIn. Thanks for watching!"
+      "text": "Klarbefund is open source, so please try it, open an issue or send a pull request. You'll find Matthias and me on LinkedIn. Thanks for watching!"
     }
   ],
   "de": [
-    "Das ist MyHealthCoach. Meine Laborberichte auf Papier und meine Apple Watch, in einem privaten Neo4j-Relate-Graphen auf meinem eigenen iPhone und meinem eigenen Mac. Nicht in der Cloud. Eine KI meiner Wahl, Claude, ChatGPT oder ein lokales Modell, beantwortet meine Fragen über den MCP-Server von Relate, nur lesend.",
-    "Meine Gesundheitsdaten lagen in Silos: Laborberichte auf Papier, Wearables in ihren eigenen Apps. Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.",
-    "In der App läuft Relate, die eingebettete Graphdatenbank von Neo4j. Der ganze Graph ist eine Datei, von iOS geschützt, solange das iPhone gesperrt ist, aus Backups ausgeschlossen und nie verschickt.",
-    "So nutzen wir Relate: als Bibliothek in jeder App, nicht als Server. Das iPhone schreibt jeden Wert mit Cypher MERGE in eine Datei, in einer Transaktion. Der Mac öffnet eine Kopie nur lesend, die Volltextsuche findet einen Wert, die 3D-Ansicht fragt den Graphen ab, und jede KI liest ihn über MCP, schreibt aber nie.",
-    "Wenn ich mehr will, schicke ich eine Kopie auf Hardware, die mir gehört. Das iPhone koppelt sich per QR-Code mit meinem Mac, mit fest gebundenem Zertifikat und geheimem Token, über WLAN mit Apples TLS.",
-    "Klarbefund für Mac braucht keine Skripte. Drei Schritte: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, wenn ich nicht am Mac bin, und die 3D-Ansicht zeigt ihn. Eine Anamnese fragt nur, was meine Werte nicht verraten, ein Arztbrief fasst es zusammen, und ein Klick verbindet Claude Desktop, nur lesend.",
-    "Der Graph wächst aus einer Wurzel: mir. Meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und das medizinische Wissen.",
-    "Der Graph enthält auch das medizinische Wissen, jede Verbindung mit ihrer Quelle. Hier ist er in 3D, so wie Klarbefund für Mac ihn im Vollbild zeigt. Wähle ich ein Risiko, öffnet es sich mit den Scores, die es schätzen, den Messwerten, die die Leitlinien nennen, und meinen Werten darauf. Das ist der synthetische Beispielgraph.",
-    "Vom Graphen zur Handlung. Vor meinem Arzttermin stellt Klarbefund für Mac eine Anamnese: nur, was meine Werte nicht verraten. Dann schreibt es einen Arztbrief, das Wichtigste zuerst, mit dem Verlauf jedes roten Werts, seinem Zielwert und seiner Quelle. Und eine KI meiner Wahl, Claude, ChatGPT oder ein lokales Modell, liest denselben Graphen und schreibt ein Briefing für sechs Minuten.",
-    "Für die Forschung bleiben die Daten, wo sie sind, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen, in einer vertrauenswürdigen Forschungsumgebung nach den Five Safes. Nur geprüfte Aggregate verlassen sie. Derselbe Code läuft im Remote-Desktop einer Forscherin oder eines Forschers: Relate, der Gesundheitsgraph, die 3D-Ansicht und der nur lesende MCP-Server, in einem attestierten Arbeitsbereich ohne Internet. Arbeitsbereich und Schleuse sind geplant, noch nicht gebaut.",
+    "Das ist Klarbefund. Es bringt meine Laborberichte auf Papier und meine Apple Watch in einem verschlüsselten Neo4j-Relate-Graphen zusammen, der auf meinem eigenen iPhone und Mac liegt, nicht in der Cloud. Und eine KI meiner Wahl kann ihn lesen, aber nie verändern.",
+    "Früher lagen meine Gesundheitsdaten in Silos. Jetzt scannt Klarbefund einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.",
+    "In der App läuft Relate, die eingebettete Graphdatenbank von Neo4j. Der ganze Graph ist eine einzige Datei, die unlesbar bleibt, solange das iPhone gesperrt ist, nie gesichert wird und das Gerät nie verlässt. Und denselben Graphen kann ich in 3D erkunden.",
     {
       "voice": "tarun",
-      "lang": "en",
-      "text": "Hi, I'm Tarun. I build Klarbefund for Windows and Android: Android is in beta, Windows is coming soon."
+      "lang": "de",
+      "text": "Hallo, ich bin Tarun. In Klarbefund ist Relate kein Server, sondern eine Bibliothek in jeder App. Das iPhone schreibt jeden Wert mit Cypher MERGE, und der Mac öffnet eine Kopie nur lesend. Dort findet die Volltextsuche einen Wert, die 3D-Ansicht fragt den Graphen ab, und jede KI kann ihn über MCP lesen."
+    },
+    "Wenn ich mehr will, schicke ich eine Kopie an meinen Mac. Das iPhone koppelt sich per QR-Code, mit fest gebundenem Zertifikat und geheimem Token, und sendet die Daten über WLAN oder ein USB-Kabel.",
+    "Klarbefund für Mac braucht nur drei Schritte: Ich kopple mein iPhone, sehe mir meinen Graphen an und stelle meine Fragen. Solange ich weg bin, bleibt der Graph mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.",
+    "Der Graph wächst aus einer einzigen Wurzel, und das bin ich. Um mich herum kommen meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und schließlich das medizinische Wissen.",
+    "Jedes Risiko öffnet sich mit den Scores, die es schätzen, den Messwerten, die die Leitlinien nennen, und meinen eigenen Werten darauf, und jede Verbindung trägt ihre Quelle. Was Sie hier sehen, ist der synthetische Beispielgraph.",
+    "Vor meinem Arzttermin fragt eine Anamnese nur, was meine Werte nicht verraten. Dann schreibt Klarbefund einen Arztbrief, der das Wichtigste nach vorn stellt, mit jedem Zielwert und seiner Quelle, und eine KI meiner Wahl bereitet ein Briefing für sechs Minuten vor.",
+    "Für die Forschung bleiben die Daten, wo sie sind, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen liegen in einer vertrauenswürdigen Forschungsumgebung nach den Five Safes, und nur geprüfte Aggregate verlassen sie.",
+    {
+      "voice": "tarun",
+      "lang": "de",
+      "text": "Ich baue Klarbefund für Windows und Android. Auf beiden bleibt der Graph auf dem Gerät, ohne Cloud und ohne Konto. Er ist mit AES-256-GCM versiegelt, und sein Schlüssel liegt in der Hardware: im TPM unter Windows und im Android Keystore mit StrongBox auf dem Telefon, sodass ein gesperrtes Telefon ihn nicht öffnen kann. Android ist schon in der Beta, und Windows kommt bald."
     },
     {
       "voice": "tarun",
-      "lang": "en",
-      "text": "Try it yourself, and find Matthias and me on LinkedIn. Thanks for watching!"
+      "lang": "de",
+      "text": "Klarbefund ist Open Source. Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Matthias und mich finden Sie auf LinkedIn. Danke fürs Zuschauen!"
     }
   ]
 }

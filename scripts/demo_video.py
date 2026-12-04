@@ -110,13 +110,16 @@ def env() -> dict[str, str]:
 
 
 def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, settings: dict | None = None,
-            dictionaries: list[dict] | None = None) -> Path:
+            dictionaries: list[dict] | None = None, model: str = "eleven_multilingual_v2",
+            language: str | None = None, quality: str = "mp3_44100_128") -> Path:
     # The cache key covers the voice too, so switching voices never reuses old audio.
     key = hashlib.sha256(text.encode()).hexdigest()[:16]
     if voice_id:
         key += "-" + hashlib.sha256((voice_id + json.dumps(settings or {}, sort_keys=True)).encode()).hexdigest()[:8]
     if dictionaries:  # pronunciation dictionaries (id + version): new rules, new audio
         key += "-" + hashlib.sha256(json.dumps(dictionaries, sort_keys=True).encode()).hexdigest()[:8]
+    if (model, language, quality) != ("eleven_multilingual_v2", None, "mp3_44100_128"):  # another model, another file
+        key += "-" + hashlib.sha256(f"{model}|{language}|{quality}".encode()).hexdigest()[:8]
     mp3 = out_dir / f"{key}.mp3"
     if mp3.exists():
         return mp3
@@ -127,12 +130,14 @@ def narrate(text: str, out_dir: Path, voice: bool, voice_id: str | None = None, 
             run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo", "-t", f"{seconds:.2f}", str(silent)])
         return silent
     e = env()
-    request = {"text": text, "model_id": "eleven_multilingual_v2",
+    request = {"text": text, "model_id": model,
                "voice_settings": settings or {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}}
     if dictionaries:
         request["pronunciation_dictionary_locators"] = dictionaries
+    if language:
+        request["language_code"] = language
     body = json.dumps(request)
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id or e['ELEVENLABS_VOICE_ID']}?output_format=mp3_44100_128"
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id or e['ELEVENLABS_VOICE_ID']}?output_format={quality}"
     # The key goes to curl on stdin (a config file), never on the command line.
     cfg = f'header = "xi-api-key: {e["ELEVENLABS_API_KEY"]}"\nheader = "Content-Type: application/json"\n'
     res = subprocess.run(["curl", "-s", "-f", "-o", str(mp3), "-X", "POST", url, "-K", "-", "--data-binary", body],
