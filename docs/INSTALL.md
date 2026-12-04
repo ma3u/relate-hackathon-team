@@ -171,6 +171,17 @@ Installed into the same `.venv`: the official **`elevenlabs`** Python SDK (v2.77
 ffmpeg -i screen.mov -i media/demo.mp3 -map 0:v -map 1:a -c:v copy -shortest demo.mp4
 ```
 
+### 7.2a The demo video, recorded from the deck
+
+The two-minute videos on YouTube are the deck ([`docs/slides.html`](slides.html)) playing itself, with shorter lines than the deck's own narration ([`docs/presentation/video-narration.json`](presentation/video-narration.json)):
+
+```bash
+.venv/bin/python scripts/deck_narration.py --video   # speaks the video's lines (Eleven v4, cached)
+.venv/bin/python scripts/deck_video.py               # records English and German, about 2:20 each
+```
+
+[`scripts/deck_video.py`](../scripts/deck_video.py) plays the deck in headless Google Chrome, records it with the DevTools screencast and lays each line's audio back at the moment it played, so the steps stay in sync with the voice. It writes to `.cache/deck-video/` (git-ignored): the full-quality MP4, an upload copy under 10 MB, captions (`.srt`), the thumbnail and the timing of each line (for the chapter marks). Everything on the slides is the synthetic sample graph.
+
 ### 7.3 ElevenLabs inside Claude Code (MCP)
 
 `.mcp.json` passes the key from your **shell environment** (Claude Code expands `${ELEVENLABS_API_KEY}`, but it doesn't read `.env`). So start Claude like this:

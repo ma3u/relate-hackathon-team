@@ -1,6 +1,6 @@
 """Speaks the presentation's narration: one MP3 per slide and language.
 
-    .venv/bin/python scripts/deck_narration.py [--lang en|de] [--dry-run]
+    .venv/bin/python scripts/deck_narration.py [--lang en|de] [--video] [--dry-run]
 
 Reads docs/presentation/narration.json ({"en": [...], "de": [...]}, one line per
 slide of docs/slides.html; a line is a string, or {"text", "voice", "lang"} for a slide
@@ -9,7 +9,9 @@ the language's own voice (VOICES below; ELEVENLABS_API_KEY in .env) and, for Ger
 a pronunciation dictionary for English names. A slide whose text, voice and
 dictionary rules (those whose words it contains) did not change is not sent again:
 audio/<lang>/texts.json keeps the hash of what each file was made from. --dry-run counts the characters
-it would send.
+it would send. --video speaks the shorter lines of the two-minute video instead
+(docs/presentation/video-narration.json, same shape) into .cache/deck-video/audio/<lang>/,
+which scripts/deck_video.py plays while it records the deck.
 """
 from __future__ import annotations
 
@@ -38,6 +40,8 @@ SETTINGS = {"stability": 0.5, "similarity_boost": 0.8}
 # English names and standards spoken in English inside German narration
 # (scripts/pronunciation_dictionary.py uploads the rules and records the version).
 DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
+# The video's narration is not served with the deck, so it stays out of the repository.
+VIDEO_AUDIO = ROOT / ".cache" / "deck-video" / "audio"
 
 
 def dictionary(lang: str) -> dict | None:
@@ -72,13 +76,15 @@ def made_from(lang: str, text: str, voice_id: str | None = None) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", choices=["en", "de"], action="append")
+    ap.add_argument("--video", action="store_true", help="the two-minute video's lines")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    texts = json.loads((DECK / "narration.json").read_text(encoding="utf-8"))
+    source, audio = (DECK / "video-narration.json", VIDEO_AUDIO) if args.video else (DECK / "narration.json", DECK / "audio")
+    texts = json.loads(source.read_text(encoding="utf-8"))
     cache = ROOT / ".cache" / "deck-narration"
     cache.mkdir(parents=True, exist_ok=True)
     for lang in args.lang or ["en", "de"]:
-        out = DECK / "audio" / lang
+        out = audio / lang
         out.mkdir(parents=True, exist_ok=True)
         made_path = out / "texts.json"
         made = json.loads(made_path.read_text()) if made_path.exists() else {}
