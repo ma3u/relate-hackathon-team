@@ -31,6 +31,10 @@ VOICES = {
     "de": "hOBvVgglXT4Q7i7n4fYL",  # Matthias German (new)
     "tarun": "lqzUITUyjThoL3PSrRV4",  # Tarun English: Windows and Android (cloned with his consent)
 }
+# Eleven v4 reads whole sentences more fluently than multilingual v2 (chosen by ear on
+# 2026-12-04); the Creator plan allows 192 kbps.
+MODEL = {"model": "eleven_v4", "quality": "mp3_44100_192"}
+SETTINGS = {"stability": 0.5, "similarity_boost": 0.8}
 # English names and standards spoken in English inside German narration
 # (scripts/pronunciation_dictionary.py uploads the rules and records the version).
 DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
@@ -61,7 +65,7 @@ def made_from(lang: str, text: str, voice_id: str | None = None) -> str:
     spec = dictionary(lang)
     rules = [[r["string_to_replace"], r["alias"]] for r in (spec or {}).get("rules", [])
              if r["string_to_replace"].lower() in text.lower()]
-    seed = (voice_id or VOICES[lang]) + (f"\n{json.dumps(rules, ensure_ascii=False)}" if rules else "")
+    seed = (voice_id or VOICES[lang]) + f"\n{MODEL['model']} {MODEL['quality']}" + (f"\n{json.dumps(rules, ensure_ascii=False)}" if rules else "")
     return hashlib.sha256(f"{seed}\n{text}".encode()).hexdigest()
 
 
@@ -90,7 +94,8 @@ def main() -> None:
         if args.dry_run:
             continue
         for name, text, digest, voice_id, spoken in todo:
-            mp3 = narrate(text, cache, voice=True, voice_id=voice_id, dictionaries=locators(spoken) or None)
+            mp3 = narrate(text, cache, voice=True, voice_id=voice_id, settings=SETTINGS,
+                          dictionaries=locators(spoken) or None, language=spoken, **MODEL)
             shutil.copyfile(mp3, out / name)
             made[name] = digest
             made_path.write_text(json.dumps(made, indent=2, sort_keys=True) + "\n")
