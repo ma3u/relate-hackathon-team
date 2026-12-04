@@ -29,7 +29,7 @@
 <link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/">
 <link rel="icon" type="image/png" href="/site/favicon.png">
 <link rel="apple-touch-icon" href="/site/icon.png">
-<link rel="stylesheet" href="/site/site.css?v=20261129">
+<link rel="stylesheet" href="/site/site.css?v=20261204">
 </head>
 <body>
 <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
@@ -56,12 +56,15 @@
   </div>
   <nav id="toc" class="toc" aria-label="Auf dieser Seite" hidden>
     <ol>
+      <li><a href="#listen">Anhören</a></li>
       <li><a href="#why">Zwei Apps, ein Graph</a></li>
       <li><a href="#iphone">iPhone</a></li>
       <li><a href="#mac">Mac</a></li>
       <li><a href="#letter">Arztbrief</a></li>
       <li><a href="#graph3d">3D-Graph</a></li>
       <li><a href="#how">Wie die beiden reden</a></li>
+      <li><a href="#relate">Relate in der App</a></li>
+      <li><a href="#claude-code">Claude Code</a></li>
       <li><a href="#private">Datenschutz</a></li>
       <li><a href="#ehds">EHDS</a></li>
       <li><a href="#evidence">Evidenz</a></li>
@@ -94,6 +97,33 @@
     </div>
   </div>
 </div>
+
+<section id="listen" class="alt">
+  <div class="wrap">
+    <span class="pill">Anhören · 2½ Minuten</span>
+    <h2>Die Geschichte, mit unseren eigenen Stimmen.</h2>
+    <p class="sub">Der gesprochene Text des Demovideos. Matthias erzählt; Tarun erklärt, wie die Apps Relate nutzen und wie Windows und Android den Graphen schützen. Beide Stimmen sind mit ElevenLabs aus unseren eigenen Aufnahmen geklont. Klicken Sie auf eine Zeile, um ab dort zu hören.</p>
+    <div class="listen">
+      <audio id="listen-audio" controls preload="none" src="/site/listen/de.mp3"></audio>
+      <ol class="transcript" id="transcript" aria-label="Transkript">
+        <li data-t="1.33"><button type="button"><span class="ts">0:01</span><span class="who">Matthias</span><span class="tx">Das ist Klarbefund: meine Laborberichte und meine Apple Watch in einem verschlüsselten Neo4j-Relate-Graphen auf meinem eigenen iPhone und Mac. Eine KI meiner Wahl kann ihn lesen, aber nie verändern.</span></button></li>
+        <li data-t="14.5"><button type="button"><span class="ts">0:14</span><span class="who">Matthias</span><span class="tx">Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.</span></button></li>
+        <li data-t="22.74"><button type="button"><span class="ts">0:23</span><span class="who">Matthias</span><span class="tx">Relate läuft in der App: eine einzige Graph-Datei, unlesbar, solange das iPhone gesperrt ist, und nie gesichert. Und derselbe Graph dreht sich in 3D.</span></button></li>
+        <li data-t="33.22"><button type="button"><span class="ts">0:33</span><span class="who">Tarun</span><span class="tx">Hallo, ich bin Tarun. Relate ist kein Server, sondern eine Bibliothek in jeder App. Das iPhone schreibt jeden Wert mit Cypher MERGE, und der Mac öffnet eine Kopie nur lesend, für die Volltextsuche, die 3D-Ansicht und jede KI über MCP.</span></button></li>
+        <li data-t="50.89"><button type="button"><span class="ts">0:51</span><span class="who">Matthias</span><span class="tx">Das iPhone koppelt sich per QR-Code und fest gebundenem Zertifikat mit meinem Mac und schickt eine Kopie über WLAN oder ein USB-Kabel.</span></button></li>
+        <li data-t="60.33"><button type="button"><span class="ts">1:00</span><span class="who">Matthias</span><span class="tx">Auf dem Mac heißt das: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.</span></button></li>
+        <li data-t="72.5"><button type="button"><span class="ts">1:12</span><span class="who">Matthias</span><span class="tx">Der Graph wächst aus mir: meine Befunde, meine Apple-Watch-Wochen, die LOINC-Codes, OMOP für die Forschung und das medizinische Wissen.</span></button></li>
+        <li data-t="81.81"><button type="button"><span class="ts">1:22</span><span class="who">Matthias</span><span class="tx">Jedes Risiko zeigt die Scores, die es schätzen, die Messwerte der Leitlinien und meine Werte, jede Verbindung mit ihrer Quelle. Alles hier sind synthetische Beispieldaten.</span></button></li>
+        <li data-t="93.32"><button type="button"><span class="ts">1:33</span><span class="who">Matthias</span><span class="tx">Claude Code liest meinen eigenen Graphen über MCP, nur lesend: meine Werte, die Anamnese, die Leitlinien und die Studien, und antwortet mit jeder Quelle.</span></button></li>
+        <li data-t="104.32"><button type="button"><span class="ts">1:44</span><span class="who">Matthias</span><span class="tx">Vor dem Arzttermin fragt Klarbefund nur, was meine Werte nicht verraten, und schreibt dann einen Arztbrief mit jedem Zielwert und seiner Quelle.</span></button></li>
+        <li data-t="113.14"><button type="button"><span class="ts">1:53</span><span class="who">Matthias</span><span class="tx">Im EHDS kann ich meine Daten anonymisiert für die Forschung spenden. In einem Secure Processing Environment hält Neo4j Enterprise oder Aura sie in FHIR und OMOP, und nur geprüfte Aggregate gehen hinaus.</span></button></li>
+        <li data-t="127.48"><button type="button"><span class="ts">2:07</span><span class="who">Tarun</span><span class="tx">Auch unter Windows und Android bleibt der Graph auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im TPM oder im Android Keystore. Android ist schon in der Beta, und Windows kommt bald.</span></button></li>
+        <li data-t="143.58"><button type="button"><span class="ts">2:23</span><span class="who">Tarun</span><span class="tx">Klarbefund ist Open Source: Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuschauen!</span></button></li>
+      </ol>
+      <p class="note">Lieber mit Bildern? <a href="/de/video/">Das Demovideo in 2 Minuten</a>, oder die <a href="/slides.html">interaktive Präsentation</a> (Schalter DE), die jede Folie erzählt. Die App-Bildschirme zeigen den synthetischen Beispielgraphen, keinen realen Menschen.</p>
+    </div>
+  </div>
+</section>
 
 <section id="why">
   <div class="wrap">
@@ -234,6 +264,58 @@
   </div>
 </section>
 
+<section id="relate">
+  <div class="wrap">
+    <span class="pill">So nutzt Klarbefund Relate</span>
+    <h2>Eine Bibliothek in jeder App, eine Datei pro Person.</h2>
+    <p class="sub">Kein Server, kein Konto: Relate 1.1.0 läuft im eigenen Prozess jeder App, und der ganze Graph eines Menschen ist eine Datei, <code>health.rl</code>.</p>
+    <div class="cards">
+      <div class="card"><h3>iPhone</h3><p>Schreibt jeden gescannten Wert mit Cypher <code>MERGE</code>, in einer Transaktion.</p></div>
+      <div class="card t"><h3>Mac</h3><p>Öffnet seine Kopie nur lesend; die App versiegelt die Datei beim Schließen mit AES-256-GCM.</p></div>
+      <div class="card a"><h3>Suche</h3><p>Ein Volltextindex findet einen Wert über seinen Namen.</p></div>
+      <div class="card"><h3>3D-Ansicht</h3><p>Fragt Knoten und Kanten für den 3D-Graphen ab.</p></div>
+      <div class="card t"><h3>Jede KI</h3><p>Liest über MCP, nur lesend: Claude, ChatGPT oder ein lokales Modell.</p></div>
+      <div class="card a"><h3>Python und Linux</h3><p>Dieselbe Datei und dieselben Abfragen aus Python, auf Linux getestet.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="claude-code" class="alt">
+  <div class="wrap">
+    <div class="app cc">
+      <div class="text">
+        <span class="pill">Claude Code · MCP, nur lesend</span>
+        <h2>Claude Code fragt Ihren Graphen.</h2>
+        <p style="color:var(--soft)">Fragen Sie vor dem Arzttermin, und die Antwort kommt mit jeder Quelle. Claude Code, oder jeder andere MCP-Client, liest den Graphen über den MCP-Server von Klarbefund für Mac, und keiner kann einen Wert ändern.</p>
+        <ol class="steps">
+          <li><b>Ihre Werte</b>, aus Ihrem eigenen Graphen, mit Datum und Quelle.</li>
+          <li><b>Anamnese</b>: nur die Fragen, die Ihre Werte offenlassen.</li>
+          <li><b>Leitlinien und Studien</b>: Zielwerte und Evidenz aus dem Wissen im Graphen.</li>
+          <li><b>Die Antwort</b>, in klaren Worten, mit jedem Zielwert und jeder Studie.</li>
+        </ol>
+        <p class="note">Die Sitzung läuft auf dem synthetischen Beispielgraphen im Repository, nicht auf einem realen Menschen.</p>
+      </div>
+      <div class="term"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>claude · klarbefund-health (MCP, nur lesend) · synthetischer Beispielgraph</span></div><div class="tbody" tabindex="0" role="region" aria-label="Claude-Code-Sitzung auf dem synthetischen Beispielgraphen"><div class="tp"><b>&gt;</b> Vor meinem Arzttermin: Wie steht mein LDL-Cholesterin? Was sollte meine Ärztin mich noch fragen, und was sagen die Leitlinien und Studien in meinem Graphen?</div><div class="tt">● klarbefund-health · get_schema <i>(MCP, nur lesend)</i></div><div class="tr"><span class="gl">⎿</span>Patient, Observation, LoincCode, ReferenceRange, HealthRisk, Study …</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, nur lesend)</i></div><div class="tc">MATCH (:Patient)-[:HAS_OBSERVATION]-&gt;(o:Observation)
+      -[:CODED_BY]-&gt;(:LoincCode {code: '2089-1'})
+RETURN o.effectiveDate, o.valueQuantity, o.unit, o.sourceKind</div><div class="tr"><span class="gl">⎿</span>2026-03-12   <b>162</b> mg/dL   lab-issued-digital
+  2026-06-10   <b>150</b> mg/dL   ocr-transcribed
+  2026-09-04   <b>141</b> mg/dL   ocr-transcribed</div><div class="tt">● klarbefund-health · anamnesis_plan <i>(MCP, nur lesend)</i></div><div class="tr"><span class="gl">⎿</span>Befund   LDL-Cholesterin 141 mg/dL (2026-09-04, hoch)
+  Frage    Nehmen Sie Medikamente zur Senkung des Cholesterins …?
+  Frage    Sind in Ihrer Familie hohes Cholesterin oder ein hohes Lp(a) bekannt?
+  Frage    Hatte ein Elternteil oder Geschwister früh einen Herzinfarkt …?
+  Frage    Rauchen Sie, oder haben Sie früher geraucht?
+  Test     Lp(a), einmal im Leben bei jedem Erwachsenen (ESC/EAS 2025)</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, nur lesend)</i></div><div class="tc">MATCH (r:ReferenceRange)-[:APPLIES_TO]-&gt;(:LoincCode {code: '2089-1'})
+RETURN r.summary, r.sourceLabel</div><div class="tr"><span class="gl">⎿</span>Targets: below 116 at low risk, 100 at moderate, 70 at high
+  and 55 at very high risk (mg/dL)
+  ESC/EAS 2019 dyslipidaemia guidelines (Mach et al., Eur Heart J 2020)</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, nur lesend)</i></div><div class="tc">MATCH (s:Study)-[:EXAMINES]-&gt;(:LoincCode {code: '2089-1'})
+RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</span>Mach et al., Eur Heart J 2025        guideline, focused update  40878289
+  Ference et al., Eur Heart J 2017     EAS consensus statement    28444290
+  Sniderman et al., JAMA Cardiol 2019  narrative review           31642874
+  Balling et al., Clin Chem 2025       review                     39723642</div><div class="ta">Ihr LDL-Cholesterin fiel in sechs Monaten von 162 auf 141 mg/dL, liegt aber über jedem Zielwert der ESC/EAS (116, 100, 70 oder 55 mg/dL je nach Risiko). Welcher Zielwert für Sie gilt, hängt von Ihrem Gesamtrisiko ab: Fragen Sie Ihre Ärztin, mit den vier Fragen oben. Das Update von 2025 ergänzt: Lp(a) einmal messen.</div></div></div>
+    </div>
+  </div>
+</section>
+
 <section id="private">
   <div class="wrap">
     <h2>Privat durch die Bauweise.</h2>
@@ -242,6 +324,20 @@
       <div class="card"><div class="ico" aria-hidden="true">🔒</div><h3>Auf dem iPhone</h3><p>Der Graph liegt in der Sandbox der App unter dem iOS-Datenschutz (complete), ist vom Backup ausgenommen und geht nur an den gekoppelten Mac.</p></div>
       <div class="card t"><div class="ico" aria-hidden="true">🗝️</div><h3>Auf dem Mac</h3><p>Mit AES-256-GCM versiegelt, solange Klarbefund für Mac geschlossen ist. Der Schlüssel bleibt im Schlüsselbund dieses Macs. Unterwegs festgelegtes TLS, keine Cloud.</p></div>
       <div class="card a"><div class="ico" aria-hidden="true">👁️</div><h3>Für die KI</h3><p>Eine nur lesende Kopie, nur solange die App offen ist. Schreibende Abfragen werden abgelehnt. Claude, ChatGPT und Gemini laufen in den Clouds ihrer Hersteller, also gehen die Zeilen, die sie lesen, dorthin; ein lokales Modell hält alles auf dem Mac.</p></div>
+    </div>
+
+    <h3 style="margin-top:56px">Windows und Android: lokal und verschlüsselt</h3>
+    <div class="app">
+      <video class="devvid" src="/presentation/devices-de.mp4" poster="/presentation/devices-de.jpg" autoplay muted loop playsinline preload="metadata" aria-label="iPhone, Mac, Windows und Android, jedes mit seinem eigenen Relate-Graphen, per QR-Code gekoppelt und mit AES-256-GCM versiegelt"></video>
+      <div class="text">
+        <ul class="facts">
+          <li><b>Nur auf dem Gerät gespeichert</b>: eine Relate-Datei, keine Cloud und kein Konto; Android-Backups sind aus.</li>
+          <li><b>Verschlüsselt gespeichert</b>: mit AES-256-GCM versiegelt, auf beiden im selben Format.</li>
+          <li><b>Schlüssel in der Hardware</b>: das TPM unter Windows (DPAPI, wo es keins gibt), der Android Keystore mit StrongBox; unbrauchbar, solange das Telefon gesperrt ist.</li>
+          <li><b>Gekoppelt wie iPhone und Mac</b>: QR-Code, fest gebundenes TLS, ein geheimes Token.</li>
+        </ul>
+        <p class="note">Android: eine <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Beta über Firebase App Distribution</a>. Windows: demnächst im Microsoft Store. Der Plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41">Issue #41</a>.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -272,11 +368,42 @@
       <div class="card a"><h3>Was beides nicht verlangt</h3><p>Keine Erklärung Ihrer Werte, keinen Bezug zu Leitlinien, keine Daten Ihrer Uhr und in Deutschland keinen festen Termin für strukturierte Laborwerte. Papierbefunde bleiben häufig. Klarbefund liest sie, behält sie auf Ihren eigenen Geräten und erklärt sie mit ihren Quellen.</p></div>
     </div>
 
-    <h3 style="margin-top:56px">Forschung: Die Auswertung kommt zu den Daten</h3>
-    <div class="cards">
-      <div class="card"><h3>Zuerst Ihre Entscheidung</h3><p>Heute lässt der Hub Klarbefund-Daten aus Forschungsauszügen heraus. Für die Forschung braucht es zuerst Ihre Entscheidung in der App, und der EHDS erlaubt Ihnen, der Sekundärnutzung ganz zu widersprechen (Art. 71).</p></div>
-      <div class="card t"><h3>Eine sichere Verarbeitungsumgebung</h3><p>Forschende bekommen die Daten nicht. Mit einer Genehmigung der Zugangsstelle arbeiten sie in einem abgeschotteten Arbeitsbereich (Art. 73), und nur geprüfte Ergebnisse verlassen ihn: die Five Safes einer vertrauenswürdigen Forschungsumgebung.</p></div>
-      <div class="card a"><h3>Derselbe Code darin</h3><p>Der Graph-Code der Mac-App läuft auch unter Linux. Geprüft in einem Container am 16. November 2026 mit dem Beispielgraphen: die Tests, der Anamnese-Plan, die 3D-Ansicht und der nur lesende MCP-Server. In einem Arbeitsbereich würde er einen Relate-Graphen pro pseudonymisiertem Menschen bauen. Arbeitsbereiche pro Genehmigung und eine geprüfte Schleuse sind geplant, nicht gebaut.</p></div>
+    <h3 style="margin-top:56px">Forschung: Die Daten bleiben, die Analyse kommt zu ihnen</h3>
+    <p style="color:var(--soft);max-width:860px">Im EHDS dürfen Gesundheitsdaten auch der Forschung dienen: mit einer Genehmigung für einen Zweck und nur in einer sicheren Verarbeitungsumgebung (Art. 73). Sie können Ihre Daten anonymisiert spenden, und Forschende untersuchen Krankheitsbilder, ohne die Daten je zu bekommen.</p>
+<div class="rflow-wrap"><svg class="rflow" viewBox="0 0 1420 380" role="img" aria-label="Der Mensch spendet Daten aus Klarbefund, anonymisiert; die Zugangsstelle genehmigt einen Zweck; in einem Secure Processing Environment, einem Confidential Container, hält Neo4j Enterprise oder Aura in der Cloud viele Spenden in FHIR R4 und OMOP CDM mit gemeinsamen Codes, für die Forschung an Krankheitsbildern; nur geprüfte Aggregate gehen durch die Schleuse zur Forschung.">
+<defs><marker id="rfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--edge)"/></marker></defs>
+<rect x="0" y="120" width="200" height="140" rx="16" class="bx" style="stroke:var(--blue)"/>
+<text x="100" y="165" text-anchor="middle" font-size="22" class="h">Der Mensch</text>
+<text x="100" y="197" text-anchor="middle" font-size="17" class="s">Klarbefund auf</text>
+<text x="100" y="221" text-anchor="middle" font-size="17" class="s">iPhone und Mac</text>
+<line x1="202" y1="190" x2="290" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="248" y="177" text-anchor="middle" font-size="14" class="m">spendet</text>
+<text x="248" y="211" text-anchor="middle" font-size="14" class="m">anonymisiert</text>
+<rect x="296" y="120" width="230" height="140" rx="16" class="bx" style="stroke:var(--teal)"/>
+<text x="411" y="165" text-anchor="middle" font-size="22" class="h">Zugangsstelle</text>
+<text x="411" y="197" text-anchor="middle" font-size="17" class="s">Genehmigung</text>
+<text x="411" y="221" text-anchor="middle" font-size="17" class="s">für einen Zweck</text>
+<line x1="528" y1="190" x2="596" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="562" y="177" text-anchor="middle" font-size="14" class="m">versiegelt</text>
+<rect x="602" y="10" width="520" height="360" rx="20" class="spe"/>
+<text x="862" y="44" text-anchor="middle" font-size="17" class="a">Secure Processing Environment · Confidential Container</text>
+<rect x="630" y="64" width="464" height="282" rx="14" class="in"/>
+<text x="862" y="104" text-anchor="middle" font-size="21" class="h">Neo4j Enterprise oder Aura (Cloud)</text>
+<text x="656" y="156" font-size="20" class="s">● FHIR R4 und OMOP CDM in einem Graphen</text>
+<text x="656" y="202" font-size="20" class="s">● Codes: LOINC, SNOMED CT, ICD-10</text>
+<text x="656" y="248" font-size="20" class="s">● Krankheitsbilder über viele Spenden</text>
+<text x="656" y="310" font-size="17" class="m">EHDS Integration Hub · Open Source</text>
+<line x1="1124" y1="190" x2="1192" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="1158" y="177" text-anchor="middle" font-size="14" class="m">Schleuse</text>
+<rect x="1198" y="120" width="222" height="140" rx="16" class="bx" style="stroke:#7b6ae0"/>
+<text x="1309" y="165" text-anchor="middle" font-size="22" class="h">Forschung</text>
+<text x="1309" y="197" text-anchor="middle" font-size="17" class="s">geprüfte</text>
+<text x="1309" y="221" text-anchor="middle" font-size="17" class="s">Aggregate allein</text>
+</svg></div>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><h3>Nur wenn Sie es wollen</h3><p>Spenden ist Ihre Entscheidung, und Ihre Daten werden anonymisiert, bevor sie der Forschung dienen. Der EHDS erlaubt Ihnen außerdem, der Sekundärnutzung ganz zu widersprechen (Art. 71).</p></div>
+      <div class="card t"><h3>Eine sichere Verarbeitungsumgebung</h3><p>Forschende bekommen die Daten nicht. Mit einer Genehmigung der Zugangsstelle für einen Zweck arbeiten sie in einem Confidential Container, und nur geprüfte Aggregate verlassen ihn: die Five Safes, also sichere Projekte, Personen, Umgebung, Daten und Ergebnisse.</p></div>
+      <div class="card a"><h3>Neo4j darin</h3><p>Neo4j Enterprise oder Aura in der Cloud hält viele Spenden in einem Graphen, in FHIR R4 und OMOP CDM mit gemeinsamen Codes (LOINC, SNOMED CT, ICD-10), damit Forschende Krankheitsbilder über sie hinweg untersuchen können. Der Graph-Code der Mac-App läuft auch unter Linux, geprüft in einem Container mit dem Beispielgraphen.</p></div>
     </div>
 
     <div class="app" style="margin-top:56px">
@@ -367,6 +494,6 @@
   </div>
 </footer>
 
-<script src="/site/site.js?v=20261129"></script>
+<script src="/site/site.js?v=20261204"></script>
 </body>
 </html>

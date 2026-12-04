@@ -316,3 +316,34 @@
   setInterval(follow, 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) follow(); });
 })();
+
+// Listen: the transcript follows the narration; a click on a line plays from there.
+(function () {
+  var audio = document.getElementById("listen-audio"), list = document.getElementById("transcript");
+  if (!audio || !list) return;
+  var items = [].slice.call(list.querySelectorAll("li[data-t]")), at = -1;
+  function mark() {
+    var t = audio.currentTime, i = -1;
+    items.forEach(function (li, k) { if (parseFloat(li.getAttribute("data-t")) <= t + 0.05) i = k; });
+    if (i === at) return;
+    if (at >= 0) { items[at].classList.remove("on"); items[at].querySelector("button").removeAttribute("aria-current"); }
+    at = i;
+    if (at >= 0) { items[at].classList.add("on"); items[at].querySelector("button").setAttribute("aria-current", "true"); }
+  }
+  items.forEach(function (li) {
+    li.querySelector("button").addEventListener("click", function () {
+      var t = parseFloat(li.getAttribute("data-t"));
+      function go() { audio.currentTime = t; mark(); audio.play().catch(function () {}); }
+      if (audio.readyState >= 1) go(); else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
+    });
+  });
+  audio.addEventListener("timeupdate", mark);
+  audio.addEventListener("seeked", mark);
+})();
+
+// The Windows and Android video loops silently, unless the visitor asked for less motion.
+(function () {
+  var v = document.querySelector("video.devvid");
+  if (!v) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
+})();

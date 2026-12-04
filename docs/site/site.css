@@ -243,3 +243,53 @@ footer a{color:var(--soft)}
 @media (max-width:1220px){header.top .theme-btn.in-nav{display:none}}
 @media (prefers-reduced-motion: reduce){.toc .theme-btn .sw::after{transition:none}}
 @media (forced-colors: active){.theme-btn{border-color:ButtonText}.toc .theme-btn[aria-pressed="true"] .sw{background:Highlight}}
+
+/* listen: the narration of the demo video, with a transcript that follows it */
+.listen{max-width:860px}
+.listen audio{width:100%;display:block;margin:0 0 18px}
+.transcript{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.transcript button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px 84px 1fr;gap:12px;width:100%;padding:10px 14px;border-radius:12px;color:var(--soft);cursor:pointer;line-height:1.5}
+.transcript button:hover{background:var(--hover-soft)}
+.transcript button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.transcript .ts{font:14px/1.9 var(--mono);color:var(--muted)}
+.transcript .who{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.transcript li.on button{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--blue)}
+.transcript li.on .who{color:var(--blue)}
+@media (max-width:600px){.transcript button{grid-template-columns:44px 1fr;gap:4px 10px}.transcript .who{grid-column:2}.transcript .tx{grid-column:2}}
+@media (forced-colors: active){.transcript li.on button{outline:2px solid Highlight}}
+
+/* Claude Code in action: a terminal, dark in both themes */
+.term{border-radius:14px;overflow:hidden;background:#111418;border:1px solid #2c323c;box-shadow:0 24px 70px var(--shadow)}
+.term .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b2028;color:#a3adba;font-size:13px;font-weight:600}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57;flex:none}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term .bar span{margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.term .tbody{max-height:600px;overflow:auto;padding:16px 18px;font:12.5px/1.55 var(--mono);color:#d6dde6}
+.app.cc{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:44px}
+@media (max-width:900px){.app.cc{grid-template-columns:1fr}}
+.term .tbody:focus-visible{outline:3px solid #9ccaff;outline-offset:-3px}
+.term .tp,.term .ta{white-space:pre-wrap}
+.term .tp{color:#f2f4f7}.term .tp b{color:#e8875a}
+.term .tt{color:#9ccaff;margin-top:14px}.term .tt i{color:#a3adba;font-style:normal}
+.term .tc{color:#c3e88d;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.term .tr{color:#b7c0cc;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.term .tr b{color:#ffcb6b;font-weight:600}
+.term .ta{color:#f2f4f7;margin-top:16px;padding-top:14px;border-top:1px solid #2c323c}
+.term .gl{display:inline-block;width:2ch}
+
+/* research: the data stays, the analysis comes to it */
+.rflow-wrap{overflow-x:auto;margin:8px 0 0}
+.rflow{display:block;width:100%;min-width:900px;height:auto}
+.rflow .bx{fill:var(--panel);stroke-width:3}
+.rflow .spe{fill:var(--bg2);stroke:var(--amber);stroke-width:3;stroke-dasharray:10 7}
+.rflow .in{fill:var(--panel);stroke:var(--border);stroke-width:2}
+.rflow .arw{stroke:var(--edge);stroke-width:2.5}
+.rflow .h{fill:var(--ink);font-weight:750}
+.rflow .s{fill:var(--soft)}
+.rflow .m{fill:var(--muted)}
+.rflow .a{fill:var(--amber);font-weight:750}
+
+/* Windows and Android */
+.facts{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:14px}
+.facts li{color:var(--soft);padding-left:26px;position:relative}
+.facts li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--teal)}
+.facts b{color:var(--ink)}
+.devvid{width:100%;border-radius:14px;border:1px solid var(--frame);box-shadow:0 24px 70px var(--shadow);background:#000}
