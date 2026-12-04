@@ -311,7 +311,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
       <h2>Open source. Come build with us.</h2>
       <p class="lead" style="font-size:24px;max-width:none">Open source under Apache 2.0: <a href="https://github.com/ma3u/relate-hackathon-team" style="color:#9ccaff">github.com/ma3u/relate-hackathon-team</a>. Try the synthetic sample graph; issues and pull requests are welcome.</p>
       <div class="row" id="trylinks" style="margin:6px 0 4px;gap:10px">
-        <a class="btn" id="demolink" href="https://www.youtube.com/watch?v=iuxPCXkxTqo" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
+        <a class="btn" id="demolink" href="https://klarbefund.mabu.red/video/" target="_blank" rel="noopener">▶ Watch the 2-minute demo</a>
         <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
         <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team/issues">Contribute: the issues</a>
         <a class="btn ghost" href="https://klarbefund.mabu.red/" id="sitelink2">The website</a>
@@ -331,7 +331,7 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
 <audio id="voice" preload="none"></audio>
 
 <script>
-const VIDEO_ID = { en: "iuxPCXkxTqo", de: "e26UWi_tLWc" };   // the newest upload of the 2-minute demo, by language
+const VIDEO_URL = { en: "https://klarbefund.mabu.red/video/", de: "https://klarbefund.mabu.red/de/video/" };   // stable links that forward to the newest upload of the 2-minute demo
 const slides = [...document.querySelectorAll(".slide")];
 // Auto-play: a slide with steps (the phones, the model, Relate's uses, the doctor's visit) steps
 // through them by itself while it is open, so a talk needs no clicks. With narration on, the
@@ -401,7 +401,7 @@ function setLang(l) {
   const dv = document.getElementById("devvid");
   dv.poster = `presentation/devices-${l}.jpg`;
   if (dv.dataset.lang !== l) { dv.dataset.lang = l; dv.src = `presentation/devices-${l}.mp4`; if (slides[cur].contains(dv)) dv.play().catch(() => {}); }
-  document.getElementById("demolink").href = `https://www.youtube.com/watch?v=${VIDEO_ID[l]}`;
+  document.getElementById("demolink").href = VIDEO_URL[l];
   applyText();
   speak();
 }

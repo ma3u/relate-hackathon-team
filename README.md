@@ -6,7 +6,7 @@ Our submission to the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)
 
 | | |
 |---|---|
-| 🎬 **Demo video (2 min)** | [youtu.be/iuxPCXkxTqo](https://www.youtube.com/watch?v=iuxPCXkxTqo) · in German: [youtu.be/e26UWi_tLWc](https://www.youtube.com/watch?v=e26UWi_tLWc) |
+| 🎬 **Demo video (2 min)** | [klarbefund.mabu.red/video](https://klarbefund.mabu.red/video/) · in German: [klarbefund.mabu.red/de/video](https://klarbefund.mabu.red/de/video/) |
 | 🌐 **Website** | [klarbefund.mabu.red](https://klarbefund.mabu.red/) (English) and [klarbefund.mabu.red/de/](https://klarbefund.mabu.red/de/) (Deutsch): Klarbefund for iPhone and Mac explained, with the TestFlight and Android beta links |
 | 🧊 **Live 3D demo** | [klarbefund.mabu.red/3d/](https://klarbefund.mabu.red/3d/): the 3D view of the Mac app on the synthetic sample graph, in the browser. Rebuild with `scripts/build_site_demo.py` |
 | 🖥️ **Interactive presentation** | [klarbefund.mabu.red/slides.html](https://klarbefund.mabu.red/slides.html) |
