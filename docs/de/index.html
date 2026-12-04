@@ -29,7 +29,7 @@
 <link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/">
 <link rel="icon" type="image/png" href="/site/favicon.png">
 <link rel="apple-touch-icon" href="/site/icon.png">
-<link rel="stylesheet" href="/site/site.css?v=20261204">
+<link rel="stylesheet" href="/site/site.css?v=20261204d">
 </head>
 <body>
 <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
@@ -56,7 +56,6 @@
   </div>
   <nav id="toc" class="toc" aria-label="Auf dieser Seite" hidden>
     <ol>
-      <li><a href="#listen">Anhören</a></li>
       <li><a href="#why">Zwei Apps, ein Graph</a></li>
       <li><a href="#iphone">iPhone</a></li>
       <li><a href="#mac">Mac</a></li>
@@ -97,33 +96,6 @@
     </div>
   </div>
 </div>
-
-<section id="listen" class="alt">
-  <div class="wrap">
-    <span class="pill">Anhören · 2½ Minuten</span>
-    <h2>Die Geschichte, mit unseren eigenen Stimmen.</h2>
-    <p class="sub">Der gesprochene Text des Demovideos. Matthias erzählt; Tarun erklärt, wie die Apps Relate nutzen und wie Windows und Android den Graphen schützen. Beide Stimmen sind mit ElevenLabs aus unseren eigenen Aufnahmen geklont. Klicken Sie auf eine Zeile, um ab dort zu hören.</p>
-    <div class="listen">
-      <audio id="listen-audio" controls preload="none" src="/site/listen/de.mp3"></audio>
-      <ol class="transcript" id="transcript" aria-label="Transkript">
-        <li data-t="1.33"><button type="button"><span class="ts">0:01</span><span class="who">Matthias</span><span class="tx">Das ist Klarbefund: meine Laborberichte und meine Apple Watch in einem verschlüsselten Neo4j-Relate-Graphen auf meinem eigenen iPhone und Mac. Eine KI meiner Wahl kann ihn lesen, aber nie verändern.</span></button></li>
-        <li data-t="14.5"><button type="button"><span class="ts">0:14</span><span class="who">Matthias</span><span class="tx">Klarbefund scannt einen Laborbericht mit dem iPhone und codiert jeden Wert mit LOINC, samt Seite und Zeile, aus der er stammt.</span></button></li>
-        <li data-t="22.74"><button type="button"><span class="ts">0:23</span><span class="who">Matthias</span><span class="tx">Relate läuft in der App: eine einzige Graph-Datei, unlesbar, solange das iPhone gesperrt ist, und nie gesichert. Und derselbe Graph dreht sich in 3D.</span></button></li>
-        <li data-t="33.22"><button type="button"><span class="ts">0:33</span><span class="who">Tarun</span><span class="tx">Hallo, ich bin Tarun. Relate ist kein Server, sondern eine Bibliothek in jeder App. Das iPhone schreibt jeden Wert mit Cypher MERGE, und der Mac öffnet eine Kopie nur lesend, für die Volltextsuche, die 3D-Ansicht und jede KI über MCP.</span></button></li>
-        <li data-t="50.89"><button type="button"><span class="ts">0:51</span><span class="who">Matthias</span><span class="tx">Das iPhone koppelt sich per QR-Code und fest gebundenem Zertifikat mit meinem Mac und schickt eine Kopie über WLAN oder ein USB-Kabel.</span></button></li>
-        <li data-t="60.33"><button type="button"><span class="ts">1:00</span><span class="who">Matthias</span><span class="tx">Auf dem Mac heißt das: koppeln, ansehen, fragen. Der Graph bleibt mit AES-256 versiegelt, und mit einem Klick verbinde ich eine KI meiner Wahl, nur lesend.</span></button></li>
-        <li data-t="72.5"><button type="button"><span class="ts">1:12</span><span class="who">Matthias</span><span class="tx">Der Graph wächst aus mir: meine Befunde, meine Apple-Watch-Wochen, die LOINC-Codes, OMOP für die Forschung und das medizinische Wissen.</span></button></li>
-        <li data-t="81.81"><button type="button"><span class="ts">1:22</span><span class="who">Matthias</span><span class="tx">Jedes Risiko zeigt die Scores, die es schätzen, die Messwerte der Leitlinien und meine Werte, jede Verbindung mit ihrer Quelle. Alles hier sind synthetische Beispieldaten.</span></button></li>
-        <li data-t="93.32"><button type="button"><span class="ts">1:33</span><span class="who">Matthias</span><span class="tx">Claude Code liest meinen eigenen Graphen über MCP, nur lesend: meine Werte, die Anamnese, die Leitlinien und die Studien, und antwortet mit jeder Quelle.</span></button></li>
-        <li data-t="104.32"><button type="button"><span class="ts">1:44</span><span class="who">Matthias</span><span class="tx">Vor dem Arzttermin fragt Klarbefund nur, was meine Werte nicht verraten, und schreibt dann einen Arztbrief mit jedem Zielwert und seiner Quelle.</span></button></li>
-        <li data-t="113.14"><button type="button"><span class="ts">1:53</span><span class="who">Matthias</span><span class="tx">Im EHDS kann ich meine Daten anonymisiert für die Forschung spenden. In einem Secure Processing Environment hält Neo4j Enterprise oder Aura sie in FHIR und OMOP, und nur geprüfte Aggregate gehen hinaus.</span></button></li>
-        <li data-t="127.48"><button type="button"><span class="ts">2:07</span><span class="who">Tarun</span><span class="tx">Auch unter Windows und Android bleibt der Graph auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im TPM oder im Android Keystore. Android ist schon in der Beta, und Windows kommt bald.</span></button></li>
-        <li data-t="143.58"><button type="button"><span class="ts">2:23</span><span class="who">Tarun</span><span class="tx">Klarbefund ist Open Source: Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuschauen!</span></button></li>
-      </ol>
-      <p class="note">Lieber mit Bildern? <a href="/de/video/">Das Demovideo in 2 Minuten</a>, oder die <a href="/slides.html">interaktive Präsentation</a> (Schalter DE), die jede Folie erzählt. Die App-Bildschirme zeigen den synthetischen Beispielgraphen, keinen realen Menschen.</p>
-    </div>
-  </div>
-</section>
 
 <section id="why">
   <div class="wrap">
@@ -494,6 +466,14 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
   </div>
 </footer>
 
-<script src="/site/site.js?v=20261204"></script>
+<div class="nar" id="nar" data-play="Matthias und Tarun erzählen diese Seite; sie scrollt mit" data-pause="Erzählung anhalten" hidden>
+  <div class="nar-intro" id="nar-intro"><b>Unsere Geschichte, mit unseren Stimmen</b><span>Matthias und Tarun erzählen jeden Abschnitt</span></div>
+  <div class="nar-info" id="nar-info" aria-live="polite"><span class="nar-who" id="nar-who"></span><span class="nar-title" id="nar-title"></span><span class="nar-bar"><i id="nar-bar"></i></span></div>
+  <button class="nar-btn" id="nar-btn" type="button" aria-pressed="false" aria-label="Matthias und Tarun erzählen diese Seite; sie scrollt mit">
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+  </button>
+</div>
+<script src="/site/site.js?v=20261204d"></script>
 </body>
 </html>

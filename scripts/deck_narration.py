@@ -11,7 +11,10 @@ dictionary rules (those whose words it contains) did not change is not sent agai
 audio/<lang>/texts.json keeps the hash of what each file was made from. --dry-run counts the characters
 it would send. --video speaks the shorter lines of the two-minute video instead
 (docs/presentation/video-narration.json, same shape) into .cache/deck-video/audio/<lang>/,
-which scripts/deck_video.py plays while it records the deck.
+which scripts/deck_video.py plays while it records the deck. --site speaks the website's
+narrated tour (docs/site/narration.json: one {"section", "title", "text", "voice"?} per section
+of docs/index.html and docs/de/index.html) into docs/site/narration/<lang>/, with a
+manifest.json that docs/site/site.js plays section by section.
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,6 +46,22 @@ SETTINGS = {"stability": 0.5, "similarity_boost": 0.8}
 DICTIONARIES = {"de": DECK / "pronunciation-de.json"}
 # The video's narration is not served with the deck, so it stays out of the repository.
 VIDEO_AUDIO = ROOT / ".cache" / "deck-video" / "audio"
+SITE = ROOT / "docs" / "site"
+SPEAKERS = {"tarun": "Tarun"}  # the name the website shows; every other line is Matthias
+
+
+def seconds(mp3: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],
+                         capture_output=True, text=True, check=True).stdout
+    return round(float(out), 2)
+
+
+def site_manifest(lang: str, items: list[dict], out: Path) -> None:
+    """What the website's player needs per section: where to scroll, what to show, which file."""
+    rows = [{"section": it["section"], "title": it["title"], "who": SPEAKERS.get(it.get("voice"), "Matthias"),
+             "src": f"/site/narration/{lang}/{i:02}.mp3", "seconds": seconds(out / f"{i:02}.mp3")}
+            for i, it in enumerate(items, 1)]
+    (out / "manifest.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
 
 
 def dictionary(lang: str) -> dict | None:
@@ -77,9 +97,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", choices=["en", "de"], action="append")
     ap.add_argument("--video", action="store_true", help="the two-minute video's lines")
+    ap.add_argument("--site", action="store_true", help="the website's narrated tour")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    source, audio = (DECK / "video-narration.json", VIDEO_AUDIO) if args.video else (DECK / "narration.json", DECK / "audio")
+    source, audio = ((DECK / "video-narration.json", VIDEO_AUDIO) if args.video else
+                     (SITE / "narration.json", SITE / "narration") if args.site else (DECK / "narration.json", DECK / "audio"))
     texts = json.loads(source.read_text(encoding="utf-8"))
     cache = ROOT / ".cache" / "deck-narration"
     cache.mkdir(parents=True, exist_ok=True)
@@ -106,6 +128,8 @@ def main() -> None:
             made[name] = digest
             made_path.write_text(json.dumps(made, indent=2, sort_keys=True) + "\n")
             print(f"  {name}")
+        if args.site:
+            site_manifest(lang, texts[lang], out)
 
 
 if __name__ == "__main__":

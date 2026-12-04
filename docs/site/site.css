@@ -244,20 +244,6 @@ footer a{color:var(--soft)}
 @media (prefers-reduced-motion: reduce){.toc .theme-btn .sw::after{transition:none}}
 @media (forced-colors: active){.theme-btn{border-color:ButtonText}.toc .theme-btn[aria-pressed="true"] .sw{background:Highlight}}
 
-/* listen: the narration of the demo video, with a transcript that follows it */
-.listen{max-width:860px}
-.listen audio{width:100%;display:block;margin:0 0 18px}
-.transcript{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
-.transcript button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px 84px 1fr;gap:12px;width:100%;padding:10px 14px;border-radius:12px;color:var(--soft);cursor:pointer;line-height:1.5}
-.transcript button:hover{background:var(--hover-soft)}
-.transcript button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-.transcript .ts{font:14px/1.9 var(--mono);color:var(--muted)}
-.transcript .who{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding-top:2px}
-.transcript li.on button{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--blue)}
-.transcript li.on .who{color:var(--blue)}
-@media (max-width:600px){.transcript button{grid-template-columns:44px 1fr;gap:4px 10px}.transcript .who{grid-column:2}.transcript .tx{grid-column:2}}
-@media (forced-colors: active){.transcript li.on button{outline:2px solid Highlight}}
-
 /* Claude Code in action: a terminal, dark in both themes */
 .term{border-radius:14px;overflow:hidden;background:#111418;border:1px solid #2c323c;box-shadow:0 24px 70px var(--shadow)}
 .term .bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1b2028;color:#a3adba;font-size:13px;font-weight:600}
@@ -293,3 +279,27 @@ footer a{color:var(--soft)}
 .facts li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--teal)}
 .facts b{color:var(--ink)}
 .devvid{width:100%;border-radius:14px;border:1px solid var(--frame);box-shadow:0 24px 70px var(--shadow);background:#000}
+
+/* the narrated tour: Matthias and Tarun read the page, section by section, and it scrolls along */
+.nar{position:fixed;right:24px;bottom:24px;z-index:6;display:flex;align-items:center;gap:12px}
+.nar[hidden]{display:none}
+.nar-btn{width:56px;height:56px;flex:none;border-radius:50%;border:0;background:var(--blue);color:var(--on-accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px var(--shadow);transition:transform .15s ease}
+.nar-btn:hover{transform:scale(1.06)}
+.nar-btn svg{width:24px;height:24px;fill:currentColor}
+.nar-btn .i-pause,.nar.playing .nar-btn .i-play{display:none}
+.nar.playing .nar-btn .i-pause{display:block}
+.nar-intro,.nar-info{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 10px 30px var(--shadow);max-width:min(300px,calc(100vw - 112px))}
+.nar-intro b{display:block;font-size:14px;line-height:1.35;color:var(--ink)}
+.nar-intro span{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:2px}
+.nar.quiet .nar-intro,.nar.on .nar-intro{display:none}
+.nar-info{display:none;min-width:190px}
+.nar.on .nar-info{display:flex;flex-direction:column;gap:2px}
+.nar-who{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.nar-title{font-size:14px;line-height:1.35;color:var(--ink)}
+.nar-bar{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
+.nar-bar i{display:block;height:100%;width:0;background:var(--blue)}
+@media (max-width:600px){.nar{right:16px;bottom:16px}.nar-intro span{display:none}}
+.nar.brief .nar-intro{display:none}
+@media (prefers-reduced-motion: reduce){.nar-btn{transition:none}.nar-btn:hover{transform:none}}
+@media (forced-colors: active){.nar-btn{border:2px solid ButtonText}.nar-bar i{background:Highlight}}
+@media print{.nar{display:none}}

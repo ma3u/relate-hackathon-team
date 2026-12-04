@@ -1,0 +1,100 @@
+[
+ {
+  "section": "hero",
+  "title": "Klarbefund",
+  "who": "Matthias",
+  "src": "/site/narration/en/01.mp3",
+  "seconds": 13.44
+ },
+ {
+  "section": "why",
+  "title": "Two apps, one graph",
+  "who": "Matthias",
+  "src": "/site/narration/en/02.mp3",
+  "seconds": 10.56
+ },
+ {
+  "section": "iphone",
+  "title": "iPhone",
+  "who": "Matthias",
+  "src": "/site/narration/en/03.mp3",
+  "seconds": 15.2
+ },
+ {
+  "section": "mac",
+  "title": "Mac",
+  "who": "Matthias",
+  "src": "/site/narration/en/04.mp3",
+  "seconds": 14.72
+ },
+ {
+  "section": "letter",
+  "title": "Doctor's letter",
+  "who": "Matthias",
+  "src": "/site/narration/en/05.mp3",
+  "seconds": 13.2
+ },
+ {
+  "section": "graph3d",
+  "title": "3D graph",
+  "who": "Matthias",
+  "src": "/site/narration/en/06.mp3",
+  "seconds": 11.68
+ },
+ {
+  "section": "how",
+  "title": "How they talk",
+  "who": "Tarun",
+  "src": "/site/narration/en/07.mp3",
+  "seconds": 12.8
+ },
+ {
+  "section": "relate",
+  "title": "Relate inside",
+  "who": "Tarun",
+  "src": "/site/narration/en/08.mp3",
+  "seconds": 14.96
+ },
+ {
+  "section": "claude-code",
+  "title": "Claude Code",
+  "who": "Matthias",
+  "src": "/site/narration/en/09.mp3",
+  "seconds": 13.44
+ },
+ {
+  "section": "private",
+  "title": "Privacy",
+  "who": "Tarun",
+  "src": "/site/narration/en/10.mp3",
+  "seconds": 19.6
+ },
+ {
+  "section": "ehds",
+  "title": "EHDS",
+  "who": "Matthias",
+  "src": "/site/narration/en/11.mp3",
+  "seconds": 18.24
+ },
+ {
+  "section": "evidence",
+  "title": "Evidence",
+  "who": "Matthias",
+  "src": "/site/narration/en/12.mp3",
+  "seconds": 12.0
+ },
+ {
+  "section": "guidelines",
+  "title": "Guidelines",
+  "who": "Matthias",
+  "src": "/site/narration/en/13.mp3",
+  "seconds": 10.96
+ },
+ {
+  "section": "start",
+  "title": "Try it",
+  "who": "Tarun",
+  "src": "/site/narration/en/14.mp3",
+  "seconds": 10.88
+ }
+]
