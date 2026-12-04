@@ -30,7 +30,7 @@
 <meta name="msvalidate.01" content="20F2B3172DD27BB1E5281476E5105281">
 <link rel="icon" type="image/png" href="/site/favicon.png">
 <link rel="apple-touch-icon" href="/site/icon.png">
-<link rel="stylesheet" href="/site/site.css?v=20261204">
+<link rel="stylesheet" href="/site/site.css?v=20261204d">
 </head>
 <body>
 <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
@@ -57,7 +57,6 @@
   </div>
   <nav id="toc" class="toc" aria-label="On this page" hidden>
     <ol>
-      <li><a href="#listen">Listen</a></li>
       <li><a href="#why">Two apps, one graph</a></li>
       <li><a href="#iphone">iPhone</a></li>
       <li><a href="#mac">Mac</a></li>
@@ -98,33 +97,6 @@
     </div>
   </div>
 </div>
-
-<section id="listen" class="alt">
-  <div class="wrap">
-    <span class="pill">Listen · 2½ minutes</span>
-    <h2>The story, in our own voices.</h2>
-    <p class="sub">The narration of the demo video. Matthias tells it; Tarun explains how the apps use Relate and how Windows and Android keep the graph safe. Both voices are cloned from our own recordings with ElevenLabs. Click a line to play from there.</p>
-    <div class="listen">
-      <audio id="listen-audio" controls preload="none" src="/site/listen/en.mp3"></audio>
-      <ol class="transcript" id="transcript" aria-label="Transcript">
-        <li data-t="1.41"><button type="button"><span class="ts">0:01</span><span class="who">Matthias</span><span class="tx">This is Klarbefund: my lab reports and my Apple Watch in one encrypted Neo4j Relate graph on my own iPhone and Mac. An AI of my choice can read it, but never change it.</span></button></li>
-        <li data-t="14.94"><button type="button"><span class="ts">0:15</span><span class="who">Matthias</span><span class="tx">Klarbefund scans a paper report on the iPhone and codes every value with LOINC, keeping the page and line it came from.</span></button></li>
-        <li data-t="23.65"><button type="button"><span class="ts">0:23</span><span class="who">Matthias</span><span class="tx">Relate runs inside the app: one graph file, unreadable while the phone is locked, and never backed up. And the same graph turns in 3D.</span></button></li>
-        <li data-t="33.78"><button type="button"><span class="ts">0:34</span><span class="who">Tarun</span><span class="tx">Hi, I'm Tarun. Relate is a library in every app, not a server. The iPhone writes each value with Cypher MERGE, and the Mac opens a read-only copy for full-text search, the 3D view and any AI over MCP.</span></button></li>
-        <li data-t="50.06"><button type="button"><span class="ts">0:50</span><span class="who">Matthias</span><span class="tx">The phone pairs with my Mac by QR code and a pinned certificate, then sends a copy over Wi-Fi or a USB cable.</span></button></li>
-        <li data-t="58.79"><button type="button"><span class="ts">0:59</span><span class="who">Matthias</span><span class="tx">On the Mac it's pair, look, ask. The graph stays sealed with AES-256, and one click connects an AI of my choice, read-only.</span></button></li>
-        <li data-t="70.2"><button type="button"><span class="ts">1:10</span><span class="who">Matthias</span><span class="tx">The graph grows from me: my reports, my Apple Watch weeks, the LOINC codes, OMOP for research, and the medical knowledge.</span></button></li>
-        <li data-t="78.95"><button type="button"><span class="ts">1:19</span><span class="who">Matthias</span><span class="tx">Each risk shows the scores that estimate it, the measures the guidelines name, and my values, every link with its source. All of it is synthetic sample data.</span></button></li>
-        <li data-t="90.46"><button type="button"><span class="ts">1:30</span><span class="who">Matthias</span><span class="tx">Claude Code reads my own graph over MCP, read-only: my values, the anamnesis, the guidelines and the studies, and answers with every source.</span></button></li>
-        <li data-t="101.74"><button type="button"><span class="ts">1:42</span><span class="who">Matthias</span><span class="tx">Before a doctor's visit, Klarbefund asks only what my values can't tell, then writes a doctor's letter with each target and its source.</span></button></li>
-        <li data-t="111.36"><button type="button"><span class="ts">1:51</span><span class="who">Matthias</span><span class="tx">Under the EHDS, I can donate my data, anonymised, for research. In a secure processing environment, Neo4j Enterprise or Aura holds it in FHIR and OMOP, and only reviewed aggregates leave.</span></button></li>
-        <li data-t="126.83"><button type="button"><span class="ts">2:07</span><span class="who">Tarun</span><span class="tx">On Windows and Android, the graph stays on the device too, sealed with AES-256-GCM, its key in the TPM or the Android Keystore. Android is in beta, and Windows is coming soon.</span></button></li>
-        <li data-t="141.35"><button type="button"><span class="ts">2:21</span><span class="who">Tarun</span><span class="tx">Klarbefund is open source: try it, open an issue, or send a pull request. Thanks for watching!</span></button></li>
-      </ol>
-      <p class="note">Prefer pictures? <a href="/video/">Watch the 2-minute demo</a>, or open the <a href="/slides.html">interactive presentation</a>, which narrates every slide. The app screens are the synthetic sample graph, no real person.</p>
-    </div>
-  </div>
-</section>
 
 <section id="why">
   <div class="wrap">
@@ -497,6 +469,14 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
   </div>
 </footer>
 
-<script src="/site/site.js?v=20261204"></script>
+<div class="nar" id="nar" data-play="Listen to Matthias and Tarun narrate this page; it scrolls along" data-pause="Pause the narration" hidden>
+  <div class="nar-intro" id="nar-intro"><b>Hear our story in our own voices</b><span>Matthias and Tarun narrate every section</span></div>
+  <div class="nar-info" id="nar-info" aria-live="polite"><span class="nar-who" id="nar-who"></span><span class="nar-title" id="nar-title"></span><span class="nar-bar"><i id="nar-bar"></i></span></div>
+  <button class="nar-btn" id="nar-btn" type="button" aria-pressed="false" aria-label="Listen to Matthias and Tarun narrate this page; it scrolls along">
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+  </button>
+</div>
+<script src="/site/site.js?v=20261204d"></script>
 </body>
 </html>

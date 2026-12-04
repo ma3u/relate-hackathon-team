@@ -317,33 +317,92 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) follow(); });
 })();
 
-// Listen: the transcript follows the narration; a click on a line plays from there.
-(function () {
-  var audio = document.getElementById("listen-audio"), list = document.getElementById("transcript");
-  if (!audio || !list) return;
-  var items = [].slice.call(list.querySelectorAll("li[data-t]")), at = -1;
-  function mark() {
-    var t = audio.currentTime, i = -1;
-    items.forEach(function (li, k) { if (parseFloat(li.getAttribute("data-t")) <= t + 0.05) i = k; });
-    if (i === at) return;
-    if (at >= 0) { items[at].classList.remove("on"); items[at].querySelector("button").removeAttribute("aria-current"); }
-    at = i;
-    if (at >= 0) { items[at].classList.add("on"); items[at].querySelector("button").setAttribute("aria-current", "true"); }
-  }
-  items.forEach(function (li) {
-    li.querySelector("button").addEventListener("click", function () {
-      var t = parseFloat(li.getAttribute("data-t"));
-      function go() { audio.currentTime = t; mark(); audio.play().catch(function () {}); }
-      if (audio.readyState >= 1) go(); else { audio.addEventListener("loadedmetadata", go, { once: true }); audio.load(); }
-    });
-  });
-  audio.addEventListener("timeupdate", mark);
-  audio.addEventListener("seeked", mark);
-})();
-
 // The Windows and Android video loops silently, unless the visitor asked for less motion.
 (function () {
   var v = document.querySelector("video.devvid");
   if (!v) return;
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
+})();
+
+// The narrated tour: Matthias and Tarun read the page section by section, in their own
+// (cloned) voices, and the page scrolls to each section as its clip starts.
+(function () {
+  var root = document.getElementById("nar");
+  if (!root || !window.fetch || !window.Audio) return;
+  var lang = (document.documentElement.lang || "en").slice(0, 2) === "de" ? "de" : "en";
+  var btn = document.getElementById("nar-btn"), who = document.getElementById("nar-who"),
+      title = document.getElementById("nar-title"), bar = document.getElementById("nar-bar");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var audio = new Audio(), ahead = new Audio(), list = null, at = -1;
+  audio.preload = "auto"; ahead.preload = "auto";
+
+  fetch("/site/narration/" + lang + "/manifest.json").then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+    .then(function (rows) {
+      list = rows.filter(function (r) { return r.section === "hero" || document.getElementById(r.section); });
+      if (list.length) root.hidden = false;
+    }).catch(function () {});
+
+  // How far the section's top is from where it should sit, just under the sticky header.
+  function off(r) {
+    var el = r.section === "hero" ? null : document.getElementById(r.section);
+    if (!el) return -window.scrollY;
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    return el.getBoundingClientRect().top - pad;
+  }
+  var fix = 0;
+  function go(r) {
+    window.scrollBy({ top: off(r), behavior: reduce ? "instant" : "smooth" });
+    // A smooth scroll can stop short (a throttled tab, images loading on the way): finish it.
+    clearTimeout(fix);
+    fix = setTimeout(function () {
+      if (list[at] === r && Math.abs(off(r)) > 24) window.scrollBy({ top: off(r), behavior: "instant" });
+    }, 1600);
+  }
+  // Where to begin: the section the visitor is reading, or the top.
+  function inView() {
+    if (window.scrollY < 200) return 0;
+    var k = 0, line = window.innerHeight * 0.4;
+    list.forEach(function (r, j) {
+      var el = r.section === "hero" ? null : document.getElementById(r.section);
+      if (el && el.getBoundingClientRect().top <= line) k = j;
+    });
+    return k;
+  }
+  function play(k) {
+    at = k;
+    var r = list[at];
+    who.textContent = r.who; title.textContent = r.title; bar.style.width = "0";
+    root.classList.add("on");
+    audio.src = r.src;
+    go(r);
+    audio.play().catch(function () { root.classList.remove("playing"); });
+    if (list[at + 1]) ahead.src = list[at + 1].src;
+    if ("mediaSession" in navigator && window.MediaMetadata) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: r.title, artist: r.who, album: "Klarbefund" });
+    }
+  }
+  function label() {
+    var on = !audio.paused;
+    root.classList.toggle("playing", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", root.getAttribute(on ? "data-pause" : "data-play"));
+  }
+  audio.addEventListener("play", label);
+  audio.addEventListener("pause", label);
+  audio.addEventListener("timeupdate", function () {
+    if (audio.duration) bar.style.width = (100 * audio.currentTime / audio.duration).toFixed(1) + "%";
+  });
+  audio.addEventListener("ended", function () {
+    if (at + 1 < list.length) play(at + 1);
+    else { at = -1; root.classList.remove("on"); label(); }
+  });
+  btn.addEventListener("click", function () {
+    if (!list) return;
+    if (at < 0) play(inView());
+    else if (audio.paused) audio.play().catch(function () {});
+    else audio.pause();
+  });
+  window.addEventListener("scroll", function () { root.classList.toggle("quiet", window.scrollY > 300); }, { passive: true });
+  // On a phone the invitation would cover the page's own buttons: it shows for a few seconds only.
+  if (window.matchMedia && matchMedia("(max-width:600px)").matches) setTimeout(function () { root.classList.add("brief"); }, 8000);
 })();
