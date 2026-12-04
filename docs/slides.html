@@ -253,48 +253,41 @@ pre{font:17px/1.5 var(--mono);background:#0a0e14;border:1px solid var(--line);bo
 
 <!-- 10 research: why and how -->
 <section class="slide" data-title="For research">
-  <p class="kicker">For research · secondary use</p>
-  <h2 style="margin-bottom:12px">The data stays. The analysis comes to it.</h2>
-  <p class="lead" style="font-size:21px;max-width:none;margin:0 0 6px">Primary use: my graph, for my doctor. Secondary use: I donate my data, anonymised, to the health data space, for research in a Secure Processing Environment, a confidential container (EHDS Art. 73). The rows never leave; the code comes to them.</p>
-  <svg viewBox="0 0 1420 330" style="width:100%;height:320px;margin-top:14px" role="img" aria-label="The person donates data from Klarbefund, anonymised, to the health data space; the access body issues a permit; inside a Secure Processing Environment, a confidential container, the researcher's remote desktop runs Relate, health_graph, the 3D view and the read-only MCP server; only results that pass the airlock leave.">
+  <p class="kicker">For research · EHDS secondary use</p>
+  <h2 style="margin-bottom:14px">The data stays. The analysis comes to it.</h2>
+  <p class="lead" style="font-size:24px;max-width:none;margin:0">Under the EHDS, health data may also serve research: with a permit for one purpose, and only inside a secure processing environment (Art. 73).</p>
+  <svg viewBox="0 0 1420 380" style="width:100%;height:370px;margin-top:24px" role="img" aria-label="The person donates data from Klarbefund, anonymised; the access body issues a permit for one purpose; in a Secure Processing Environment, a confidential container, Neo4j Enterprise or Aura in the cloud holds many donations in FHIR R4 and OMOP CDM with shared codes, for research on disease patterns; only reviewed aggregates pass the airlock to the researcher.">
     <defs><marker id="tra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7d8796"/></marker></defs>
-    <rect x="0" y="95" width="200" height="140" rx="16" fill="#0d1117" stroke="#3d9bff" stroke-width="3"/>
-    <text x="100" y="140" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">The person</text>
-    <text x="100" y="172" text-anchor="middle" font-size="17" fill="#aab1bc">Klarbefund on</text>
-    <text x="100" y="196" text-anchor="middle" font-size="17" fill="#aab1bc">iPhone and Mac</text>
-    <line x1="202" y1="165" x2="290" y2="165" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
-    <text x="248" y="152" text-anchor="middle" font-size="14" fill="#9aa3af">donates</text>
-    <text x="248" y="186" text-anchor="middle" font-size="14" fill="#9aa3af">anonymised</text>
-    <rect x="296" y="95" width="230" height="140" rx="16" fill="#0d1117" stroke="#1baf7a" stroke-width="3"/>
-    <text x="411" y="140" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">Access body</text>
-    <text x="411" y="172" text-anchor="middle" font-size="17" fill="#aab1bc">permit: purpose,</text>
-    <text x="411" y="196" text-anchor="middle" font-size="17" fill="#aab1bc">people, datasets</text>
-    <line x1="528" y1="165" x2="596" y2="165" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
-    <text x="562" y="150" text-anchor="middle" font-size="14" fill="#9aa3af">sealed</text>
-    <rect x="602" y="10" width="520" height="310" rx="20" fill="#0a1420" stroke="#f7b500" stroke-width="3" stroke-dasharray="10 7"/>
+    <rect x="0" y="120" width="200" height="140" rx="16" fill="#0d1117" stroke="#3d9bff" stroke-width="3"/>
+    <text x="100" y="165" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">The person</text>
+    <text x="100" y="197" text-anchor="middle" font-size="17" fill="#aab1bc">Klarbefund on</text>
+    <text x="100" y="221" text-anchor="middle" font-size="17" fill="#aab1bc">iPhone and Mac</text>
+    <line x1="202" y1="190" x2="290" y2="190" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
+    <text x="248" y="177" text-anchor="middle" font-size="14" fill="#9aa3af">donates</text>
+    <text x="248" y="211" text-anchor="middle" font-size="14" fill="#9aa3af">anonymised</text>
+    <rect x="296" y="120" width="230" height="140" rx="16" fill="#0d1117" stroke="#1baf7a" stroke-width="3"/>
+    <text x="411" y="165" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">Access body</text>
+    <text x="411" y="197" text-anchor="middle" font-size="17" fill="#aab1bc">permit for</text>
+    <text x="411" y="221" text-anchor="middle" font-size="17" fill="#aab1bc">one purpose</text>
+    <line x1="528" y1="190" x2="596" y2="190" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
+    <text x="562" y="177" text-anchor="middle" font-size="14" fill="#9aa3af">sealed</text>
+    <rect x="602" y="10" width="520" height="360" rx="20" fill="#0a1420" stroke="#f7b500" stroke-width="3" stroke-dasharray="10 7"/>
     <text x="862" y="44" text-anchor="middle" font-size="17" font-weight="750" fill="#f7b500">Secure Processing Environment · Confidential Container</text>
-    <rect x="630" y="64" width="464" height="234" rx="14" fill="#0d1117" stroke="#2c3644" stroke-width="2"/>
-    <text x="862" y="98" text-anchor="middle" font-size="20" font-weight="750" fill="#fff">Researcher's remote desktop (Linux)</text>
-    <text x="656" y="140" font-size="18" fill="#c7cdd6">● Relate: one .rl per anonymised donation</text>
-    <text x="656" y="174" font-size="18" fill="#c7cdd6">● health_graph: knowledge, scores, anamnesis</text>
-    <text x="656" y="208" font-size="18" fill="#c7cdd6">● the 3D view, served inside</text>
-    <text x="656" y="242" font-size="18" fill="#c7cdd6">● relate serve --mcp --read-only</text>
-    <text x="656" y="276" font-size="16" fill="#9aa4b2">same code as on the Mac</text>
-    <line x1="1124" y1="165" x2="1192" y2="165" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
-    <text x="1158" y="150" text-anchor="middle" font-size="14" fill="#9aa3af">airlock</text>
-    <rect x="1198" y="95" width="222" height="140" rx="16" fill="#0d1117" stroke="#6250d6" stroke-width="3"/>
-    <text x="1309" y="140" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">Researcher</text>
-    <text x="1309" y="172" text-anchor="middle" font-size="17" fill="#aab1bc">reviewed</text>
-    <text x="1309" y="196" text-anchor="middle" font-size="17" fill="#aab1bc">aggregates only</text>
+    <rect x="630" y="64" width="464" height="282" rx="14" fill="#0d1117" stroke="#2c323c" stroke-width="2"/>
+    <text x="862" y="104" text-anchor="middle" font-size="21" font-weight="750" fill="#fff">Neo4j Enterprise or Aura (cloud)</text>
+    <text x="656" y="156" font-size="20" fill="#c7cdd6">● FHIR R4 and OMOP CDM in one graph</text>
+    <text x="656" y="202" font-size="20" fill="#c7cdd6">● Codes: LOINC, SNOMED CT, ICD-10</text>
+    <text x="656" y="248" font-size="20" fill="#c7cdd6">● disease patterns across many donations</text>
+    <text x="656" y="310" font-size="17" fill="#9aa4b2">EHDS Integration Hub · open source</text>
+    <line x1="1124" y1="190" x2="1192" y2="190" stroke="#7d8796" stroke-width="2.5" marker-end="url(#tra)"/>
+    <text x="1158" y="177" text-anchor="middle" font-size="14" fill="#9aa3af">airlock</text>
+    <rect x="1198" y="120" width="222" height="140" rx="16" fill="#0d1117" stroke="#6250d6" stroke-width="3"/>
+    <text x="1309" y="165" text-anchor="middle" font-size="22" font-weight="750" fill="#fff">Researcher</text>
+    <text x="1309" y="197" text-anchor="middle" font-size="17" fill="#aab1bc">reviewed</text>
+    <text x="1309" y="221" text-anchor="middle" font-size="17" fill="#aab1bc">aggregates only</text>
   </svg>
-  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px">
-    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe projects</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">A permit for one purpose</p></div>
-    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe people</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Named in the permit, second factor</p></div>
-    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe settings</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Confidential container, attested, no internet</p></div>
-    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe data</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Donated, anonymised</p></div>
-    <div class="card" style="padding:14px 18px"><h3 style="font-size:18px;margin-bottom:6px">Safe outputs</h3><p style="font-size:18px;color:#c7cdd6;margin:0;line-height:1.38">Only reviewed aggregates leave</p></div>
-  </div>
-  <p style="font-size:18px;color:var(--muted);margin:16px 0 0;line-height:1.45"><b style="color:#c7cdd6">Checked on Linux:</b> Relate in a container, all tests pass. <b style="color:#c7cdd6">Planned, not built:</b> a workspace per permit (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1132" style="color:#9ccaff">#1132</a>) and an airlock (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1133" style="color:#9ccaff">#1133</a>).</p>
+  <p style="font-size:21px;color:#c7cdd6;margin:22px 0 0"><b style="color:#9ccaff">Five Safes</b>: safe projects, people, settings, data and outputs</p>
+  <p style="font-size:18px;color:var(--muted);margin:10px 0 0">Built and open source: the <a href="https://ma3u.github.io/MinimumViableHealthDataspacev2/" style="color:#9ccaff">EHDS Integration Hub</a> (<a href="https://github.com/ma3u/MinimumViableHealthDataspacev2" style="color:#9ccaff">GitHub</a>), shown with synthetic patients.</p>
 </section>
 
 <!-- 13 android beta, windows soon (Tarun) -->
