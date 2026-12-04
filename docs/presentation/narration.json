@@ -13,7 +13,7 @@
     "The graph grows from a single root, which is me. Around me come my reports and their values, my Apple Watch weeks, the LOINC codes, the OMOP research format, and finally the medical knowledge.",
     "Every risk opens up with the scores that estimate it, the measures the guidelines name, and my own values on them, and every link carries its source. What you see here is the synthetic sample graph.",
     "Before my doctor's visit, an anamnesis asks only what my values can't tell. Then Klarbefund writes a doctor's letter that puts the important things first, with each target and its source, and an AI of my choice prepares a six-minute briefing.",
-    "For research, I can donate my data, anonymised, to the European Health Data Space. There the analysis comes to the data: in a secure processing environment, a confidential container that follows the Five Safes, and only reviewed aggregates ever leave it.",
+    "For research, I can donate my data, anonymised, to the health data space, and the analysis comes to it. Many people's graphs sit in a secure processing environment, a confidential container that follows the Five Safes, and only reviewed aggregates ever leave it.",
     {
       "voice": "tarun",
       "lang": "en",
@@ -39,7 +39,7 @@
     "Der Graph wächst aus einer einzigen Wurzel, und das bin ich. Um mich herum kommen meine Befunde und ihre Werte, meine Apple-Watch-Wochen, die LOINC-Codes, das Forschungsformat OMOP und schließlich das medizinische Wissen.",
     "Jedes Risiko öffnet sich mit den Scores, die es schätzen, den Messwerten, die die Leitlinien nennen, und meinen eigenen Werten darauf, und jede Verbindung trägt ihre Quelle. Was Sie hier sehen, ist der synthetische Beispielgraph.",
     "Vor meinem Arzttermin fragt eine Anamnese nur, was meine Werte nicht verraten. Dann schreibt Klarbefund einen Arztbrief, der das Wichtigste nach vorn stellt, mit jedem Zielwert und seiner Quelle, und eine KI meiner Wahl bereitet ein Briefing für sechs Minuten vor.",
-    "Für die Forschung kann ich meine Daten anonymisiert in den Europäischen Gesundheitsdatenraum spenden. Dort kommt die Analyse zu den Daten: in eine sichere Verarbeitungsumgebung, einen vertraulichen Container nach den Five Safes, und nur geprüfte Aggregate verlassen ihn.",
+    "Für die Forschung kann ich meine Daten anonymisiert in den Gesundheitsdatenraum spenden, und die Analyse kommt zu ihnen. Die Graphen vieler Menschen liegen in einem Secure Processing Environment, einem Confidential Container nach den Five Safes, und nur geprüfte Aggregate verlassen ihn.",
     {
       "voice": "tarun",
       "lang": "de",

@@ -9,7 +9,7 @@
     "The graph grows from me: my reports, my Apple Watch weeks, the LOINC codes, OMOP for research, and the medical knowledge.",
     "Each risk shows the scores that estimate it, the measures the guidelines name, and my values, every link with its source. All of it is synthetic sample data.",
     "Before a doctor's visit, Klarbefund asks only what my values can't tell, then writes a doctor's letter with each target and its source.",
-    "For research, I can donate my data, anonymised, to the European Health Data Space. The analysis comes to it, in a secure processing environment, and only reviewed aggregates leave.",
+    "For research, I can donate my data, anonymised, to the health data space. The analysis comes to it in a secure processing environment, a confidential container, and only reviewed aggregates leave.",
     {"voice": "tarun", "lang": "en", "text": "On Windows and Android, the graph stays on the device too, sealed with AES-256-GCM, its key in the TPM or the Android Keystore. Android is in beta, and Windows is coming soon."},
     {"voice": "tarun", "lang": "en", "text": "Klarbefund is open source: try it, open an issue, or send a pull request. Thanks for watching!"}
   ],
@@ -23,7 +23,7 @@
     "Der Graph wächst aus mir: meine Befunde, meine Apple-Watch-Wochen, die LOINC-Codes, OMOP für die Forschung und das medizinische Wissen.",
     "Jedes Risiko zeigt die Scores, die es schätzen, die Messwerte der Leitlinien und meine Werte, jede Verbindung mit ihrer Quelle. Alles hier sind synthetische Beispieldaten.",
     "Vor dem Arzttermin fragt Klarbefund nur, was meine Werte nicht verraten, und schreibt dann einen Arztbrief mit jedem Zielwert und seiner Quelle.",
-    "Für die Forschung kann ich meine Daten anonymisiert in den Europäischen Gesundheitsdatenraum spenden. Die Analyse kommt zu ihnen, in eine sichere Verarbeitungsumgebung, und nur geprüfte Aggregate verlassen sie.",
+    "Für die Forschung kann ich meine Daten anonymisiert in den Gesundheitsdatenraum spenden. Die Analyse kommt zu ihnen, in ein Secure Processing Environment, einen Confidential Container, und nur geprüfte Aggregate verlassen ihn.",
     {"voice": "tarun", "lang": "de", "text": "Auch unter Windows und Android bleibt der Graph auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im TPM oder im Android Keystore. Android ist schon in der Beta, und Windows kommt bald."},
     {"voice": "tarun", "lang": "de", "text": "Klarbefund ist Open Source: Probieren Sie es aus, eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuschauen!"}
   ]
