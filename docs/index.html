@@ -30,7 +30,7 @@
 <meta name="msvalidate.01" content="20F2B3172DD27BB1E5281476E5105281">
 <link rel="icon" type="image/png" href="/site/favicon.png">
 <link rel="apple-touch-icon" href="/site/icon.png">
-<link rel="stylesheet" href="/site/site.css?v=20261129">
+<link rel="stylesheet" href="/site/site.css?v=20261204">
 </head>
 <body>
 <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
@@ -57,12 +57,15 @@
   </div>
   <nav id="toc" class="toc" aria-label="On this page" hidden>
     <ol>
+      <li><a href="#listen">Listen</a></li>
       <li><a href="#why">Two apps, one graph</a></li>
       <li><a href="#iphone">iPhone</a></li>
       <li><a href="#mac">Mac</a></li>
       <li><a href="#letter">Doctor's letter</a></li>
       <li><a href="#graph3d">3D graph</a></li>
       <li><a href="#how">How they talk</a></li>
+      <li><a href="#relate">Relate inside</a></li>
+      <li><a href="#claude-code">Claude Code</a></li>
       <li><a href="#private">Privacy</a></li>
       <li><a href="#ehds">EHDS</a></li>
       <li><a href="#evidence">Evidence</a></li>
@@ -95,6 +98,33 @@
     </div>
   </div>
 </div>
+
+<section id="listen" class="alt">
+  <div class="wrap">
+    <span class="pill">Listen · 2½ minutes</span>
+    <h2>The story, in our own voices.</h2>
+    <p class="sub">The narration of the demo video. Matthias tells it; Tarun explains how the apps use Relate and how Windows and Android keep the graph safe. Both voices are cloned from our own recordings with ElevenLabs. Click a line to play from there.</p>
+    <div class="listen">
+      <audio id="listen-audio" controls preload="none" src="/site/listen/en.mp3"></audio>
+      <ol class="transcript" id="transcript" aria-label="Transcript">
+        <li data-t="1.41"><button type="button"><span class="ts">0:01</span><span class="who">Matthias</span><span class="tx">This is Klarbefund: my lab reports and my Apple Watch in one encrypted Neo4j Relate graph on my own iPhone and Mac. An AI of my choice can read it, but never change it.</span></button></li>
+        <li data-t="14.94"><button type="button"><span class="ts">0:15</span><span class="who">Matthias</span><span class="tx">Klarbefund scans a paper report on the iPhone and codes every value with LOINC, keeping the page and line it came from.</span></button></li>
+        <li data-t="23.65"><button type="button"><span class="ts">0:23</span><span class="who">Matthias</span><span class="tx">Relate runs inside the app: one graph file, unreadable while the phone is locked, and never backed up. And the same graph turns in 3D.</span></button></li>
+        <li data-t="33.78"><button type="button"><span class="ts">0:34</span><span class="who">Tarun</span><span class="tx">Hi, I'm Tarun. Relate is a library in every app, not a server. The iPhone writes each value with Cypher MERGE, and the Mac opens a read-only copy for full-text search, the 3D view and any AI over MCP.</span></button></li>
+        <li data-t="50.06"><button type="button"><span class="ts">0:50</span><span class="who">Matthias</span><span class="tx">The phone pairs with my Mac by QR code and a pinned certificate, then sends a copy over Wi-Fi or a USB cable.</span></button></li>
+        <li data-t="58.79"><button type="button"><span class="ts">0:59</span><span class="who">Matthias</span><span class="tx">On the Mac it's pair, look, ask. The graph stays sealed with AES-256, and one click connects an AI of my choice, read-only.</span></button></li>
+        <li data-t="70.2"><button type="button"><span class="ts">1:10</span><span class="who">Matthias</span><span class="tx">The graph grows from me: my reports, my Apple Watch weeks, the LOINC codes, OMOP for research, and the medical knowledge.</span></button></li>
+        <li data-t="78.95"><button type="button"><span class="ts">1:19</span><span class="who">Matthias</span><span class="tx">Each risk shows the scores that estimate it, the measures the guidelines name, and my values, every link with its source. All of it is synthetic sample data.</span></button></li>
+        <li data-t="90.46"><button type="button"><span class="ts">1:30</span><span class="who">Matthias</span><span class="tx">Claude Code reads my own graph over MCP, read-only: my values, the anamnesis, the guidelines and the studies, and answers with every source.</span></button></li>
+        <li data-t="101.74"><button type="button"><span class="ts">1:42</span><span class="who">Matthias</span><span class="tx">Before a doctor's visit, Klarbefund asks only what my values can't tell, then writes a doctor's letter with each target and its source.</span></button></li>
+        <li data-t="111.36"><button type="button"><span class="ts">1:51</span><span class="who">Matthias</span><span class="tx">Under the EHDS, I can donate my data, anonymised, for research. In a secure processing environment, Neo4j Enterprise or Aura holds it in FHIR and OMOP, and only reviewed aggregates leave.</span></button></li>
+        <li data-t="126.83"><button type="button"><span class="ts">2:07</span><span class="who">Tarun</span><span class="tx">On Windows and Android, the graph stays on the device too, sealed with AES-256-GCM, its key in the TPM or the Android Keystore. Android is in beta, and Windows is coming soon.</span></button></li>
+        <li data-t="141.35"><button type="button"><span class="ts">2:21</span><span class="who">Tarun</span><span class="tx">Klarbefund is open source: try it, open an issue, or send a pull request. Thanks for watching!</span></button></li>
+      </ol>
+      <p class="note">Prefer pictures? <a href="/video/">Watch the 2-minute demo</a>, or open the <a href="/slides.html">interactive presentation</a>, which narrates every slide. The app screens are the synthetic sample graph, no real person.</p>
+    </div>
+  </div>
+</section>
 
 <section id="why">
   <div class="wrap">
@@ -235,6 +265,58 @@
   </div>
 </section>
 
+<section id="relate">
+  <div class="wrap">
+    <span class="pill">How Klarbefund uses Relate</span>
+    <h2>A library in every app, one file per person.</h2>
+    <p class="sub">No server, no account: Relate 1.1.0 runs inside each app's own process, and each person's whole graph is one file, <code>health.rl</code>.</p>
+    <div class="cards">
+      <div class="card"><h3>iPhone</h3><p>Writes each scanned value with Cypher <code>MERGE</code>, in one transaction.</p></div>
+      <div class="card t"><h3>Mac</h3><p>Opens its copy read-only; the app seals the file with AES-256-GCM whenever it is closed.</p></div>
+      <div class="card a"><h3>Search</h3><p>A full-text index finds a value by its name.</p></div>
+      <div class="card"><h3>3D view</h3><p>Queries the nodes and links for the 3D graph.</p></div>
+      <div class="card t"><h3>Any AI</h3><p>Reads over MCP, read-only: Claude, ChatGPT or a local model.</p></div>
+      <div class="card a"><h3>Python and Linux</h3><p>The same file and the same queries from Python, tested on Linux.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="claude-code" class="alt">
+  <div class="wrap">
+    <div class="app cc">
+      <div class="text">
+        <span class="pill">Claude Code · MCP, read-only</span>
+        <h2>Claude Code asks your graph.</h2>
+        <p style="color:var(--soft)">Ask before a doctor's visit, and the answer comes with every source. Claude Code, or any other MCP client, reads the graph through Klarbefund for Mac's MCP server, and none can change a value.</p>
+        <ol class="steps">
+          <li><b>Your values</b>, from your own graph, with date and source.</li>
+          <li><b>Anamnesis</b>: only the questions your values leave open.</li>
+          <li><b>Guidelines and studies</b>: targets and evidence from the knowledge in the graph.</li>
+          <li><b>The answer</b>, in plain words, with each target and study named.</li>
+        </ol>
+        <p class="note">The session runs on the synthetic sample graph in the repository, not on a real person.</p>
+      </div>
+      <div class="term"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>claude · klarbefund-health (MCP, read-only) · synthetic sample graph</span></div><div class="tbody" tabindex="0" role="region" aria-label="Claude Code session on the synthetic sample graph"><div class="tp"><b>&gt;</b> Before my doctor's visit: how is my LDL cholesterol doing? What should my doctor still ask me, and what do the guidelines and studies in my graph say?</div><div class="tt">● klarbefund-health · get_schema <i>(MCP, read-only)</i></div><div class="tr"><span class="gl">⎿</span>Patient, Observation, LoincCode, ReferenceRange, HealthRisk, Study …</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, read-only)</i></div><div class="tc">MATCH (:Patient)-[:HAS_OBSERVATION]-&gt;(o:Observation)
+      -[:CODED_BY]-&gt;(:LoincCode {code: '2089-1'})
+RETURN o.effectiveDate, o.valueQuantity, o.unit, o.sourceKind</div><div class="tr"><span class="gl">⎿</span>2026-03-12   <b>162</b> mg/dL   lab-issued-digital
+  2026-06-10   <b>150</b> mg/dL   ocr-transcribed
+  2026-09-04   <b>141</b> mg/dL   ocr-transcribed</div><div class="tt">● klarbefund-health · anamnesis_plan <i>(MCP, read-only)</i></div><div class="tr"><span class="gl">⎿</span>finding  LDL cholesterol 141 mg/dL (2026-09-04, high)
+  ask      Do you take, or did you take, medication to lower cholesterol?
+  ask      Is high cholesterol or high Lp(a) known in your family?
+  ask      Did a parent or sibling have a heart attack or stroke early?
+  ask      Do you smoke, or did you?
+  test     Lp(a), once in every adult's life (ESC/EAS 2025)</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, read-only)</i></div><div class="tc">MATCH (r:ReferenceRange)-[:APPLIES_TO]-&gt;(:LoincCode {code: '2089-1'})
+RETURN r.summary, r.sourceLabel</div><div class="tr"><span class="gl">⎿</span>Targets: below 116 at low risk, 100 at moderate, 70 at high
+  and 55 at very high risk (mg/dL)
+  ESC/EAS 2019 dyslipidaemia guidelines (Mach et al., Eur Heart J 2020)</div><div class="tt">● klarbefund-health · read_cypher <i>(MCP, read-only)</i></div><div class="tc">MATCH (s:Study)-[:EXAMINES]-&gt;(:LoincCode {code: '2089-1'})
+RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</span>Mach et al., Eur Heart J 2025        guideline, focused update  40878289
+  Ference et al., Eur Heart J 2017     EAS consensus statement    28444290
+  Sniderman et al., JAMA Cardiol 2019  narrative review           31642874
+  Balling et al., Clin Chem 2025       review                     39723642</div><div class="ta">Your LDL cholesterol fell from 162 to 141 mg/dL in six months, but it is still above every ESC/EAS target (116, 100, 70 or 55 mg/dL by risk). Which target is yours depends on your overall risk: ask your doctor, and bring the four questions above. The 2025 update adds: measure Lp(a) once.</div></div></div>
+    </div>
+  </div>
+</section>
+
 <section id="private">
   <div class="wrap">
     <h2>Private by construction.</h2>
@@ -243,6 +325,20 @@
       <div class="card"><div class="ico" aria-hidden="true">🔒</div><h3>On the iPhone</h3><p>The graph lives in the app's sandbox under iOS Data Protection (complete), excluded from backup, and goes only to the paired Mac.</p></div>
       <div class="card t"><div class="ico" aria-hidden="true">🗝️</div><h3>On the Mac</h3><p>Sealed with AES-256-GCM whenever Klarbefund for Mac is closed. The key stays in this Mac's keychain. Pinned TLS on the way, no cloud.</p></div>
       <div class="card a"><div class="ico" aria-hidden="true">👁️</div><h3>For the AI</h3><p>A read-only copy, only while the app is open. Write queries are refused. Claude, ChatGPT and Gemini run in their makers' clouds, so the rows they read go there; a local model keeps everything on the Mac.</p></div>
+    </div>
+
+    <h3 style="margin-top:56px">Windows and Android: local and encrypted</h3>
+    <div class="app">
+      <video class="devvid" src="/presentation/devices-en.mp4" poster="/presentation/devices-en.jpg" autoplay muted loop playsinline preload="metadata" aria-label="iPhone, Mac, Windows and Android each with its own Relate graph, paired by QR code, then sealed with AES-256-GCM"></video>
+      <div class="text">
+        <ul class="facts">
+          <li><b>Stored on the device only</b>: one Relate file, no cloud and no account; Android backups are off.</li>
+          <li><b>Encrypted at rest</b>: sealed with AES-256-GCM, the same sealed format on both.</li>
+          <li><b>Key in hardware</b>: the Windows TPM (DPAPI where there is none), the Android Keystore with StrongBox; unusable while the phone is locked.</li>
+          <li><b>Paired like the iPhone and the Mac</b>: QR code, pinned TLS, a secret token.</li>
+        </ul>
+        <p class="note">Android: a <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">beta on Firebase App Distribution</a>. Windows: coming soon to the Microsoft Store. The plan: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41">issue #41</a>.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -273,11 +369,42 @@
       <div class="card a"><h3>What neither requires</h3><p>No explanation of your values, no link to guidelines, no data from your watch, and in Germany no fixed date for structured lab values. Paper reports stay common. Klarbefund reads them, keeps them on your own devices and explains them with their sources.</p></div>
     </div>
 
-    <h3 style="margin-top:56px">Research: the analysis comes to the data</h3>
-    <div class="cards">
-      <div class="card"><h3>Your decision first</h3><p>Today the hub leaves Klarbefund data out of research extracts. Using it for research needs your decision in the app first, and the EHDS lets you object to secondary use altogether (Art. 71).</p></div>
-      <div class="card t"><h3>A secure processing environment</h3><p>Researchers do not get the data. With a permit from the health data access body they work inside a sealed workspace (Art. 73), and only reviewed results leave: the Five Safes of a trusted research environment.</p></div>
-      <div class="card a"><h3>The same code inside</h3><p>The graph code of the Mac app also runs on Linux. Checked in a container on 16 November 2026 with the sample graph: the tests, the anamnesis plan, the 3D view and the read-only MCP server. In a workspace it would build one Relate graph per pseudonymised person. Workspaces per permit and a reviewed airlock are planned, not built.</p></div>
+    <h3 style="margin-top:56px">Research: the data stays, the analysis comes to it</h3>
+    <p style="color:var(--soft);max-width:860px">Under the EHDS, health data may also serve research: with a permit for one purpose, and only inside a secure processing environment (Art. 73). You can donate your data, anonymised, and researchers study disease patterns without ever getting it.</p>
+<div class="rflow-wrap"><svg class="rflow" viewBox="0 0 1420 380" role="img" aria-label="The person donates data from Klarbefund, anonymised; the access body issues a permit for one purpose; in a Secure Processing Environment, a confidential container, Neo4j Enterprise or Aura in the cloud holds many donations in FHIR R4 and OMOP CDM with shared codes, for research on disease patterns; only reviewed aggregates pass the airlock to the researcher.">
+<defs><marker id="rfa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--edge)"/></marker></defs>
+<rect x="0" y="120" width="200" height="140" rx="16" class="bx" style="stroke:var(--blue)"/>
+<text x="100" y="165" text-anchor="middle" font-size="22" class="h">The person</text>
+<text x="100" y="197" text-anchor="middle" font-size="17" class="s">Klarbefund on</text>
+<text x="100" y="221" text-anchor="middle" font-size="17" class="s">iPhone and Mac</text>
+<line x1="202" y1="190" x2="290" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="248" y="177" text-anchor="middle" font-size="14" class="m">donates</text>
+<text x="248" y="211" text-anchor="middle" font-size="14" class="m">anonymised</text>
+<rect x="296" y="120" width="230" height="140" rx="16" class="bx" style="stroke:var(--teal)"/>
+<text x="411" y="165" text-anchor="middle" font-size="22" class="h">Access body</text>
+<text x="411" y="197" text-anchor="middle" font-size="17" class="s">permit for</text>
+<text x="411" y="221" text-anchor="middle" font-size="17" class="s">one purpose</text>
+<line x1="528" y1="190" x2="596" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="562" y="177" text-anchor="middle" font-size="14" class="m">sealed</text>
+<rect x="602" y="10" width="520" height="360" rx="20" class="spe"/>
+<text x="862" y="44" text-anchor="middle" font-size="17" class="a">Secure Processing Environment · Confidential Container</text>
+<rect x="630" y="64" width="464" height="282" rx="14" class="in"/>
+<text x="862" y="104" text-anchor="middle" font-size="21" class="h">Neo4j Enterprise or Aura (cloud)</text>
+<text x="656" y="156" font-size="20" class="s">● FHIR R4 and OMOP CDM in one graph</text>
+<text x="656" y="202" font-size="20" class="s">● Codes: LOINC, SNOMED CT, ICD-10</text>
+<text x="656" y="248" font-size="20" class="s">● disease patterns across many donations</text>
+<text x="656" y="310" font-size="17" class="m">EHDS Integration Hub · open source</text>
+<line x1="1124" y1="190" x2="1192" y2="190" class="arw" marker-end="url(#rfa)"/>
+<text x="1158" y="177" text-anchor="middle" font-size="14" class="m">airlock</text>
+<rect x="1198" y="120" width="222" height="140" rx="16" class="bx" style="stroke:#7b6ae0"/>
+<text x="1309" y="165" text-anchor="middle" font-size="22" class="h">Researcher</text>
+<text x="1309" y="197" text-anchor="middle" font-size="17" class="s">reviewed</text>
+<text x="1309" y="221" text-anchor="middle" font-size="17" class="s">aggregates only</text>
+</svg></div>
+    <div class="cards" style="margin-top:28px">
+      <div class="card"><h3>Only if you decide</h3><p>Donating is your decision, and your data is anonymised before it serves research. The EHDS also lets you object to secondary use altogether (Art. 71).</p></div>
+      <div class="card t"><h3>A secure processing environment</h3><p>Researchers do not get the data. With a permit from the health data access body for one purpose, they work inside a confidential container, and only reviewed aggregates leave: the Five Safes of safe projects, people, settings, data and outputs.</p></div>
+      <div class="card a"><h3>Neo4j inside</h3><p>Neo4j Enterprise or Aura in the cloud holds many donations as one graph, in FHIR R4 and OMOP CDM with shared codes (LOINC, SNOMED CT, ICD-10), so researchers can study disease patterns across them. The graph code of the Mac app also runs on Linux, checked in a container with the sample graph.</p></div>
     </div>
 
     <div class="app" style="margin-top:56px">
@@ -370,6 +497,6 @@
   </div>
 </footer>
 
-<script src="/site/site.js?v=20261129"></script>
+<script src="/site/site.js?v=20261204"></script>
 </body>
 </html>
