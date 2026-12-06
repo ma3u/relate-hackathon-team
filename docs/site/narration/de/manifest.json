@@ -1,0 +1,100 @@
+[
+ {
+  "section": "hero",
+  "title": "Klarbefund",
+  "who": "Matthias",
+  "src": "/site/narration/de/01.mp3",
+  "seconds": 13.52
+ },
+ {
+  "section": "why",
+  "title": "Zwei Apps, ein Graph",
+  "who": "Matthias",
+  "src": "/site/narration/de/02.mp3",
+  "seconds": 9.52
+ },
+ {
+  "section": "iphone",
+  "title": "iPhone",
+  "who": "Matthias",
+  "src": "/site/narration/de/03.mp3",
+  "seconds": 15.92
+ },
+ {
+  "section": "mac",
+  "title": "Mac",
+  "who": "Matthias",
+  "src": "/site/narration/de/04.mp3",
+  "seconds": 14.24
+ },
+ {
+  "section": "letter",
+  "title": "Arztbrief",
+  "who": "Matthias",
+  "src": "/site/narration/de/05.mp3",
+  "seconds": 12.16
+ },
+ {
+  "section": "graph3d",
+  "title": "3D-Graph",
+  "who": "Matthias",
+  "src": "/site/narration/de/06.mp3",
+  "seconds": 11.28
+ },
+ {
+  "section": "how",
+  "title": "Wie die beiden reden",
+  "who": "Tarun",
+  "src": "/site/narration/de/07.mp3",
+  "seconds": 14.16
+ },
+ {
+  "section": "relate",
+  "title": "Relate in der App",
+  "who": "Tarun",
+  "src": "/site/narration/de/08.mp3",
+  "seconds": 16.0
+ },
+ {
+  "section": "claude-code",
+  "title": "Claude Code",
+  "who": "Matthias",
+  "src": "/site/narration/de/09.mp3",
+  "seconds": 13.68
+ },
+ {
+  "section": "private",
+  "title": "Datenschutz",
+  "who": "Tarun",
+  "src": "/site/narration/de/10.mp3",
+  "seconds": 22.56
+ },
+ {
+  "section": "ehds",
+  "title": "EHDS",
+  "who": "Matthias",
+  "src": "/site/narration/de/11.mp3",
+  "seconds": 17.28
+ },
+ {
+  "section": "evidence",
+  "title": "Evidenz",
+  "who": "Matthias",
+  "src": "/site/narration/de/12.mp3",
+  "seconds": 12.48
+ },
+ {
+  "section": "guidelines",
+  "title": "Leitlinien",
+  "who": "Matthias",
+  "src": "/site/narration/de/13.mp3",
+  "seconds": 10.56
+ },
+ {
+  "section": "start",
+  "title": "Zur Beta",
+  "who": "Tarun",
+  "src": "/site/narration/de/14.mp3",
+  "seconds": 13.12
+ }
+]
