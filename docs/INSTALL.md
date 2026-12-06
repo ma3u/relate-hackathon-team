@@ -173,7 +173,7 @@ ffmpeg -i screen.mov -i media/demo.mp3 -map 0:v -map 1:a -c:v copy -shortest dem
 
 ### 7.2a The demo video, recorded from the deck
 
-The two-minute videos on YouTube are the deck ([`docs/slides.html`](slides.html)) playing itself, with shorter lines than the deck's own narration ([`docs/presentation/video-narration.json`](presentation/video-narration.json)):
+The demo videos on YouTube (about two and a half minutes) are the deck ([`docs/slides.html`](slides.html)) playing itself, with shorter lines than the deck's own narration ([`docs/presentation/video-narration.json`](presentation/video-narration.json)):
 
 ```bash
 .venv/bin/python scripts/deck_narration.py --video   # speaks the video's lines (Eleven v4, cached)
