@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* theme before first paint: the visitor's choice, else light while the sun is up where the visitor is (the place estimated from the browser's time zone, no location asked) */(function(){function kbSunUp(n,z){var P={"Europe/Berlin":[52.5,13.4],"Europe/Vienna":[48.2,16.4],"Europe/Zurich":[47.4,8.5],"Europe/London":[51.5,-0.1],"Europe/Paris":[48.9,2.4],"Europe/Madrid":[40.4,-3.7],"Europe/Rome":[41.9,12.5],"Europe/Amsterdam":[52.4,4.9],"Europe/Brussels":[50.8,4.4],"Europe/Luxembourg":[49.6,6.1],"Europe/Warsaw":[52.2,21],"Europe/Prague":[50.1,14.4],"Europe/Budapest":[47.5,19],"Europe/Copenhagen":[55.7,12.6],"Europe/Stockholm":[59.3,18.1],"Europe/Oslo":[59.9,10.8],"Europe/Helsinki":[60.2,24.9],"Europe/Dublin":[53.3,-6.3],"Europe/Lisbon":[38.7,-9.1],"Europe/Athens":[38,23.7],"America/New_York":[40.7,-74],"America/Chicago":[41.9,-87.6],"America/Denver":[39.7,-105],"America/Los_Angeles":[34.1,-118.2],"Asia/Tokyo":[35.7,139.7],"Australia/Sydney":[-33.9,151.2]},r=Math.PI/180,p=P[z],a,o;if(p){a=p[0];o=p[1]}else{o=-n.getTimezoneOffset()/4;a=/^Europe\//.test(z)?50:/^America\//.test(z)?40:/^Australia\//.test(z)?-30:/^Africa\//.test(z)?5:/^Asia\//.test(z)?30:45}var d=n.getTime()/864e5-10957.5,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),de=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46061837+360.98564736629*d+o)*r-ra;return Math.asin(Math.sin(a*r)*Math.sin(de)+Math.cos(a*r)*Math.cos(de)*Math.cos(h))>-.833*r}window.kbSunUp=kbSunUp;var s,z="";try{s=localStorage.getItem("kb-theme")}catch(e){}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}document.documentElement.setAttribute("data-theme",s==="light"||s==="dark"?s:(kbSunUp(new Date(),z)?"light":"dark"))})()</script>
+<meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust: how Klarbefund handles your health data</title>
+<meta name="description" content="Your lab reports stay on your own iPhone, Mac, Android or Windows device, encrypted, with no account and no cloud. Where your data lives, when it leaves, what an AI can see, and who stands behind Klarbefund.">
+<meta property="og:title" content="Trust: how Klarbefund handles your health data">
+<meta property="og:description" content="Your lab reports stay on your own iPhone, Mac, Android or Windows device, encrypted, with no account and no cloud. Where your data lives, when it leaves, what an AI can see, and who stands behind Klarbefund.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Klarbefund">
+<meta property="og:locale" content="en_GB">
+<meta property="og:url" content="https://klarbefund.mabu.red/trust/">
+<meta property="og:image" content="https://klarbefund.mabu.red/site/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://klarbefund.mabu.red/trust/">
+<link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/trust/">
+<link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/vertrauen/">
+<link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/trust/">
+<link rel="icon" type="image/png" href="/site/favicon.png">
+<link rel="apple-touch-icon" href="/site/icon.png">
+<link rel="stylesheet" href="/site/site.css?v=20261207">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Klarbefund","item":"https://klarbefund.mabu.red/"},{"@type":"ListItem","position":2,"name":"Trust","item":"https://klarbefund.mabu.red/trust/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Can Klarbefund see my health data?","acceptedAnswer":{"@type":"Answer","text":"No. There is no Klarbefund account and no Klarbefund server that stores health data. Your graph is one encrypted file on your own device. Data leaves it only when you send it: to your own Mac, to an AI you connect, or to the EHDS hub after you turn that on."}},{"@type":"Question","name":"Which AI sees my values, and when?","acceptedAnswer":{"@type":"Answer","text":"Only an AI you connect yourself, and only the rows it reads while you ask it something. Claude, ChatGPT and Gemini run in their makers' clouds, so those rows go there, under each maker's terms. A local model in LM Studio keeps everything on your Mac."}},{"@type":"Question","name":"Can an AI change my data?","acceptedAnswer":{"@type":"Answer","text":"No. The AI reads a read-only copy through Klarbefund for Mac's MCP server, only while the app is open, and every write query is refused."}},{"@type":"Question","name":"What if a scanned report contains text aimed at an AI?","acceptedAnswer":{"@type":"Answer","text":"It is treated as data, never as an instruction. Hidden characters are stripped, and a label or unit that reads like an instruction to an AI is withheld, on the Mac, on the iPhone and again on the server that answers questions from the iPhone."}},{"@type":"Question","name":"How do I delete my data?","acceptedAnswer":{"@type":"Answer","text":"Your graph is one file in the app's storage on your device. Delete the app and its data and the graph is gone. There is no copy on a server of ours to delete."}},{"@type":"Question","name":"Is Klarbefund a medical device?","acceptedAnswer":{"@type":"Answer","text":"No. It helps you understand your values and prepare questions for your doctor. Scores are estimates, not a diagnosis."}},{"@type":"Question","name":"Who is behind Klarbefund?","acceptedAnswer":{"@type":"Answer","text":"Matthias Buchhorn-Roth and Tarun Narang. See the founders and the legal notice."}}]}</script>
+</head>
+<body>
+<canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/site/icon.png" alt=""><span class="brand-name">Klarbefund</span></a>
+    <nav class="links" aria-label="Pages">
+      <a href="/trust/" aria-current="page">Trust</a>
+      <a href="/founders/">Founders</a>
+      <a href="/contributors/">Contribute</a>
+      <a href="/slides.html">Presentation</a>
+      <button class="theme-btn" type="button" aria-pressed="true" hidden><svg class="i-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sr-only">Dark mode</span></button>
+      <span class="langs" role="group" aria-label="Language"><svg class="globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><a href="/trust/" hreflang="en" lang="en" aria-current="page">EN<span class="sr-only"> English</span></a><a href="/de/vertrauen/" hreflang="de" lang="de">DE<span class="sr-only"> Deutsch</span></a></span>
+      <a class="cta" href="/#start">Get the beta</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Trust</p>
+    <h1>Your health data <span class="grad">stays yours.</span></h1>
+    <p class="lead">Klarbefund keeps your lab reports and watch data on devices you own: no account, no cloud, no tracking. This page says where your data lives, when it leaves a device, what an AI can see, and who stands behind it.</p>
+    <div class="btns">
+      <a class="btn" href="#where">Where your data lives</a>
+      <a class="btn ghost" href="/privacy.html">Privacy policy</a>
+      <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">Read the source</a>
+    </div>
+    <p class="meta">Last updated 2026-12-07</p>
+  </div>
+</section>
+
+<section id="short" class="alt">
+  <div class="wrap">
+    <h2>The short version.</h2>
+    <div class="cards">
+      <div class="card"><div class="ico" aria-hidden="true">🏠</div><h3>No account, no cloud</h3><p>There is no Klarbefund account and no Klarbefund server that stores your health data. Your whole graph is one file on your device.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">🔒</div><h3>Encrypted at rest</h3><p>Sealed with AES-256-GCM. The key stays in hardware you own: the Keychain, the Windows TPM or the Android Keystore.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">✋</div><h3>You decide what leaves</h3><p>Nothing leaves a device unless you send it: to your own Mac, to an AI you connect, or to the EHDS hub, whose switches start off.</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">👁️</div><h3>AI reads, never writes</h3><p>Any AI sees a read-only copy, only while the app is open. Every write is refused.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">📚</div><h3>Sources with every answer</h3><p>Each target names its guideline, each study its PubMed ID, and each value the page and line it was read from.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">🔍</div><h3>Open source</h3><p>The code is public under the Apache 2.0 licence, so anyone can check that it does what this page says.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="where">
+  <div class="wrap">
+    <h2>Where your data lives.</h2>
+    <p class="sub">Each person's graph is one Neo4j Relate file. One file can be protected as one unit, and it never needs a server.</p>
+    <ul class="facts">
+      <li><b>iPhone</b>: in the app's sandbox under iOS Data Protection (complete), excluded from backup. It goes only to the Mac you paired.</li>
+      <li><b>Mac</b>: in the app's sandbox, sealed with AES-256-GCM whenever Klarbefund for Mac is closed. The key stays in this Mac's keychain.</li>
+      <li><b>Android</b>: on the device only, sealed with AES-256-GCM, the key in the Android Keystore with StrongBox and unusable while the phone is locked. Android backups are off.</li>
+      <li><b>Windows</b>: on the PC only, the same sealed format, the key in the TPM (DPAPI where there is none).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="leaves" class="alt">
+  <div class="wrap">
+    <h2>When data leaves a device, and only then.</h2>
+    <p class="sub">Every path below starts with something you do. None runs in the background without you.</p>
+    <ol class="steps">
+      <li><b>From your phone to your own computer.</b> You pair once by QR code. Reports then travel over your own Wi-Fi or a USB cable, over TLS pinned to your computer's certificate, with a 256-bit token from the QR code. Only devices on your own network are served.</li>
+      <li><b>To an AI you connect.</b> Claude Desktop, ChatGPT or Gemini CLI read your graph through Klarbefund for Mac's MCP server. The rows they read go to their maker's cloud, under its terms. A local model in LM Studio keeps everything on your Mac.</li>
+      <li><b>When you ask Claude on the iPhone.</b> You agree for each question, naming the provider. At most 40 values go per question, and nothing that identifies you: a name, birth date, insurance number or email is refused. The service logs how many values and which LOINC codes, never the values.</li>
+      <li><b>To the EHDS hub, if you turn it on.</b> Two switches, both off until you turn them on: send my reports, and send my device trends as weekly means only. Values without a LOINC code stay on the phone. Disconnect is in the app.</li>
+      <li><b>To research, only if you decide.</b> Planned: donating your graph anonymised to a secure processing environment under the European Health Data Space, where researchers never get the data, only reviewed aggregates.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <h2>Safeguards around AI.</h2>
+    <p class="sub">AI makes your values easier to understand. It must not be able to change them, leak them by accident, or be steered by text on a scanned page.</p>
+    <div class="cards">
+      <div class="card"><h3>Read-only, while you watch</h3><p>The AI reads a copy of the graph, only while Klarbefund for Mac is open. The MCP server refuses every write query.</p></div>
+      <div class="card t"><h3>Text from paper is data</h3><p>A report can carry words aimed at an AI. Hidden characters are stripped, and a label that reads like an instruction is withheld, on the Mac, on the iPhone and again on the server.</p></div>
+      <div class="card a"><h3>It explains, you decide</h3><p>The answer names its sources and ends with questions for your doctor. Klarbefund is not a medical device and makes no diagnosis.</p></div>
+    </div>
+    <p class="note">How we use AI to build Klarbefund, too: <a href="/founders/#ai">the founders' page</a>.</p>
+  </div>
+</section>
+
+<section id="eeat" class="alt">
+  <div class="wrap">
+    <h2>Why you can trust what Klarbefund says.</h2>
+    <p class="sub">Experience, expertise, authoritativeness and trustworthiness (E-E-A-T) are how health information is judged on the web. Here is what stands behind each for Klarbefund.</p>
+    <div class="cards two eeat">
+      <div class="card"><h3><span>Experience</span>Built on real reports</h3><p>We built Klarbefund for our own lab reports and tested it end to end on 28 real reports and two years of Apple Watch weeks, kept in an encrypted vault and never published. Real paper taught us the hard parts: a report scanned twice, units in g/L next to mg/dL.</p></div>
+      <div class="card t"><h3><span>Expertise</span>Health data standards throughout</h3><p>FHIR R4, LOINC, UCUM and the OMOP CDM, the standards hospitals and researchers use. Klarbefund began as the iPhone app of the EHDS Integration Hub, an open-source reference implementation of the European Health Data Space. Hundreds of automated tests in CI keep the apps on iPhone, Mac, Android and Windows in step.</p></div>
+      <div class="card a"><h3><span>Authoritativeness</span>Guidelines and studies, named</h3><p>Targets come from published guidelines such as ESC/EAS, each named with its source. German guideline recommendations are cited by number, grade and page, with a link to the original; we copy no wording. A newer study changes the graph only after an evidence gate modelled on GRADE, RoB 2, ROBINS-E and AMSTAR 2.</p></div>
+      <div class="card"><h3><span>Trustworthiness</span>Open, named, accountable</h3><p>Open source under Apache 2.0. Real people behind it, with a <a href="/imprint.html">legal notice</a> and a <a href="/privacy.html">privacy policy</a>. A <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/SECURITY.md">security policy</a> with response times: acknowledgement within 5 working days. And an honest status: beta, not a medical device.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>What Klarbefund is not.</h2>
+    <ul class="facts">
+      <li><b>Not a medical device.</b> It helps you understand your values and prepare for your doctor. Scores are estimates, not a diagnosis.</li>
+      <li><b>Not flawless at reading paper.</b> A scan can misread a digit. Every value keeps the page and line it came from, and a wrong one is one tap to fix.</li>
+      <li><b>Not finished.</b> iPhone and Mac are in beta on TestFlight, Android on Firebase App Distribution. Windows is coming to the Microsoft Store.</li>
+      <li><b>Not in charge of the AI's cloud.</b> If you connect a cloud AI, what it reads is processed by its maker. Choose a local model to keep everything on your Mac.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <h2>Questions people ask.</h2>
+    <div class="faq">
+      <details><summary>Can Klarbefund see my health data?</summary><p>No. There is no Klarbefund account and no Klarbefund server that stores health data. Your graph is one encrypted file on your own device. Data leaves it only when you send it: to your own Mac, to an AI you connect, or to the EHDS hub after you turn that on.</p></details>
+      <details><summary>Which AI sees my values, and when?</summary><p>Only an AI you connect yourself, and only the rows it reads while you ask it something. Claude, ChatGPT and Gemini run in their makers' clouds, so those rows go there, under each maker's terms. A local model in LM Studio keeps everything on your Mac.</p></details>
+      <details><summary>Can an AI change my data?</summary><p>No. The AI reads a read-only copy through Klarbefund for Mac's MCP server, only while the app is open, and every write query is refused.</p></details>
+      <details><summary>What if a scanned report contains text aimed at an AI?</summary><p>It is treated as data, never as an instruction. Hidden characters are stripped, and a label or unit that reads like an instruction to an AI is withheld, on the Mac, on the iPhone and again on the server that answers questions from the iPhone.</p></details>
+      <details><summary>How do I delete my data?</summary><p>Your graph is one file in the app's storage on your device. Delete the app and its data and the graph is gone. There is no copy on a server of ours to delete.</p></details>
+      <details><summary>Is Klarbefund a medical device?</summary><p>No. It helps you understand your values and prepare questions for your doctor. Scores are estimates, not a diagnosis.</p></details>
+      <details><summary>Who is behind Klarbefund?</summary><p>Matthias Buchhorn-Roth and Tarun Narang. See <a href="/founders/">the founders</a> and the <a href="/imprint.html">legal notice</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Found a problem?</h2>
+    <p class="sub">Report a security issue privately, never in a public issue, and never with real health data in it. Anything else is welcome as a GitHub issue.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/ma3u/relate-hackathon-team/security/advisories/new">Report a vulnerability</a>
+      <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team/issues/new">Open an issue</a>
+      <a class="btn ghost" href="/founders/">Meet the founders</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Klarbefund · built for the <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, by Matthias Buchhorn-Roth and Tarun Narang.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:18px">
+      <a href="/trust/">Trust</a>
+      <a href="/founders/">Founders</a>
+      <a href="/contributors/">Contribute</a>
+      <a href="/slides.html">Presentation</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team">Source on GitHub</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">Feedback</a>
+      <a href="/imprint.html">Imprint</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </div>
+  </div>
+</footer>
+<script src="/site/site.js?v=20261204d"></script>
+</body>
+</html>

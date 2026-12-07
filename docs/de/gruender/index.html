@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* theme before first paint: the visitor's choice, else light while the sun is up where the visitor is (the place estimated from the browser's time zone, no location asked) */(function(){function kbSunUp(n,z){var P={"Europe/Berlin":[52.5,13.4],"Europe/Vienna":[48.2,16.4],"Europe/Zurich":[47.4,8.5],"Europe/London":[51.5,-0.1],"Europe/Paris":[48.9,2.4],"Europe/Madrid":[40.4,-3.7],"Europe/Rome":[41.9,12.5],"Europe/Amsterdam":[52.4,4.9],"Europe/Brussels":[50.8,4.4],"Europe/Luxembourg":[49.6,6.1],"Europe/Warsaw":[52.2,21],"Europe/Prague":[50.1,14.4],"Europe/Budapest":[47.5,19],"Europe/Copenhagen":[55.7,12.6],"Europe/Stockholm":[59.3,18.1],"Europe/Oslo":[59.9,10.8],"Europe/Helsinki":[60.2,24.9],"Europe/Dublin":[53.3,-6.3],"Europe/Lisbon":[38.7,-9.1],"Europe/Athens":[38,23.7],"America/New_York":[40.7,-74],"America/Chicago":[41.9,-87.6],"America/Denver":[39.7,-105],"America/Los_Angeles":[34.1,-118.2],"Asia/Tokyo":[35.7,139.7],"Australia/Sydney":[-33.9,151.2]},r=Math.PI/180,p=P[z],a,o;if(p){a=p[0];o=p[1]}else{o=-n.getTimezoneOffset()/4;a=/^Europe\//.test(z)?50:/^America\//.test(z)?40:/^Australia\//.test(z)?-30:/^Africa\//.test(z)?5:/^Asia\//.test(z)?30:45}var d=n.getTime()/864e5-10957.5,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),de=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46061837+360.98564736629*d+o)*r-ra;return Math.asin(Math.sin(a*r)*Math.sin(de)+Math.cos(a*r)*Math.cos(de)*Math.cos(h))>-.833*r}window.kbSunUp=kbSunUp;var s,z="";try{s=localStorage.getItem("kb-theme")}catch(e){}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}document.documentElement.setAttribute("data-theme",s==="light"||s==="dark"?s:(kbSunUp(new Date(),z)?"light":"dark"))})()</script>
+<meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gründer: wer Klarbefund baut und wie wir KI einsetzen</title>
+<meta name="description" content="Matthias Buchhorn-Roth und Tarun Narang, die Gründer von Klarbefund: warum wir einen Gesundheitsgraphen bauen, der auf Ihren eigenen Geräten bleibt, und wie wir KI im Produkt und beim Bauen einsetzen.">
+<meta property="og:title" content="Gründer: wer Klarbefund baut und wie wir KI einsetzen">
+<meta property="og:description" content="Matthias Buchhorn-Roth und Tarun Narang, die Gründer von Klarbefund: warum wir einen Gesundheitsgraphen bauen, der auf Ihren eigenen Geräten bleibt, und wie wir KI im Produkt und beim Bauen einsetzen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Klarbefund">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://klarbefund.mabu.red/de/gruender/">
+<meta property="og:image" content="https://klarbefund.mabu.red/site/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://klarbefund.mabu.red/de/gruender/">
+<link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/founders/">
+<link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/gruender/">
+<link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/founders/">
+<link rel="icon" type="image/png" href="/site/favicon.png">
+<link rel="apple-touch-icon" href="/site/icon.png">
+<link rel="stylesheet" href="/site/site.css?v=20261207">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Klarbefund","item":"https://klarbefund.mabu.red/de/"},{"@type":"ListItem","position":2,"name":"Gründer","item":"https://klarbefund.mabu.red/de/gruender/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://klarbefund.mabu.red/#org","name":"Klarbefund","url":"https://klarbefund.mabu.red/","logo":"https://klarbefund.mabu.red/site/icon.png","sameAs":["https://github.com/ma3u/relate-hackathon-team","https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s"],"founder":[{"@type":"Person","@id":"https://klarbefund.mabu.red/founders/#matthias","name":"Matthias Buchhorn-Roth","jobTitle":"Gründer","image":"https://klarbefund.mabu.red/presentation/team-matthias.jpg","sameAs":["https://www.linkedin.com/in/mbuchhorn/","https://github.com/ma3u"]},{"@type":"Person","@id":"https://klarbefund.mabu.red/founders/#tarun","name":"Tarun Narang","jobTitle":"Gründer","image":"https://klarbefund.mabu.red/presentation/team-tarun.jpg","sameAs":["https://www.linkedin.com/in/tarun1992/","https://github.com/tarun1992"]}]}</script>
+</head>
+<body>
+<canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/de/"><img src="/site/icon.png" alt=""><span class="brand-name">Klarbefund</span></a>
+    <nav class="links" aria-label="Seiten">
+      <a href="/de/vertrauen/">Vertrauen</a>
+      <a href="/de/gruender/" aria-current="page">Gründer</a>
+      <a href="/de/mitmachen/">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <button class="theme-btn" type="button" aria-pressed="true" hidden><svg class="i-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sr-only">Dunkles Design</span></button>
+      <span class="langs" role="group" aria-label="Sprache"><svg class="globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><a href="/founders/" hreflang="en" lang="en">EN<span class="sr-only"> English</span></a><a href="/de/gruender/" hreflang="de" lang="de" aria-current="page">DE<span class="sr-only"> Deutsch</span></a></span>
+      <a class="cta" href="/de/#start">Zur Beta</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Gründer</p>
+    <h1>Wir bauen die Gesundheits-App, <span class="grad">die wir selbst wollten.</span></h1>
+    <p class="lead">Klarbefund bauen zwei Menschen. Wir wollen ändern, wer Gesundheitsdaten hält: keine Plattform, keine Cloud, sondern die Person selbst, auf ihren eigenen Geräten, mit KI, die erklärt und nie entscheidet.</p>
+    <div class="btns">
+      <a class="btn" href="#ai">Wie wir KI einsetzen</a>
+      <a class="btn ghost" href="/de/mitmachen/">Machen Sie mit</a>
+    </div>
+  </div>
+</section>
+
+<section id="team" class="alt">
+  <div class="wrap">
+    <h2>Die Gründer.</h2>
+    <div class="team">
+      <div class="card member" id="matthias">
+        <img src="/presentation/team-matthias.jpg" alt="Matthias Buchhorn-Roth" width="120" height="120" loading="lazy">
+        <div>
+          <h3>Matthias Buchhorn-Roth</h3>
+          <p class="role">Gründer · iPhone, Mac und der Graph</p>
+          <p>Baut Klarbefund für iPhone und Mac und den Neo4j-Relate-Graphen darunter, vom Scannen eines Befunds bis zur 3D-Ansicht und zum MCP-Server, der nur liest. Er betreut außerdem den EHDS Integration Hub, eine quelloffene Referenzimplementierung des Europäischen Gesundheitsdatenraums, in dem Klarbefund als iPhone-App begann. Lebt in Berlin.</p>
+          <p class="links-row"><a href="https://www.linkedin.com/in/mbuchhorn/">LinkedIn</a><a href="https://github.com/ma3u">GitHub</a></p>
+        </div>
+      </div>
+      <div class="card member" id="tarun">
+        <img src="/presentation/team-tarun.jpg" alt="Tarun Narang" width="120" height="120" loading="lazy">
+        <div>
+          <h3>Tarun Narang</h3>
+          <p class="role">Gründer · Windows und Android</p>
+          <p>Baut Klarbefund für Windows und Android: Relate über eine JNI-Brücke in Kotlin und über Relate.Net in C#, der Graph versiegelt mit AES-256-GCM, der Schlüssel im Android Keystore oder im TPM von Windows, mit dem Telefon per QR-Code gekoppelt wie der Mac.</p>
+          <p class="links-row"><a href="https://www.linkedin.com/in/tarun1992/">LinkedIn</a><a href="https://github.com/tarun1992">GitHub</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <h2>Warum wir Klarbefund bauen.</h2>
+    <p class="sub">Laborwerte kommen noch auf Papier, als PDF und in Apps, die nicht miteinander reden. Die elektronische Patientenakte und der Europäische Gesundheitsdatenraum geben Ihnen Zugang zu Ihren Daten, aber niemand erklärt sie, verbindet sie mit den Leitlinien oder ergänzt, was Ihre Uhr misst. Wir finden: Das sollte Ihnen gehören, damit Sie es verstehen und teilen können.</p>
+    <div class="cards">
+      <div class="card"><div class="ico" aria-hidden="true">🏠</div><h3>Bei Ihnen</h3><p>Von Daten über Sie zu Daten bei Ihnen: ein Graph, auf Geräten, die Ihnen gehören, verschlüsselt, ohne Konto.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">💬</div><h3>Von Ihnen verstanden</h3><p>Ihre Werte in klaren Worten, jeder mit seiner Quelle, und die Fragen für Ihre Ärztin oder Ihren Arzt.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">🤝</div><h3>Geteilt, wie Sie es wollen</h3><p>Mit Ihrer Praxis, dem EHDS oder der Forschung, anonymisiert in einer sicheren Verarbeitungsumgebung, nur wenn Sie es entscheiden.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ai" class="alt">
+  <div class="wrap">
+    <h2>Wie wir KI einsetzen.</h2>
+    <p class="sub">KI hat bei Klarbefund zwei Orte: im Produkt, wo sie Ihre Daten erklärt, und in unserer Werkstatt, wo sie uns beim Bauen hilft. An beiden behalten Menschen die Entscheidungen.</p>
+    <div class="cards two">
+      <div class="card">
+        <h3>In Klarbefund</h3>
+        <ul class="facts">
+          <li><b>Sie erklärt; Sie und Ihre Ärztin oder Ihr Arzt entscheiden.</b> Klarbefund ist kein Medizinprodukt und stellt keine Diagnose.</li>
+          <li><b>Sie wählen das Modell.</b> Claude, ChatGPT, Gemini oder ein lokales Modell in LM Studio, das alles auf Ihrem Mac hält.</li>
+          <li><b>Nur lesend.</b> Die KI liest den Graphen über MCP, und jedes Schreiben wird abgelehnt.</li>
+          <li><b>Quelle oder keine Aussage.</b> Zielwerte nennen ihre Leitlinie, Studien ihre PubMed-ID, und eine neuere Studie zählt erst nach einer Evidenzprüfung.</li>
+          <li><b>Text vom Papier bleibt Daten.</b> Was auf einem gescannten Befund wie eine Anweisung klingt, wird zurückgehalten, bevor ein Modell es liest.</li>
+          <li><b>Das Lesen des Befunds braucht keine KI-Cloud.</b> Das iPhone liest das Papier auf dem Gerät und codiert jeden Wert mit LOINC.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Beim Bauen</h3>
+        <ul class="facts">
+          <li><b>Gebaut mit Claude Code.</b> Viel Code schreiben wir gemeinsam mit Claude Code (Anthropic); jede Änderung geht durch einen Pull Request mit Tests in der CI, und ein Mensch führt sie zusammen.</li>
+          <li><b>Geprüft, nicht geglaubt.</b> Die Swift-Abfragen werden aus dem Python-Modell erzeugt und durch Paritätstests daran gehalten; Hunderte Tests laufen bei jeder Änderung.</li>
+          <li><b>KI als Prüferin.</b> Claude hat unseren eigenen Graphen gelesen und Lücken gefunden, die wir dann geschlossen haben.</li>
+          <li><b>Unsere eigenen Stimmen.</b> Die Sprecher der Website, der Präsentation und des Videos sind unsere zwei geklonten Stimmen, gemacht mit ElevenLabs, mit unserer Zustimmung.</li>
+          <li><b>Was KI hier nicht tut.</b> Sie beurteilt nicht das Verzerrungsrisiko einer Studie (das tut ein Mensch), speichert keinen Leitlinien-Wortlaut und sieht beim Bauen keine echten Gesundheitsdaten: Wir entwickeln mit synthetischen Daten.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Wie Klarbefund mit Ihren Daten umgeht, ausführlich: <a href="/de/vertrauen/">Vertrauen</a>.</p>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <h2>Bauen Sie mit uns.</h2>
+    <p class="sub">Klarbefund ist Open Source, und wir suchen Entwicklerinnen und Entwickler, Ärztinnen und Ärzte, Forschende, Übersetzende und Testende.</p>
+    <div class="btns">
+      <a class="btn" href="/de/mitmachen/">Mitmachen</a>
+      <a class="btn ghost" href="/de/#start">Zur Beta</a>
+      <a class="btn ghost" href="/slides.html">Zur Präsentation</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Klarbefund · entstanden für den <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, von Matthias Buchhorn-Roth und Tarun Narang.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:18px">
+      <a href="/de/vertrauen/">Vertrauen</a>
+      <a href="/de/gruender/">Gründer</a>
+      <a href="/de/mitmachen/">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team">Quellcode auf GitHub</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">Feedback</a>
+      <a href="/imprint.html">Impressum</a>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </div>
+  </div>
+</footer>
+<script src="/site/site.js?v=20261204d"></script>
+</body>
+</html>

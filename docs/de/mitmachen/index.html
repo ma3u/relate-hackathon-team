@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* theme before first paint: the visitor's choice, else light while the sun is up where the visitor is (the place estimated from the browser's time zone, no location asked) */(function(){function kbSunUp(n,z){var P={"Europe/Berlin":[52.5,13.4],"Europe/Vienna":[48.2,16.4],"Europe/Zurich":[47.4,8.5],"Europe/London":[51.5,-0.1],"Europe/Paris":[48.9,2.4],"Europe/Madrid":[40.4,-3.7],"Europe/Rome":[41.9,12.5],"Europe/Amsterdam":[52.4,4.9],"Europe/Brussels":[50.8,4.4],"Europe/Luxembourg":[49.6,6.1],"Europe/Warsaw":[52.2,21],"Europe/Prague":[50.1,14.4],"Europe/Budapest":[47.5,19],"Europe/Copenhagen":[55.7,12.6],"Europe/Stockholm":[59.3,18.1],"Europe/Oslo":[59.9,10.8],"Europe/Helsinki":[60.2,24.9],"Europe/Dublin":[53.3,-6.3],"Europe/Lisbon":[38.7,-9.1],"Europe/Athens":[38,23.7],"America/New_York":[40.7,-74],"America/Chicago":[41.9,-87.6],"America/Denver":[39.7,-105],"America/Los_Angeles":[34.1,-118.2],"Asia/Tokyo":[35.7,139.7],"Australia/Sydney":[-33.9,151.2]},r=Math.PI/180,p=P[z],a,o;if(p){a=p[0];o=p[1]}else{o=-n.getTimezoneOffset()/4;a=/^Europe\//.test(z)?50:/^America\//.test(z)?40:/^Australia\//.test(z)?-30:/^Africa\//.test(z)?5:/^Asia\//.test(z)?30:45}var d=n.getTime()/864e5-10957.5,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),de=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46061837+360.98564736629*d+o)*r-ra;return Math.asin(Math.sin(a*r)*Math.sin(de)+Math.cos(a*r)*Math.cos(de)*Math.cos(h))>-.833*r}window.kbSunUp=kbSunUp;var s,z="";try{s=localStorage.getItem("kb-theme")}catch(e){}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}document.documentElement.setAttribute("data-theme",s==="light"||s==="dark"?s:(kbSunUp(new Date(),z)?"light":"dark"))})()</script>
+<meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bei Klarbefund mitmachen: quelloffener Gesundheitsgraph auf Neo4j Relate</title>
+<meta name="description" content="Klarbefund ist Open Source und sucht Mitwirkende: Entwicklung in Swift, Kotlin, C#, Python und Cypher, Ärztinnen, Ärzte und Forschende, Übersetzung und Tests. Ein Gesundheitsgraph, der auf Ihren eigenen Geräten bleibt.">
+<meta property="og:title" content="Bei Klarbefund mitmachen: quelloffener Gesundheitsgraph auf Neo4j Relate">
+<meta property="og:description" content="Klarbefund ist Open Source und sucht Mitwirkende: Entwicklung in Swift, Kotlin, C#, Python und Cypher, Ärztinnen, Ärzte und Forschende, Übersetzung und Tests. Ein Gesundheitsgraph, der auf Ihren eigenen Geräten bleibt.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Klarbefund">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://klarbefund.mabu.red/de/mitmachen/">
+<meta property="og:image" content="https://klarbefund.mabu.red/site/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://klarbefund.mabu.red/de/mitmachen/">
+<link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/contributors/">
+<link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/mitmachen/">
+<link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/contributors/">
+<link rel="icon" type="image/png" href="/site/favicon.png">
+<link rel="apple-touch-icon" href="/site/icon.png">
+<link rel="stylesheet" href="/site/site.css?v=20261207">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Klarbefund","item":"https://klarbefund.mabu.red/de/"},{"@type":"ListItem","position":2,"name":"Mitmachen","item":"https://klarbefund.mabu.red/de/mitmachen/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Klarbefund","codeRepository":"https://github.com/ma3u/relate-hackathon-team","license":"https://www.apache.org/licenses/LICENSE-2.0","programmingLanguage":["Swift","Kotlin","C#","Python","Cypher"],"inLanguage":"de","description":"Ein persönlicher Gesundheitsgraph auf Neo4j Relate, der auf den eigenen Geräten bleibt."}</script>
+</head>
+<body>
+<canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/de/"><img src="/site/icon.png" alt=""><span class="brand-name">Klarbefund</span></a>
+    <nav class="links" aria-label="Seiten">
+      <a href="/de/vertrauen/">Vertrauen</a>
+      <a href="/de/gruender/">Gründer</a>
+      <a href="/de/mitmachen/" aria-current="page">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <button class="theme-btn" type="button" aria-pressed="true" hidden><svg class="i-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sr-only">Dunkles Design</span></button>
+      <span class="langs" role="group" aria-label="Sprache"><svg class="globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><a href="/contributors/" hreflang="en" lang="en">EN<span class="sr-only"> English</span></a><a href="/de/mitmachen/" hreflang="de" lang="de" aria-current="page">DE<span class="sr-only"> Deutsch</span></a></span>
+      <a class="cta" href="/de/#start">Zur Beta</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Mitmachen</p>
+    <h1>Helfen Sie Menschen, <span class="grad">ihre Gesundheitsdaten zu besitzen.</span></h1>
+    <p class="lead">Klarbefund ist Open Source unter Apache 2.0: ein Gesundheitsgraph auf Neo4j Relate, der auf dem eigenen iPhone, Mac, Android-Telefon oder Windows-PC bleibt. Wir suchen Entwicklerinnen und Entwickler, Ärztinnen und Ärzte, Forschende, Übersetzende und Testende. Echte Gesundheitsdaten brauchen Sie dafür nie.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/ma3u/relate-hackathon-team/issues">Offene Issues ansehen</a>
+      <a class="btn ghost" href="#start">So fangen Sie an</a>
+    </div>
+  </div>
+</section>
+
+<section id="roles" class="alt">
+  <div class="wrap">
+    <h2>Wo Sie helfen können.</h2>
+    <div class="cards">
+      <div class="card"><div class="ico" aria-hidden="true">📱</div><h3>iPhone und Mac</h3><p>Swift und SwiftUI auf Relate: Scannen und LOINC-Codierung auf dem iPhone, die Mac-App, ihre 3D-Ansicht, der Empfänger und der MCP-Server, der nur liest.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">🤖</div><h3>Android und Windows</h3><p>Kotlin mit Relate über JNI, C# mit Relate.Net, Schlüssel im Android Keystore und im TPM. Windows in den Microsoft Store bringen: <a href="https://github.com/ma3u/relate-hackathon-team/issues/41">Issue #41</a>.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">🕸️</div><h3>Graph und Wissen</h3><p>Python und Cypher: der Import aus FHIR R4, die Kopie im OMOP CDM, Referenzbereiche, Risikoscores wie SCORE2 und die Wege von jedem Wert zu seiner Evidenz.</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">🩺</div><h3>Ärztinnen, Ärzte und Forschende</h3><p>Referenzbereiche und Zielwerte prüfen, das Verzerrungsrisiko einer Studie mit RoB 2, ROBINS-E oder AMSTAR 2 beurteilen und Leitlinien anderer europäischer Länder abwägen: <a href="https://github.com/ma3u/relate-hackathon-team/issues/23">Issue #23</a>.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">🌍</div><h3>Übersetzung und Barrierefreiheit</h3><p>Klarbefund spricht Deutsch und Englisch. Helfen Sie, es in weitere europäische Sprachen zu bringen, und die Apps und diese Website auf WCAG 2.2 AA zu halten.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">🧪</div><h3>Testende</h3><p>Treten Sie der Beta bei, auf <a href="https://testflight.apple.com/join/ssADSXX6">TestFlight</a> (iPhone und Mac) oder <a href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Firebase</a> (Android), scannen Sie Ihre Befunde und sagen Sie uns mit <em>Beta-Feedback senden</em>, was nicht klappt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <h2>So fangen Sie an.</h2>
+    <ol class="steps">
+      <li><b>Probieren Sie den Beispielgraphen.</b> Klonen Sie das Repository und fragen Sie <code>examples/health-graph/health.rl</code> mit der Relate-CLI ab, oder geben Sie ihn Claude: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph">mit dem Beispielgraphen ausprobieren</a>. Er ist synthetisch: kein echter Mensch.</li>
+      <li><b>Wählen Sie etwas aus.</b> Nehmen Sie ein <a href="https://github.com/ma3u/relate-hackathon-team/issues">offenes Issue</a>, oder eröffnen Sie eins und sagen Sie, woran Sie arbeiten möchten. Deutsch oder Englisch, wie Sie mögen.</li>
+      <li><b>Schicken Sie einen Pull Request.</b> Forken, Branch anlegen, ändern. Die CI führt bei jedem Pull Request die Python- und Swift-Tests aus, und wir sehen uns jeden an.</li>
+    </ol>
+    <h3 style="margin-top:48px">Zwei Repositories</h3>
+    <div class="cards two">
+      <div class="card"><h3><a href="https://github.com/ma3u/relate-hackathon-team">ma3u/relate-hackathon-team</a></h3><p>Klarbefund für Mac, Android und Windows, der Graph in Python und Swift, die Wissensschicht, die 3D-Ansicht und diese Website.</p></div>
+      <div class="card t"><h3><a href="https://github.com/ma3u/MinimumViableHealthDataspacev2">ma3u/MinimumViableHealthDataspacev2</a></h3><p>Klarbefund für das iPhone und der EHDS Integration Hub, die quelloffene Referenzimplementierung des Europäischen Gesundheitsdatenraums.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="rules" class="alt">
+  <div class="wrap">
+    <h2>Spielregeln.</h2>
+    <ul class="facts">
+      <li><b>Nie echte Gesundheitsdaten</b>, Ihre oder die anderer, in einem Issue, einem Pull Request oder einem Test. Nehmen Sie die synthetischen Daten in <code>fixtures/</code> und <code>examples/</code>.</li>
+      <li><b>Fakten mit Quellen.</b> Ein Zielwert, Bereich oder Score nennt die Leitlinie oder Studie, aus der er stammt. Leitlinien-Wortlaut wird nicht kopiert, nur mit Nummer, Empfehlungsgrad und Seite zitiert.</li>
+      <li><b>Sicherheitslücken vertraulich.</b> Über <a href="https://github.com/ma3u/relate-hackathon-team/security/advisories/new">eine vertrauliche Meldung</a>, nie in einem öffentlichen Issue. Siehe die <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/SECURITY.md">Sicherheitsrichtlinie</a>.</li>
+      <li><b>Datenschutz durch Technik.</b> Keine Änderung darf Gesundheitsdaten vom Gerät senden, ohne dass die Person es entscheidet, oder einer KI Schreibzugriff geben.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <h2>Sagen Sie Hallo.</h2>
+    <p class="sub">Eröffnen Sie ein Issue, oder schreiben Sie den Gründern auf LinkedIn. Wir lesen alles.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/ma3u/relate-hackathon-team/issues/new">Issue eröffnen</a>
+      <a class="btn ghost" href="/de/gruender/">Die Gründer</a>
+      <a class="btn ghost" href="/de/vertrauen/">Wie wir mit Daten umgehen</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Klarbefund · entstanden für den <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, von Matthias Buchhorn-Roth und Tarun Narang.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:18px">
+      <a href="/de/vertrauen/">Vertrauen</a>
+      <a href="/de/gruender/">Gründer</a>
+      <a href="/de/mitmachen/">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team">Quellcode auf GitHub</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">Feedback</a>
+      <a href="/imprint.html">Impressum</a>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </div>
+  </div>
+</footer>
+<script src="/site/site.js?v=20261204d"></script>
+</body>
+</html>
