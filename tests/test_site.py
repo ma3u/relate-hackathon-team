@@ -139,3 +139,47 @@ def test_sitemap_lists_pages_that_exist():
     for loc in locs:
         path = DOCS / loc
         assert (path / "index.html").exists() if loc == "" or loc.endswith("/") else path.exists(), loc
+
+
+# The landing pages for search: each in English and German, linked to each other.
+LANDING = {"trust": ("trust", "de/vertrauen"), "founders": ("founders", "de/gruender"),
+           "contributors": ("contributors", "de/mitmachen")}
+
+
+def test_landing_pages_are_twins_that_name_each_other():
+    """Each landing page exists in both languages; each names itself as canonical and its twin
+    as the other language (hreflang), is in the sitemap and is linked from its home page."""
+    import json
+    sitemap = _text(DOCS / "sitemap.xml")
+    for en, de in LANDING.values():
+        for path, lang, home in ((en, "en", EN), (de, "de", DE)):
+            t = _text(DOCS / path / "index.html")
+            url = f"https://klarbefund.mabu.red/{path}/"
+            assert f'<html lang="{lang}">' in t, path
+            assert f'<link rel="canonical" href="{url}">' in t, path
+            assert f'hreflang="en" href="https://klarbefund.mabu.red/{en}/"' in t, path
+            assert f'hreflang="de" href="https://klarbefund.mabu.red/{de}/"' in t, path
+            assert f"<loc>{url}</loc>" in sitemap, path
+            assert f'href="/{path}/"' in _text(home), path
+            assert "—" not in t, path
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+                json.loads(block)
+
+
+def test_landing_pages_look_like_the_rest_of_the_site():
+    """Same theme handling, no outside resources, and the same sections in both languages."""
+    sun = re.search(r'function kbSunUp.*?return [^}]*}', _text(EN)).group(0)
+    for en, de in LANDING.values():
+        shapes = []
+        for path in (en, de):
+            t = _text(DOCS / path / "index.html")
+            head = t[:t.index("</head>")]
+            assert head.index('localStorage.getItem("kb-theme")') < head.index('rel="stylesheet"'), path
+            assert sun in head, path
+            assert re.search(r'<button class="theme-btn[^"]*" type="button" aria-pressed="true" hidden>', t), path
+            for tag in re.findall(r"<script[^>]*\ssrc=\"[^\"]+\"|<link[^>]*rel=\"stylesheet\"[^>]*>|<img[^>]*\ssrc=\"[^\"]+\"", t):
+                src = re.search(r'(?:src|href)="([^"]+)"', tag).group(1)
+                assert src.startswith("/"), f"{path}: {src}"
+                assert (DOCS / src.lstrip("/").split("?")[0]).exists(), f"{path}: {src}"
+            shapes.append(re.findall(r'<section id="([^"]+)"', t))
+        assert shapes[0] == shapes[1], en

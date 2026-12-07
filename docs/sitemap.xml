@@ -10,4 +10,22 @@
   <url><loc>https://klarbefund.mabu.red/slides.html</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://klarbefund.mabu.red/imprint.html</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://klarbefund.mabu.red/privacy.html</loc><lastmod>2026-11-21</lastmod></url>
+  <url><loc>https://klarbefund.mabu.red/trust/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/trust/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/vertrauen/"/></url>
+  <url><loc>https://klarbefund.mabu.red/de/vertrauen/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/trust/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/vertrauen/"/></url>
+  <url><loc>https://klarbefund.mabu.red/founders/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/founders/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/gruender/"/></url>
+  <url><loc>https://klarbefund.mabu.red/de/gruender/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/founders/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/gruender/"/></url>
+  <url><loc>https://klarbefund.mabu.red/contributors/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/contributors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/mitmachen/"/></url>
+  <url><loc>https://klarbefund.mabu.red/de/mitmachen/</loc><lastmod>2026-12-07</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/contributors/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/mitmachen/"/></url>
 </urlset>

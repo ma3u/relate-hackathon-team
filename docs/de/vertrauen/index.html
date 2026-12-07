@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>/* theme before first paint: the visitor's choice, else light while the sun is up where the visitor is (the place estimated from the browser's time zone, no location asked) */(function(){function kbSunUp(n,z){var P={"Europe/Berlin":[52.5,13.4],"Europe/Vienna":[48.2,16.4],"Europe/Zurich":[47.4,8.5],"Europe/London":[51.5,-0.1],"Europe/Paris":[48.9,2.4],"Europe/Madrid":[40.4,-3.7],"Europe/Rome":[41.9,12.5],"Europe/Amsterdam":[52.4,4.9],"Europe/Brussels":[50.8,4.4],"Europe/Luxembourg":[49.6,6.1],"Europe/Warsaw":[52.2,21],"Europe/Prague":[50.1,14.4],"Europe/Budapest":[47.5,19],"Europe/Copenhagen":[55.7,12.6],"Europe/Stockholm":[59.3,18.1],"Europe/Oslo":[59.9,10.8],"Europe/Helsinki":[60.2,24.9],"Europe/Dublin":[53.3,-6.3],"Europe/Lisbon":[38.7,-9.1],"Europe/Athens":[38,23.7],"America/New_York":[40.7,-74],"America/Chicago":[41.9,-87.6],"America/Denver":[39.7,-105],"America/Los_Angeles":[34.1,-118.2],"Asia/Tokyo":[35.7,139.7],"Australia/Sydney":[-33.9,151.2]},r=Math.PI/180,p=P[z],a,o;if(p){a=p[0];o=p[1]}else{o=-n.getTimezoneOffset()/4;a=/^Europe\//.test(z)?50:/^America\//.test(z)?40:/^Australia\//.test(z)?-30:/^Africa\//.test(z)?5:/^Asia\//.test(z)?30:45}var d=n.getTime()/864e5-10957.5,g=(357.529+.98560028*d)*r,L=(280.459+.98564736*d+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=(23.439-3.6e-7*d)*r,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),de=Math.asin(Math.sin(e)*Math.sin(L)),h=(280.46061837+360.98564736629*d+o)*r-ra;return Math.asin(Math.sin(a*r)*Math.sin(de)+Math.cos(a*r)*Math.cos(de)*Math.cos(h))>-.833*r}window.kbSunUp=kbSunUp;var s,z="";try{s=localStorage.getItem("kb-theme")}catch(e){}try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}document.documentElement.setAttribute("data-theme",s==="light"||s==="dark"?s:(kbSunUp(new Date(),z)?"light":"dark"))})()</script>
+<meta name="color-scheme" content="dark light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vertrauen: wie Klarbefund mit Ihren Gesundheitsdaten umgeht</title>
+<meta name="description" content="Ihre Laborbefunde bleiben auf Ihrem eigenen iPhone, Mac, Android-Gerät oder Windows-PC, verschlüsselt, ohne Konto und ohne Cloud. Wo Ihre Daten liegen, wann sie hinausgehen, was eine KI sieht und wer hinter Klarbefund steht.">
+<meta property="og:title" content="Vertrauen: wie Klarbefund mit Ihren Gesundheitsdaten umgeht">
+<meta property="og:description" content="Ihre Laborbefunde bleiben auf Ihrem eigenen iPhone, Mac, Android-Gerät oder Windows-PC, verschlüsselt, ohne Konto und ohne Cloud. Wo Ihre Daten liegen, wann sie hinausgehen, was eine KI sieht und wer hinter Klarbefund steht.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Klarbefund">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://klarbefund.mabu.red/de/vertrauen/">
+<meta property="og:image" content="https://klarbefund.mabu.red/site/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://klarbefund.mabu.red/de/vertrauen/">
+<link rel="alternate" hreflang="en" href="https://klarbefund.mabu.red/trust/">
+<link rel="alternate" hreflang="de" href="https://klarbefund.mabu.red/de/vertrauen/">
+<link rel="alternate" hreflang="x-default" href="https://klarbefund.mabu.red/trust/">
+<link rel="icon" type="image/png" href="/site/favicon.png">
+<link rel="apple-touch-icon" href="/site/icon.png">
+<link rel="stylesheet" href="/site/site.css?v=20261207">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Klarbefund","item":"https://klarbefund.mabu.red/de/"},{"@type":"ListItem","position":2,"name":"Vertrauen","item":"https://klarbefund.mabu.red/de/vertrauen/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"de","mainEntity":[{"@type":"Question","name":"Kann Klarbefund meine Gesundheitsdaten sehen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es gibt kein Klarbefund-Konto und keinen Klarbefund-Server, der Gesundheitsdaten speichert. Ihr Graph ist eine verschlüsselte Datei auf Ihrem eigenen Gerät. Daten verlassen es nur, wenn Sie sie senden: an Ihren eigenen Mac, an eine KI, die Sie verbinden, oder an den EHDS-Hub, nachdem Sie das eingeschaltet haben."}},{"@type":"Question","name":"Welche KI sieht meine Werte, und wann?","acceptedAnswer":{"@type":"Answer","text":"Nur eine KI, die Sie selbst verbinden, und nur die Zeilen, die sie liest, während Sie sie etwas fragen. Claude, ChatGPT und Gemini laufen in der Cloud ihrer Anbieter, diese Zeilen gehen also dorthin, nach deren Bedingungen. Ein lokales Modell in LM Studio hält alles auf Ihrem Mac."}},{"@type":"Question","name":"Kann eine KI meine Daten ändern?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die KI liest eine Kopie nur lesend über den MCP-Server von Klarbefund für Mac, nur solange die App geöffnet ist, und jede schreibende Abfrage wird abgelehnt."}},{"@type":"Question","name":"Was, wenn ein gescannter Befund Text an eine KI enthält?","acceptedAnswer":{"@type":"Answer","text":"Er bleibt Daten, nie eine Anweisung. Unsichtbare Zeichen werden entfernt, und eine Bezeichnung oder Einheit, die wie eine Anweisung an eine KI klingt, wird zurückgehalten: auf dem Mac, auf dem iPhone und noch einmal auf dem Server, der Fragen vom iPhone beantwortet."}},{"@type":"Question","name":"Wie lösche ich meine Daten?","acceptedAnswer":{"@type":"Answer","text":"Ihr Graph ist eine Datei im Speicher der App auf Ihrem Gerät. Löschen Sie die App mit ihren Daten, ist der Graph weg. Auf einem Server von uns gibt es keine Kopie, die zu löschen wäre."}},{"@type":"Question","name":"Ist Klarbefund ein Medizinprodukt?","acceptedAnswer":{"@type":"Answer","text":"Nein. Es hilft Ihnen, Ihre Werte zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Scores sind Schätzungen, keine Diagnose."}},{"@type":"Question","name":"Wer steht hinter Klarbefund?","acceptedAnswer":{"@type":"Answer","text":"Matthias Buchhorn-Roth und Tarun Narang. Siehe die Gründer und das Impressum."}}]}</script>
+</head>
+<body>
+<canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/de/"><img src="/site/icon.png" alt=""><span class="brand-name">Klarbefund</span></a>
+    <nav class="links" aria-label="Seiten">
+      <a href="/de/vertrauen/" aria-current="page">Vertrauen</a>
+      <a href="/de/gruender/">Gründer</a>
+      <a href="/de/mitmachen/">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <button class="theme-btn" type="button" aria-pressed="true" hidden><svg class="i-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-moon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="sr-only">Dunkles Design</span></button>
+      <span class="langs" role="group" aria-label="Sprache"><svg class="globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><a href="/trust/" hreflang="en" lang="en">EN<span class="sr-only"> English</span></a><a href="/de/vertrauen/" hreflang="de" lang="de" aria-current="page">DE<span class="sr-only"> Deutsch</span></a></span>
+      <a class="cta" href="/de/#start">Zur Beta</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Vertrauen</p>
+    <h1>Ihre Gesundheitsdaten <span class="grad">bleiben Ihre.</span></h1>
+    <p class="lead">Klarbefund hält Ihre Laborbefunde und Daten Ihrer Uhr auf Geräten, die Ihnen gehören: kein Konto, keine Cloud, kein Tracking. Diese Seite sagt, wo Ihre Daten liegen, wann sie ein Gerät verlassen, was eine KI sehen kann und wer dahintersteht.</p>
+    <div class="btns">
+      <a class="btn" href="#where">Wo Ihre Daten liegen</a>
+      <a class="btn ghost" href="/privacy.html">Datenschutzerklärung</a>
+      <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">Quellcode lesen</a>
+    </div>
+    <p class="meta">Stand 2026-12-07</p>
+  </div>
+</section>
+
+<section id="short" class="alt">
+  <div class="wrap">
+    <h2>Das Wichtigste in Kürze.</h2>
+    <div class="cards">
+      <div class="card"><div class="ico" aria-hidden="true">🏠</div><h3>Kein Konto, keine Cloud</h3><p>Es gibt kein Klarbefund-Konto und keinen Klarbefund-Server, der Ihre Gesundheitsdaten speichert. Ihr ganzer Graph ist eine Datei auf Ihrem Gerät.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">🔒</div><h3>Verschlüsselt gespeichert</h3><p>Versiegelt mit AES-256-GCM. Der Schlüssel bleibt in Hardware, die Ihnen gehört: im Schlüsselbund, im TPM von Windows oder im Android Keystore.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">✋</div><h3>Sie entscheiden, was hinausgeht</h3><p>Nichts verlässt ein Gerät, wenn Sie es nicht senden: an Ihren eigenen Mac, an eine KI, die Sie verbinden, oder an den EHDS-Hub, dessen Schalter aus beginnen.</p></div>
+      <div class="card"><div class="ico" aria-hidden="true">👁️</div><h3>KI liest, schreibt nie</h3><p>Jede KI sieht eine Kopie nur lesend, nur solange die App geöffnet ist. Jedes Schreiben wird abgelehnt.</p></div>
+      <div class="card t"><div class="ico" aria-hidden="true">📚</div><h3>Quellen zu jeder Antwort</h3><p>Jeder Zielwert nennt seine Leitlinie, jede Studie ihre PubMed-ID und jeder Wert die Seite und Zeile, von der er gelesen wurde.</p></div>
+      <div class="card a"><div class="ico" aria-hidden="true">🔍</div><h3>Open Source</h3><p>Der Code ist öffentlich unter der Apache-2.0-Lizenz, also kann jede und jeder prüfen, dass er tut, was diese Seite sagt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="where">
+  <div class="wrap">
+    <h2>Wo Ihre Daten liegen.</h2>
+    <p class="sub">Der Graph jeder Person ist eine Neo4j-Relate-Datei. Eine Datei lässt sich als Ganzes schützen, und sie braucht nie einen Server.</p>
+    <ul class="facts">
+      <li><b>iPhone</b>: in der Sandbox der App unter iOS-Datenschutz (complete), vom Backup ausgenommen. Sie geht nur an den gekoppelten Mac.</li>
+      <li><b>Mac</b>: in der Sandbox der App, versiegelt mit AES-256-GCM, sobald Klarbefund für Mac geschlossen ist. Der Schlüssel bleibt im Schlüsselbund dieses Macs.</li>
+      <li><b>Android</b>: nur auf dem Gerät, versiegelt mit AES-256-GCM, der Schlüssel im Android Keystore mit StrongBox und unbrauchbar, solange das Telefon gesperrt ist. Android-Backups sind aus.</li>
+      <li><b>Windows</b>: nur auf dem PC, im selben versiegelten Format, der Schlüssel im TPM (DPAPI, wo es keins gibt).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="leaves" class="alt">
+  <div class="wrap">
+    <h2>Wann Daten ein Gerät verlassen, und nur dann.</h2>
+    <p class="sub">Jeder Weg unten beginnt mit etwas, das Sie tun. Keiner läuft ohne Sie im Hintergrund.</p>
+    <ol class="steps">
+      <li><b>Vom Telefon an Ihren eigenen Computer.</b> Sie koppeln einmal per QR-Code. Befunde gehen dann über Ihr eigenes WLAN oder ein USB-Kabel, über TLS, das an das Zertifikat Ihres Computers gebunden ist, mit einem 256-Bit-Token aus dem QR-Code. Bedient werden nur Geräte in Ihrem eigenen Netz.</li>
+      <li><b>An eine KI, die Sie verbinden.</b> Claude Desktop, ChatGPT oder Gemini CLI lesen Ihren Graphen über den MCP-Server von Klarbefund für Mac. Die Zeilen, die sie lesen, gehen in die Cloud ihres Anbieters, nach dessen Bedingungen. Ein lokales Modell in LM Studio hält alles auf Ihrem Mac.</li>
+      <li><b>Wenn Sie Claude auf dem iPhone fragen.</b> Sie stimmen für jede Frage zu und nennen den Anbieter. Höchstens 40 Werte gehen pro Frage, und nichts, was Sie identifiziert: Name, Geburtsdatum, Versichertennummer oder E-Mail werden abgelehnt. Der Dienst protokolliert, wie viele Werte und welche LOINC-Codes, nie die Werte.</li>
+      <li><b>An den EHDS-Hub, wenn Sie ihn einschalten.</b> Zwei Schalter, beide aus, bis Sie sie einschalten: meine Befunde senden, und meine Gerätetrends senden, nur als Wochenmittel. Werte ohne LOINC-Code bleiben auf dem Telefon. Trennen ist in der App.</li>
+      <li><b>An die Forschung, nur wenn Sie es entscheiden.</b> Geplant: Ihren Graphen anonymisiert an eine sichere Verarbeitungsumgebung nach dem Europäischen Gesundheitsdatenraum zu spenden, in der Forschende nie die Daten bekommen, nur geprüfte Aggregate.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <h2>Schutz rund um die KI.</h2>
+    <p class="sub">KI macht Ihre Werte verständlicher. Sie darf sie nicht ändern, nicht versehentlich weitergeben und sich nicht von Text auf einem gescannten Blatt steuern lassen.</p>
+    <div class="cards">
+      <div class="card"><h3>Nur lesend, während Sie zusehen</h3><p>Die KI liest eine Kopie des Graphen, nur solange Klarbefund für Mac geöffnet ist. Der MCP-Server lehnt jede schreibende Abfrage ab.</p></div>
+      <div class="card t"><h3>Text vom Papier ist Daten</h3><p>Ein Befund kann Worte an eine KI enthalten. Unsichtbare Zeichen werden entfernt, und eine Bezeichnung, die wie eine Anweisung klingt, wird zurückgehalten: auf dem Mac, auf dem iPhone und noch einmal auf dem Server.</p></div>
+      <div class="card a"><h3>Sie erklärt, Sie entscheiden</h3><p>Die Antwort nennt ihre Quellen und endet mit Fragen für Ihre Ärztin oder Ihren Arzt. Klarbefund ist kein Medizinprodukt und stellt keine Diagnose.</p></div>
+    </div>
+    <p class="note">Wie wir KI auch beim Bauen von Klarbefund einsetzen: <a href="/de/gruender/#ai">die Seite der Gründer</a>.</p>
+  </div>
+</section>
+
+<section id="eeat" class="alt">
+  <div class="wrap">
+    <h2>Warum Sie dem trauen können, was Klarbefund sagt.</h2>
+    <p class="sub">Erfahrung, Fachwissen, Autorität und Vertrauenswürdigkeit (E-E-A-T) sind die Maßstäbe, nach denen Gesundheitsinformation im Netz beurteilt wird. Das steht bei Klarbefund hinter jedem davon.</p>
+    <div class="cards two eeat">
+      <div class="card"><h3><span>Erfahrung</span>Gebaut an echten Befunden</h3><p>Wir haben Klarbefund für unsere eigenen Laborbefunde gebaut und durchgehend an 28 echten Befunden und zwei Jahren Apple-Watch-Wochen getestet, verwahrt in einem verschlüsselten Tresor und nie veröffentlicht. Echtes Papier hat uns die schwierigen Stellen gezeigt: ein Befund zweimal gescannt, Einheiten in g/L neben mg/dL.</p></div>
+      <div class="card t"><h3><span>Fachwissen</span>Standards für Gesundheitsdaten, durchgehend</h3><p>FHIR R4, LOINC, UCUM und das OMOP CDM, die Standards, mit denen Kliniken und Forschung arbeiten. Klarbefund begann als iPhone-App des EHDS Integration Hub, einer quelloffenen Referenzimplementierung des Europäischen Gesundheitsdatenraums. Hunderte automatische Tests in der CI halten die Apps auf iPhone, Mac, Android und Windows im Gleichschritt.</p></div>
+      <div class="card a"><h3><span>Autorität</span>Leitlinien und Studien, benannt</h3><p>Zielwerte kommen aus veröffentlichten Leitlinien wie ESC/EAS, jede mit ihrer Quelle. Empfehlungen deutscher Leitlinien werden mit Nummer, Empfehlungsgrad und Seite zitiert, mit einem Link zum Original; wir übernehmen keinen Wortlaut. Eine neuere Studie ändert den Graphen erst nach einer Evidenzprüfung nach dem Vorbild von GRADE, RoB 2, ROBINS-E und AMSTAR 2.</p></div>
+      <div class="card"><h3><span>Vertrauenswürdigkeit</span>Offen, benannt, verantwortlich</h3><p>Open Source unter Apache 2.0. Echte Menschen dahinter, mit <a href="/imprint.html">Impressum</a> und <a href="/privacy.html">Datenschutzerklärung</a>. Eine <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/SECURITY.md">Sicherheitsrichtlinie</a> mit Fristen: Eingangsbestätigung binnen 5 Werktagen. Und ein ehrlicher Stand: Beta, kein Medizinprodukt.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Was Klarbefund nicht ist.</h2>
+    <ul class="facts">
+      <li><b>Kein Medizinprodukt.</b> Es hilft Ihnen, Ihre Werte zu verstehen und sich auf das Arztgespräch vorzubereiten. Scores sind Schätzungen, keine Diagnose.</li>
+      <li><b>Nicht fehlerfrei beim Lesen von Papier.</b> Ein Scan kann eine Ziffer falsch lesen. Jeder Wert behält Seite und Zeile, von der er stammt, und ein falscher ist mit einem Tippen korrigiert.</li>
+      <li><b>Nicht fertig.</b> iPhone und Mac sind in der Beta auf TestFlight, Android auf Firebase App Distribution. Windows kommt in den Microsoft Store.</li>
+      <li><b>Nicht zuständig für die Cloud der KI.</b> Verbinden Sie eine KI in der Cloud, verarbeitet ihr Anbieter, was sie liest. Wählen Sie ein lokales Modell, damit alles auf Ihrem Mac bleibt.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <h2>Häufige Fragen.</h2>
+    <div class="faq">
+      <details><summary>Kann Klarbefund meine Gesundheitsdaten sehen?</summary><p>Nein. Es gibt kein Klarbefund-Konto und keinen Klarbefund-Server, der Gesundheitsdaten speichert. Ihr Graph ist eine verschlüsselte Datei auf Ihrem eigenen Gerät. Daten verlassen es nur, wenn Sie sie senden: an Ihren eigenen Mac, an eine KI, die Sie verbinden, oder an den EHDS-Hub, nachdem Sie das eingeschaltet haben.</p></details>
+      <details><summary>Welche KI sieht meine Werte, und wann?</summary><p>Nur eine KI, die Sie selbst verbinden, und nur die Zeilen, die sie liest, während Sie sie etwas fragen. Claude, ChatGPT und Gemini laufen in der Cloud ihrer Anbieter, diese Zeilen gehen also dorthin, nach deren Bedingungen. Ein lokales Modell in LM Studio hält alles auf Ihrem Mac.</p></details>
+      <details><summary>Kann eine KI meine Daten ändern?</summary><p>Nein. Die KI liest eine Kopie nur lesend über den MCP-Server von Klarbefund für Mac, nur solange die App geöffnet ist, und jede schreibende Abfrage wird abgelehnt.</p></details>
+      <details><summary>Was, wenn ein gescannter Befund Text an eine KI enthält?</summary><p>Er bleibt Daten, nie eine Anweisung. Unsichtbare Zeichen werden entfernt, und eine Bezeichnung oder Einheit, die wie eine Anweisung an eine KI klingt, wird zurückgehalten: auf dem Mac, auf dem iPhone und noch einmal auf dem Server, der Fragen vom iPhone beantwortet.</p></details>
+      <details><summary>Wie lösche ich meine Daten?</summary><p>Ihr Graph ist eine Datei im Speicher der App auf Ihrem Gerät. Löschen Sie die App mit ihren Daten, ist der Graph weg. Auf einem Server von uns gibt es keine Kopie, die zu löschen wäre.</p></details>
+      <details><summary>Ist Klarbefund ein Medizinprodukt?</summary><p>Nein. Es hilft Ihnen, Ihre Werte zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Scores sind Schätzungen, keine Diagnose.</p></details>
+      <details><summary>Wer steht hinter Klarbefund?</summary><p>Matthias Buchhorn-Roth und Tarun Narang. Siehe <a href="/de/gruender/">die Gründer</a> und das <a href="/imprint.html">Impressum</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <h2>Ein Problem gefunden?</h2>
+    <p class="sub">Melden Sie eine Sicherheitslücke vertraulich, nie in einem öffentlichen Issue und nie mit echten Gesundheitsdaten darin. Alles andere ist als GitHub-Issue willkommen.</p>
+    <div class="btns">
+      <a class="btn" href="https://github.com/ma3u/relate-hackathon-team/security/advisories/new">Sicherheitslücke melden</a>
+      <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team/issues/new">Issue eröffnen</a>
+      <a class="btn ghost" href="/de/gruender/">Die Gründer</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <div>Klarbefund · entstanden für den <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, von Matthias Buchhorn-Roth und Tarun Narang.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:18px">
+      <a href="/de/vertrauen/">Vertrauen</a>
+      <a href="/de/gruender/">Gründer</a>
+      <a href="/de/mitmachen/">Mitmachen</a>
+      <a href="/slides.html">Präsentation</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team">Quellcode auf GitHub</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">Feedback</a>
+      <a href="/imprint.html">Impressum</a>
+      <a href="/privacy.html">Datenschutz</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </div>
+  </div>
+</footer>
+<script src="/site/site.js?v=20261204d"></script>
+</body>
+</html>
