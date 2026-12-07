@@ -111,7 +111,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "LDL-Cholesterin  141  mg/dl  < 116"
+            "valueString": "LDL-Cholesterin  150  mg/dl  < 116"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
@@ -179,7 +179,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "HbA1c  5,4  %  4,0 - 6,0"
+            "valueString": "HbA1c  5,6  %  4,0 - 6,0"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
@@ -257,7 +257,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "NT-proBNP  1.240  pg/ml  < 125"
+            "valueString": "NT-proBNP  780  pg/ml  < 125"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
@@ -324,7 +324,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "Ferritin  <10  ug/l  30 - 400"
+            "valueString": "Ferritin  15  ug/l  30 - 400"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
@@ -387,7 +387,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "CRP  0,31  mg/dl  Erw. unter 0,5"
+            "valueString": "CRP  4,2  mg/dl  Erw. unter 0,5"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
@@ -528,7 +528,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "Körpergewicht  80  kg"
+            "valueString": "Körpergewicht  82  kg"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",

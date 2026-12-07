@@ -111,7 +111,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "LDL-Cholesterin  141  mg/dl  < 116"
+            "valueString": "LDL-Cholesterin  162  mg/dl  < 116"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
@@ -175,7 +175,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "HbA1c  5,4  %  4,0 - 6,0"
+            "valueString": "HbA1c  5,9  %  4,0 - 6,0"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
@@ -245,7 +245,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "NT-proBNP  1.240  pg/ml  < 125"
+            "valueString": "NT-proBNP  410  pg/ml  < 125"
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
@@ -308,7 +308,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "Ferritin  <10  ug/l  30 - 400"
+            "valueString": "Ferritin  22  ug/l  30 - 400"
           }
         ],
         "category": [
@@ -367,7 +367,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "CRP  0,31  mg/dl  Erw. unter 0,5"
+            "valueString": "CRP  1,1  mg/dl  Erw. unter 0,5"
           }
         ],
         "category": [
@@ -500,7 +500,7 @@
           },
           {
             "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
-            "valueString": "Körpergewicht  80  kg"
+            "valueString": "Körpergewicht  84  kg"
           }
         ],
         "category": [

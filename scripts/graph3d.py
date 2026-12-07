@@ -399,8 +399,12 @@ def main():
         (shutil.copytree if src.is_dir() else shutil.copy2)(src, db)
         personal = seed_knowledge(db)
         personal["questions"] = questions_for_me(a.relate, db, date.today().year)
-        nodes = query(a.relate, db, "MATCH (n) RETURN id(n) AS id, labels(n)[0] AS label, properties(n) AS p")
-        links = query(a.relate, db, "MATCH (a)-[r]->(b) RETURN id(a) AS s, id(b) AS t, type(r) AS type, "
+        # LabName nodes (the printed names behind the vector search, health_graph/labnames.py) are
+        # vocabulary, not the person's graph: left out, with their 256-number embeddings.
+        nodes = query(a.relate, db, "MATCH (n) WHERE NOT n:LabName "
+                                    "RETURN id(n) AS id, labels(n)[0] AS label, properties(n) AS p")
+        links = query(a.relate, db, "MATCH (a)-[r]->(b) WHERE type(r) <> 'NAMES' "
+                                    "RETURN id(a) AS s, id(b) AS t, type(r) AS type, "
                                     "CASE WHEN type(r) IN ['RAISES_RISK_OF', 'DISAGREES_WITH', 'AFTER_CUTOFF_OF'] THEN properties(r) END AS p")
 
     data = build(nodes, links)

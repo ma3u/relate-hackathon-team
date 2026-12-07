@@ -4,7 +4,8 @@
   python -m health_graph query --db health.rl trend --param loinc=4548-4
   python -m health_graph list
   python -m health_graph receive --db health.rl      # pair Klarbefund by QR code
-  python -m health_graph knowledge --db health.rl    # seed risks, scores, markers, reference ranges
+  python -m health_graph knowledge --db health.rl    # seed risks, scores, markers, reference ranges, lab names
+  python -m health_graph match-name --db health.rl "Chol. ges."   # printed lab name -> LOINC (vector search)
   python -m health_graph scores --db health.rl       # compute risk scores, store them with their inputs
   python -m health_graph anamnesis --db health.rl --plan      # findings in the data, the questions they raise
   python -m health_graph anamnesis --db health.rl --answers answers.json   # store answers (- = stdin)
@@ -58,6 +59,13 @@ def main(argv=None) -> int:
     kn = sub.add_parser("knowledge", help="seed the knowledge layer (idempotent)")
     kn.add_argument("--db", required=True)
     kn.add_argument("--force", action="store_true")
+
+    mn = sub.add_parser("match-name", help="the LOINC codes nearest to a printed lab name (vector search, offline)")
+    mn.add_argument("--db", required=True)
+    mn.add_argument("name", nargs="+", help="the name as printed, e.g. 'Chol. ges.' or 'GPT (ALAT)'")
+    mn.add_argument("-k", type=int, default=5, help="how many codes (default 5)")
+    mn.add_argument("--unit", help="the unit printed with it: picks the code for that unit (mmol/L LDL: 22748-8)")
+    mn.add_argument("--json", action="store_true")
 
     sc = sub.add_parser("scores", help="compute risk scores and store them in the graph with their inputs")
     sc.add_argument("--db", required=True)
@@ -185,9 +193,38 @@ def main(argv=None) -> int:
         conn = store.connect(args.db)
         store.init_schema(conn)
         counts = knowledge.seed(conn, force=args.force)
-        conn.close()
         print("knowledge:", ", ".join(f"{k}={v}" for k, v in counts.items()) or "already current")
+        from . import labnames
+        print("lab names:", ", ".join(f"{k}={v}" for k, v in labnames.seed(conn).items()))
+        conn.close()
         return 0
+
+    if args.cmd == "match-name":
+        import json
+        from . import labnames
+        conn = store.connect(args.db, read_only=True)
+        name = " ".join(args.name)
+        try:
+            found = labnames.match(conn, name, k=args.k, unit=args.unit)
+        except Exception as e:  # a store from before the lab names: no vector index yet
+            conn.close()
+            print(f"no lab names in {args.db} ({e}); run: python -m health_graph knowledge --db {args.db}")
+            return 1
+        conn.close()
+        if args.json:
+            print(json.dumps({"name": name, "normalized": labnames.normalize(name), "matches": found},
+                             ensure_ascii=False, indent=1))
+        else:
+            print(f"{name!r} (normalized {labnames.normalize(name)!r}), confident from {labnames.CONFIDENT}:")
+            print(_table([{"loinc": r["loinc"], "score": f"{r['score']:.3f}" + ("" if r["confident"] else " ?"),
+                           "nearest name": r["nearestName"], "display": r["display"],
+                           "ranges": r["ranges"], "risks": ", ".join(r["risks"]), "your values": r["values"]}
+                          for r in found]))
+            for r in found:
+                if "unitCodeFor" in r:
+                    print(f"{r['loinc']}: the code for {args.unit}, in place of {r['unitCodeFor']} "
+                          "(same analyteKey in the reference ranges)")
+        return 0 if found and found[0]["confident"] else 1
 
     if args.cmd == "protocols":
         import json
