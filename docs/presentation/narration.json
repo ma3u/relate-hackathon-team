@@ -18,7 +18,7 @@
     {
       "voice": "tarun",
       "lang": "en",
-      "text": "I build Klarbefund for Windows and Android. On both, the graph stays on the device, with no cloud and no account. It is sealed with AES-256-GCM, and its key is kept in hardware: in the TPM on Windows, and in the Android Keystore with StrongBox on the phone, so a locked phone can't open it. Android is already in beta, and Windows is coming soon."
+      "text": "I build Klarbefund for Windows and Android. On both, the graph stays on the device, with no cloud and no account. It is sealed with AES-256-GCM, and its key is kept in hardware: in the TPM on Windows, and in the Android Keystore with StrongBox on the phone, so a locked phone can't open it. Android is already in beta, and Windows is in the Microsoft Store."
     },
     {
       "voice": "tarun",
@@ -45,7 +45,7 @@
     {
       "voice": "tarun",
       "lang": "de",
-      "text": "Ich baue Klarbefund für Windows und Android. Auf beiden bleibt der Graph auf dem Gerät, ohne Cloud und ohne Konto. Er ist mit AES-256-GCM versiegelt, und sein Schlüssel liegt in der Hardware: im TPM unter Windows und im Android Keystore mit StrongBox auf dem Telefon, sodass ein gesperrtes Telefon ihn nicht öffnen kann. Android ist schon in der Beta, und Windows kommt bald."
+      "text": "Ich baue Klarbefund für Windows und Android. Auf beiden bleibt der Graph auf dem Gerät, ohne Cloud und ohne Konto. Er ist mit AES-256-GCM versiegelt, und sein Schlüssel liegt in der Hardware: im TPM unter Windows und im Android Keystore mit StrongBox auf dem Telefon, sodass ein gesperrtes Telefon ihn nicht öffnen kann. Android ist schon in der Beta, und Windows ist im Microsoft Store."
     },
     {
       "voice": "tarun",

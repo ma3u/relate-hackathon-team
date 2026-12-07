@@ -97,14 +97,14 @@ More named queries: `uv run python -m health_graph list`. The schema, with every
 |---|---|---|
 | iPhone + Mac | [TestFlight: testflight.apple.com/join/ssADSXX6](https://testflight.apple.com/join/ssADSXX6), one link for both apps | Klarbefund scans a paper lab report and keeps its own Relate graph on the phone. *Export to my Mac* pairs by QR code. Klarbefund for Mac shows the graph, the 3D view, the doctor's letter, and connects Claude Desktop with one click. Walkthrough: [docs/MAC.md](docs/MAC.md). |
 | Android | [Firebase App Distribution beta](https://appdistribution.firebase.dev/i/794c9bdb3de357e0) | The same graph and QR pairing; the key in the Android Keystore. Source: [`apps/android`](apps/android). |
-| Windows | Builds from [`apps/windows`](apps/windows) ([build steps](apps/windows/README.md)); not in the Microsoft Store yet | The same graph through Relate.Net; the key in the TPM. |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9n03bjv0prjq) | The same graph through Relate.Net; the key in the TPM. Source: [`apps/windows`](apps/windows) ([build steps](apps/windows/README.md)). |
 
 ## Where to look, per judging criterion
 
 | Criterion | Where to look |
 |---|---|
 | **Relate and connected context** (30) | [Where Relate does the work](README.md#where-relate-does-the-work): one Cypher model on five runtimes (Python, Swift on iPhone and Mac, Kotlin over JNI on Android, C# on Windows, WebAssembly in the browser), constraints, indexes, full-text search, a vector index for printed lab names, transactions, `MERGE`-based idempotent import, read-only snapshots for MCP. The 1- and 5-minute paths above run with Relate exactly as described. |
-| **Functionality and completeness** (25) | The whole way works: scan → graph on the phone → paired copy on the Mac → 3D view, doctor's letter, anamnesis → Claude over MCP. iPhone and Mac in TestFlight, Android in beta. The tests: `uv run --with pytest pytest -q` and the Swift suite in [`swift/Tests`](swift/Tests), all in CI. |
+| **Functionality and completeness** (25) | The whole way works: scan → graph on the phone → paired copy on the Mac → 3D view, doctor's letter, anamnesis → Claude over MCP. iPhone and Mac in TestFlight, Android in beta, Windows in the Microsoft Store. The tests: `uv run --with pytest pytest -q` and the Swift suite in [`swift/Tests`](swift/Tests), all in CI. |
 | **Usefulness** (20) | [Who it helps](README.md#who-it-helps): a person whose lab results are spread over paper and PDFs, who wants to understand them before a doctor's visit without handing them to a cloud. Used end to end on real data: 28 of the author's own lab reports and two years of Apple Watch weeks, which never left the author's devices. |
 | **Documentation and reproducibility** (15) | This page, the [README](README.md), [docs/INSTALL.md](docs/INSTALL.md) (setup with screenshots), [docs/SCHEMA.md](docs/SCHEMA.md), [docs/MCP.md](docs/MCP.md), [docs/SWIFT.md](docs/SWIFT.md). |
 | **Creativity** (10) | Relate as the database *inside* a health app on the phone, the same file on every device, sealed when the app closes; the knowledge layer (guidelines, studies, scores) lives in the same graph as the person's values, so "which values was this score calculated from?" is one walk. |
@@ -112,6 +112,5 @@ More named queries: `uv run python -m health_graph list`. The schema, with every
 ## Honest limits
 
 - Not a medical device. It explains values and prepares questions for a doctor; it does not diagnose.
-- The Windows app builds from source but is not in the Microsoft Store yet.
 - The demo video is about two and a half minutes.
 - The scanner app existed before the hackathon; everything Relate in it was built during the hackathon ([README](README.md#built-with-and-what-was-built-during-the-hackathon)).

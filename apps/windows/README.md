@@ -2,7 +2,7 @@
 
 Klarbefund for Windows is a native WinUI 3 + Windows App SDK 1.7 desktop application (packaged as MSIX) that receives synthetic or personal health data over a pinned LAN HTTPS connection, stores it in an embedded **Neo4j Relate (`Relate.Net 1.5.0`)** graph database sealed at rest with **AES-256-GCM**, gates unsealing with **Windows Hello** (`KeyCredentialManager`), explores the health graph in an offline **WebView2** 3D view, generates localized German/English GP and Specialist **Doctor's letters** (A4 PDF / Print / Markdown), runs native **Anamnesis** questionnaires, and exposes read-mostly local **stdio MCP** (`klarbefund-mcp.exe`) to AI clients.
 
-**Status:** coming soon to the Microsoft Store (product ID `9N03BJV0PRJQ` reserved, first submission pending). Until the listing is live, build it from source as below.
+**Status:** in the [Microsoft Store](https://apps.microsoft.com/detail/9n03bjv0prjq) (product ID `9N03BJV0PRJQ`). To build it from source, follow the steps below.
 
 ---
 

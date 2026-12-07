@@ -13,7 +13,7 @@
     {"section": "ehds", "title": "EHDS", "text": "Klarbefund also connects to the European Health Data Space. And for research, I can donate my data, anonymised: in a secure processing environment, Neo4j Enterprise or Aura holds many donations in FHIR and OMOP, and only reviewed aggregates leave."},
     {"section": "evidence", "title": "Evidence", "text": "Evidence has to earn its place. A newer study only changes a link in the graph after three checks: its form, its precision, and a person's judgement of its risk of bias."},
     {"section": "guidelines", "title": "Guidelines", "text": "Guidelines come with their date and their doubts. The German guideline comes first; a Norwegian one appears next to it only for a stated reason, never in its place."},
-    {"section": "start", "title": "Try it", "voice": "tarun", "text": "Try it: the beta on TestFlight for iPhone and Mac, or on Android. Klarbefund is open source, so open an issue or send a pull request. Thanks for listening."}
+    {"section": "start", "title": "Try it", "voice": "tarun", "text": "Try it: the beta on TestFlight for iPhone and Mac, the Android beta, or Klarbefund for Windows from the Microsoft Store. Klarbefund is open source, so open an issue or send a pull request. Thanks for listening."}
   ],
   "de": [
     {"section": "hero", "title": "Klarbefund", "text": "Hallo, ich bin Matthias. Das ist Klarbefund: meine Laborberichte auf Papier und meine Apple Watch in einem verschlüsselten Neo4j-Relate-Graphen, auf meinem eigenen iPhone und Mac. Keine Cloud. Ich führe Sie durch."},
@@ -29,6 +29,6 @@
     {"section": "ehds", "title": "EHDS", "text": "Klarbefund verbindet sich auch mit dem Europäischen Gesundheitsdatenraum. Und für die Forschung kann ich meine Daten anonymisiert spenden: In einer sicheren Verarbeitungsumgebung hält Neo4j Enterprise oder Aura viele Spenden in FHIR und OMOP, und nur geprüfte Aggregate gehen hinaus."},
     {"section": "evidence", "title": "Evidenz", "text": "Evidenz muss sich ihren Platz verdienen. Eine neuere Studie ändert eine Verbindung im Graphen erst nach drei Prüfungen: ihre Form, ihre Präzision und das Urteil eines Menschen über ihr Verzerrungsrisiko."},
     {"section": "guidelines", "title": "Leitlinien", "text": "Leitlinien kommen mit ihrem Datum und ihren Zweifeln. Die deutsche Leitlinie steht zuerst; eine norwegische erscheint daneben nur aus einem genannten Grund, nie an ihrer Stelle."},
-    {"section": "start", "title": "Zur Beta", "voice": "tarun", "text": "Probieren Sie es aus: die Beta über TestFlight für iPhone und Mac, oder auf Android. Klarbefund ist Open Source, also eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuhören."}
+    {"section": "start", "title": "Zur Beta", "voice": "tarun", "text": "Probieren Sie es aus: die Beta über TestFlight für iPhone und Mac, die Android-Beta oder Klarbefund für Windows aus dem Microsoft Store. Klarbefund ist Open Source, also eröffnen Sie ein Issue oder schicken Sie einen Pull Request. Danke fürs Zuhören."}
   ]
 }
