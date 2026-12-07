@@ -1,4 +1,4 @@
-**For judges:** https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md (1, 5 and 15 minutes) · **Query the sample graph in your browser:** https://klarbefund.mabu.red/try/ · **Install the app:** iPhone (TestFlight) https://testflight.apple.com/join/ssADSXX6 · Android https://appdistribution.firebase.dev/i/794c9bdb3de357e0 · **Website:** https://klarbefund.mabu.red (with a narrated tour, in our own voices) · **Live 3D demo:** https://klarbefund.mabu.red/3d/ · **Interactive presentation:** https://klarbefund.mabu.red/slides.html · **Code and sample graph:** https://github.com/ma3u/relate-hackathon-team · **Video:** https://klarbefund.mabu.red/video/
+**For judges:** https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md (1, 5 and 15 minutes) · **Query the sample graph in your browser:** https://klarbefund.mabu.red/try/ · **Install the app:** iPhone (TestFlight) https://testflight.apple.com/join/ssADSXX6 · Android https://appdistribution.firebase.dev/i/794c9bdb3de357e0 · Windows (Microsoft Store) https://apps.microsoft.com/detail/9n03bjv0prjq · **Website:** https://klarbefund.mabu.red (with a narrated tour, in our own voices) · **Live 3D demo:** https://klarbefund.mabu.red/3d/ · **Interactive presentation:** https://klarbefund.mabu.red/slides.html · **Code and sample graph:** https://github.com/ma3u/relate-hackathon-team · **Video:** https://klarbefund.mabu.red/video/
 
 *MyHealthCoach* is our project; **Klarbefund** is the app it ships as, on iPhone, Mac, Android and Windows.
 
@@ -15,7 +15,7 @@ We wanted one connected picture of our health **on hardware we own**, every numb
 1. **Scan:** Klarbefund on the iPhone reads a paper lab report on the device, codes every value with LOINC and keeps the page and line it came from. A wrong digit is one tap to fix, and the same test from different labs becomes one line over the years.
 2. **Graph on the phone:** Relate builds the graph inside the app, each value written with Cypher `MERGE` in one transaction. Under iOS data protection, never in a backup, never sent anywhere.
 3. **Klarbefund for Mac:** paired by QR code (pinned certificate, secret token), over your own Wi-Fi (or a **USB cable**), into a graph sealed with AES-256-GCM whenever the app is closed.
-4. **Android and Windows:** the same graph and the same QR pairing, the key in the Android Keystore (StrongBox) or the TPM. Android is a beta on Firebase; Windows builds from source until its Microsoft Store listing is live.
+4. **Android and Windows:** the same graph and the same QR pairing, the key in the Android Keystore (StrongBox) or the TPM. Android is a beta on Firebase; Windows is in the Microsoft Store.
 5. **Knowledge in the graph:** 173 reference ranges (official and optimal), 6 health risks and 6 risk scores (SCORE2, eGFR CKD-EPI 2021, FIB-4, TyG index, TG/HDL ratio, urine albumin/creatinine ratio), each score linked to the values it used and the studies behind it.
 6. **Evidence and guidelines:** a newer study changes a link in the graph only after three checks: its form, its precision, and a person's judgement of its risk of bias. The German guideline comes first; a Norwegian one appears next to it only for a stated reason, never in its place.
 7. **3D graph:** one click opens the whole graph in 3D. It starts on my main risk, then walks through the evidence, the anamnesis, my values on a time spiral and the scanned documents.
@@ -53,6 +53,7 @@ One Swift library on Relate runs on iPhone and Mac; Android uses Relate through 
 
 ## Accomplishments that we're proud of
 
+- Shipped on all four target systems: iPhone and Mac on TestFlight, Android as a Firebase beta, Windows in the Microsoft Store.
 - The same graph on iPhone, Mac, Android and Windows, kept honest by 355 tests in CI (257 Python, 98 Swift).
 - Real data end to end: 28 lab reports and two years of Apple Watch weeks.
 - Every score points at its evidence; SCORE2 matches the paper's published examples.
@@ -65,7 +66,7 @@ A graph makes provenance natural: "which values was my score calculated from?" i
 ## What's next
 
 - Next goal is to improve the document scanning with additional measures
-- Klarbefund for Windows in the Microsoft Store, and a way to donate my graph to research, anonymised, in a secure processing environment, only when I decide (done, but waits for approval)
+- A way to donate my graph to research, anonymised, in a secure processing environment, only when I decide.
 - We will register this as Open-Source Eclipse Incubation Project. We are looking for more contributors.
 
 *Not a medical device: the scores are estimates, not a diagnosis.*
