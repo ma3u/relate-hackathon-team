@@ -3,12 +3,15 @@ name: indexnow
 # After GitHub Pages has deployed the site, tell IndexNow (Bing, Yandex, Seznam, Naver, ...)
 # which pages changed, so they are crawled within minutes. Only pages listed in
 # docs/sitemap.xml are sent; see scripts/indexnow.py. Google does not use IndexNow.
+#
+# Runs on the push itself, not on workflow_run: GitHub's own "pages build and deployment"
+# runs as a dynamic workflow, and workflow_run never fired after it (2026-12-07). So the job
+# waits until the Pages API reports a build of this commit, or a later one, as built.
 
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:
     branches: [main]
+    paths: ["docs/**"]
   workflow_dispatch:
     inputs:
       all:
@@ -18,27 +21,46 @@ on:
 
 permissions:
   contents: read
+  pages: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
 
 jobs:
   submit:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 2
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Send the changed pages
-        if: github.event_name == 'workflow_run'
+      - name: Wait until Pages has deployed this commit
         run: |
-          # main takes squash merges, so the deployed commit is the whole change
-          git diff --name-only HEAD~1 HEAD -- docs/ > changed.txt
+          for _ in $(seq 1 60); do
+            read -r status commit < <(gh api "repos/$REPO/pages/builds/latest" --jq '"\(.status) \(.commit)"')
+            if [ "$status" = "built" ]; then
+              # this commit, or a later one that contains it
+              rel=$(gh api "repos/$REPO/compare/$GITHUB_SHA...$commit" --jq .status 2>/dev/null || echo unknown)
+              if [ "$rel" = "identical" ] || [ "$rel" = "ahead" ]; then echo "Pages built $commit"; exit 0; fi
+            fi
+            echo "Pages: $status at ${commit:0:7}, waiting for ${GITHUB_SHA:0:7}"
+            sleep 15
+          done
+          echo "Pages did not deploy ${GITHUB_SHA:0:7} within 15 minutes"; exit 1
+
+      - name: Send the changed pages
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          gh api "repos/$REPO/compare/$BEFORE...$GITHUB_SHA" --paginate --jq '.files[].filename' | grep '^docs/' > changed.txt || true
           cat changed.txt
           xargs -a changed.txt python scripts/indexnow.py
 
