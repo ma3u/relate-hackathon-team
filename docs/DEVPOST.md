@@ -27,9 +27,10 @@ Relate is the app's database on every device, not a cache next to it. The same C
 - **Android (Kotlin, our JNI bridge to Relate's C library) and Windows (C#, Relate.Net):** the same statements, generated from the Python reference.
 - **Every number traceable:** one walk from a value to its report, the scanned document and the line on the paper.
 - **Search:** a `FULLTEXT INDEX` on printed labels and LOINC names, so "cholesterin" finds the LDL values. Uniqueness constraints and indexes keep patients, reports and codes single.
+- **Vector search:** labs print the same test under many names. A `VECTOR INDEX` on 259 German and English lab names (256-dimension character-trigram vectors, computed offline, no model download) maps "Chol. ges." to total cholesterol, LOINC 2093-3, so a value printed in yet another way still joins the knowledge layer.
 - **Knowledge in the same graph:** guideline ranges, risks, studies and recommendations sit next to the values, and a computed score links to the exact observations it used: "which values was my score calculated from?" is one Cypher walk.
 - **Any AI, read-only:** `relate serve --mcp --read-only`, or our own MCP server in Klarbefund for Mac, which opens a read-only snapshot and rejects any write.
-- **In the browser:** Relate's WebAssembly build runs the sample graph at https://klarbefund.mabu.red/try/, no install.
+- **In the browser:** Relate's WebAssembly build runs the sample graph at https://klarbefund.mabu.red/try/, no install, vector search included.
 
 Each with its file in the repository: https://github.com/ma3u/relate-hackathon-team#where-relate-does-the-work
 
@@ -48,7 +49,7 @@ One Swift library on Relate runs on iPhone and Mac; Android uses Relate through 
 
 ## Accomplishments that we're proud of
 
-- The same graph on iPhone, Mac, Android and Windows, kept honest by 315 tests in CI (217 Python, 98 Swift).
+- The same graph on iPhone, Mac, Android and Windows, kept honest by 355 tests in CI (257 Python, 98 Swift).
 - Real data end to end: 28 lab reports and two years of Apple Watch weeks.
 - Every score points at its evidence; SCORE2 matches the paper's published examples.
 - No cloud on the way, and Claude found gaps in our graph that we then fixed.

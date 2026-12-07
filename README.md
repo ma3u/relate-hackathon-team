@@ -61,6 +61,7 @@ Relate is not a cache next to the app: it is the app's database, on every device
 | Guidelines, risks and scores next to the values | The knowledge layer lives in the same graph: reference ranges, risks, studies, guideline recommendations; a computed score links to the exact observations it used (`(:ScoreResult)-[:FROM]->(:Observation)`) | [`health_graph/knowledge.py`](health_graph/knowledge.py), [`scores.py`](health_graph/scores.py), [`evidence.py`](health_graph/evidence.py), [`guidelines.py`](health_graph/guidelines.py) |
 | A copy a study could use | The OMOP CDM transform, in Cypher, inside the same store | [`health_graph/omop.cypher`](health_graph/omop.cypher) |
 | An AI can read it, never change it | `relate serve --mcp --read-only`; in Klarbefund for Mac our own MCP server opens a read-only snapshot and rejects any write clause | [`apps/mac/klarbefund-mcp/main.swift`](apps/mac/klarbefund-mcp/main.swift), [docs/MCP.md](docs/MCP.md) |
+| A lab name printed in yet another way still gets its LOINC code | A `VECTOR INDEX` on 259 printed lab names (German and English); each name is a 256-dimension vector of character trigrams, computed offline, and `db.index.vector.queryNodes` finds the nearest: "Chol. ges." → total cholesterol (2093-3) | [`health_graph/labnames.py`](health_graph/labnames.py), `python -m health_graph match-name "Chol. ges."` |
 | Try it without installing anything | Relate's WebAssembly build runs the sample graph in the browser | [klarbefund.mabu.red/try/](https://klarbefund.mabu.red/try/), [`docs/try/`](docs/try/) |
 
 ### Single-file mode
@@ -69,7 +70,7 @@ Relate is not a cache next to the app: it is the app's database, on every device
 
 ## Try it with the sample graph
 
-[`examples/health-graph/health.rl`](examples/health-graph/health.rl) is a single-file Relate store built from the synthetic fixtures in this repo (no real person): 3 lab reports, 16 Apple Health weekly means, and the knowledge layer (173 reference ranges, 6 health risks, 6 risk scores, 55 marker links, 13 studies behind 10 links between the risks).
+[`examples/health-graph/health.rl`](examples/health-graph/health.rl) is a single-file Relate store built from the synthetic fixtures in this repo (no real person): 3 lab reports and a check-up, 16 Apple Health weekly means, all six risk scores computed with links to the values they used, and the knowledge layer (173 reference ranges, 6 health risks, 6 risk scores, 55 marker links, 10 links between the risks, 75 studies and guidelines, and 259 printed lab names with their vectors). It needs Relate 1.5 or later (`relate upgrade` updates an older CLI).
 
 ```bash
 relate query --database examples/health-graph/health.rl --read-only --mode table <<< \
@@ -91,7 +92,7 @@ python3 -m http.server -d /tmp/graph3d --bind 127.0.0.1 8799   # then open http:
 scripts/health_vault.sh graph3d   # your own graph: built and served inside the encrypted vault
 ```
 
-Rebuild it: `python -m health_graph import --db health.rl fixtures/fhir/*.json`, then `python -m health_graph knowledge --db health.rl`. Setup: [docs/INSTALL.md](docs/INSTALL.md).
+Rebuild it: `uv run python scripts/build_sample.py` (imports the reports and the check-up, then the knowledge layer, the lab names and the scores). Setup: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Run it with your own data
 
@@ -176,7 +177,7 @@ python -m health_graph anamnesis --plan --db examples/health-graph/health.rl
 
 ## Built with, and what was built during the hackathon
 
-**Relate capabilities used:** the embedded engine in Swift on iOS and macOS (through `RelateFFI.xcframework`, our `HealthGraph` Swift package), in Kotlin on Android (our JNI bridge to Relate's C FFI) and in C# on Windows (Relate.Net); the Python library (`relate-db`, the reference implementation in `health_graph/`); the WebAssembly build in the browser ([/try/](https://klarbefund.mabu.red/try/)); the `relate` CLI; single-file `.rl` stores; transactions, uniqueness constraints, indexes and full-text indexes; and `relate serve --mcp --read-only` for an AI client (Claude, ChatGPT, Gemini CLI or a local model). Not used: geospatial queries and `relate push`.
+**Relate capabilities used:** the embedded engine in Swift on iOS and macOS (through `RelateFFI.xcframework`, our `HealthGraph` Swift package), in Kotlin on Android (our JNI bridge to Relate's C FFI) and in C# on Windows (Relate.Net); the Python library (`relate-db`, the reference implementation in `health_graph/`); the WebAssembly build in the browser ([/try/](https://klarbefund.mabu.red/try/)); the `relate` CLI; single-file `.rl` stores; transactions, uniqueness constraints, indexes, full-text indexes and a vector index; and `relate serve --mcp --read-only` for an AI client (Claude, ChatGPT, Gemini CLI or a local model). Not used: geospatial queries and `relate push`.
 
 **Third-party tools:** FHIR R4, LOINC, NCBI Taxonomy and the OMOP CDM as data models; swift-nio with Apple's Network framework for the pinned-TLS receiver in the Mac app (swift-nio-ssl only in the command-line receiver); 3d-force-graph (Three.js) for the 3D view; ffmpeg, Playwright and headless Chrome for the video; ElevenLabs for the narration in our own cloned voices (Matthias and Tarun).
 

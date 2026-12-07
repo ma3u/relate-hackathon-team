@@ -91,6 +91,30 @@ const REPO = "https://github.com/ma3u/relate-hackathon-team/blob/main/";
 
 // What Relate does in Klarbefund. Each query is the one the named file runs, with its
 // parameter written in, so it can be edited and run again.
+// The same embedding as health_graph/labnames.py (embed): lowercase, fold umlauts, strip accents,
+// padded word trigrams hashed with FNV-1a 32 into 256 dimensions, L2-normalised, 6 decimals.
+const DIMS = 256;
+const FOLD = { "ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "µ": "u", "μ": "u", "γ": "g" };
+export function normalize(text) {
+  let s = [...String(text || "").toLowerCase()].map((ch) => FOLD[ch] ?? ch).join("");
+  s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  return s.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(Boolean).join(" ");
+}
+function fnv1a32(str) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(str)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h >>> 0;
+}
+export function embed(text) {
+  const v = new Array(DIMS).fill(0);
+  for (const word of normalize(text).split(" ").filter(Boolean)) {
+    const padded = ` ${word} `;
+    for (let i = 0; i + 3 <= padded.length; i++) v[fnv1a32(padded.slice(i, i + 3)) % DIMS] += 1;
+  }
+  const norm = Math.sqrt(v.reduce((a, x) => a + x * x, 0));
+  return norm ? v.map((x) => Math.round((x / norm) * 1e6) / 1e6) : v;
+}
+
 export const PRESETS = [
   {
     id: "risks",
@@ -127,23 +151,36 @@ RETURN left(o.effectiveDate, 10) AS date, o.display AS label,
   },
   {
     id: "score",
-    title: "A risk score and its inputs",
-    explain: "Each published risk score, the LOINC codes it reads (USES) and the newest value of each. The app computes a score only when all are there and links the result to exactly those values; the sample has none of these lab values, so this shows what is missing.",
-    file: "health_graph/risk.py",
-    url: REPO + "health_graph/risk.py",
-    cypher: `MATCH (rs:RiskScore)-[:ESTIMATES]->(h:HealthRisk)
-MATCH (rs)-[:USES]->(lc:LoincCode)
-OPTIONAL MATCH (o:Observation)-[:CODED_BY]->(lc)
-WHERE o.duplicateOf IS NULL AND o.valueQuantity IS NOT NULL
-WITH rs, h, lc, o ORDER BY o.effectiveDate DESC
-WITH rs, h, lc, collect(o)[0] AS newest
-ORDER BY lc.code
-RETURN rs.name AS score, h.name AS risk,
-       count(newest) + ' of ' + count(lc) AS measured,
-       collect(lc.code + ': ' + coalesce(toString(newest.valueQuantity) + ' '
-               + newest.unit + ' (' + left(newest.effectiveDate, 10) + ')', 'not measured')) AS inputs,
+    title: "A risk score and the values it used",
+    explain: "Each published risk score the app computed for the synthetic patient, its result, and the exact lab values it was calculated from: (:ScoreResult)-[:FROM]->(:Observation). \"Which values was my score calculated from?\" is one walk.",
+    file: "health_graph/scores.py",
+    url: REPO + "health_graph/scores.py",
+    cypher: `MATCH (:Patient)-[:HAS_SCORE]->(s:ScoreResult)-[:OF]->(rs:RiskScore)-[:ESTIMATES]->(h:HealthRisk)
+MATCH (s)-[:FROM]->(o:Observation)
+WITH rs, s, h, o ORDER BY o.display
+RETURN rs.name AS score, round(s.value * 100) / 100 AS result, h.name AS risk,
+       collect(o.display + ': ' + toString(o.valueQuantity) + ' ' + coalesce(o.unit, '')
+               + ' (' + left(o.effectiveDate, 10) + ')') AS usedValues,
        rs.source AS source
 ORDER BY score`,
+  },
+  {
+    id: "labname",
+    title: "Printed lab name to LOINC (vector search)",
+    explain: "Labs print the same test under many names. Type one below the editor (\"Chol. ges.\", \"GPT (ALAT)\", \"Kreatinin i.S.\"): this page turns it into a 256-dimension vector of character trigrams, and Relate's vector index finds the nearest known names and their LOINC codes. Above 0.6 counts as a match.",
+    file: "health_graph/labnames.py",
+    url: REPO + "health_graph/labnames.py",
+    cypher: `CALL db.index.vector.queryNodes('lab_name_embedding', 20, $embedding) YIELD node, score
+MATCH (node)-[:NAMES]->(lc:LoincCode)
+WITH lc, node, 2 * score - 1 AS similarity
+ORDER BY similarity DESC, node.text
+WITH lc, collect(node.text)[0] AS nearestName, max(similarity) AS similarity
+ORDER BY similarity DESC, lc.code
+LIMIT 3
+OPTIONAL MATCH (lc)-[:MARKER_OF]->(h:HealthRisk)
+RETURN lc.code AS loinc, lc.display AS display, nearestName,
+       round(similarity * 1000) / 1000 AS score, collect(h.name) AS markerOf
+ORDER BY score DESC`,
   },
   {
     id: "trend",

@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 
 import relate  # noqa: E402
 
-from health_graph import store  # noqa: E402
+from health_graph import labnames, store  # noqa: E402
 
 SAMPLE = ROOT / "examples" / "health-graph" / "health.rl"
 OUT = ROOT / "docs" / "try" / "sample-graph.json"
@@ -56,7 +56,7 @@ def export(db: Path) -> dict:
     conn.close()
     return {
         "source": "examples/health-graph/health.rl (synthetic, no real person)",
-        "schema": store.statements(ROOT / "health_graph" / "schema.cypher"),
+        "schema": store.statements(ROOT / "health_graph" / "schema.cypher") + list(labnames.SCHEMA),
         "nodeCount": len(nodes),
         "relationshipCount": len(rels),
         # node: [id, labels, properties]; relationship: [start id, end id, type, properties]

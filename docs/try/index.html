@@ -44,6 +44,7 @@ h2{font-size:20px;margin:36px 0 12px}
 .preset .file{font:13px var(--mono);color:var(--muted)}
 .preset .file a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--border)}
 .preset.active{border-color:var(--blue)}
+.namebar{margin:0 0 10px}.namebar input{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #2a3442;background:#0b1017;color:inherit;min-width:16em}
 label.editor{display:block;font-weight:600;margin:0 0 8px}
 textarea{width:100%;min-height:210px;resize:vertical;background:var(--code);color:var(--ink);border:1px solid var(--border);border-radius:10px;
   padding:12px 14px;font:14px/1.5 var(--mono);tab-size:2}
@@ -94,6 +95,7 @@ footer strong{color:var(--soft);font-weight:600}
     <h2 id="editor-h">Your own query</h2>
     <p class="hint">Any Cypher Relate understands, reads and writes. Writes stay in this tab's memory; reload the page to start over.</p>
     <label class="editor" for="cypher">Cypher</label>
+    <p id="namebar" class="namebar" hidden><label for="labname">Printed lab name for <code>$embedding</code></label> <input id="labname" type="text" value="Chol. ges." spellcheck="false" autocomplete="off"></p>
     <textarea id="cypher" spellcheck="false" autocapitalize="off" autocomplete="off">MATCH (p:Patient)-[:HAS_DIAGNOSTIC_REPORT]->(dr:DiagnosticReport)-[:HAS_RESULT]->(o:Observation)
 RETURN dr.effectiveDate AS date, dr.performer AS lab, count(o) AS values
 ORDER BY date</textarea>
@@ -119,7 +121,7 @@ ORDER BY date</textarea>
 <script type="module">
 import init, { RelateDb } from "./vendor/relate.js";
 import { isWasmTrap } from "./vendor/trap.js";
-import { loadGraph, relateVersion, PRESETS } from "./graph.js";
+import { loadGraph, relateVersion, PRESETS, embed } from "./graph.js";
 
 const $ = (id) => document.getElementById(id);
 const status = $("status"), editor = $("cypher"), runBtn = $("run");
@@ -240,7 +242,8 @@ function run() {
   if (!q) return;
   const t = performance.now();
   try {
-    const r = JSON.parse(db.execute(q, null));
+    const params = q.includes("$embedding") ? JSON.stringify({ embedding: embed($("labname").value) }) : null;
+    const r = JSON.parse(db.execute(q, params));
     show(r, Math.round(performance.now() - t));
   } catch (e) {
     if (isWasmTrap(e)) {
@@ -255,6 +258,10 @@ function run() {
   }
 }
 
+const syncNamebar = () => { $("namebar").hidden = !editor.value.includes("$embedding"); };
+editor.addEventListener("input", syncNamebar);
+list.addEventListener("click", syncNamebar);
+$("labname").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
 runBtn.addEventListener("click", run);
 editor.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
