@@ -1,10 +1,14 @@
-**For judges:** https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md (1, 5 and 15 minutes) · **Query the sample graph in your browser:** https://klarbefund.mabu.red/try/ · **Website:** https://klarbefund.mabu.red (with a narrated tour, in our own voices) · **Live 3D demo:** https://klarbefund.mabu.red/3d/ · **Interactive presentation:** https://klarbefund.mabu.red/slides.html · **Code and sample graph:** https://github.com/ma3u/relate-hackathon-team · **Video:** https://klarbefund.mabu.red/video/
+**For judges:** https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md (1, 5 and 15 minutes) · **Query the sample graph in your browser:** https://klarbefund.mabu.red/try/ · **Install the app:** iPhone (TestFlight) https://testflight.apple.com/join/ssADSXX6 · Android https://appdistribution.firebase.dev/i/794c9bdb3de357e0 · **Website:** https://klarbefund.mabu.red (with a narrated tour, in our own voices) · **Live 3D demo:** https://klarbefund.mabu.red/3d/ · **Interactive presentation:** https://klarbefund.mabu.red/slides.html · **Code and sample graph:** https://github.com/ma3u/relate-hackathon-team · **Video:** https://klarbefund.mabu.red/video/
 
 *MyHealthCoach* is our project; **Klarbefund** is the app it ships as, on iPhone, Mac, Android and Windows.
 
+## Problem Statement
+
+Our health data lives in a dozen places: lab reports on paper, heart rate and sleep on an Apple Watch, PDFs from labs that spell their own name four ways. Every app that offers to connect them wants it in its cloud.
+
 ## Inspiration
 
-Our health data lives in a dozen places: lab reports on paper, heart rate and sleep on an Apple Watch, PDFs from labs that spell their own name four ways. Every app that offers to connect them wants it in its cloud. We wanted one connected picture of our health **on hardware we own**, every number traceable to its source and compared with the guidelines. Relate, Neo4j's embedded graph database, made it possible: small enough for a phone app, the same Cypher on every device.
+We wanted one connected picture of our health **on hardware we own**, every number traceable to its source and compared with the guidelines. Relate, Neo4j's embedded graph database, made it possible: small enough for a phone app, the same Cypher on every device.
 
 ## What it does
 
@@ -58,8 +62,10 @@ One Swift library on Relate runs on iPhone and Mac; Android uses Relate through 
 
 A graph makes provenance natural: "which values was my score calculated from?" is one Cypher walk. An LLM is a good auditor of your own data. And privacy is a design, not a setting.
 
-## What's next for MyHealthCoach: My Local Health Graph, Not the Cloud's
+## What's next
 
-Klarbefund for Windows in the Microsoft Store, and a way to donate my graph to research, anonymised, in a secure processing environment, only when I decide.
+- Next goal is to improve the document scanning with additional measures
+- Klarbefund for Windows in the Microsoft Store, and a way to donate my graph to research, anonymised, in a secure processing environment, only when I decide (done, but waits for approval)
+- We will register this as Open-Source Eclipse Incubation Project. We are looking for more contributors.
 
 *Not a medical device: the scores are estimates, not a diagnosis.*
