@@ -238,17 +238,21 @@
 
 <section id="relate">
   <div class="wrap">
-    <span class="pill">So nutzt Klarbefund Relate</span>
+    <span class="pill">Wo Relate die Arbeit macht</span>
     <h2>Eine Bibliothek in jeder App, eine Datei pro Person.</h2>
-    <p class="sub">Kein Server, kein Konto: Relate 1.1.0 läuft im eigenen Prozess jeder App, und der ganze Graph eines Menschen ist eine Datei, <code>health.rl</code>.</p>
+    <p class="sub">Kein Server, kein Konto: Relate läuft im eigenen Prozess jeder App, und der ganze Graph eines Menschen ist eine Datei, <code>health.rl</code>. Dasselbe Cypher, einmal in Python geschrieben, läuft auf fünf Laufzeitumgebungen; Paritätstests schlagen fehl, wenn sie auseinanderlaufen.</p>
     <div class="cards">
-      <div class="card"><h3>iPhone</h3><p>Schreibt jeden gescannten Wert mit Cypher <code>MERGE</code>, in einer Transaktion.</p></div>
-      <div class="card t"><h3>Mac</h3><p>Öffnet seine Kopie nur lesend; die App versiegelt die Datei beim Schließen mit AES-256-GCM.</p></div>
-      <div class="card a"><h3>Suche</h3><p>Ein Volltextindex findet einen Wert über seinen Namen.</p></div>
-      <div class="card"><h3>3D-Ansicht</h3><p>Fragt Knoten und Kanten für den 3D-Graphen ab.</p></div>
-      <div class="card t"><h3>Jede KI</h3><p>Liest über MCP, nur lesend: Claude, ChatGPT oder ein lokales Modell.</p></div>
-      <div class="card a"><h3>Python und Linux</h3><p>Dieselbe Datei und dieselben Abfragen aus Python, auf Linux getestet.</p></div>
+      <div class="card"><h3>iPhone</h3><p>Swift auf Relates FFI. Jeder gescannte Befund ist eine Transaktion; <code>MERGE</code> auf seine IDs, so wird ein doppelt gesendeter Befund nur einmal gespeichert. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/swift/Sources/HealthGraph/Store.swift"><code>Store.swift</code></a></p></div>
+      <div class="card t"><h3>Mac</h3><p>Dieselbe Swift-Bibliothek. Die App versiegelt die Datei beim Schließen mit AES-256-GCM; Claude liest eine Kopie, nur lesend. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/apps/mac/Klarbefund/Seal.swift"><code>Seal.swift</code></a></p></div>
+      <div class="card a"><h3>Android und Windows</h3><p>Kotlin über unsere JNI-Brücke zu Relates C-Bibliothek, C# über Relate.Net, das Cypher aus der Python-Referenz erzeugt. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/gen_kotlin_cypher.py"><code>gen_kotlin_cypher.py</code></a></p></div>
+      <div class="card"><h3>Jede Zahl nachvollziehbar</h3><p>Ein Weg vom Wert zu seinem Befund, dem gescannten Dokument und der Zeile, aus der er gelesen wurde. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/queries.py"><code>queries.py</code></a></p></div>
+      <div class="card t"><h3>Suche</h3><p>Ein Volltextindex auf gedruckten Bezeichnungen und LOINC-Namen: „cholesterin“ findet die LDL-Werte. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/schema.cypher"><code>schema.cypher</code></a></p></div>
+      <div class="card a"><h3>Wissen im Graphen</h3><p>Leitlinienbereiche, Risiken, Studien und Scores liegen neben den Werten; ein Score verweist auf genau die Werte, die er verwendet hat. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/knowledge.py"><code>knowledge.py</code></a></p></div>
+      <div class="card"><h3>Jede KI, nur lesend</h3><p>Claude, ChatGPT oder ein lokales Modell liest über MCP; unser MCP-Server lehnt jedes Schreiben ab. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/apps/mac/klarbefund-mcp/main.swift"><code>klarbefund-mcp</code></a></p></div>
+      <div class="card t"><h3>Forschungskopie</h3><p>Die Umwandlung ins OMOP CDM, in Cypher, in derselben Datei. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/omop.cypher"><code>omop.cypher</code></a></p></div>
+      <div class="card a"><h3>Im Browser</h3><p>Relates WebAssembly-Build führt den Beispielgraphen auf dieser Website aus, ohne Installation. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/docs/try/index.html"><code>docs/try</code></a></p></div>
     </div>
+    <div class="gbtns" style="margin-top:28px"><a class="btn" href="/try/">Den Beispielgraphen im Browser abfragen</a> <a class="btn" href="https://github.com/ma3u/relate-hackathon-team#where-relate-does-the-work" hreflang="en">Wo im Code</a></div>
   </div>
 </section>
 
@@ -435,7 +439,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <li><b>Klarbefund für Mac öffnen</b> und koppeln: Mehr (…), <em>An meinen Mac exportieren (Relate)</em>, Code scannen, <em>Jetzt alles senden</em>. Mac und iPhone brauchen dasselbe WLAN.</li>
         <li><b>Claude Desktop verbinden</b> in Schritt 3 und fragen: „Wo liegen meine Risiken?“</li>
       </ol>
-      <p style="margin-top:28px;color:var(--soft)">Kein iPhone zur Hand? Das Repository enthält einen synthetischen Beispielgraphen, <code>examples/health-graph/health.rl</code>, den Sie mit der Relate-CLI abfragen und Claude bereitstellen können: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph" hreflang="en">mit dem Beispielgraphen ausprobieren</a>, oder seine <a href="/3d/?lang=de">3D-Ansicht im Browser öffnen</a>.</p>
+      <p style="margin-top:28px;color:var(--soft)">Für die Jury: <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md" hreflang="en">JUDGES.md</a> zeigt die Wege in 1, 5 und 15 Minuten. Kein iPhone zur Hand? <a href="/try/">Den Beispielgraphen im Browser abfragen</a>, oder den synthetischen Beispielgraphen des Repositorys, <code>examples/health-graph/health.rl</code>, den Sie mit der Relate-CLI abfragen und Claude bereitstellen können: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph" hreflang="en">mit dem Beispielgraphen ausprobieren</a>, oder seine <a href="/3d/?lang=de">3D-Ansicht im Browser öffnen</a>.</p>
       <p style="color:var(--soft)">Fehler gefunden oder eine Idee? In TestFlight Beta-Feedback senden, oder <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">ein Issue auf GitHub anlegen</a>.</p>
       <div class="warn">Klarbefund ist kein Medizinprodukt. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Die Apps sind in der Beta: iPhone und Mac über TestFlight, Android über Firebase App Distribution, nicht im App Store oder bei Google Play. Windows kommt demnächst in den Microsoft Store.</div>
     </div>

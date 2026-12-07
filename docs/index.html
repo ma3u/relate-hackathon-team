@@ -239,17 +239,21 @@
 
 <section id="relate">
   <div class="wrap">
-    <span class="pill">How Klarbefund uses Relate</span>
+    <span class="pill">Where Relate does the work</span>
     <h2>A library in every app, one file per person.</h2>
-    <p class="sub">No server, no account: Relate 1.1.0 runs inside each app's own process, and each person's whole graph is one file, <code>health.rl</code>.</p>
+    <p class="sub">No server, no account: Relate runs inside each app's own process, and each person's whole graph is one file, <code>health.rl</code>. The same Cypher, written once in Python, runs on five runtimes; parity tests fail if they drift apart.</p>
     <div class="cards">
-      <div class="card"><h3>iPhone</h3><p>Writes each scanned value with Cypher <code>MERGE</code>, in one transaction.</p></div>
-      <div class="card t"><h3>Mac</h3><p>Opens its copy read-only; the app seals the file with AES-256-GCM whenever it is closed.</p></div>
-      <div class="card a"><h3>Search</h3><p>A full-text index finds a value by its name.</p></div>
-      <div class="card"><h3>3D view</h3><p>Queries the nodes and links for the 3D graph.</p></div>
-      <div class="card t"><h3>Any AI</h3><p>Reads over MCP, read-only: Claude, ChatGPT or a local model.</p></div>
-      <div class="card a"><h3>Python and Linux</h3><p>The same file and the same queries from Python, tested on Linux.</p></div>
+      <div class="card"><h3>iPhone</h3><p>Swift on Relate's FFI. Each scanned report is one transaction; <code>MERGE</code> on its ids, so a report sent twice is stored once. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/swift/Sources/HealthGraph/Store.swift"><code>Store.swift</code></a></p></div>
+      <div class="card t"><h3>Mac</h3><p>The same Swift library. The app seals the file with AES-256-GCM whenever it is closed; Claude reads a read-only snapshot. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/apps/mac/Klarbefund/Seal.swift"><code>Seal.swift</code></a></p></div>
+      <div class="card a"><h3>Android and Windows</h3><p>Kotlin through our JNI bridge to Relate's C library, C# through Relate.Net, with the Cypher generated from the Python reference. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/gen_kotlin_cypher.py"><code>gen_kotlin_cypher.py</code></a></p></div>
+      <div class="card"><h3>Every number traceable</h3><p>One walk from a value to its report, the scanned document and the line it was read from. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/queries.py"><code>queries.py</code></a></p></div>
+      <div class="card t"><h3>Search</h3><p>A full-text index on printed labels and LOINC names: "cholesterin" finds the LDL values. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/schema.cypher"><code>schema.cypher</code></a></p></div>
+      <div class="card a"><h3>Knowledge in the graph</h3><p>Guideline ranges, risks, studies and scores live next to the values; a score links to the exact values it used. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/knowledge.py"><code>knowledge.py</code></a></p></div>
+      <div class="card"><h3>Any AI, read-only</h3><p>Claude, ChatGPT or a local model reads over MCP; our MCP server rejects any write. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/apps/mac/klarbefund-mcp/main.swift"><code>klarbefund-mcp</code></a></p></div>
+      <div class="card t"><h3>Research copy</h3><p>The OMOP CDM transform, in Cypher, inside the same file. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/health_graph/omop.cypher"><code>omop.cypher</code></a></p></div>
+      <div class="card a"><h3>In your browser</h3><p>Relate's WebAssembly build runs the sample graph in this website, no install. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/docs/try/index.html"><code>docs/try</code></a></p></div>
     </div>
+    <div class="gbtns" style="margin-top:28px"><a class="btn" href="/try/">Query the sample graph in your browser</a> <a class="btn" href="https://github.com/ma3u/relate-hackathon-team#where-relate-does-the-work">Where in the code</a></div>
   </div>
 </section>
 
@@ -436,7 +440,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <li><b>Open Klarbefund for Mac</b> and pair: More (…), <em>Export to my Mac (Relate)</em>, scan the code, <em>Send everything now</em>. Mac and iPhone need the same Wi-Fi.</li>
         <li><b>Connect Claude Desktop</b> in step 3 and ask: "Where are my risks?"</li>
       </ol>
-      <p style="margin-top:28px;color:var(--soft)">No iPhone at hand? The repository has a synthetic sample graph, <code>examples/health-graph/health.rl</code>, that you can query with the Relate CLI and serve to Claude: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph">try it with the sample graph</a>, or open its <a href="/3d/">3D view in your browser</a>.</p>
+      <p style="margin-top:28px;color:var(--soft)">Judges: <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md">JUDGES.md</a> has the 1-, 5- and 15-minute paths. No iPhone at hand? <a href="/try/">Query the sample graph in your browser</a>, or use the repository's synthetic sample graph, <code>examples/health-graph/health.rl</code>, which you can query with the Relate CLI and serve to Claude: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph">try it with the sample graph</a>, or open its <a href="/3d/">3D view in your browser</a>.</p>
       <p style="color:var(--soft)">Found a bug or have an idea? Use <em>Send Beta Feedback</em> in TestFlight, or <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">open an issue on GitHub</a>.</p>
       <div class="warn">Klarbefund is not a medical device. It helps you understand your data and prepare questions for your doctor. The apps are in beta: iPhone and Mac on TestFlight, Android on Firebase App Distribution, not in the App Store or on Google Play. Windows is coming soon to the Microsoft Store.</div>
     </div>
