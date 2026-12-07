@@ -183,3 +183,21 @@ def test_landing_pages_look_like_the_rest_of_the_site():
                 assert (DOCS / src.lstrip("/").split("?")[0]).exists(), f"{path}: {src}"
             shapes.append(re.findall(r'<section id="([^"]+)"', t))
         assert shapes[0] == shapes[1], en
+
+
+def test_try_page_runs_relate_from_the_site_on_the_sample_graph():
+    """/try/ runs the vendored Relate WASM build (no other host) on the exported synthetic sample graph."""
+    import json
+    t = _text(DOCS / "try" / "index.html")
+    assert 'from "./vendor/relate.js"' in t
+    for f in ("relate.js", "relate_bg.wasm", "trap.js", "LICENSE", "README.md"):
+        assert (DOCS / "try" / "vendor" / f).exists(), f
+    assert "Not a medical device. Synthetic data." in t and "—" not in t
+    loads = re.findall(r'<(?:script|img)[^>]*\ssrc="([^"]+)"|<link[^>]*rel="(?:stylesheet|icon)"[^>]*href="([^"]+)"', t)
+    imports = re.findall(r'^import .* from "([^"]+)";$', t, re.M) + re.findall(r'fetch\("([^"]+)"\)', t)
+    assert imports
+    for src in [a or b for a, b in loads] + imports:
+        assert not re.match(r"[a-z]+:", src), src
+    data = json.loads(_text(DOCS / "try" / "sample-graph.json"))
+    assert data["nodeCount"] == len(data["nodes"]) > 0
+    assert data["relationshipCount"] == len(data["relationships"]) > 0
