@@ -26,6 +26,7 @@ flowchart LR
   DR -- PERFORMED_BY --> ORG((Organization))
   PV((Provenance)) -- TARGET --> DR
   O -- CODED_BY --> LC((LoincCode))
+  LN((LabName)) -- NAMES --> LC
   O -- IDENTIFIES --> TX((NcbiTaxon))
   P -- MAPPED_TO --> OP((OMOPPerson))
   O -- MAPPED_TO --> OM((OMOPMeasurement))
@@ -77,6 +78,7 @@ flowchart LR
 | L4 OMOP | `OMOPPerson` | `id` = `omop-person-<patient>` | `yearOfBirth`, `genderConceptId` |
 | | `OMOPMeasurement` | `id` = `omop-meas-<obs resourceId>` | `measurementConceptId = 0`, `measurementSourceValue` = LOINC, `valueAsNumber`, `unitSourceValue`, `rangeLow/High` |
 | L5 Ontology | `LoincCode` | `code` | `display` |
+| | `LabName` | `id` = `<normalized>\|<loinc>` | `text` (a name as labs print it), `normalized`, `source` (curated, loinc, anamnesis, anamnesis-de, observation), `embedding` (256 numbers, in the vector index `lab_name_embedding`); `NAMES` its `LoincCode`. See [Printed lab names to LOINC](#printed-lab-names-to-loinc-vector-search) |
 | | `NcbiTaxon` | `code` | `display` (microbiome organisms; LOINC has no term for them) |
 | Knowledge | `HealthRisk` | `id` | cardiovascular, diabetes, kidney, liver, bone (osteoporosis), fitness |
 | | `RiskScore` | `id` | SCORE2, eGFR (CKD-EPI 2021), FIB-4, TyG, TG/HDL ratio, urine albumin/creatinine ratio (uACR); `source`, `demographics`; `USES` the LOINC codes of its inputs |
@@ -144,13 +146,75 @@ $ python -m health_graph query --db health.rl trend --param loinc=4548-4
 | 2026-09-04 | HbA1c | 5.4   | %    | 4,0 - 6,0    | ocr-transcribed    | True     | Praxis Dr. Muster   |
 ```
 
+## Printed lab names to LOINC (vector search)
+
+Labs print one test under many names: *Cholesterin gesamt*, *Chol. ges.*, *Gesamtcholesterin*, *Total cholesterol*; *GPT (ALAT)*; *Kreatinin i.S.*; *LDL-Chol. (berechnet)*. A scanned value whose name is not recognised gets no LOINC code, and then none of the knowledge layer (ranges, risks, scores, studies) reaches it. [`health_graph/labnames.py`](../health_graph/labnames.py) keeps every name the graph knows for a code as a `LabName` node with an embedding, and finds the codes nearest to a new name with Relate's **vector index** (HNSW, cosine), offline:
+
+```cypher
+(:LabName {id, text, normalized, source, embedding})-[:NAMES]->(:LoincCode)
+CREATE VECTOR INDEX lab_name_embedding IF NOT EXISTS FOR (n:LabName) ON (n.embedding)
+  OPTIONS {indexConfig: {`vector.dimensions`: 256, `vector.similarity_function`: 'cosine'}};
+CALL db.index.vector.queryNodes('lab_name_embedding', $candidates, $embedding) YIELD node, score
+```
+
+- **The embedding is not a language model**: hashed character trigrams. Lower case; ä ö ü ß µ γ to ae oe ue ss u g, other accents dropped; everything but a-z and 0-9 becomes a space; each word `w` becomes `" w "` and gives its trigrams; each trigram's 32-bit FNV-1a hash modulo 256 is a bucket that counts it; the vector is L2-normalised and rounded to 6 decimals. No download, no network, the same vector on every machine, and a Swift, Kotlin or C# port needs only `embed()` (tests/test_labnames.py pins the numbers it must reproduce). Trigrams survive abbreviation, word order, hyphens and specimen notes, which is what printed lab names vary in; they do not know that *GPT* and *ALT* are the same enzyme, so those synonyms come from the vocabulary.
+- **The names** (`python -m health_graph knowledge` writes them, after the knowledge layer; idempotent, run it again after an import brings new printed names): German and English names as labs print them, after Klarbefund's Android `AnalyteDictionary.kt` (`source: curated`); the LOINC long names from tx.fhir.org without the property and the shared blood specimen (`loinc`); the anamnesis groups in English and German (`anamnesis`, `anamnesis-de`); and every coded value's printed `display` in the store (`observation`). A name is linked only to a `LoincCode` the graph already has (`MATCH`, not `MERGE`): this maps names, it never invents a code. 259 names on the sample graph.
+- **The score** is the plain cosine of the two trigram vectors, `2 * score - 1` of Relate's rebounded score (0 = nothing in common, 1 = the same trigrams). From 0.6 a match is *confident*; below it is shown with `?` and the command exits 1. Either way it is a suggestion for the person to confirm, never a code set on its own.
+- **The unit**: a name maps to the code for the unit it is usually printed in (mg/dL, %). `--unit mmol/L` follows the `ReferenceRange` table to the code of the same `analyteKey` in that unit (LDL in mmol/L is 22748-8, not 2089-1).
+- **One query, the graph around the code**: each match also says how many reference ranges apply to the code, which health risks it marks, and how many of the person's values already carry it.
+
+```text
+$ python -m health_graph match-name --db examples/health-graph/health.rl -k 3 "Chol. ges."
+'Chol. ges.' (normalized 'chol ges'), confident from 0.6:
+| loinc  | score   | nearest name | display                                             | ranges | risks                    | your values |
+| 2093-3 | 0.717   | Gesamt-Chol. | Cholesterol [Mass/volume] in Serum or Plasma        | 1      | cardiovascular           | 1           |
+| 2085-9 | 0.571 ? | HDL-Chol.    | Cholesterol in HDL [Mass/volume] in Serum or Plasma | 2      | cardiovascular, diabetes | 1           |
+| 2089-1 | 0.571 ? | LDL-Chol.    | Cholesterol in LDL [Mass/volume] in Serum or Plasma | 1      | cardiovascular           | 3           |
+
+$ python -m health_graph match-name --db examples/health-graph/health.rl -k 2 "LDL-Chol. (berechnet)"
+| 13457-7 | 0.866 | LDL berechnet | Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation | 0 | cardiovascular | 0 |
+| 2089-1  | 0.661 | LDL-Chol.     | Cholesterol in LDL [Mass/volume] in Serum or Plasma                | 1 | cardiovascular | 3 |
+
+$ python -m health_graph match-name --db examples/health-graph/health.rl -k 2 "Kreatinin i.S."
+| 2160-0  | 0.905 | Kreatinin        | Creatinine [Mass/volume] in Serum or Plasma | 2 | kidney | 1 |
+| 14683-7 | 0.778 | Kreatinin (Urin) | Creatinine [Moles/volume] in Urine          | 0 |        | 1 |
+
+$ python -m health_graph match-name --db examples/health-graph/health.rl -k 1 "Steuerberater"
+| 3084-1 | 0.372 ? | Urate | Urate [Mass/volume] in Serum or Plasma | 1 | | 0 |     (exit 1: nothing confident)
+```
+
+`--json` prints the same as JSON; `labnames.match(conn, name, k, unit)` is the Python API. The tests map 26 German and English variants none of which is in the vocabulary as written (*Chol. ges.*, *Gesamtcholesterin i.S.*, *LDL-Chol. (berechnet)*, *HbA1c (IFCC)*, *Kreatinin im Spontanurin*, *GFR, geschätzt (CKD-EPI)*, *ALAT/GPT*, *GOT/ASAT*, *25-OH-Vitamin D3*, *Apolipoprotein B100*, *Lipoprotein(a)* …) to the right code first, check that unrelated words stay below 0.6, and that the index gives the same best code as an exact `vector.similarity.cosine` scan over every `LabName`.
+
+Without the Python embedding, a read-only Cypher client can still use the index from a name the graph already knows, for example the names nearest to *Gesamtcholesterin* (on the sample graph):
+
+```cypher
+MATCH (q:LabName {normalized: 'gesamtcholesterin'})
+CALL db.index.vector.queryNodes('lab_name_embedding', 6, q.embedding) YIELD node, score
+MATCH (node)-[:NAMES]->(lc:LoincCode)
+RETURN node.text AS name, node.source AS source, lc.code AS loinc, round(2 * score - 1, 3) AS cosine
+```
+
+```text
+| name               | source  | loinc  | cosine |
+| Gesamtcholesterin  | curated | 2093-3 | 1.0    |
+| Cholesterin gesamt | curated | 2093-3 | 0.895  |
+| Gesamt-Cholesterin | curated | 2093-3 | 0.895  |
+| Cholesterin        | curated | 2093-3 | 0.761  |
+| LDL-Cholesterin    | curated | 2089-1 | 0.674  |
+| HDL-Cholesterin    | curated | 2085-9 | 0.674  |
+```
+
+The lab names live in the Python knowledge step only: `schema.cypher`, `knowledge.py` and the named queries, which the Swift, C# and Kotlin libraries are generated from, are unchanged, so the iPhone, Mac, Windows and Android graphs do not have `LabName` nodes yet, and Klarbefund for Mac's MCP server does not offer the match as a tool.
+
 ## Ask the graph from Claude Code (MCP)
 
-`.mcp.json` also registers **`health-graph`**, a read-only Relate MCP server on `./health.rl` (tools `read_cypher`, `get_schema`). Build the store first with the import command above, then approve the server in `claude`.
+`.mcp.json` also registers **`health-graph`**, a read-only Relate MCP server on `./health.rl` (tools `read_cypher`, `get_schema`). Build the store first with the import command above, then approve the server in `claude`. On a store built with `knowledge`, `read_cypher` can run the `LabName` neighbour query above; for a new printed name Claude Code runs `python -m health_graph match-name --db health.rl "<name>"`, which opens the store read-only.
 
 ## Test data
 
-[`fixtures/fhir/`](../fixtures/fhir/) holds **synthetic data only**: the golden bundle from Klarbefund's own test fixtures (`example-patient`, "Praxis Dr. Muster") plus two reports derived from it by [`fixtures/make_synthetic.py`](../fixtures/make_synthetic.py) to give a time series. **Never put real health data in this repo.**
+[`fixtures/fhir/`](../fixtures/fhir/) holds **synthetic data only**: the golden bundle from Klarbefund's own test fixtures (`example-patient`, "Praxis Dr. Muster") plus two reports derived from it by [`fixtures/make_synthetic.py`](../fixtures/make_synthetic.py) to give a time series; each derived value's `sourceLine` prints its own value. **Never put real health data in this repo.**
+
+The sample graph [`examples/health-graph/health.rl`](../examples/health-graph/health.rl) is rebuilt with `.venv/bin/python scripts/build_sample.py`: the three reports, then [`fixtures/sample/2026-09-04-praxis-muster.json`](../fixtures/sample/) (also written by `make_synthetic.py`: the 2026-09-04 report with the values a check-up at that practice prints, total and HDL cholesterol, triglycerides, fasting glucose, creatinine, AST, ALT, platelets, urine albumin and creatinine, blood pressure, and the synthetic person's year of birth 1972 and sex), the 16 Apple Health weekly means, `knowledge` (with the lab names) and `scores`, so all six risk scores are stored with `FROM` links to the exact values they used. The tests read `fixtures/fhir/` only, so their counts stay as they are.
 
 ## Relate notes (learned this week)
 

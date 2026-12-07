@@ -444,3 +444,40 @@ def test_tg_hdl_and_uacr_come_from_one_sample(db):
     assert got["uacr"].observations == ["t-alb", "t-cre"]
     if "egfr" in got:  # with albuminuria measured, the eGFR light no longer assumes A1
         assert got["egfr"].note is None
+
+
+# ── the fixtures and the shipped sample graph ────────────────────────────────
+
+def test_every_source_line_prints_its_own_value():
+    """value -> report -> line on the paper: the line shows the value stored (German number format)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("make_synthetic", ROOT / "fixtures" / "make_synthetic.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    sample = sorted((ROOT / "fixtures" / "sample").glob("*.json"))
+    assert sample
+    for path in BUNDLES + sample:
+        for o in fhir.parse_bundle(fhir.load_bundle(path)).observations:
+            if o["sourceLine"] and o["valueQuantity"] is not None:
+                assert o["sourceLine"].split("  ")[1] == gen.printed(o["valueQuantity"], o["comparator"]), \
+                    (path.name, o["display"], o["valueQuantity"], o["sourceLine"])
+
+
+def test_sample_graph_has_scores_wired_to_their_values_and_lab_names():
+    """examples/health-graph/health.rl as scripts/build_sample.py writes it (a synthetic person)."""
+    conn = store.connect(ROOT / "examples" / "health-graph" / "health.rl", read_only=True)
+    count = lambda label: conn.execute(f"MATCH (n:{label}) RETURN count(n) AS n").single()["n"]
+    assert (count("DiagnosticReport"), count("HealthRisk"), count("RiskScore"), count("ReferenceRange")) == \
+        (3, 6, 6, 173)
+    assert conn.execute("MATCH (o:Observation {sourceKind: 'device-weekly-mean'}) RETURN count(o) AS n"
+                        ).single()["n"] == 16
+    p = conn.execute("MATCH (p:Patient) RETURN p.birthYear AS y, p.gender AS g").single()
+    assert (p["y"], p["g"]) == (1972, "male")
+    scored = {r["id"]: r["inputs"] for r in conn.execute(
+        "MATCH (:Patient)-[:HAS_SCORE]->(sr:ScoreResult)-[:OF]->(rs:RiskScore) "
+        "OPTIONAL MATCH (sr)-[:FROM]->(o:Observation) RETURN rs.id AS id, count(o) AS inputs")}
+    assert scored == {"score2": 3, "egfr": 1, "fib4": 3, "tyg": 2, "tg-hdl": 2, "uacr": 2}
+    assert count("LabName") > 200
+    assert conn.execute("SHOW INDEXES YIELD name, type WHERE type = 'VECTOR' RETURN name").single()["name"] == \
+        "lab_name_embedding"
+    conn.close()

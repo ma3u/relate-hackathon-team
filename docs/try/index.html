@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Relate in your browser · Klarbefund</title>
+<meta name="description" content="Query Klarbefund's synthetic sample health graph with Relate, Neo4j's embedded graph database, running in your browser as WebAssembly. No install, nothing sent anywhere.">
+<link rel="canonical" href="https://klarbefund.mabu.red/try/">
+<link rel="icon" type="image/png" href="/site/favicon.png">
+<meta name="color-scheme" content="dark">
+<style>
+:root{
+  --bg:#05080d;--bg2:#0b1017;--panel:#111821;--line:#1e2833;--ink:#f2f5f8;--soft:#c6cfd9;--muted:#8d99a8;
+  --blue:#3d9bff;--teal:#19b39a;--amber:#f5b335;--red:#ff5d5d;--border:#2c3846;--code:#0f1620;--on-accent:#04101f;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg2)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:18px}
+.brand img{width:28px;height:28px;border-radius:7px}
+header.top nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
+header.top nav a{color:var(--soft)}
+h1{font-size:32px;line-height:1.2;margin:36px 0 10px;letter-spacing:-.01em}
+h2{font-size:20px;margin:36px 0 12px}
+.intro{color:var(--soft);font-size:18px;max-width:780px;margin:0}
+.status{margin:18px 0 0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--panel);
+  font:14px/1.5 var(--mono);color:var(--soft)}
+.status.ok{border-color:rgba(25,179,154,.5)}
+.status.bad{border-color:var(--red);color:var(--red)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.preset{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.preset button{align-self:flex-start;font:600 15px var(--sans);color:var(--on-accent);background:var(--blue);border:0;border-radius:999px;
+  padding:8px 14px;cursor:pointer;min-height:38px}
+.preset button:disabled{opacity:.5;cursor:default}
+.preset p{margin:0;color:var(--soft);font-size:14.5px}
+.preset .file{font:13px var(--mono);color:var(--muted)}
+.preset .file a{color:var(--muted);text-decoration:underline;text-decoration-color:var(--border)}
+.preset.active{border-color:var(--blue)}
+.namebar{margin:0 0 10px}.namebar input{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #2a3442;background:#0b1017;color:inherit;min-width:16em}
+label.editor{display:block;font-weight:600;margin:0 0 8px}
+textarea{width:100%;min-height:210px;resize:vertical;background:var(--code);color:var(--ink);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;font:14px/1.5 var(--mono);tab-size:2}
+.bar{display:flex;align-items:center;gap:14px;margin:10px 0 0;flex-wrap:wrap}
+.bar button{font:600 15px var(--sans);color:var(--on-accent);background:var(--teal);border:0;border-radius:999px;padding:9px 18px;cursor:pointer;min-height:40px}
+.bar button:disabled{opacity:.5;cursor:default}
+.hint,.elapsed{color:var(--muted);font-size:14px}
+kbd{font:13px var(--mono);border:1px solid var(--border);border-radius:5px;padding:1px 5px;background:var(--code)}
+.error{margin:14px 0 0;padding:12px 14px;border:1px solid var(--red);border-radius:10px;color:#ffb3b3;background:rgba(255,93,93,.08);
+  font:14px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+.result{margin:14px 0 0;overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--bg2);color:var(--soft);font:600 13px var(--mono);white-space:nowrap}
+td{font-family:var(--mono);font-size:13px;color:var(--ink);max-width:420px;overflow-wrap:break-word}
+tr:last-child td{border-bottom:0}
+td .null{color:var(--muted)}
+td ul{margin:0;padding-left:18px}
+.empty{padding:12px 14px;color:var(--muted);font-size:14px}
+footer{margin:56px 0 0;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap}
+footer strong{color:var(--soft);font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/site/icon.png" alt="">Klarbefund</a>
+    <nav aria-label="Site">
+      <a href="/">Website</a>
+      <a href="https://github.com/ma3u/relate-hackathon-team">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Try Relate in your browser</h1>
+  <p class="intro">This is Relate, Neo4j's embedded graph database, running in your browser as WebAssembly, on the synthetic sample graph from the repository. Nothing is sent anywhere.</p>
+  <p id="status" class="status" role="status" aria-live="polite">Starting Relate (WebAssembly, about 7 MB)...</p>
+
+  <section aria-labelledby="presets-h">
+    <h2 id="presets-h">What Relate does in Klarbefund</h2>
+    <ul id="presets" class="presets"></ul>
+  </section>
+
+  <section aria-labelledby="editor-h">
+    <h2 id="editor-h">Your own query</h2>
+    <p class="hint">Any Cypher Relate understands, reads and writes. Writes stay in this tab's memory; reload the page to start over.</p>
+    <label class="editor" for="cypher">Cypher</label>
+    <p id="namebar" class="namebar" hidden><label for="labname">Printed lab name for <code>$embedding</code></label> <input id="labname" type="text" value="Chol. ges." spellcheck="false" autocomplete="off"></p>
+    <textarea id="cypher" spellcheck="false" autocapitalize="off" autocomplete="off">MATCH (p:Patient)-[:HAS_DIAGNOSTIC_REPORT]->(dr:DiagnosticReport)-[:HAS_RESULT]->(o:Observation)
+RETURN dr.effectiveDate AS date, dr.performer AS lab, count(o) AS values
+ORDER BY date</textarea>
+    <div class="bar">
+      <button id="run" type="button" disabled>Run</button>
+      <span class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> or <kbd>Cmd</kbd>+<kbd>Enter</kbd></span>
+      <span id="elapsed" class="elapsed" aria-live="polite"></span>
+    </div>
+    <div id="error" class="error" role="alert" hidden></div>
+    <div id="result" class="result" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <strong>Not a medical device. Synthetic data.</strong>
+    <a href="/">Klarbefund website</a>
+    <a href="https://github.com/ma3u/relate-hackathon-team">GitHub repository</a>
+    <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/scripts/build_try_demo.py">How this page's graph is built</a>
+  </div>
+</footer>
+
+<script type="module">
+import init, { RelateDb } from "./vendor/relate.js";
+import { isWasmTrap } from "./vendor/trap.js";
+import { loadGraph, relateVersion, PRESETS, embed } from "./graph.js";
+
+const $ = (id) => document.getElementById(id);
+const status = $("status"), editor = $("cypher"), runBtn = $("run");
+let db = null, dead = false;
+
+function setStatus(text, cls) {
+  status.textContent = text;
+  status.className = "status" + (cls ? " " + cls : "");
+}
+
+// Presets: a button, what it shows, and the file in the repository that runs the same query.
+const list = $("presets");
+for (const p of PRESETS) {
+  const li = document.createElement("li");
+  li.className = "preset";
+  li.dataset.id = p.id;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = p.title;
+  b.disabled = true;
+  b.addEventListener("click", () => {
+    editor.value = p.cypher;
+    document.querySelectorAll(".preset.active").forEach((x) => x.classList.remove("active"));
+    li.classList.add("active");
+    run();
+  });
+  const d = document.createElement("p");
+  d.textContent = p.explain;
+  const f = document.createElement("p");
+  f.className = "file";
+  const a = document.createElement("a");
+  a.href = p.url;
+  a.textContent = p.file;
+  f.append("Same query in ", a);
+  li.append(b, d, f);
+  list.append(li);
+}
+
+function cell(v) {
+  if (v === null || v === undefined) {
+    const s = document.createElement("span");
+    s.className = "null";
+    s.textContent = "null";
+    return s;
+  }
+  if (Array.isArray(v)) {
+    if (v.length === 0) return document.createTextNode("[]");
+    if (v.every((x) => x === null || typeof x !== "object")) {
+      const ul = document.createElement("ul");
+      for (const x of v) {
+        const li = document.createElement("li");
+        li.append(cell(x));
+        ul.append(li);
+      }
+      return ul;
+    }
+    return document.createTextNode(v.map(entity).join(" "));
+  }
+  if (typeof v === "object") return document.createTextNode(entity(v));
+  return document.createTextNode(String(v));
+}
+
+// Nodes, relationships and maps from the wire JSON, written the way Cypher writes them.
+function entity(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(entity).join(", ") + "]";
+  const props = (o) => {
+    const keys = Object.keys(o || {});
+    return keys.length ? " {" + keys.map((k) => k + ": " + JSON.stringify(o[k])).join(", ") + "}" : "";
+  };
+  if (v.kind === "node") return "(" + v.labels.map((l) => ":" + l).join("") + props(v.properties) + ")";
+  if (v.kind === "relationship") return "-[:" + v.type + props(v.properties) + "]->";
+  return props(v).trim() || "{}";
+}
+
+function show(r, ms) {
+  const err = $("error"), out = $("result");
+  out.replaceChildren();
+  if (r.error) {
+    err.textContent = r.error;
+    err.hidden = false;
+    out.hidden = true;
+    $("elapsed").textContent = `Error after ${ms} ms`;
+    return;
+  }
+  err.hidden = true;
+  out.hidden = false;
+  const rows = r.rows || [];
+  $("elapsed").textContent = `${rows.length} row${rows.length === 1 ? "" : "s"} in ${ms} ms`;
+  if (!r.columns || r.columns.length === 0 || rows.length === 0) {
+    const s = r.stats || {};
+    const changed = Object.entries(s).filter(([, n]) => n).map(([k, n]) => `${k.replaceAll("_", " ")}: ${n}`);
+    const p = document.createElement("p");
+    p.className = "empty";
+    p.textContent = changed.length ? "No rows. " + changed.join(", ") + "." : "No rows.";
+    out.append(p);
+    return;
+  }
+  const table = document.createElement("table");
+  const head = table.createTHead().insertRow();
+  for (const c of r.columns) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = c;
+    head.append(th);
+  }
+  const body = table.createTBody();
+  for (const row of rows) {
+    const tr = body.insertRow();
+    for (const c of r.columns) tr.insertCell().append(cell(row[c]));
+  }
+  out.append(table);
+}
+
+function run() {
+  if (!db || dead) return;
+  const q = editor.value.trim();
+  if (!q) return;
+  const t = performance.now();
+  try {
+    const params = q.includes("$embedding") ? JSON.stringify({ embedding: embed($("labname").value) }) : null;
+    const r = JSON.parse(db.execute(q, params));
+    show(r, Math.round(performance.now() - t));
+  } catch (e) {
+    if (isWasmTrap(e)) {
+      dead = true;
+      runBtn.disabled = true;
+      document.querySelectorAll(".preset button").forEach((b) => (b.disabled = true));
+      show({ error: "Relate stopped: the WebAssembly engine crashed on this query (" + e.message + "). Reload the page to start again." },
+        Math.round(performance.now() - t));
+    } else {
+      show({ error: String(e && e.message || e) }, Math.round(performance.now() - t));
+    }
+  }
+}
+
+const syncNamebar = () => { $("namebar").hidden = !editor.value.includes("$embedding"); };
+editor.addEventListener("input", syncNamebar);
+list.addEventListener("click", syncNamebar);
+$("labname").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(); } });
+runBtn.addEventListener("click", run);
+editor.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    run();
+  }
+});
+
+try {
+  const t0 = performance.now();
+  const [, data] = await Promise.all([init(), fetch("./sample-graph.json").then((r) => {
+    if (!r.ok) throw new Error(`sample-graph.json: HTTP ${r.status}`);
+    return r.json();
+  })]);
+  const t1 = performance.now();
+  db = new RelateDb();
+  const info = loadGraph(db, data);
+  const t2 = performance.now();
+  const skipped = info.schema.skipped.length ? `, ${info.schema.skipped.length} schema statements not supported` : "";
+  setStatus(`Relate ${relateVersion(db) || "?"} · ${info.nodes} nodes and ${info.relationships} relationships loaded in ${Math.round(t2 - t1)} ms` +
+    ` · ${info.schema.created} constraints and indexes${skipped} · engine and data fetched in ${Math.round(t1 - t0)} ms`, "ok");
+  if (info.schema.skipped.length) console.warn("schema statements skipped", info.schema.skipped);
+  runBtn.disabled = false;
+  document.querySelectorAll(".preset button").forEach((b) => (b.disabled = false));
+  window.__try = { db, info };
+} catch (e) {
+  setStatus("Relate could not start: " + (e && e.message || e), "bad");
+  console.error(e);
+}
+</script>
+</body>
+</html>
