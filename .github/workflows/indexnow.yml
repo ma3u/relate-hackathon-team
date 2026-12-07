@@ -1,0 +1,47 @@
+name: indexnow
+
+# After GitHub Pages has deployed the site, tell IndexNow (Bing, Yandex, Seznam, Naver, ...)
+# which pages changed, so they are crawled within minutes. Only pages listed in
+# docs/sitemap.xml are sent; see scripts/indexnow.py. Google does not use IndexNow.
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Send every page in the sitemap, not only the changed ones"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send the changed pages
+        if: github.event_name == 'workflow_run'
+        run: |
+          # main takes squash merges, so the deployed commit is the whole change
+          git diff --name-only HEAD~1 HEAD -- docs/ > changed.txt
+          cat changed.txt
+          xargs -a changed.txt python scripts/indexnow.py
+
+      - name: Send every page
+        if: github.event_name == 'workflow_dispatch'
+        run: python scripts/indexnow.py ${{ inputs.all && '--all' || '' }}
