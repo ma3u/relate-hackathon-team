@@ -18,7 +18,7 @@ flowchart TB
 | Part | Where | What it does |
 |---|---|---|
 | **HealthGraph** library | [`Package.swift`](../Package.swift), [`swift/Sources/HealthGraph`](../swift/Sources/HealthGraph) | FHIR R4 Bundle → graph rows (Hub keys, provenance, unmapped values with their reason), Apple Health weekly-mean rules, schema, report replace, OMOP transform, the 9 named queries. Depends only on Relate. |
-| **health-graph** CLI + receiver | [`swift/mac`](../swift/mac) | `import`, `query`, `list`, `receive`. The receiver: SwiftNIO + TLS 1.2+ from Apple's Network framework (the CLI uses swift-nio-ssl, so its identity never meets a keychain prompt), a self-signed X.509 v3 P-256 certificate written as DER and signed with CryptoKit, SHA-256 pin in the QR code, bearer token, private-network clients only, one writer at a time. |
+| **health-graph** CLI + receiver | [`swift/mac`](../swift/mac) | `import`, `query`, `list`, `receive`. The receiver: SwiftNIO + TLS 1.2+ from Apple's Network framework (the CLI uses swift-nio-ssl, so its identity never meets a keychain prompt), a self-signed X.509 v3 P-384 certificate written as DER and signed with CryptoKit, SHA-256 pin in the QR code, bearer token, private-network clients only, one writer at a time. |
 | **Health graph on this iPhone** | Klarbefund, `OnDeviceGraph.swift` / `OnDeviceGraphView.swift` | The same graph, built on the phone from the reports (and optionally Apple Health), queried with Cypher on the phone. |
 
 The Python package in [`health_graph/`](../health_graph) stays as the **reference**: the Swift tests check the same fixtures with the same expected numbers, and a parity test fails if the Cypher in Swift and Python drifts apart.

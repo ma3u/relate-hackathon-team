@@ -634,7 +634,7 @@
 "The code is incomplete. Show it again on the Mac and scan once more." = "Der Code ist unvollständig. Zeigen Sie ihn auf dem Mac erneut an und scannen Sie noch einmal.";
 "The Mac no longer knows this phone. Scan its code again." = "Der Mac kennt dieses Telefon nicht mehr. Scannen Sie seinen Code erneut.";
 "The Mac answered %lld." = "Der Mac antwortete %lld.";
-"The Mac's certificate is not the one in the code, so nothing was sent." = "Das Zertifikat des Macs ist nicht das aus dem Code, daher wurde nichts gesendet.";
+"The Mac's certificate is not the one in the code, so nothing was sent. If you made a new pairing code on the Mac, scan it." = "Das Zertifikat des Macs ist nicht das aus dem Code, daher wurde nichts gesendet. Falls Sie am Mac einen neuen Code zum Koppeln erstellt haben, scannen Sie ihn.";
 "The Mac cannot be reached (%lld). Is the receiver running, and is the phone on the same Wi-Fi?" = "Der Mac ist nicht erreichbar (%lld). Läuft der Empfänger, und ist das Telefon im selben WLAN?";
 
 /* More Apple Health metrics for the local graph (Relate, Nov 2026). */

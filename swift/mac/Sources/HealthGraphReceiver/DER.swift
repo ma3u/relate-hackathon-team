@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Security
 
@@ -36,15 +35,13 @@ enum DER {
     return tlv(0x17, Array(f.string(from: date).utf8))
   }
 
-  static let ecdsaWithSHA256 = sequence(oid([0x2A, 0x86, 0x48, 0xCE, 0x3D, 0x04, 0x03, 0x02]))
-
   static func extensionField(_ id: [UInt8], critical: Bool, _ value: [UInt8]) -> [UInt8] {
     sequence(oid(id), critical ? `true` : [], octets(value))
   }
 
-  /// X.509 v3, self-signed, ECDSA P-256 with SHA-256, for TLS server authentication.
+  /// X.509 v3, self-signed, ECDSA (P-384 with SHA-384 for new pairings), for TLS server authentication.
   static func selfSignedCertificate(
-    key: P256.Signing.PrivateKey, commonName: String, notBefore: Date, notAfter: Date,
+    key: ReceiverKey, commonName: String, notBefore: Date, notAfter: Date,
     subjectAltNames: [[UInt8]]
   ) throws -> [UInt8] {
     var serial = [UInt8](repeating: 0, count: 16)
@@ -62,14 +59,13 @@ enum DER {
     let tbs = sequence(
       explicit(0, integer([2])),  // v3
       integer(serial),
-      ecdsaWithSHA256,
+      key.signatureAlgorithm,
       name,
       sequence(utcTime(notBefore), utcTime(notAfter)),
       name,
-      Array(key.publicKey.derRepresentation),  // SubjectPublicKeyInfo, named curve
+      key.publicDER,  // SubjectPublicKeyInfo, named curve
       explicit(3, extensions))
-    let signature = try key.signature(for: Data(tbs)).derRepresentation
-    return sequence(tbs, ecdsaWithSHA256, bits(Array(signature)))
+    return sequence(tbs, key.signatureAlgorithm, bits(try key.signature(for: tbs)))
   }
 
   /// Certificate → TBSCertificate → version [0] INTEGER 2.

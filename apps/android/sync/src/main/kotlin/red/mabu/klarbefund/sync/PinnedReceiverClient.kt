@@ -193,7 +193,10 @@ class PinnedReceiverClient(
 
             val actual = MessageDigest.getInstance("SHA-256").digest(leaf.encoded)
             if (!MessageDigest.isEqual(actual, expectedSha256)) {
-                throw CertificateException("Pinned TLS fingerprint mismatch (possible MITM or rotated certificate)")
+                throw CertificateException(
+                    "This computer's certificate is not the one in the pairing code, so nothing was sent. " +
+                        "If you made a new pairing code on the computer, scan it.",
+                )
             }
         }
 

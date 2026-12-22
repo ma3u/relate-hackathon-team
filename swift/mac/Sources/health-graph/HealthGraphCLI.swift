@@ -79,7 +79,7 @@ struct Receive: ParsableCommand {
   @Option(help: "The Relate store (.rl).") var db: String
   @Option(help: "Port.") var port = 8787
   @Option(help: "Address to put in the QR code (default: this Mac's Wi-Fi address).") var host: String?
-  @Flag(help: "New token: phones paired before must scan again.") var rotate = false
+  @Flag(help: "New token (and a P-384 certificate if the old one is P-256): phones paired before must scan again.") var rotate = false
   @Option(help: "Also save the QR code as a PNG (contains the token).") var qrPng: String?
   @Flag(help: "Also print the pairing link (contains the token).") var printLink = false
   @Option(help: "Folder for the certificate, key and token (default: ~/.config/relate-health-graph). A scratch receiver for development gets its own, so it never holds the real pairing.")
@@ -126,6 +126,10 @@ struct Receive: ParsableCommand {
     if printLink { print("\nPairing link (for the Simulator or a paste; it contains the token):\n\(link)") }
     print("\nReceiving at \(url) into \(store.path)")
     print("Certificate SHA-256: \(identity.fingerprint)")
+    if !identity.isP384 {
+      print("This pairing's certificate is on the 256-bit curve P-256 (issue #75).")
+      print("Start once with --rotate for one on P-384, then scan the new code on the phone.")
+    }
     print("Ctrl+C stops the receiver.\n")
     fflush(stdout)
     try server.wait()

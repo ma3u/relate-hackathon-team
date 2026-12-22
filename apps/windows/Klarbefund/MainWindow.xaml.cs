@@ -254,6 +254,8 @@ public sealed partial class MainWindow : Window
                 : Strings.Format("Key exchange without the new NIST standard (ML-KEM). Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}", lang, TransportSecurity.EnableCommand);
         KeyExchangeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
             mlKem ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush"];
+        OldPairingText.Text = Strings.T("This pairing uses a certificate from an older version, on a 256-bit curve. For the stronger one (384 bits), make a new pairing code and scan it with your phone.", lang);
+        OldPairingText.Visibility = _controller.PairingOnOldCurve ? Visibility.Visible : Visibility.Collapsed;
         FirewallStatusText.Text = _controller.FirewallStatus;
         FirewallButton.Content = Strings.T("Allow on private networks…", lang);
         FirewallButton.Visibility = _controller.FirewallRuleMissing ? Visibility.Visible : Visibility.Collapsed;

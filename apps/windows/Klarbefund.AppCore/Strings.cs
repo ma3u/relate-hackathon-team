@@ -48,6 +48,8 @@ public static class Strings
             "Schlüsselaustausch noch ohne den neuen NIST-Standard (ML-KEM). Windows 11 ab 24H2 kann es, wenn Sie es einschalten: in PowerShell als Administrator ausführen: {0}",
         ["Key exchange without the new NIST standard (ML-KEM). A Windows policy sets this on your PC: whoever manages it can put {0} first."] =
             "Schlüsselaustausch noch ohne den neuen NIST-Standard (ML-KEM). Auf diesem PC legt das eine Windows-Richtlinie fest: Wer den PC verwaltet, kann {0} an die erste Stelle setzen.",
+        ["This pairing uses a certificate from an older version, on a 256-bit curve. For the stronger one (384 bits), make a new pairing code and scan it with your phone."] =
+            "Diese Kopplung nutzt ein Zertifikat aus einer älteren Version, auf einer Kurve mit 256 Bit. Für das stärkere mit 384 Bit erstellen Sie einen neuen Code zum Koppeln und scannen ihn mit Ihrem Telefon.",
         ["Copy pairing link"] = "Kopplungslink kopieren",
         ["Pairing link copied"] = "Kopplungslink kopiert",
         ["Private Wi-Fi firewall rule active (TCP {0})"] = "Firewall-Regel nur für privates Netzwerk aktiv (TCP {0})",

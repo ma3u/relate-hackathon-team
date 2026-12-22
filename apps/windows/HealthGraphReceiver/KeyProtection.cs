@@ -14,7 +14,7 @@ public interface IKeyProtector
 }
 
 /// <summary>
-/// Wraps sensitive keys (AES-256 graph key, P-256 TLS private key, pairing token) using a
+/// Wraps sensitive keys (AES-256 graph key, P-384 TLS private key, pairing token) using a
 /// non-exportable TPM key via CNG Microsoft Platform Crypto Provider when available, falling back
 /// cleanly to CurrentUser DPAPI (<see cref="ProtectedData"/>) when TPM access is unavailable.
 /// </summary>

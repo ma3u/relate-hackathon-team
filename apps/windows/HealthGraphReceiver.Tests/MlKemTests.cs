@@ -10,7 +10,7 @@ namespace Klarbefund.Windows.HealthGraphReceiver.Tests;
 /// <summary>
 /// Issue #75: hybrid key exchange with ML-KEM (X25519MLKEM768) on the Windows receiver. Schannel does not
 /// report the negotiated group, so an OpenSSL client (3.5 or later) says which one it got. The client also
-/// offers P-256, as every real client does: the receiver's certificate has a P-256 key, and Schannel answers a
+/// offers P-384, as every real client does: the receiver's certificate has a P-384 key, and Schannel answers a
 /// client that does not list the certificate's curve with "protocol version". The app's own check (<see cref="TransportSecurity"/>, which
 /// reads the Windows setting) must agree with what the handshake shows.
 /// </summary>
@@ -45,11 +45,11 @@ public sealed class MlKemTests(ITestOutputHelper output)
         await server.StartAsync(IPAddress.Loopback, preferredPort: 0);
 
         string Connect(string groups) => Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups {groups}");
-        var text = Connect("X25519MLKEM768:P-256");
+        var text = Connect("X25519MLKEM768:P-384");
         var negotiated = text.Contains("group: X25519MLKEM768", StringComparison.Ordinal);
         var configured = TransportSecurity.ConfiguredGroups();
         output.WriteLine($"Windows groups: {(configured is null ? "(defaults)" : string.Join(", ", configured))}, by policy: {TransportSecurity.SetByPolicy}");
-        foreach (var groups in new[] { "X25519MLKEM768:P-256", "X25519MLKEM768", "X25519", "X25519:P-256", "P-256" })
+        foreach (var groups in new[] { "X25519MLKEM768:P-384", "X25519MLKEM768", "X25519", "X25519:P-384", "P-384", "P-256" })
             output.WriteLine($"OpenSSL offers {groups}: {Outcome(Connect(groups))}");
 
         Assert.Equal(negotiated, TransportSecurity.ReceiverOffersMlKem);

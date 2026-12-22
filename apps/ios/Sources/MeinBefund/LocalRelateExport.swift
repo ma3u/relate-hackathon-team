@@ -516,7 +516,7 @@ final class LocalRelateExport: ObservableObject {
     case let e as ReceiverError:
       return String(localized: "The Mac answered \(e.status).")
     case let e as URLError where e.code == .cancelled:
-      return String(localized: "The Mac's certificate is not the one in the code, so nothing was sent.")
+      return String(localized: "The Mac's certificate is not the one in the code, so nothing was sent. If you made a new pairing code on the Mac, scan it.")
     case let e as URLError:
       return String(localized: "The Mac cannot be reached (\(e.code.rawValue)). Is the receiver running, and is the phone on the same Wi-Fi?")
     default:

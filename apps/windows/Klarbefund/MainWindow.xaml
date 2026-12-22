@@ -225,6 +225,13 @@
                             TextWrapping="Wrap" />
 
                         <TextBlock
+                            x:Name="OldPairingText"
+                            FontSize="12"
+                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                            TextWrapping="Wrap"
+                            Visibility="Collapsed" />
+
+                        <TextBlock
                             x:Name="FirewallStatusText"
                             FontSize="12"
                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"

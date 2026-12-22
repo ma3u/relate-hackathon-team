@@ -206,6 +206,7 @@ public sealed class AppCoreTests(ITestOutputHelper output)
             Assert.NotNull(controller.Link);
             var rotatedFp = FixtureHelper.ParseQueryParams(controller.Link!)["fp"];
             Assert.NotEqual(initialFp, rotatedFp);
+            Assert.False(controller.PairingOnOldCurve);
 
             // Lock & seal wipes plaintext, snapshot, staged HTML, clears state, and seals to health.rl.sealed
             await controller.LockByUserAsync();
