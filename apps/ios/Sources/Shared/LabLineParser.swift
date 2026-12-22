@@ -663,14 +663,102 @@ public enum LabLineParser {
     return analyseLabel(head, recognising: true).candidates.contains { Analytes.knowsLabel($0) }
   }
 
+  // MARK: - Result or limit
+
+  private static let bareNumberNext = #"^[)\]]?\s*\d[\d.,]*(?!\s*(?:-|–|—|bis)\s*\d)(?![\d.,])"#
+
+  /// True when the first thing in the text is a number that opens no
+  /// interval: `142`, `54 +`, never `30 - 400`.
+  static func opensWithBareNumber(_ text: String) -> Bool {
+    firstMatch(
+      bareNumberNext, in: text.trimmingCharacters(in: .whitespaces), caseInsensitive: true) != nil
+  }
+
+  /// True when these lines print the range before the result, with the unit
+  /// behind the range: `Glukose [mg/dl]  70 - 99 mg/dl  94`.
+  ///
+  /// On such a page a number with a unit behind it is a limit, and the
+  /// grammar's `Analyt Wert Einheit` would file `CRP  < 5.0 mg/l` as a result
+  /// below the detection limit when it is the range of a row whose result was
+  /// not read. One line cannot say which it is; the other lines can. The
+  /// order is taken from the lines that leave no doubt: a range and its unit
+  /// straight after the name, or at the start of a line whose name was not
+  /// read, against a number, its unit and then a range.
+  /// More of the first than of the second is a page printed this way.
+  static func printsLimitsFirst(_ lines: [String]) -> Bool {
+    let interval = #"\d[\d.,]*\s*(?:-|–|—|bis)\s*\d[\d.,]*"#
+    let bound = #"(?:<=?|>=?|≤|≥)\s*\d[\d.,]*"#
+    let head = #"^\s*\p{L}\D*?(?:\p{L}\d+\D*?)?"#
+    let unit = #"\s*(\S*[^\d\s]\S*)"#
+    // The name may have been lost, `70 - 99 mg/dl  94`: the order still shows.
+    let nameOrNothing = "^(?:" + head.dropFirst() + #"|\s*)"#
+    let intervalFirst = nameOrNothing + interval + unit + #"(?:\s+\d[\d.,]*\D{0,3})?$"#
+    let boundFirst = nameOrNothing + bound + unit + #"\s+\d[\d.,]*\s*[*+!↑↓HL-]{0,2}\s*$"#
+    let resultFirst =
+      head + #"(?:<=?|>=?|≤|≥)?\s*\d[\d.,]*"# + unit + #"\s+[(\[]?\s*(?:"# + interval + "|" + bound + ")"
+    var limits = 0
+    var results = 0
+    for line in lines {
+      func matches(_ pattern: String) -> Bool {
+        guard let m = firstMatch(pattern, in: line, caseInsensitive: true) else { return false }
+        return SheetLayout.unitSpellings(m[1]).contains { Analytes.normaliseUnit($0) != nil }
+      }
+      if matches(resultFirst) {
+        results += 1
+      } else if matches(intervalFirst) || matches(boundFirst) {
+        limits += 1
+      }
+    }
+    return limits > results
+  }
+
+  /// True when the number the grammar took for the result may be a limit, so
+  /// that the line is reported as unread and never coded.
+  ///
+  /// Measured on macOS 26 and iOS 26.5 (2026-12-22): a picture whose columns
+  /// were not found gave `Triglyceride [mg/dl]  < 150 mg/dl  142`, and 150 was
+  /// coded. A bound with a bare number behind it is a limit and a result in
+  /// one order or the other, whatever the page looks like. On a page that
+  /// prints limits first, a line is read only when it says itself which
+  /// number is which: a range follows the number, or stands before it.
+  static func mayBeLimit(
+    label: String, comparator: String, rest: String, limitsFirst: Bool
+  ) -> Bool {
+    if !comparator.isEmpty, opensWithBareNumber(rest) { return true }
+    guard limitsFirst else { return false }
+    if firstMatch(#"\d[\d.,]*\s*(?:-|–|—|bis)\s*\d[\d.,]*$"#, in: label, caseInsensitive: true) != nil {
+      return false
+    }
+    let range = parseReferenceRange(rest)
+    if range.low != nil, range.high != nil { return false }
+    return !(comparator.isEmpty && (range.low != nil || range.high != nil))
+  }
+
+  /// True when `1%` may be the unit's bracket, `[%]`, with its opening read
+  /// as a one: `HbA1c 1%]  < 5.7 %  5.4` (measured on iOS 26.5, 2026-12-22).
+  /// The closing bracket says so on any page; without it, `RDW (EVB) 1%`, only
+  /// a page that prints its limits first is doubted, because `Basophile 1%  0 - 2`
+  /// is a result.
+  static func mayBeBracket(value: String, glued: String, rest: String, limitsFirst: Bool) -> Bool {
+    guard !glued.isEmpty else { return false }
+    if let next = rest.trimmingCharacters(in: .whitespaces).first, next == "]" { return true }
+    return limitsFirst && value == "1"
+  }
+
   public static func parse(_ text: String) -> ParseResult {
+    parse(text, limitsFirst: false)
+  }
+
+  /// `limitsFirst` is what the whole page said (`printsLimitsFirst`), for a
+  /// text that is only a part of it. The text's own lines are asked as well.
+  static func parse(_ text: String, limitsFirst: Bool) -> ParseResult {
     let lines = text.components(separatedBy: .newlines)
       .enumerated()
       .map {
         (line: withoutPrivateGlyphs($0.element), lineNumber: $0.offset + 1,
           region: SourceRegion?.none)
       }
-    return parse(lines: lines)
+    return parse(lines: lines, limitsFirst: limitsFirst)
   }
 
   /// Removes characters from Unicode's private use area.
@@ -704,6 +792,10 @@ public enum LabLineParser {
   /// tested place rather than being reimplemented per column. What the table
   /// pass adds is trustworthy row boundaries and a rectangle per row.
   public static func parse(rows: [DocumentReconciler.Row]) -> ParseResult {
+    parse(rows: rows, limitsFirst: false)
+  }
+
+  static func parse(rows: [DocumentReconciler.Row], limitsFirst: Bool) -> ParseResult {
     // Read by column role when the table reveals one. A real sheet from a Berlin
     // study centre orders its columns Analyt, Einheit, Referenzbereich, Wert,
     // against which the positional grammar below fails every row. See
@@ -714,7 +806,7 @@ public enum LabLineParser {
     return parse(
       lines: rows.enumerated().map {
         (line: $0.element.line, lineNumber: $0.offset + 1, region: $0.element.region)
-      })
+      }, limitsFirst: limitsFirst)
   }
 
   private static func parse(
@@ -913,11 +1005,12 @@ public enum LabLineParser {
   ]
 
   private static func parse(
-    lines given: [(line: String, lineNumber: Int, region: SourceRegion?)]
+    lines given: [(line: String, lineNumber: Int, region: SourceRegion?)], limitsFirst: Bool
   ) -> ParseResult {
     var values: [RawLabValue] = []
     var suspicious: [String] = []
     let lines = reassemblingShiftedRows(joiningWrappedUnits(given))
+    let limitsFirst = limitsFirst || printsLimitsFirst(lines.map(\.line))
 
     for entry in lines {
       let line = entry.line
@@ -1050,6 +1143,16 @@ public enum LabLineParser {
       guard let value = parseNumber(group("value")), Analytes.normaliseUnit(unitRaw) != nil else {
         if fallback() { continue }
         if looksLikeMeasurement(line), !isFootnote(line) { suspicious.append(line) }
+        continue
+      }
+
+      // The result or the limit beside it: not told apart is not read.
+      guard
+        !mayBeLimit(label: label, comparator: group("cmp"), rest: rest, limitsFirst: limitsFirst),
+        !mayBeBracket(
+          value: group("value"), glued: group("glued"), rest: rest, limitsFirst: limitsFirst)
+      else {
+        suspicious.append(line)
         continue
       }
 
@@ -1356,12 +1459,22 @@ public enum LabLineParser {
     code(parse(text), source: source)
   }
 
+  static func extract(_ text: String, source: SourceKind, limitsFirst: Bool) -> ExtractionResult {
+    code(parse(text, limitsFirst: limitsFirst), source: source)
+  }
+
   /// Extracts from reconciled table rows, so every coded value keeps its
   /// rectangle on the page (#186 acceptance criterion 5).
   public static func extract(
     rows: [DocumentReconciler.Row], source: SourceKind
   ) -> ExtractionResult {
     code(parse(rows: rows), source: source)
+  }
+
+  static func extract(
+    rows: [DocumentReconciler.Row], source: SourceKind, limitsFirst: Bool
+  ) -> ExtractionResult {
+    code(parse(rows: rows, limitsFirst: limitsFirst), source: source)
   }
 
   static func code(_ parsed: ParseResult, source: SourceKind) -> ExtractionResult {

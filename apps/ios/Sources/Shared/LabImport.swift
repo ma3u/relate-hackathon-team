@@ -236,7 +236,8 @@ public enum LabImport {
         let sheet = SheetLayout.read(
           positioned[index].fragments, aspect: positioned[index].aspect),
         let byLayout = PageExtraction.preferred(
-          sheet, over: extraction, source: .labIssuedDigital)
+          sheet, over: extraction, source: .labIssuedDigital,
+          limitsFirst: LabLineParser.printsLimitsFirst(text.components(separatedBy: .newlines)))
       {
         extraction = byLayout
         fragments = positioned[index].fragments

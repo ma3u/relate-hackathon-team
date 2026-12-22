@@ -417,7 +417,12 @@ public enum SheetLayout {
   static func unitSpellings(_ raw: String) -> [String] {
     var out = [raw]
     if raw.hasSuffix("/") { out.append(raw + "l") }
-    if raw.hasSuffix("Л") { out.append(String(raw.dropLast()) + "/l") }
+    if raw.hasSuffix("Л") {
+      out.append(String(raw.dropLast()) + "/l")
+      // `ТЛ`, both letters Cyrillic, for `T/l`.
+      let latin = Analytes.foldHomoglyphs(String(raw.dropLast())) + "/l"
+      if !out.contains(latin) { out.append(latin) }
+    }
     if raw.contains("I") { out.append(raw.replacingOccurrences(of: "I", with: "l")) }
     return out
   }
@@ -474,6 +479,28 @@ public enum SheetLayout {
     return (String(label[head]), String(label[inside]), label[open] == "[")
   }
 
+  /// The unit's bracket with its opening read as a letter: `MCV IfI]`,
+  /// `MCH/HBE Ipg]`, `Hämatokrit 1%]`, or read as strokes only, `MCV H]`.
+  ///
+  /// Asked only on a sheet that prints a unit in brackets after its names.
+  /// What comes off must be a unit behind such a letter, or nothing but
+  /// strokes: a word, `T4 frei]`, is part of the name and stays.
+  static func brokenBracket(_ label: String) -> (label: String, inside: String, square: Bool)? {
+    guard !label.contains("["),
+      let match = label.wholeMatch(of: /(.*\S)\s+([^\s()\[\]]{1,8})[\])]+/)
+    else { return nil }
+    let head = String(match.1)
+    let inside = String(match.2)
+    if let first = inside.first, "I1l|H".contains(first) {
+      let unit = String(inside.dropFirst())
+      if let spelled = unitSpellings(unit).first(where: isUnitNotSpecimen) {
+        return (head, spelled, true)
+      }
+    }
+    guard inside.count <= 3, inside.allSatisfy({ "I1l|Hf".contains($0) }) else { return nil }
+    return (head, inside, true)
+  }
+
   /// True when a bracket's content is a unit and not a specimen: `[fl]`,
   /// never `[S]`, which is serum on every sheet that prints it.
   static func isUnitNotSpecimen(_ inside: String) -> Bool {
@@ -510,7 +537,7 @@ public enum SheetLayout {
   /// `aspect` is the page's height over its width, needed to straighten x as
   /// well as y. An A4 page is assumed when the caller cannot say.
   public static func read(_ input: [Fragment], aspect: Double = 1.414) -> Reading? {
-    read(input, aspect: aspect, splitting: true)
+    read(input, aspect: aspect, splitting: true, onNamedLines: false)
   }
 
   /// A piece the recogniser returned across a gutter, cut at the gutter when
@@ -554,7 +581,13 @@ public enum SheetLayout {
     ]
   }
 
-  private static func read(_ input: [Fragment], aspect: Double, splitting: Bool) -> Reading? {
+  /// `onNamedLines`: the columns are measured on the lines that carry a name
+  /// only. The notes in a tall range cell run up to the result column, and
+  /// where three of them reach it the gutter is closed (measured at 100 dpi on
+  /// macOS 26, 2026-12-22); no result stands beside most of them.
+  private static func read(
+    _ input: [Fragment], aspect: Double, splitting: Bool, onNamedLines: Bool
+  ) -> Reading? {
     let fragments = input.filter {
       !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.region.height > 0
     }
@@ -625,11 +658,26 @@ public enum SheetLayout {
 
     let profile = fragments.indices.filter { index in
       headerRoles[index] != nil
-        || (boxes[index].midY <= tableTop + line && boxes[index].midY >= tableBottom - line)
+        || (boxes[index].midY <= tableTop + line && boxes[index].midY >= tableBottom - line
+          && (!onNamedLines || names.contains { boxes[$0].sameLine(boxes[index]) }))
     }
     let bands = self.bands(boxes, among: profile, header: Set(headerRoles.keys))
     guard bands.count >= 2 else { return nil }
     let bandOf: [Int?] = boxes.map { band(of: $0, in: bands) }
+
+    // Two headings over one column, the result's and the range's, or two
+    // visits': the gutter between them was not found, and a cell of that
+    // column holds a limit and a result. Measured again without the notes,
+    // and refused when they still cannot be told apart.
+    let merged = bands.indices.contains { band in
+      let over = headerRoles.filter { bandOf[$0.key] == band }.map(\.value)
+      return over.filter { $0 == .value }.count > 1
+        || (over.contains(.value) && over.contains(.reference))
+    }
+    if merged {
+      return onNamedLines
+        ? nil : read(input, aspect: aspect, splitting: splitting, onNamedLines: true)
+    }
 
     // Once: pieces of the table that lie across a gutter are cut there, and
     // the page is read again with the halves.
@@ -647,7 +695,7 @@ public enum SheetLayout {
           pieces.append(fragments[index])
         }
       }
-      if changed { return read(pieces, aspect: aspect, splitting: false) }
+      if changed { return read(pieces, aspect: aspect, splitting: false, onNamedLines: onNamedLines) }
     }
 
     // The table's pieces: under the header when there is one, from the
@@ -684,6 +732,8 @@ public enum SheetLayout {
     }
     func label(_ row: Row) -> String {
       row.labels.sorted { boxes[$0].minX < boxes[$1].minX }.map(text).joined(separator: " ")
+        // The table's rule, read as a letter behind the unit's bracket.
+        .replacingOccurrences(of: #"(?<=[\])])\s*\|$"#, with: "", options: .regularExpression)
     }
     func cell(_ row: Row, _ band: Int) -> [Int] {
       members(band).filter { boxes[$0].sameLine(row.box) }.sorted { boxes[$0].minX < boxes[$1].minX }
@@ -700,8 +750,13 @@ public enum SheetLayout {
     var headed: [Int: Role] = [:]
     var dated: [Int: Date] = [:]
     var headings: [Int: String] = [:]
-    for (index, role) in headerRoles {
-      guard let band = bandOf[index] else { continue }
+    // From left to right, the result's heading last, so that two headings
+    // over one column always give it the same role.
+    for index in headerRoles.keys.sorted(by: {
+      (headerRoles[$0] == .value ? 1 : 0, boxes[$0].minX)
+        < (headerRoles[$1] == .value ? 1 : 0, boxes[$1].minX)
+    }) {
+      guard let band = bandOf[index], let role = headerRoles[index] else { continue }
       headed[band] = role
       headings[band] = text(index)
       if let date = headerDates[index] { dated[band] = date }
@@ -711,6 +766,9 @@ public enum SheetLayout {
       var bound = 0
       var interval = 0
       var unit = 0
+      /// A bound with more behind it than a unit: `< 5.7 %  5.4`, the range
+      /// and the result in one cell.
+      var both = 0
     }
     var votes = [Votes](repeating: Votes(), count: bands.count)
     for band in bands.indices where band != labelBand {
@@ -723,6 +781,7 @@ public enum SheetLayout {
           if value.comparator == nil { votes[band].bare += 1 } else { votes[band].bound += 1 }
         } else if startsWithRange(content) {
           votes[band].bound += 1
+          if !isRangeAlone(content) { votes[band].both += 1 }
         } else if TableRoles.looksLikeUnit(content) {
           votes[band].unit += 1
         }
@@ -788,6 +847,9 @@ public enum SheetLayout {
         guard let bracket = trailingBracket(label(row)), bracket.square else { return false }
         return isUnitNotSpecimen(bracket.inside)
       }.count >= quorum
+    let namesCarryUnits =
+      rows.filter { row in trailingBracket(label(row)).map { isUnitNotSpecimen($0.inside) } ?? false }
+      .count >= quorum
 
     // A cell of the table on the page as it was photographed: its column
     // out to the gutters beside it, at the height its line has there.
@@ -827,6 +889,11 @@ public enum SheetLayout {
     var used = Set<Int>()
     let referencePieces = referenceBand.map(members) ?? []
     let valueColumn = members(valueBand)
+    // A result is never an interval. A result column that holds one holds the
+    // range column too, their gutter not found, and a cell of it with a
+    // comparator or a unit, `< 200 mg/dl`, is a limit whose result was not
+    // read as easily as it is a result.
+    let holdsLimits = votes[valueBand].interval + votes[valueBand].both > 0
 
     for (position, row) in rows.enumerated() {
       let printedLabel = label(row)
@@ -890,9 +957,11 @@ public enum SheetLayout {
       used.formUnion(unitPieces)
       for band in bands.indices where roles[band] == .other { used.formUnion(cell(row, band)) }
 
-      let bracket = trailingBracket(printedLabel)
+      let broken = namesCarryUnits ? brokenBracket(printedLabel) : nil
+      let bracket = broken ?? trailingBracket(printedLabel)
       let unitInName =
-        bracket.map {
+        broken != nil
+        || bracket.map {
           $0.square
             ? (unitBrackets || isUnitNotSpecimen($0.inside)) : isUnitNotSpecimen($0.inside)
         } ?? false
@@ -907,7 +976,10 @@ public enum SheetLayout {
       if valueText.isEmpty, !referenceText.isEmpty {
         rangesAlone.append(RangeAlone(label: name, reference: referenceText))
       }
-      guard let value = valueCell(valueText) else {
+      let readValue = valueCell(valueText).flatMap { cell in
+        holdsLimits && (cell.comparator != nil || cell.unit != nil) ? nil : cell
+      }
+      guard let value = readValue else {
         // A name the dictionary knows, with a range or a unit beside it and
         // no number: a result that was printed and not read, or not printed.
         // Either way the person holding the paper should be told.
@@ -943,7 +1015,9 @@ public enum SheetLayout {
         gaps.append(again)
       }
       guard let unit else {
-        if nameKnown { unread.append(what) }
+        // A name read too badly to be known, `Erythrozyton (T/)]`, with a
+        // result and a range beside it is a row of the table all the same.
+        if nameKnown || startsWithRange(referenceText) { unread.append(what) }
         continue
       }
 
