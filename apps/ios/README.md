@@ -60,11 +60,18 @@ The unit suite is the larger one and catches the things that can be reasoned
 about: a unit that picks the wrong code, a date read from the wrong line, an
 export column in the wrong place.
 
-Three of its tests read a whole page with Apple's text recognition, whose answer
-differs between macOS versions. CI runs them in a step of their own that does
-not block ([`ios.yml`](../../.github/workflows/ios.yml)): on macOS 26 they fail,
-and at 100 dpi four values of the synthetic sheet are coded with the reference
-limit instead of the result.
+Three of its tests ask how many rows of a page Apple's text recognition reads,
+which differs between macOS versions. CI runs them in a step of their own that
+does not block ([`ios.yml`](../../.github/workflows/ios.yml)): on macOS 26 they
+fail, because the recogniser returns no text for some results. Those rows are
+reported as unread. That no value is read wrong is tested in the blocking step:
+on what the runner's system reads (`neverWrong`), and on readings recorded on
+macOS 26 and in the iOS 26.5 simulator (`RecordedReadingTests`). A new reading is
+recorded with
+
+```bash
+RECORD_READINGS=/tmp/readings swift test --filter RecogniserRecordingTests
+```
 
 It caught none of the last several defects, because they were all on screen. A
 card clipped at the chart's edge. A selection that forgot itself on the next

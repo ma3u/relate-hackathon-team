@@ -20,10 +20,14 @@ import Foundation
 /// had 22 refused rows, and 21 of them code with the dictionary of 2026-10-04
 /// (ScanReplay, record-only).
 ///
-/// Three rules:
+/// Four rules:
 /// - A coded value keeps its number and takes the current coding for its own
 ///   label and unit, so a corrected LOINC code reaches an old report.
 /// - A refused row or an unread line is parsed again from its stored line.
+/// - An unread line is coded only when the line itself says which number is the
+///   result. It may be unread because the page printed its limits first and
+///   the row's result was missing (`LabLineParser.printsLimitsFirst`), and the
+///   page is not here to be asked again.
 /// - Nothing coded is ever lost: a coded value the current parser cannot
 ///   place again stays as it was.
 public enum LabRecoder {
@@ -91,7 +95,7 @@ public enum LabRecoder {
     }
 
     for line in stored.suspiciousLines {
-      let again = LabLineParser.extract(oneLine(line), source: source)
+      let again = LabLineParser.extract(oneLine(line), source: source, limitsFirst: true)
       if again.coded.isEmpty && again.unmapped.isEmpty {
         unread.append(line)
         continue

@@ -85,18 +85,49 @@ struct SamplePracticeSheetTests {
     #expect(result.metadata.laboratory == "Praxis Dr. med. Erika Beispiel")
   }
 
-  @Test("before 2026-12-08 the line grammar read eight ranges as results on this page")
+  @Test("the line grammar alone reads no range as a result on this page")
   func theGrammarAloneIsNotEnough() throws {
-    // Kept as a statement of what the second reader is for: the text of this
-    // page, line by line, gives the grammar `Cholesterin [mg/dl] < 200 mg/dl
-    // 228`, and it takes `< 200` for the result.
+    // What the second reader is for: the text of this page, line by line,
+    // gives the grammar `Cholesterin [mg/dl] < 200 mg/dl 228`. Until
+    // 2026-12-22 it took `< 200` for the result, on eight rows, and where the
+    // columns were not found that reading was the one kept. It reports those
+    // lines now, and it still cannot read them.
     let texts = try #require(LabImport.textLayer(of: Self.fixture("three-column-practice-sheet.pdf")))
     let grammar = LabLineParser.extract(texts[0], source: .labIssuedDigital)
     let wrong = grammar.coded.filter { value in
       !Self.printed.contains { $0.loinc == value.coding.loinc && $0.value == value.raw.value }
         || value.raw.comparator != nil
     }
-    #expect(!wrong.isEmpty)
+    #expect(wrong.isEmpty)
+    #expect(grammar.coded.count < Self.printed.count)
+    #expect(grammar.suspiciousLines.contains { $0.contains("Triglyceride") && $0.contains("142") })
+  }
+
+  /// What must hold whatever the recogniser returned: nothing is coded that
+  /// the sheet does not print as that test's result, and nothing is offered
+  /// uncoded that is not a result of the sheet, a limit or a note's number.
+  static func expectNoWrongValue(_ extraction: ExtractionResult) {
+    for value in extraction.coded {
+      let row = Self.printed.first { $0.loinc == value.coding.loinc }
+      #expect(row != nil, "\(value.raw.label) is not on the sheet")
+      #expect(row?.value == value.raw.value, "\(value.raw.label): \(value.raw.value)")
+      #expect(value.raw.comparator == nil, "\(value.raw.label): a result has no comparator here")
+    }
+    for value in extraction.unmapped {
+      #expect(
+        Self.printed.contains { $0.value == value.raw.value } && value.raw.comparator == nil,
+        "\(value.raw.line): offered \(value.raw.value)")
+    }
+    #expect(Set(extraction.coded.compactMap(\.coding.loinc)).count == extraction.coded.count)
+  }
+
+  /// And the limits shown beside a result are the ones printed there, or none.
+  static func expectNoWrongLimit(_ extraction: ExtractionResult) {
+    for value in extraction.coded {
+      let row = Self.printed.first { $0.loinc == value.coding.loinc }
+      if let low = value.raw.referenceLow { #expect(low == row?.low, "\(value.raw.line)") }
+      if let high = value.raw.referenceHigh { #expect(high == row?.high, "\(value.raw.line)") }
+    }
   }
 
   /// A scan's reading against the sheet: no value that the sheet does not
@@ -111,6 +142,22 @@ struct SamplePracticeSheetTests {
     }
     #expect(extraction.unmapped.isEmpty, "a line of the notes was offered as a value")
     #expect(Set(extraction.coded.compactMap(\.coding.loinc)).count == extraction.coded.count)
+  }
+
+  /// Runs in CI's blocking step on every system. How many rows are read is the
+  /// recogniser's doing and is asserted by `scanned` and `straightPicture`;
+  /// that no row is read wrong is ours.
+  @Test(
+    "whatever this system reads, straight or scanned: no wrong value",
+    arguments: ["", "-scan"], [100.0, 150, 200, 300])
+  func neverWrong(file: String, dpi: Double) async throws {
+    let pdf = try Self.fixture("three-column-practice-sheet\(file).pdf")
+    let image = try #require(ScanDocument.rasterise(pdf, page: 1, dpi: CGFloat(dpi)))
+    let reading = try await VisionDocumentReader.read(image, page: 1)
+    let extraction = PageExtraction.extract(reading, source: .ocrTranscribed)
+    Self.expectNoWrongValue(extraction)
+    Self.expectNoWrongLimit(extraction)
+    #expect(!extraction.coded.isEmpty)
   }
 
   @Test("the same page scanned, turned by 0.7 degrees: 22 of 22, nothing wrong, nothing invented")

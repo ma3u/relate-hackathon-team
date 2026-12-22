@@ -40,14 +40,16 @@ jobs:
         run: Scripts/generate_sbom.py --check
       - name: Analyte dictionary behaves like its TypeScript source
         run: swift run AnalyteParity
-      # Three tests read a whole page with Apple's text recognition, whose
-      # answer differs between macOS versions. They run in the next step.
+      # Three tests ask how many rows of a whole page Apple's text recognition
+      # reads, which differs between macOS versions. They run in the next step.
+      # That no value is read wrong is asked here (neverWrong, on this system's
+      # reading, and RecordedReadingTests, on recorded ones).
       - name: Unit tests
         run: swift test --skip "$RECOGNISER_TESTS"
-      # Not blocking: on macOS 26 all three fail (first run 2026-12-22, PR #78),
-      # and at 100 dpi four values are coded with the reference limit instead of
-      # the result. No expectation was lowered. Fold this back into the step
-      # above once the reading is fixed.
+      # Not blocking: on macOS 26 all three fail (first run 2026-12-22, PR #78).
+      # The recogniser returns no text for some results, so rows are missing and
+      # reported as unread; no value is wrong. No expectation was lowered. Fold
+      # this back into the step above once all rows are read.
       - name: Text recognition on this macOS (does not block)
         if: ${{ !cancelled() }}
         run: |
@@ -67,6 +69,17 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+      # What this macOS reads on the synthetic sheets, to replay elsewhere
+      # (apps/ios/Tests/SharedTests/RecogniserRecordingTests.swift).
+      - name: Record the recogniser's readings
+        if: ${{ !cancelled() }}
+        run: RECORD_READINGS="$RUNNER_TEMP/readings" swift test --filter RecogniserRecordingTests
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: recogniser-readings
+          path: ${{ runner.temp }}/readings
+          retention-days: 30
 
   app:
     name: App build, English and German

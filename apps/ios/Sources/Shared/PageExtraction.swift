@@ -75,17 +75,23 @@ public enum PageExtraction {
     fragments: [DocumentReconciler.TextFragment], plainText: String, aspect: Double,
     source: SourceKind
   ) -> ExtractionResult {
-    let established = established(rows: rows, orphans: orphans, plainText: plainText, source: source)
+    // Asked of the whole page, because the rows of a table and the lines
+    // beside it are parsed apart and either part alone may not show it.
+    let limitsFirst = LabLineParser.printsLimitsFirst(plainText.components(separatedBy: .newlines))
+    let established = established(
+      rows: rows, orphans: orphans, plainText: plainText, source: source, limitsFirst: limitsFirst)
     guard let sheet = SheetLayout.read(fragments, aspect: aspect) else { return established }
-    return preferred(sheet, over: established, source: source) ?? established
+    return preferred(sheet, over: established, source: source, limitsFirst: limitsFirst)
+      ?? established
   }
 
   /// The table's reading when it is the better of the two, nil when the
   /// established one stands.
   static func preferred(
-    _ sheet: SheetLayout.Reading, over established: ExtractionResult, source: SourceKind
+    _ sheet: SheetLayout.Reading, over established: ExtractionResult, source: SourceKind,
+    limitsFirst: Bool = false
   ) -> ExtractionResult? {
-    let byLayout = coded(sheet, source: source)
+    let byLayout = coded(sheet, source: source, limitsFirst: limitsFirst)
     let headed = sheet.columns.contains { $0.role == .value && $0.header != nil }
     // More rows are not the better reading when they are rows of another
     // column. A cumulative report prints three visits side by side; the
@@ -165,14 +171,17 @@ public enum PageExtraction {
   /// or by the grammar, and the grammar over whatever fell outside a table.
   static func established(
     rows: [DocumentReconciler.Row], orphans: [DocumentReconciler.TextFragment], plainText: String,
-    source: SourceKind
+    source: SourceKind, limitsFirst: Bool = false
   ) -> ExtractionResult {
-    if rows.isEmpty { return LabLineParser.extract(plainText, source: source) }
-    var result = LabLineParser.extract(rows: rows, source: source)
+    if rows.isEmpty {
+      return LabLineParser.extract(plainText, source: source, limitsFirst: limitsFirst)
+    }
+    var result = LabLineParser.extract(rows: rows, source: source, limitsFirst: limitsFirst)
     let leftovers = VisionDocumentReader.readingOrder(orphans)
     if !leftovers.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
       result = result.merging(
-        outsideTheTable(LabLineParser.extract(leftovers, source: source), beside: result))
+        outsideTheTable(LabLineParser.extract(leftovers, source: source, limitsFirst: limitsFirst),
+          beside: result))
     }
     return result
   }
@@ -209,14 +218,17 @@ public enum PageExtraction {
     return coded(sheet, source: source)
   }
 
-  static func coded(_ sheet: SheetLayout.Reading, source: SourceKind) -> ExtractionResult {
+  static func coded(
+    _ sheet: SheetLayout.Reading, source: SourceKind, limitsFirst: Bool = false
+  ) -> ExtractionResult {
     var result = LabLineParser.code(
       LabLineParser.ParseResult(values: sheet.values, suspiciousLines: sheet.unread),
       source: source)
     let rest = VisionDocumentReader.readingOrder(sheet.leftovers)
     if !rest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
       result = result.merging(
-        outsideTheTable(LabLineParser.extract(rest, source: source), beside: result))
+        outsideTheTable(LabLineParser.extract(rest, source: source, limitsFirst: limitsFirst),
+          beside: result))
     }
     return result
   }

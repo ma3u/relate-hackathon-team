@@ -49,13 +49,14 @@ struct PublishedSampleFindingsTests {
     let pieces = Self.formWithEmptyResults(header: true)
 
     // What the defect was: read line by line, `LDL-Cholesterin  < 116
-    // mg/dl` is a result of less than 116, and it is coded.
+    // mg/dl` was a result of less than 116, and it was coded. Since
+    // 2026-12-22 the grammar asks the page's other lines, which print a range
+    // and its unit straight after the name, and reports the row as unread.
     let grammar = LabLineParser.extract(
       VisionDocumentReader.readingOrder(pieces), source: .ocrTranscribed)
-    #expect(grammar.coded.contains { $0.coding.loinc == "2089-1" && $0.raw.value == 116 })
-    #expect(grammar.coded.contains { $0.coding.loinc == "2085-9" && $0.raw.value == 40 })
-    // And it codes more rows than the table does, which used to decide.
-    #expect(grammar.coded.count > 1)
+    #expect(grammar.coded.isEmpty)
+    #expect(grammar.suspiciousLines.contains { $0.contains("LDL-Cholesterin") })
+    #expect(grammar.suspiciousLines.contains { $0.contains("HDL-Cholesterin") })
 
     let result = Self.imported(pieces)
     #expect(result.coded.map(\.coding.loinc) == ["718-7"], "haemoglobin is the one result printed")
