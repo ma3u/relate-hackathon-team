@@ -126,7 +126,10 @@ class PinnedReceiverClient(
 
         val expectedPin = hexToBytes(endpoint.fingerprint)
         val trustManager = PinnedLeafTrustManager(expectedPin)
-        val sslContext = SSLContext.getInstance("TLSv1.2").apply {
+        // "TLS", not a version: TLS 1.3 is what carries the hybrid post-quantum key exchange
+        // (X25519MLKEM768, issue #75). No groups are pinned here, so the platform's Conscrypt offers
+        // whatever it supports, including ML-KEM where Android turns it on.
+        val sslContext = SSLContext.getInstance("TLS").apply {
             init(null, arrayOf(trustManager), null)
         }
 
@@ -237,7 +240,8 @@ class PinnedReceiverClient(
 
         private fun harden(socket: Socket): Socket {
             if (socket is SSLSocket) {
-                val modern = socket.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }
+                // TLS 1.3 first; 1.2 only for receivers that cannot do 1.3.
+                val modern = listOf("TLSv1.3", "TLSv1.2").filter { it in socket.supportedProtocols }
                 if (modern.isNotEmpty()) {
                     socket.enabledProtocols = modern.toTypedArray()
                 }

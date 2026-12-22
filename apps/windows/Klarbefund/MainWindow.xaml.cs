@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Klarbefund.Windows.AppCore;
+using Klarbefund.Windows.HealthGraphReceiver;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -244,6 +245,13 @@ public sealed partial class MainWindow : Window
 
         var endpoint = _controller.Port > 0 ? $"{_controller.Address}:{_controller.Port}" : _controller.Address;
         LanNoticeText.Text = Strings.Format("Phone and PC need the same Wi-Fi. The connection is TLS-encrypted and pinned to this PC ({0}).", lang, endpoint);
+        // Issue #75: Windows has the hybrid post-quantum key exchange, but ships it turned off.
+        var quantumSafe = TransportSecurity.ReceiverIsQuantumSafe;
+        QuantumSafeText.Text = quantumSafe
+            ? Strings.T("Also protected against future quantum computers.", lang)
+            : Strings.Format("Not yet protected against future quantum computers. Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}", lang, TransportSecurity.EnableCommand);
+        QuantumSafeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
+            quantumSafe ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush"];
         FirewallStatusText.Text = _controller.FirewallStatus;
         FirewallButton.Content = Strings.T("Allow on private networks…", lang);
         FirewallButton.Visibility = _controller.FirewallRuleMissing ? Visibility.Visible : Visibility.Collapsed;

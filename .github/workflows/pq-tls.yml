@@ -1,0 +1,25 @@
+name: Post-quantum TLS
+# Issue #75: do the hosts the apps talk to negotiate X25519MLKEM768? Weekly, because a host can fall
+# back when its provider changes TLS settings. Known gaps are listed but do not fail the run.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/pq_tls_check.sh
+      - .github/workflows/pq-tls.yml
+
+permissions:
+  contents: read
+
+jobs:
+  hosts:
+    runs-on: ubuntu-latest
+    # Ubuntu's own OpenSSL (3.0) has no ML-KEM; Alpine 3.22 ships 3.5.
+    container: alpine:3.22
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache openssl
+      - run: openssl version && sh scripts/pq_tls_check.sh

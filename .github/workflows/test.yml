@@ -34,4 +34,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift test
+      # QuantumSafeTests (issue #75) probe the receivers with an OpenSSL 3.5+ client; on macOS 15
+      # the app's receiver must refuse X25519MLKEM768, the BoringSSL one must accept it.
+      - run: |
+          openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
+          "$openssl_bin" version
+          echo "OPENSSL=$openssl_bin" >> "$GITHUB_ENV"
       - run: swift test --package-path swift/mac

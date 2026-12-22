@@ -67,8 +67,25 @@ jobs:
           dotnet restore Klarbefund.Tests/Klarbefund.Tests.csproj
       - name: HealthGraph.Tests
         run: dotnet test HealthGraph.Tests/HealthGraph.Tests.csproj -c Release --no-restore
+      # Issue #75: turn on the hybrid post-quantum group (off by default in Windows), so QuantumSafeTests
+      # checks with OpenSSL that the receiver negotiates X25519MLKEM768 and the app reads the setting right.
+      - name: Post-quantum TLS group and OpenSSL 3.5+
+        run: |
+          try {
+            Enable-TlsEccCurve -Name x25519_mlkem768 -Position 0 -ErrorAction Stop
+            "PQ_EXPECTED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } catch {
+            Write-Warning "This runner's Windows has no x25519_mlkem768 yet: $_"
+          }
+          Get-TlsEccCurve
+          choco install openssl -y --no-progress | Out-Null
+          $openssl = "C:\Program Files\OpenSSL-Win64\bin\openssl.exe"
+          if (Test-Path $openssl) {
+            & $openssl version
+            "OPENSSL=$openssl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
       - name: HealthGraphReceiver.Tests
-        run: dotnet test HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj -c Release --no-restore
+        run: dotnet test HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj -c Release --no-restore --logger "console;verbosity=normal"
       - name: Klarbefund.Tests
         run: dotnet test Klarbefund.Tests/Klarbefund.Tests.csproj -c Release --no-restore
 
