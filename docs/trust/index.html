@@ -103,7 +103,7 @@
     <ul class="facts">
       <li><b>iPhone to Mac</b>: with macOS 26 or later the key is agreed with X25519MLKEM768, which adds ML-KEM to the classical method: an attacker would have to break both. macOS 14 and 15 have only the classical method. Updating macOS is all it takes.</li>
       <li><b>Windows</b>: recent versions of Windows have ML-KEM, but switched off. The next version of Klarbefund shows whether it is on and how to turn it on.</li>
-      <li><b>Android</b>: the app takes ML-KEM where the phone's system offers it.</li>
+      <li><b>Android</b>: the app takes ML-KEM where the phone's system offers it. The next version tells you when a connection goes without it, and whether the phone or the computer is the reason.</li>
       <li><b>EHDS hub</b>: ML-KEM since 22 December 2026, through <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465">our own proxy</a>. A device without ML-KEM gets a curve of 384 bits, nothing weaker. Inside Microsoft's data centres, between the proxy and the hub, it is still the classical method.</li>
       <li><b>Pairing certificates</b>: on a 256-bit curve in the versions out today. The next version makes them with 384 bits. A pairing you already have keeps working, and the app on your computer asks you for a new pairing code.</li>
       <li><b>Your stored graph</b>: AES-256 stays the standard, nothing changes.</li>

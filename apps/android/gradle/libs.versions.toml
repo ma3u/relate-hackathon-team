@@ -12,6 +12,7 @@ mlkitTextRecognition = "16.0.1"
 healthConnect = "1.1.0"
 guavaAndroid = "31.1-android"
 junit = "4.13.2"
+conscrypt = "2.10.0"
 json = "20240303"
 androidxJunit = "1.2.1"
 espressoCore = "3.6.1"
@@ -37,6 +38,7 @@ mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition"
 androidx-health-connect-client = { group = "androidx.health.connect", name = "connect-client", version.ref = "healthConnect" }
 guava-android = { group = "com.google.guava", name = "guava", version.ref = "guavaAndroid" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
+conscrypt-openjdk = { group = "org.conscrypt", name = "conscrypt-openjdk-uber", version.ref = "conscrypt" }
 json = { group = "org.json", name = "json", version.ref = "json" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }

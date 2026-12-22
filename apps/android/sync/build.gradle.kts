@@ -42,6 +42,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.json)
+    testImplementation(libs.conscrypt.openjdk) // the TLS library of Android, for KeyExchangeProbeTest
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }
