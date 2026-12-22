@@ -8,7 +8,7 @@ namespace Klarbefund.Windows.HealthGraphReceiver;
 /// <summary>
 /// Graph encryption at rest (<c>health.rl</c> &lt;-&gt; <c>health.rl.sealed</c>), matching
 /// <c>apps/mac/Klarbefund/Seal.swift</c>. Uses AES-256-GCM with the master 256-bit key
-/// protected by TPM CNG (or CurrentUser DPAPI fallback) in <paramref name="wrappedKeyPath"/>.
+/// protected by TPM CNG inside DPAPI (or CurrentUser DPAPI alone) in <paramref name="wrappedKeyPath"/>.
 /// </summary>
 public static class Seal
 {
@@ -62,7 +62,8 @@ public static class Seal
         if (!File.Exists(storePath))
             return;
 
-        var key = LoadOrCreateKey(wrappedKeyPath, protector);
+        // No sealed file yet means nothing depends on the old key, so an outdated one can be replaced.
+        var key = LoadOrCreateKey(wrappedKeyPath, protector, mayReplaceOutdated: !File.Exists(sealedPath));
         var plain = File.ReadAllBytes(storePath);
         var nonce = RandomNumberGenerator.GetBytes(12);
         var cipher = new byte[plain.Length];
@@ -92,7 +93,13 @@ public static class Seal
         }
     }
 
-    private static byte[] LoadOrCreateKey(string wrappedKeyPath, IKeyProtector protector)
+    /// <summary>
+    /// The graph key. With <paramref name="mayReplaceOutdated"/>, a key whose file is in an older format gives
+    /// way to a new one instead of being wrapped again: a copy of the old file (from a backup) then opens no
+    /// graph sealed from now on (issue #75). The new key is on disk before anything is sealed with it, and
+    /// the plaintext store goes only after that, so a crash in between loses nothing.
+    /// </summary>
+    private static byte[] LoadOrCreateKey(string wrappedKeyPath, IKeyProtector protector, bool mayReplaceOutdated = false)
     {
         if (File.Exists(wrappedKeyPath))
         {
@@ -102,6 +109,17 @@ public static class Seal
             {
                 CryptographicOperations.ZeroMemory(key);
                 throw new CryptographicException("Unwrapped graph key has invalid length.");
+            }
+            if (mayReplaceOutdated)
+            {
+                var next = RandomNumberGenerator.GetBytes(32);
+                if (protector.Upgrade(wrapped, next) is { } stronger)
+                {
+                    WriteAtomic(wrappedKeyPath, stronger);
+                    CryptographicOperations.ZeroMemory(key);
+                    return next;
+                }
+                CryptographicOperations.ZeroMemory(next);
             }
             return key;
         }
@@ -124,7 +142,11 @@ public static class Seal
             Directory.CreateDirectory(dir);
 
         var tmp = full + ".tmp-" + Guid.NewGuid().ToString("N");
-        File.WriteAllBytes(tmp, bytes.ToArray());
+        using (var file = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+        {
+            file.Write(bytes);
+            file.Flush(flushToDisk: true); // on the disk before the rename: a power cut never leaves an empty key or graph
+        }
         File.Move(tmp, full, overwrite: true);
     }
 }

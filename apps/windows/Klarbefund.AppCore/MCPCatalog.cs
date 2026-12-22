@@ -381,7 +381,7 @@ public static class McpCatalog
             """
             # Security & Privacy Model (Windows)
 
-            - **Rest state**: `health.rl.sealed` is AES-256-GCM encrypted using a hardware TPM (`KBT1`) or CurrentUser DPAPI (`KBD1`) protected 256-bit key.
+            - **Rest state**: `health.rl.sealed` is AES-256-GCM encrypted using a hardware TPM inside CurrentUser DPAPI (`KBT2`) or CurrentUser DPAPI alone (`KBD1`) protected 256-bit key.
             - **Live unlock**: Requires Windows Hello (when configured) and active Windows user session; auto-seals on Lock (`SessionSwitch`), Sleep (`PowerModeChanged`), or exit.
             - **MCP isolation**: `klarbefund-mcp.exe` runs locally over **stdio only** (no HTTP listener, hence OAuth 2.1 is not applicable), opens ONLY the temporary `Snapshot/health.rl` read-only (`open` heartbeat < 20s), blocks Cypher write keywords, caps results at 500 rows, and writes validated answers exclusively into `Inbox/` for the main app to ingest.
             """),

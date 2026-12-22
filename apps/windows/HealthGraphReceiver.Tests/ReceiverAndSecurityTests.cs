@@ -301,6 +301,98 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>What an earlier version wrote: the TPM envelope (KBT1) without the DPAPI layer around it.</summary>
+    private static byte[] AsEarlierVersion(byte[] blob)
+    {
+        Assert.Equal("KBT2", Encoding.ASCII.GetString(blob, 0, 4));
+        var entropy = Encoding.UTF8.GetBytes("red.mabu.klarbefund.windows.v1");
+        return [.. "KBT1"u8, .. ProtectedData.Unprotect(blob[4..], entropy, DataProtectionScope.CurrentUser)];
+    }
+
+    /// <summary>
+    /// Issue #75: RSA-2048 alone never protects a key. Files from before are read and upgraded, and the graph
+    /// gets a new key, so the old key file opens nothing sealed afterwards. Windows' software provider stands
+    /// in for the TPM, which CI does not have.
+    /// </summary>
+    [Fact]
+    public void OlderTpmBlobsGetTheDpapiLayerAndTheGraphANewKey()
+    {
+        var dir = TestPaths.CreateTempDir();
+        var name = "Klarbefund-Test-Upgrade-" + Guid.NewGuid().ToString("N");
+        var software = CngProvider.MicrosoftSoftwareKeyStorageProvider;
+        try
+        {
+            var protector = new WindowsKeyProtector(name, provider: software);
+
+            // Pairing: the same certificate and token, in new files.
+            var storage = new ProtectedIdentityStorage(dir, protector);
+            var id = ReceiverIdentity.Ensure(storage, "127.0.0.1");
+            foreach (var item in ReceiverIdentity.Names)
+            {
+                var path = Path.Combine(dir, item + ".enc");
+                File.WriteAllBytes(path, AsEarlierVersion(File.ReadAllBytes(path)));
+            }
+            var again = ReceiverIdentity.Ensure(storage, "127.0.0.1");
+            Assert.Equal(id, again);
+            foreach (var item in ReceiverIdentity.Names)
+                Assert.Equal("KBT2", Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(dir, item + ".enc")), 0, 4));
+
+            // Graph: sealed by an earlier version, opened, sealed again.
+            var storePath = Path.Combine(dir, "health.rl");
+            var sealedPath = Path.Combine(dir, "health.rl.sealed");
+            var keyPath = Path.Combine(dir, "health.key.protected");
+            using (var store = new HealthStore(storePath))
+            {
+                store.InitSchema();
+                store.ReceiveReport(FhirParser.LoadBundle(File.ReadAllBytes(TestPaths.GoldenPath)));
+            }
+            Seal.Close(storePath, sealedPath, keyPath, protector);
+            var oldKeyFile = AsEarlierVersion(File.ReadAllBytes(keyPath));
+            File.WriteAllBytes(keyPath, oldKeyFile);
+            Seal.Open(sealedPath, storePath, keyPath, protector);
+            Assert.Equal(oldKeyFile, File.ReadAllBytes(keyPath));
+            Seal.Close(storePath, sealedPath, keyPath, protector);
+            Assert.Equal("KBT2", Encoding.ASCII.GetString(File.ReadAllBytes(keyPath), 0, 4));
+            Assert.NotEqual(protector.Unprotect(oldKeyFile), protector.Unprotect(File.ReadAllBytes(keyPath)));
+
+            var oldCopy = Path.Combine(dir, "backup.key.protected");
+            File.WriteAllBytes(oldCopy, oldKeyFile);
+            Assert.ThrowsAny<CryptographicException>(() => Seal.Open(sealedPath, storePath, oldCopy, protector));
+            Assert.False(File.Exists(storePath));
+
+            // The new key stays from then on, and the graph is whole.
+            var newKeyFile = File.ReadAllBytes(keyPath);
+            Seal.Open(sealedPath, storePath, keyPath, protector);
+            using (var reopened = new HealthStore(storePath, readOnly: true))
+                Assert.Equal(7, reopened.Count("Observation"));
+            Seal.Close(storePath, sealedPath, keyPath, protector);
+            Assert.Equal(newKeyFile, File.ReadAllBytes(keyPath));
+
+            // While a sealed graph still needs the old key, the key file is left alone.
+            File.WriteAllBytes(keyPath, oldKeyFile);
+            File.WriteAllBytes(storePath, [1, 2, 3]);
+            Seal.Close(storePath, sealedPath, keyPath, protector);
+            Assert.Equal(oldKeyFile, File.ReadAllBytes(keyPath));
+        }
+        finally
+        {
+            WindowsKeyProtector.DeleteTpmKeyIfExists(name, software);
+            Directory.Delete(dir, true);
+        }
+    }
+
+    /// <summary>Without the TPM an old blob is not rewritten for DPAPI alone, which would drop the TPM binding.</summary>
+    [Fact]
+    public void AnUpgradeNeverFallsBackToDpapiAlone()
+    {
+        var old = "KBT1"u8.ToArray();
+        Assert.Null(new WindowsKeyProtector(allowTpm: false).Upgrade(old, new byte[32]));
+        var noSuchProvider = new WindowsKeyProtector("x", provider: new CngProvider("Klarbefund has no such provider"));
+        Assert.Null(noSuchProvider.Upgrade(old, new byte[32]));
+        var dpapi = new WindowsKeyProtector(allowTpm: false).Protect(new byte[32]);
+        Assert.Null(new WindowsKeyProtector().Upgrade(dpapi, new byte[32]));
+    }
+
     [Theory]
     [InlineData("empty")]
     [InlineData("schema-less")]
