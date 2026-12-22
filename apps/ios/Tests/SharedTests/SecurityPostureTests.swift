@@ -14,7 +14,7 @@ import Testing
 @testable import Shared
 
 /// The security posture the self-assessment claims, pinned as tests
-/// (docs/klarbefund/self-assessment.md, BSI TR-03161 part 1). Each test reads
+/// (docs/klarbefund/self-assessment.md in the hub repository, BSI TR-03161 part 1). Each test reads
 /// the build files the claim points at, so a change that weakens the posture
 /// fails here before it ships, instead of surfacing in the next audit.
 ///
@@ -27,7 +27,7 @@ struct SecurityPostureTests {
     URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()  // SharedTests
       .deletingLastPathComponent()  // Tests
-      .deletingLastPathComponent()  // clients/ios
+      .deletingLastPathComponent()  // apps/ios
   }
 
   private func text(_ relative: String) throws -> String {
@@ -40,13 +40,23 @@ struct SecurityPostureTests {
     return try #require(any as? [String: Any], "\(relative) is a dictionary plist")
   }
 
-  // O.TrdP: no third-party software at all.
-  @Test("Package.swift declares no external dependency")
-  func noExternalPackages() throws {
+  // O.TrdP: the third-party software is Relate, through this repository's
+  // HealthGraph, and the 3D view's library; `Scripts/generate_sbom.py` lists both.
+  @Test("The only external Swift package is Relate, held to one minor version")
+  func externalPackages() throws {
     let manifest = try text("Package.swift")
-    #expect(!manifest.contains(".package("), "a .package( line would add a third-party dependency")
+    #expect(!manifest.contains(".package("), "the app's own package has no dependency")
     let project = try text("project.yml")
-    #expect(!project.contains("\npackages:"), "project.yml must not add Swift packages")
+    let start = try #require(project.range(of: "\npackages:\n"))
+    let end = try #require(project.range(of: "\ntargets:", range: start.upperBound..<project.endIndex))
+    let declared = project[start.upperBound..<end.lowerBound].split(separator: "\n")
+      .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.hasPrefix("#") }
+    #expect(declared == ["HealthGraph:", "path: ../.."], "project.yml: only this repository's own package")
+    let healthGraph = try text("../../Package.swift")
+    #expect(healthGraph.components(separatedBy: ".package(").count == 2, "HealthGraph has one dependency")
+    #expect(
+      healthGraph.contains(
+        ".package(url: \"https://github.com/relatedb/relate\", .upToNextMinor(from:"))
   }
 
   // O.Purp: no tracking, and the privacy manifest says what is collected.

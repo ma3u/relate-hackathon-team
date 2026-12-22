@@ -12,7 +12,7 @@
 import PackageDescription
 
 // The iPhone client (#186). Today it holds the generated analyte table shared
-// with services/epa-ingest, and a parity check that the generated Swift agrees
+// with services/epa-ingest in the hub, and a parity check that the generated Swift agrees
 // with the TypeScript it came from. App targets land here as they are written.
 let package = Package(
   name: "MVHDClient",

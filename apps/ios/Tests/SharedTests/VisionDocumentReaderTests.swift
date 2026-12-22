@@ -18,7 +18,7 @@
 
   /// Renders a synthetic German lab sheet at A4 150 dpi.
   ///
-  /// Synthetic on purpose. `clients/ios/README.md` forbids health data in this
+  /// Synthetic on purpose. `apps/ios/README.md` forbids health data in this
   /// directory outright, so the fixture is drawn at test time from fictional
   /// values rather than committed as an image, and nothing on it belongs to a
   /// real person.

@@ -51,7 +51,7 @@ unset. App Store Connect shows it to every tester, and whose address that
 should be is not a decision for a file in a repository.
 
 The screenshot PNGs are deliberately absent from the repository.
-`clients/ios/.gitignore` blocks every image in this tree so a real lab report
+`apps/ios/.gitignore` blocks every image in this tree so a real lab report
 cannot be committed by accident, and these five are reproduced exactly by
 `capture-screenshots.sh` from `DemoSeed`, so there is nothing to gain by
 widening that rule.

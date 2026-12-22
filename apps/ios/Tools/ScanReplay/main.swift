@@ -69,7 +69,8 @@ guard let path = options.path else {
 }
 
 let root = URL(fileURLWithPath: path).standardizedFileURL
-if root.path.contains("/clients/ios/") {
+// The app lived in the hub repository under clients/ios until 2026-12; old checkouts still exist.
+if root.path.contains("/apps/ios/") || root.path.contains("/clients/ios/") {
   FileHandle.standardError.write(
     Data("refusing: a diagnostics export is health data and must not live inside the repository\n".utf8))
   exit(2)

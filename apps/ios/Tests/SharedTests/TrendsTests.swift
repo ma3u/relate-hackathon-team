@@ -259,12 +259,12 @@ struct ReferenceDisplayTests {
     }
   }
 
-  @Test("175 rows are 99 cards")
+  @Test("176 rows are 99 cards")
   func everythingIsCovered() {
     let cards = ReferenceRanges.byAnalyte(ReferenceRanges.all)
-    #expect(ReferenceRanges.all.count == 175)
+    #expect(ReferenceRanges.all.count == 176)
     #expect(cards.count == 99)
-    #expect(cards.flatMap { $0 }.count == 175, "and no row is dropped on the way")
+    #expect(cards.flatMap { $0 }.count == 176, "and no row is dropped on the way")
   }
 
   @Test("a unit is shown the way it is written, not the way it is coded")

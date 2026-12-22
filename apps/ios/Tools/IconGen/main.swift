@@ -13,7 +13,7 @@
 // Drawn with CoreGraphics rather than shipped as a binary blob, so the icon is
 // reviewable in a diff and regenerates at any size.
 //
-//   cd clients/ios && swift run IconGen
+//   cd apps/ios && swift run IconGen
 //
 // The mark: a document whose printed lines resolve into one rising trend, the
 // product in one image. Paper becomes a series. The upward line is deliberately

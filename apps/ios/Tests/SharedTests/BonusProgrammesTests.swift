@@ -56,7 +56,7 @@ struct BonusProgrammesTests {
   func readsThePortalFixture() throws {
     let url = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent().appendingPathComponent(
-        "../../../../ui/public/mock/patient_programmes.json"
+        "Fixtures/patient_programmes.json"
       ).standardizedFileURL
     let offer = try #require(ProgrammeOffer.parse(try Data(contentsOf: url)))
     #expect(offer.programmes.first?.programmeId == programmeId)

@@ -20,7 +20,7 @@ import Foundation
 ///
 /// A truth file is written by hand, from the paper, by the person the sheet
 /// belongs to or someone they asked. It lives where the diagnostics export
-/// lives, outside this repository, always (`clients/ios/README.md`, rule 1).
+/// lives, outside this repository, always (`apps/ios/README.md`, rule 1).
 /// Only the `Summary`, which carries counts and LOINC codes and no values, is
 /// meant to leave that folder.
 public enum ExtractionAccuracy {

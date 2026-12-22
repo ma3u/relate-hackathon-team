@@ -13,11 +13,11 @@ import SwiftUI
 import WebKit
 
 /// The health graph on this iPhone in 3D: the same page Klarbefund for Mac shows
-/// (relate-hackathon-team `scripts/graph3d.html`), built by the same HealthGraph function
+/// (`scripts/graph3d.html` in this repository), built by the same HealthGraph function
 /// (`graph3DPage`) from the graph on this phone, with a phone layout: the graph full screen,
 /// the risk overview and a tapped node's details in a sheet at the bottom.
 ///
-/// Everything is in the app bundle (`Graph3D/`): the page, and 3d-force-graph 1.80.1 (MIT,
+/// Everything is in the app bundle: the page, and 3d-force-graph 1.80.1 (MIT,
 /// three.js inside), byte for byte the npm package's `dist/3d-force-graph.min.js`. Nothing is
 /// loaded from the network, and the page keeps nothing on disk. Links to a paper or PubMed open
 /// in Safari.

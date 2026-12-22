@@ -28,7 +28,7 @@ cd "$(dirname "$0")/.."
 BUNDLE=red.mabu.meinbefund
 OUT="${1:-$HOME/Downloads}"
 case "$(cd "$OUT" && pwd)" in
-  *"/clients/ios"*) echo "refusing: a diagnostics export is health data and never lives in the repository" >&2; exit 2 ;;
+  *"/apps/ios"* | *"/clients/ios"*) echo "refusing: a diagnostics export is health data and never lives in the repository" >&2; exit 2 ;;
 esac
 
 DEVICE="${DEVICE:-}"

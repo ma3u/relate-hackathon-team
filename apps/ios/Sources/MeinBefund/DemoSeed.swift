@@ -19,7 +19,7 @@
   /// not compiled cannot.
   ///
   /// Every value here is invented. App Store screenshots are published to the
-  /// world, and `clients/ios/README.md` forbids health data in this directory
+  /// world, and `apps/ios/README.md` forbids health data in this directory
   /// outright, so screenshots of a real panel would break both at once. The
   /// numbers are chosen to show the app doing its actual job: a value above its
   /// printed range, a German thousands separator, an analyte the dictionary

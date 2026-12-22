@@ -11,7 +11,7 @@
 #
 # CodeQL cannot read Swift from source alone: it watches a real build. On
 # GitHub that costs a macOS runner and about 17 minutes, so .github/workflows/
-# codeql-swift.yml runs only when clients/ios changes (and weekly). This runs
+# codeql-swift.yml runs weekly and by hand. This runs
 # the same suite with the same build here, so a finding shows up before the
 # push rather than after it.
 #

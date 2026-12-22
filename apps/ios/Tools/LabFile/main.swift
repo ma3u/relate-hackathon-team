@@ -37,7 +37,8 @@ let showRows = arguments.contains("--rows")
 let showFragments = arguments.contains("--fragments")
 let showHistory = arguments.contains("--history")
 let url = URL(fileURLWithPath: path).standardizedFileURL
-if url.path.contains("/clients/ios/") {
+// The app lived in the hub repository under clients/ios until 2026-12; old checkouts still exist.
+if url.path.contains("/apps/ios/") || url.path.contains("/clients/ios/") {
   FileHandle.standardError.write(
     Data("refusing: a lab report is health data and must not live inside the repository\n".utf8))
   exit(2)

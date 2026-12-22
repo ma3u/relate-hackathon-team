@@ -15,7 +15,7 @@
 // same refusals. A table that is byte-identical to its source and still resolves
 // Lp(a) differently would pass the first check and fail a patient.
 //
-//   cd clients/ios && swift run AnalyteParity
+//   cd apps/ios && swift run AnalyteParity
 import Foundation
 import Shared
 

@@ -21,8 +21,8 @@ cd "$(dirname "$0")/.."
 
 # The generated dictionary must match its TypeScript source before anything
 # reaches a phone: an iPhone coding a value one way and the CLI another is the
-# failure this monorepo exists to prevent.
-(cd ../../services/epa-ingest && npm run --silent generate:swift -- --check >/dev/null)
+# failure the check exists to prevent.
+./Scripts/sync_from_hub.py --check --latest
 
 team="${TEAM_ID:-}"
 if [[ -z "$team" ]]; then

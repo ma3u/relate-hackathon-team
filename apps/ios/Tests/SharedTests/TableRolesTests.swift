@@ -37,7 +37,7 @@ struct TableRolesTests {
   /// Taken from the column order of a Berlin study centre's report scanned on
   /// 2026-09-13, which puts unit and reference range *before* the result. The
   /// analyte names and every number here are fictional; only the shape is real,
-  /// because `clients/ios/README.md` forbids health data in this directory.
+  /// because `apps/ios/README.md` forbids health data in this directory.
   private static let unitFirst: [[String]] = [
     ["Analyt", "Einheit", "Referenzbereich", "Wert"],
     ["Cholesterin [P]", "mg/dl", "< 200", "212"],

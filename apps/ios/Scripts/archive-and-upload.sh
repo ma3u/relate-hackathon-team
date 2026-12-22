@@ -68,9 +68,9 @@ command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcode
 xcodegen generate
 
 # The generated analyte table must match its TypeScript source before a build
-# goes to a tester: a stale copy is the divergence clients/ios exists to stop.
-echo "==> Checking the generated analyte table is current"
-(cd ../../services/epa-ingest && npm run --silent generate:swift -- --check)
+# goes to a tester: a stale copy is the divergence apps/ios exists to stop.
+echo "==> Checking the files generated in the hub are current"
+./Scripts/sync_from_hub.py --check --latest
 
 # Every user-visible string needs both languages, and none of them may be
 # German sitting in the English base. Cheap here, expensive after upload.

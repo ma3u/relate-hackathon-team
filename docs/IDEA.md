@@ -23,7 +23,7 @@ Status: draft, Nov 11, 2026 · Owner: [@ma3u](https://github.com/ma3u) · Feedba
 
 The hackathon rules say **new projects only, started on or after Nov 11, 2026**. Reusing earlier code is allowed if disclosed, and only contest-period work is judged. So:
 
-- **Pre-existing (disclosed, not judged):** the Klarbefund iOS app (`clients/ios/` in [MinimumViableHealthDataspacev2](https://github.com/ma3u/MinimumViableHealthDataspacev2)): VisionKit OCR, `LabLineParser`, LOINC lookup (1760 codings), `FhirBundle.swift`, `OmopExport.swift`, sealed on-device storage, consent ledger, and the EHDS Hub with its 5-layer Neo4j graph.
+- **Pre-existing (disclosed, not judged):** the Klarbefund iOS app (built in [MinimumViableHealthDataspacev2](https://github.com/ma3u/MinimumViableHealthDataspacev2); moved here as [`apps/ios`](../apps/ios) in December 2026, after the hackathon, with its history): VisionKit OCR, `LabLineParser`, LOINC lookup (1760 codings), `FhirBundle.swift`, `OmopExport.swift`, sealed on-device storage, consent ledger, and the EHDS Hub with its 5-layer Neo4j graph.
 - **New in this hackathon (judged):** the Relate export module, the local graph schema and transforms, local query and agent tooling, the browser graph viewer, and the consented push. All of it lives in **this** repo.
 
 ## Architecture

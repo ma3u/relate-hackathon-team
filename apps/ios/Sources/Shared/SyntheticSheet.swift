@@ -18,7 +18,7 @@
   /// hand-held scan of a piece of A4 actually is.
   ///
   /// Synthetic and generated at test time rather than committed, because
-  /// `clients/ios/README.md` forbids health data in this directory outright.
+  /// `apps/ios/README.md` forbids health data in this directory outright.
   /// Every value here is fictional.
   ///
   /// The degradations are not decoration. Scanning happens in a kitchen, at

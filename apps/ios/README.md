@@ -3,9 +3,13 @@
 The iPhone health-document scanner ([#186](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/186)).
 Scan a paper lab report, get structured values with their provenance intact, keep
 them encrypted on the device. What a person sees, screen by screen with
-screenshots, is the [user guide](../../docs/klarbefund/user-guide.md); the long
-form of this file is the [developer guide](../../docs/klarbefund/developer-guide.md).
+screenshots, is the [user guide](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/klarbefund/user-guide.md); the long
+form of this file is the [developer guide](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/klarbefund/developer-guide.md).
 This file is the command card.
+
+The app moved here from `clients/ios` of the [EHDS Integration Hub](https://github.com/ma3u/MinimumViableHealthDataspacev2)
+in December 2026, with its history. In this folder, a bare `#186`, an `ADR-...`,
+`docs/...`, `services/...` and `ui/...` name an issue or a file of the hub.
 
 ```bash
 brew install xcodegen          # once
@@ -37,16 +41,13 @@ that must exist in your Apple Developer account first.
 Scripts/codeql-swift.sh       # CodeQL on the app (and Shared), before a push
 ```
 
-CodeQL needs a real build to see Swift, so on GitHub it runs only when
-`clients/ios/` changes (`.github/workflows/codeql-swift.yml`), on a macOS
-runner for about 17 minutes. The script runs the same suite with the same
-build here and exits 1 on any finding not listed, with its reason, in
-`Scripts/codeql-accepted.txt`. It needs `brew install --cask codeql`.
-
-The `codeql-swift` pre-push hook runs it for you when a push changes the Swift
-sources, `Package.swift`, `project.yml` or the accepted list: about 15 minutes,
-once per push. `SKIP=codeql-swift git push` skips it once; without CodeQL or
-Xcode it warns and passes.
+CodeQL needs a real build to see Swift, so on GitHub it runs weekly, by hand,
+and on a pull request only when the workflow, the script or `project.yml`
+changes ([`codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)). The
+script runs the same suite with the same build here and exits 1 on any finding
+not listed, with its reason, in `Scripts/codeql-accepted.txt`. It needs
+`brew install --cask codeql`, and skips on macOS 27, where CodeQL cannot trace
+a build.
 
 ## Two test suites, and what each is for
 
@@ -78,7 +79,7 @@ is the same page as a picture, turned by 0.7 degrees. Both are drawn by
 value are invented. `SamplePracticeSheetTests` imports both the way the app
 does, and `SheetLayoutTests` prints one panel in every column order (84
 layouts) and expects the same values each time
-([ADR-109](../../docs/ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md)).
+([ADR-109](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-109-a-lab-table-is-read-by-its-columns.md)).
 They are also the files to hand to someone who wants to try the import
 without a report of their own. The same 22 results are a report of the
 development dataset (`-MBDevData`, "Auftragsblatt, Praxis Dr. Beispiel"), so
@@ -211,7 +212,7 @@ path inside this repository, because a lab report is health data (rule 1 below).
 The store is sealed under a key that never leaves the phone, so a container
 download yields ciphertext. The way to get evidence off the device is the
 app's own **Export diagnostics** (menu, or per report), which asks for
-confirmation in words and hands a zip to the share sheet ([ADR-038](../../docs/ADRs/ADR-038-scan-retained-diagnostics-export.md)):
+confirmation in words and hands a zip to the share sheet ([ADR-038](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-038-scan-retained-diagnostics-export.md)):
 
 ```
 klarbefund-diagnostics-2026-09-19/
@@ -242,7 +243,7 @@ swift run ScanReplay ~/Downloads/klarbefund-diagnostics-2026-09-19 --truth  # ac
 
 `--truth` measures each replayed report against a hand-written `truth.json`
 beside its `diagnostics.json` (format and pilot procedure in
-[`docs/klarbefund/evidence.md`](../../docs/klarbefund/evidence.md)). It prints
+[`docs/klarbefund/evidence.md`](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/klarbefund/evidence.md)). It prints
 which fields of which rows were wrong, never the values, and with `--json` only
 the counts, which is the part that may be published.
 
@@ -252,7 +253,7 @@ existed has only `report.json`; for those it re-runs the refused rows through
 the current parser and dictionary, which is less than a replay and enough to
 grow the dictionary. Add an analyte to `analytes.ts`,
 regenerate, replay, and see the real sheet's rows move from unmatched to coded
-without scanning it again. It refuses a path inside `clients/ios/`.
+without scanning it again. It refuses a path inside `apps/ios/`.
 
 ## The self-test
 
@@ -306,7 +307,7 @@ rather than stored as if it were the same thing.
 ## Reference values and trends
 
 The app shows two things beside your own numbers, and both are deliberately
-limited ([ADR-039](../../docs/ADRs/ADR-039-published-reference-ranges.md)).
+limited ([ADR-039](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-039-published-reference-ranges.md)).
 
 **Reference values** quotes published thresholds: a `guideline` column, what
 the body states for adults, and an `optimal` column, the lowest-risk band the
@@ -416,7 +417,7 @@ both writers to it.
 
 ## Connect to EHDS
 
-#473, [ADR-049](../../docs/ADRs/ADR-049-klarbefund-connects-by-device-grant.md). The
+#473, [ADR-049](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-049-klarbefund-connects-by-device-grant.md). The
 patient screen starts an OAuth 2.0 device grant for the public Keycloak client
 `klarbefund-app` and shows it as a QR code carrying a `klarbefund://connect`
 link; the app polls Keycloak for the token and registers with the hub.
@@ -471,38 +472,35 @@ consents.sealed     the three consent decisions (ConsentLedger)
 Records written before a field existed still decode; every later field is
 optional or defaulted.
 
-## Why in-repo
+## What the app shares with the hub
 
-The app and [`services/epa-ingest`](../../services/epa-ingest) do the same job on
+The app and [`services/epa-ingest`](https://github.com/ma3u/MinimumViableHealthDataspacev2/tree/main/services/epa-ingest) do the same job on
 different devices: paper → structured, provenance-stamped FHIR. They share the
 analyte dictionary, the parsing rules, the provenance model and the export
-format. Two repositories would mean two copies of all four, and the one failure
-mode worth designing against here is **two divergent analyte dictionaries**:
-where an iPhone codes Lp(a) one way and the CLI another, and nobody notices until
-a value reaches a doctor.
+format. The failure mode worth designing against is **two divergent analyte
+dictionaries**: an iPhone codes Lp(a) one way and the hub another, and nobody
+notices until a value reaches a doctor.
 
-The cost is a polyglot repository: TypeScript, Swift, Python, Cypher, Bash. That
-is already true (`services/catalog-crawler` is Python), so this adds a language
-rather than a category.
-
-## The shared dictionary is generated, never copied
-
-`Sources/Shared/Analytes.generated.swift` is produced from
-`services/epa-ingest/src/analytes.ts`:
+So each shared table has one source, TypeScript in the hub, and is generated
+there: `Analytes.generated.swift` and `ReferenceRanges.generated.swift`
+(`services/epa-ingest`), `PromptText.generated.swift`
+(`services/claude-federation`) and the golden FHIR bundles both writers are
+tested against. This folder holds copies, at the hub commit in
+[`Scripts/hub-files.json`](Scripts/hub-files.json):
 
 ```bash
-cd services/epa-ingest && npm run generate:swift
+Scripts/sync_from_hub.py --check            # the copies are the pinned commit's (CI)
+Scripts/sync_from_hub.py --check --latest   # and the hub has nothing newer (every upload)
+Scripts/sync_from_hub.py --update           # take the hub's current files
 ```
 
-Do not hand-edit it. Add an analyte to `analytes.ts`, regenerate, commit both.
-CI fails if the generated file is out of date with its source, a check that
-exists because a stale copy is exactly the silent divergence the monorepo was
-chosen to prevent.
+Do not hand-edit a copy. Add an analyte to `analytes.ts` in the hub, run
+`npm run generate:swift` there, merge, then `--update` here.
 
 ## Layout
 
 ```
-clients/ios/
+apps/ios/
   project.yml                    XcodeGen spec; the .xcodeproj is generated, not committed
   Package.swift                  SwiftPM: Shared + the tools + tests
   Sources/
@@ -517,6 +515,8 @@ clients/ios/
     SampleSheet/                 draws the synthetic reports the tests import (PDF, scan, truth file)
     IconGen/                     draws the app icon with CoreGraphics
   Tests/SharedTests/             parser and provenance tests
+  Scripts/sync_from_hub.py       the files generated in the hub
+  Scripts/generate_sbom.py       writes sbom/klarbefund-ios.cdx.json
   Scripts/archive-and-upload.sh  archive → App Store Connect → TestFlight
 ```
 
@@ -531,14 +531,14 @@ resolve into one rising trend. The upward line is the passage of time, not a
    exported HealthKit archives, no screenshots containing real values, not even
    temporarily, not even gitignored. Test fixtures are synthetic, the way
    `services/epa-ingest/__tests__/fixtures/` already is.
-2. **No real organisation in demo content.** `CLAUDE.md` forbids it outside the
+2. **No real organisation in demo content.** The hub's `CLAUDE.md` forbids it outside the
    `NEXT_PUBLIC_DEMO_TK` flag, and names Charité explicitly. The study this app
    is built for is real; the demo centre is fictional.
 
 ## CI
 
-Swift needs a macOS runner. GitHub-hosted macOS runners are free for public
-repositories but have lower concurrency than Linux, so the iOS job is
-path-filtered to `clients/ios/**` and must not gate the web or service suites.
-Conversely, `ui/**` and `services/**` workflows exclude `clients/ios/**` so an
-app change does not rebuild the dataspace.
+[`ios.yml`](../../.github/workflows/ios.yml) runs on a macOS runner when this
+folder, the HealthGraph library or the 3D page changes: the unit tests, the
+analyte parity, the files from the hub, the bill of materials, a simulator build
+and the check that every string is there in English and German. The UI tests run
+on a Mac (`Scripts/run-ui-tests.sh`).
