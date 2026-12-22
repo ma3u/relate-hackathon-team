@@ -540,6 +540,14 @@ struct PerDayMeasurementTests {
   }
 }
 
+/// The app keeps months in UTC. A machine west of Greenwich, such as Xcode Cloud's,
+/// would read the month before in its own time zone.
+private let utcCalendar: Calendar = {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = .gmt
+  return calendar
+}()
+
 /// The values a scale plots behind the one it names.
 @Suite("A chart's own history, and not counting it twice")
 struct ChartHistoryTests {
@@ -580,7 +588,7 @@ struct ChartHistoryTests {
     // was updated in, and each one to its left is the month before.
     let axis = DeviceScreen.ChartHistory.axis(in: Self.card, updatedOn: Self.updated)
     #expect(axis.count == 12)
-    let calendar = Calendar(identifier: .gregorian)
+    let calendar = utcCalendar
     let first = try #require(axis.first).month
     let last = try #require(axis.last).month
     #expect(calendar.component(.year, from: first) == 2025)
@@ -606,7 +614,7 @@ struct ChartHistoryTests {
     #expect(points.count == 6)
     #expect(points.map(\.value) == [38.1, 38.3, 38.4, 38.2, 38.0, 38.3])
 
-    let calendar = Calendar(identifier: .gregorian)
+    let calendar = utcCalendar
     #expect(points.map { calendar.component(.month, from: $0.month) } == [10, 11, 1, 2, 3, 4])
   }
 
@@ -618,7 +626,7 @@ struct ChartHistoryTests {
       in: Self.card, updatedOn: Self.updated, headline: 38.4)
     let without = DeviceScreen.ChartHistory.points(in: Self.card, updatedOn: Self.updated)
     #expect(without.count == withHeadline.count + 1)
-    let calendar = Calendar(identifier: .gregorian)
+    let calendar = utcCalendar
     #expect(!withHeadline.contains { calendar.component(.month, from: $0.month) == 5 })
   }
 
@@ -747,7 +755,7 @@ struct ChartPlotTests {
     let axis = DeviceScreen.ChartHistory.axis(in: mangled, updatedOn: updated)
     #expect(axis.count == 12, "the months the recogniser lost are fitted back in")
 
-    let calendar = Calendar(identifier: .gregorian)
+    let calendar = utcCalendar
     let march = try #require(axis.first { calendar.component(.month, from: $0.month) == 3 })
     // Between February at 0.532 and May at 0.737, two months apart from each.
     #expect(abs(march.x - 0.60) < 0.03, "and land where they belong")
