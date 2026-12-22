@@ -26,7 +26,7 @@ SIMULATOR="${SIMULATOR:-iPhone 17 Pro}"
 only="${1:-}"
 
 command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcodegen"; exit 1; }
-xcodegen generate >/dev/null
+Scripts/generate-project.sh
 
 args=(
   -project MeinBefund.xcodeproj

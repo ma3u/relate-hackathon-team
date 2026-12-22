@@ -76,7 +76,7 @@ step "Bill of materials" apps/ios Scripts/generate_sbom.py --check
 step "English and German" apps/ios Scripts/check-localization.sh
 step "Analyte parity" apps/ios swift run AnalyteParity
 step "iPhone unit tests" apps/ios swift test --skip "$recogniser"
-step "Xcode project" apps/ios xcodegen generate
+step "Xcode project is current" apps/ios Scripts/generate-project.sh --check
 step "iPhone app build" apps/ios xcodebuild -project MeinBefund.xcodeproj -scheme MeinBefund \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$root/.build/test-mac-dd" \

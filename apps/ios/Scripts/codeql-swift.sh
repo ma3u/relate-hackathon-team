@@ -71,7 +71,7 @@ if [ "${KEEP_DB:-}" != "1" ]; then
   trap 'rm -rf "$work"' EXIT
 fi
 
-xcodegen generate >/dev/null
+Scripts/generate-project.sh
 
 # The same build as the workflow: simulator SDK, no signing (CodeQL needs the
 # compiler invocations, not a runnable app), a private DerivedData so a stale

@@ -65,7 +65,7 @@ if [ "$UPLOAD_ONLY" = false ]; then
 
 echo "==> Regenerating the Xcode project"
 command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcodegen"; exit 1; }
-xcodegen generate
+./Scripts/generate-project.sh
 
 # The generated analyte table must match its TypeScript source before a build
 # goes to a tester: a stale copy is the divergence apps/ios exists to stop.

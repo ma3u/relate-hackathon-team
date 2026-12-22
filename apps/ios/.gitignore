@@ -33,4 +33,9 @@ DerivedData/
 !Tests/SharedTests/Fixtures/sample-reports/two-page-report-scan.pdf
 !Tests/SharedTests/Fixtures/sample-reports/english-report.pdf
 !Tests/SharedTests/Fixtures/sample-reports/english-report-scan.pdf
-MeinBefund.xcodeproj/
+# The project is committed for Xcode Cloud (Scripts/generate-project.sh), but not
+# what Xcode keeps per person.
+xcuserdata/
+MeinBefund.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/configuration/
+# Xcode Cloud needs the package versions pinned.
+!MeinBefund.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
