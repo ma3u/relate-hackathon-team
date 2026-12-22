@@ -106,13 +106,13 @@ struct ContentView: View {
     ])
     Text("iPhone and Mac need the same Wi-Fi. The connection is encrypted and pinned to this Mac (\(model.address)).")
       .font(.caption).foregroundStyle(.secondary)
-    // Issue #75: from macOS 26 the key exchange includes ML-KEM, so a recording of the Wi-Fi traffic
-    // stays unreadable for a future quantum computer.
-    if TransportSecurity.receiverIsQuantumSafe {
-      Label("Also protected against future quantum computers.", systemImage: "lock.shield")
+    // Issue #75 (NSA/CISA warning, December 2026): from macOS 26 the key exchange includes ML-KEM,
+    // so it does not rest on an elliptic curve alone.
+    if TransportSecurity.receiverOffersMLKEM {
+      Label("Key exchange with the new NIST standard (ML-KEM).", systemImage: "lock.shield")
         .font(.caption).foregroundStyle(.secondary)
     } else {
-      Label("Not yet protected against future quantum computers: that needs macOS 26 or later.",
+      Label("Key exchange without the new NIST standard (ML-KEM): that needs macOS 26 or later.",
         systemImage: "exclamationmark.shield")
         .font(.caption).foregroundStyle(.orange)
     }

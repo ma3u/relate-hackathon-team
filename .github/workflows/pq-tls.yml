@@ -1,4 +1,4 @@
-name: Post-quantum TLS
+name: ML-KEM on our hosts
 # Issue #75: do the hosts the apps talk to negotiate X25519MLKEM768? Weekly, because a host can fall
 # back when its provider changes TLS settings. Known gaps are listed but do not fail the run.
 

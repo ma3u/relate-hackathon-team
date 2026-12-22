@@ -126,7 +126,7 @@ class PinnedReceiverClient(
 
         val expectedPin = hexToBytes(endpoint.fingerprint)
         val trustManager = PinnedLeafTrustManager(expectedPin)
-        // "TLS", not a version: TLS 1.3 is what carries the hybrid post-quantum key exchange
+        // "TLS", not a version: TLS 1.3 is what carries the hybrid key exchange with ML-KEM
         // (X25519MLKEM768, issue #75). No groups are pinned here, so the platform's Conscrypt offers
         // whatever it supports, including ML-KEM where Android turns it on.
         val sslContext = SSLContext.getInstance("TLS").apply {

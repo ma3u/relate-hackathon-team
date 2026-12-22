@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Which hosts the apps talk to negotiate the hybrid post-quantum key exchange X25519MLKEM768 (issue #75)?
+# Which hosts the apps talk to negotiate the hybrid key exchange with ML-KEM, X25519MLKEM768 (issue #75)?
 # Offers only that group over TLS 1.3, so the handshake succeeds only if the server speaks it.
 # Needs OpenSSL 3.5 or later (set OPENSSL=/path/to/openssl). Exits 1 if a required host falls back.
 #
@@ -30,7 +30,7 @@ echo "$HOSTS" | while read -r host required; do
   case "$host" in *:*) addr=$host; name=${host%%:*} ;; *) addr=$host:443; name=$host ;; esac
   out=$(echo | "$OPENSSL" s_client -connect "$addr" -servername "$name" -tls1_3 -groups "$GROUP" -brief 2>&1)
   if echo "$out" | grep -q "$GROUP"; then
-    printf '%-28s %-16s %s\n' "$host" "$GROUP" "quantum-safe"
+    printf '%-28s %-16s %s\n' "$host" "$GROUP" "ML-KEM"
   elif [ "$required" = 1 ]; then
     printf '%-28s %-16s %s\n' "$host" "-" "FALLS BACK (required)"
     echo fail >> "${TMPDIR:-/tmp}/pq_tls_check.$$"

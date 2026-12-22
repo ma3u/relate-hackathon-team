@@ -245,13 +245,15 @@ public sealed partial class MainWindow : Window
 
         var endpoint = _controller.Port > 0 ? $"{_controller.Address}:{_controller.Port}" : _controller.Address;
         LanNoticeText.Text = Strings.Format("Phone and PC need the same Wi-Fi. The connection is TLS-encrypted and pinned to this PC ({0}).", lang, endpoint);
-        // Issue #75: Windows has the hybrid post-quantum key exchange, but ships it turned off.
-        var quantumSafe = TransportSecurity.ReceiverIsQuantumSafe;
-        QuantumSafeText.Text = quantumSafe
-            ? Strings.T("Also protected against future quantum computers.", lang)
-            : Strings.Format("Not yet protected against future quantum computers. Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}", lang, TransportSecurity.EnableCommand);
-        QuantumSafeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
-            quantumSafe ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush"];
+        // Issue #75: Windows has the hybrid key exchange with ML-KEM, but ships it turned off.
+        var mlKem = TransportSecurity.ReceiverOffersMlKem;
+        KeyExchangeText.Text = mlKem
+            ? Strings.T("Key exchange with the new NIST standard (ML-KEM).", lang)
+            : TransportSecurity.SetByPolicy
+                ? Strings.Format("Key exchange without the new NIST standard (ML-KEM). A Windows policy sets this on your PC: whoever manages it can put {0} first.", lang, TransportSecurity.HybridGroup)
+                : Strings.Format("Key exchange without the new NIST standard (ML-KEM). Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}", lang, TransportSecurity.EnableCommand);
+        KeyExchangeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
+            mlKem ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush"];
         FirewallStatusText.Text = _controller.FirewallStatus;
         FirewallButton.Content = Strings.T("Allow on private networks…", lang);
         FirewallButton.Visibility = _controller.FirewallRuleMissing ? Visibility.Visible : Visibility.Collapsed;

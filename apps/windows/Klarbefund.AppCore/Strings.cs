@@ -43,9 +43,11 @@ public static class Strings
             "Scannen Sie diesen Code und tippen Sie dann auf **Jetzt alles senden**.",
         ["Phone and PC need the same Wi-Fi. The connection is TLS-encrypted and pinned to this PC ({0})."] =
             "Telefon und PC müssen im selben WLAN sein. Die Verbindung ist TLS-verschlüsselt und fest an diesen PC gebunden ({0}).",
-        ["Also protected against future quantum computers."] = "Auch gegen künftige Quantencomputer geschützt.",
-        ["Not yet protected against future quantum computers. Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}"] =
-            "Noch nicht gegen künftige Quantencomputer geschützt. Windows 11 ab 24H2 kann es, wenn Sie es einschalten: in PowerShell als Administrator ausführen: {0}",
+        ["Key exchange with the new NIST standard (ML-KEM)."] = "Schlüsselaustausch mit dem neuen NIST-Standard (ML-KEM).",
+        ["Key exchange without the new NIST standard (ML-KEM). Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}"] =
+            "Schlüsselaustausch noch ohne den neuen NIST-Standard (ML-KEM). Windows 11 ab 24H2 kann es, wenn Sie es einschalten: in PowerShell als Administrator ausführen: {0}",
+        ["Key exchange without the new NIST standard (ML-KEM). A Windows policy sets this on your PC: whoever manages it can put {0} first."] =
+            "Schlüsselaustausch noch ohne den neuen NIST-Standard (ML-KEM). Auf diesem PC legt das eine Windows-Richtlinie fest: Wer den PC verwaltet, kann {0} an die erste Stelle setzen.",
         ["Copy pairing link"] = "Kopplungslink kopieren",
         ["Pairing link copied"] = "Kopplungslink kopiert",
         ["Private Wi-Fi firewall rule active (TCP {0})"] = "Firewall-Regel nur für privates Netzwerk aktiv (TCP {0})",

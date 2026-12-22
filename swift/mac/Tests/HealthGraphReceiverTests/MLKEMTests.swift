@@ -4,8 +4,8 @@ import Testing
 @testable import HealthGraphReceiver
 import HealthGraphReceiverNIOSSL
 
-/// Issue #75: the receivers must negotiate the hybrid post-quantum key exchange X25519MLKEM768, so a
-/// recording of the Wi-Fi traffic cannot be decrypted later by a quantum computer. Apple has no API that
+/// Issue #75 (NSA/CISA warning of 2 December 2026): the receivers must negotiate the hybrid key exchange
+/// X25519MLKEM768, so the Wi-Fi traffic does not rest on X25519 alone. Apple has no API that
 /// names the negotiated group, so an OpenSSL client (3.5 or later) offers only that group: the handshake
 /// succeeds only if the server speaks it.
 enum PQProbe {
@@ -73,7 +73,7 @@ extension ReceiverTests {
     } else {
       #expect(group == nil)
     }
-    #expect(TransportSecurity.receiverIsQuantumSafe == PQProbe.appleTLSHasMLKEM)
+    #expect(TransportSecurity.receiverOffersMLKEM == PQProbe.appleTLSHasMLKEM)
   }
 
   /// The command-line receiver (BoringSSL in swift-nio-ssl) on every macOS.

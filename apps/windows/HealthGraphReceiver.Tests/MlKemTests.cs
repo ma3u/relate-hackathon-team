@@ -8,12 +8,12 @@ using Xunit.Abstractions;
 namespace Klarbefund.Windows.HealthGraphReceiver.Tests;
 
 /// <summary>
-/// Issue #75: hybrid post-quantum key exchange (X25519MLKEM768) on the Windows receiver. Schannel does not
+/// Issue #75: hybrid key exchange with ML-KEM (X25519MLKEM768) on the Windows receiver. Schannel does not
 /// report the negotiated group, so an OpenSSL client (3.5 or later) offers only that group: the handshake
 /// succeeds only if Schannel has it enabled. The app's own check (<see cref="TransportSecurity"/>, which
 /// reads the Windows setting) must agree with what the handshake shows.
 /// </summary>
-public sealed class QuantumSafeTests(ITestOutputHelper output)
+public sealed class MlKemTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData(new[] { "x25519_mlkem768", "curve25519", "NistP256" }, true)]
@@ -46,10 +46,10 @@ public sealed class QuantumSafeTests(ITestOutputHelper output)
         var text = Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups X25519MLKEM768 -brief");
         var negotiated = text.Contains("X25519MLKEM768", StringComparison.Ordinal) && !text.Contains("handshake failure", StringComparison.Ordinal);
         var configured = TransportSecurity.ConfiguredGroups();
-        output.WriteLine($"Windows groups: {(configured is null ? "(defaults)" : string.Join(", ", configured))}");
+        output.WriteLine($"Windows groups: {(configured is null ? "(defaults)" : string.Join(", ", configured))}, by policy: {TransportSecurity.SetByPolicy}");
         output.WriteLine($"OpenSSL: {text.Trim()}");
 
-        Assert.Equal(negotiated, TransportSecurity.ReceiverIsQuantumSafe);
+        Assert.Equal(negotiated, TransportSecurity.ReceiverOffersMlKem);
         if (Environment.GetEnvironmentVariable("PQ_EXPECTED") == "1")
             Assert.True(negotiated, "CI turned x25519_mlkem768 on, but the receiver did not negotiate it.");
     }
