@@ -9,8 +9,9 @@ namespace Klarbefund.Windows.HealthGraphReceiver.Tests;
 
 /// <summary>
 /// Issue #75: hybrid key exchange with ML-KEM (X25519MLKEM768) on the Windows receiver. Schannel does not
-/// report the negotiated group, so an OpenSSL client (3.5 or later) offers only that group: the handshake
-/// succeeds only if Schannel has it enabled. The app's own check (<see cref="TransportSecurity"/>, which
+/// report the negotiated group, so an OpenSSL client (3.5 or later) says which one it got. The client also
+/// offers P-256, as every real client does: the receiver's certificate has a P-256 key, and Schannel answers a
+/// client that does not list the certificate's curve with "protocol version". The app's own check (<see cref="TransportSecurity"/>, which
 /// reads the Windows setting) must agree with what the handshake shows.
 /// </summary>
 public sealed class MlKemTests(ITestOutputHelper output)
@@ -43,18 +44,21 @@ public sealed class MlKemTests(ITestOutputHelper output)
         await using var server = new KestrelReceiverServer(core, identity);
         await server.StartAsync(IPAddress.Loopback, preferredPort: 0);
 
-        var text = Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups X25519MLKEM768 -brief");
-        var negotiated = text.Contains("X25519MLKEM768", StringComparison.Ordinal) && !text.Contains("handshake failure", StringComparison.Ordinal);
-        var control = Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups P-256:P-384 -brief");
+        string Connect(string groups) => Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups {groups}");
+        var text = Connect("X25519MLKEM768:P-256");
+        var negotiated = text.Contains("group: X25519MLKEM768", StringComparison.Ordinal);
         var configured = TransportSecurity.ConfiguredGroups();
         output.WriteLine($"Windows groups: {(configured is null ? "(defaults)" : string.Join(", ", configured))}, by policy: {TransportSecurity.SetByPolicy}");
-        output.WriteLine($"OpenSSL: {text.Trim()}");
-        output.WriteLine($"OpenSSL without ML-KEM, TLS 1.3: {control.Trim()}");
+        foreach (var groups in new[] { "X25519MLKEM768:P-256", "X25519MLKEM768", "X25519", "X25519:P-256", "P-256" })
+            output.WriteLine($"OpenSSL offers {groups}: {Outcome(Connect(groups))}");
 
         Assert.Equal(negotiated, TransportSecurity.ReceiverOffersMlKem);
         if (Environment.GetEnvironmentVariable("PQ_EXPECTED") == "1")
             Assert.True(negotiated, "CI turned x25519_mlkem768 on, but the receiver did not negotiate it.");
     }
+
+    private static string Outcome(string text) => string.Join(" | ", text.Split('\n').Select(l => l.Trim())
+        .Where(l => l.Contains(" group: ") || l.StartsWith("Peer Temp Key") || l.Contains("alert")));
 
     private static string? FindOpenSsl()
     {
