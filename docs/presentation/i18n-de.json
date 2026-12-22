@@ -128,5 +128,7 @@
   "EHDS Integration Hub · open source": "EHDS Integration Hub · Open Source",
   "Five Safes: safe projects, people, settings, data and outputs": "<b style=\"color:#9ccaff\">Five Safes</b>: sichere Projekte, Personen, Umgebung, Daten und Ergebnisse",
   "Built and open source: the EHDS Integration Hub (GitHub), shown with synthetic patients.": "Gebaut und quelloffen: der <a href=\"https://ma3u.github.io/MinimumViableHealthDataspacev2/\" style=\"color:#9ccaff\">EHDS Integration Hub</a> (<a href=\"https://github.com/ma3u/MinimumViableHealthDataspacev2\" style=\"color:#9ccaff\">GitHub</a>), gezeigt mit synthetischen Patientinnen und Patienten.",
-  "● Codes: LOINC, SNOMED CT, ICD-10": "● Codes: LOINC, SNOMED CT, ICD-10"
+  "● Codes: LOINC, SNOMED CT, ICD-10": "● Codes: LOINC, SNOMED CT, ICD-10",
+  "Post-quantum key exchange (ML-KEM) from macOS 26": "Schlüsselaustausch mit ML-KEM ab macOS 26",
+  "Next: a proposal to the Eclipse Foundation, the Eclipse Health Integration Hub. Drafted, not published yet.": "Als Nächstes: ein Antrag bei der Eclipse Foundation, der <a href=\"https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1389\" style=\"color:#9ccaff\">Eclipse Health Integration Hub</a>. Entworfen, noch nicht veröffentlicht."
 }

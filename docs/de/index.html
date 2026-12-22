@@ -317,6 +317,14 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <p class="note">Wie Klarbefund mit Ihren Daten umgeht, ausführlich, und wer dahintersteht: <a href="/de/vertrauen/">Vertrauen</a>.</p>
       </div>
     </div>
+
+    <h3 style="margin-top:56px">Nach der Warnung der NSA vom Dezember 2026</h3>
+    <p class="sub">Am 2. Dezember warnten die <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">NSA und ihre Partnerbehörden</a>, dass KI-Unternehmen Schwächen in einem Teil der heute genutzten Kryptografie gefunden haben. Google, Microsoft und Apple tragen die Warnung mit. So steht es um Klarbefund.</p>
+    <div class="cards">
+      <div class="card"><h3>Ihr gespeicherter Graph</h3><p>Versiegelt mit AES-256, das auch nach der Umstellung auf die neuen Standards bleibt. Nichts zu tun.</p></div>
+      <div class="card t"><h3>Vom iPhone zum Mac</h3><p>Ab macOS 26 vereinbart der Mac den Schlüssel mit ML-KEM, einem Post-Quanten-Standard des NIST, zusammen mit dem klassischen Verfahren. macOS 14 und 15 haben nur das klassische.</p></div>
+      <div class="card a"><h3>Noch offen</h3><p>Unter Windows ist ML-KEM ab Werk ausgeschaltet, bei Android hängt es vom Telefon ab, und der EHDS-Hub bekommt dafür einen eigenen Proxy. <a href="/de/vertrauen/#ml-kem">Mehr auf der Seite Vertrauen</a>.</p></div>
+    </div>
   </div>
 </section>
 
@@ -390,6 +398,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <h3 style="font-size:28px">Die Seite des Datenraums, quelloffen.</h3>
         <p style="color:var(--soft)">Der EHDS Integration Hub ist eine offene Referenzimplementierung des Europäischen Gesundheitsdatenraums. Kliniken, Forschende und die Zugangsstelle für Gesundheitsdaten tauschen Daten über Eclipse Dataspace Components und das Dataspace Protocol aus. Klinische Daten in FHIR R4, Forschungsdaten im OMOP CDM, Datensatzbeschreibungen in HealthDCAT-AP und die Terminologien (SNOMED CT, ICD-10, LOINC, RxNorm) liegen in einem Neo4j-Wissensgraphen mit fünf Schichten. Forschende stellen Anträge, die Zugangsstelle erteilt Genehmigungen, und die Auswertung läuft in einer sicheren Verarbeitungsumgebung, aus der nur Ergebnisse herauskommen.</p>
         <p style="color:var(--soft)">Es ist eine Demonstration: 127 synthetische Patientinnen und Patienten, fiktive Organisationen, keine echten Gesundheitsdaten und keine Verbindung zur Europäischen Kommission oder zu einer Behörde. Klarbefund hat dort angefangen, als iPhone-App des Hubs.</p>
+        <p style="color:var(--soft)"><b>Als Nächstes: die Eclipse Foundation.</b> Wir bereiten vor, den Hub und Klarbefund als Open-Source-Projekt bei Eclipse vorzuschlagen, als Eclipse Health Integration Hub. Der Antrag ist entworfen, aber <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1389">noch nicht veröffentlicht oder angenommen</a>.</p>
         <div class="btns" style="margin-top:22px">
           <a class="btn" href="https://ma3u.github.io/MinimumViableHealthDataspacev2/">Hub-Demo öffnen</a>
           <a class="btn ghost" href="https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/klarbefund">Klarbefund in der Hub-Doku</a>

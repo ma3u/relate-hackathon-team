@@ -318,6 +318,14 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <p class="note">How Klarbefund handles your data, in full, and who stands behind it: <a href="/trust/">Trust</a>.</p>
       </div>
     </div>
+
+    <h3 style="margin-top:56px">After the NSA's warning of December 2026</h3>
+    <p class="sub">On 2 December the <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">NSA and its partner agencies</a> warned that AI companies have found weaknesses in some of the cryptography in use today. Google, Microsoft and Apple back the warning. Here is where Klarbefund stands.</p>
+    <div class="cards">
+      <div class="card"><h3>Your stored graph</h3><p>Sealed with AES-256, which the move to the new standards keeps. Nothing to do.</p></div>
+      <div class="card t"><h3>From iPhone to Mac</h3><p>With macOS 26 or later, the Mac agrees the key with ML-KEM, a post-quantum standard of NIST, together with the classical method. macOS 14 and 15 have only the classical one.</p></div>
+      <div class="card a"><h3>Still open</h3><p>Windows has ML-KEM switched off by default, Android depends on the phone, and the EHDS hub gets its own proxy for it. <a href="/trust/#ml-kem">Details on the Trust page</a>.</p></div>
+    </div>
   </div>
 </section>
 
@@ -391,6 +399,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
         <h3 style="font-size:28px">The data space side, open source.</h3>
         <p style="color:var(--soft)">The EHDS Integration Hub is an open reference implementation of the European Health Data Space. Hospitals, researchers and the health data access body exchange data through Eclipse Dataspace Components and the Dataspace Protocol. Clinical data in FHIR R4, research data in OMOP CDM, dataset descriptions in HealthDCAT-AP and the terminologies (SNOMED CT, ICD-10, LOINC, RxNorm) live in one Neo4j knowledge graph of five layers. Researchers apply, the access body issues permits, and the analysis runs in a secure processing environment where only results leave.</p>
         <p style="color:var(--soft)">It is a demonstration: 127 synthetic patients, fictional organisations, no real health data, and no connection to the European Commission or any authority. Klarbefund began there, as its iPhone app.</p>
+        <p style="color:var(--soft)"><b>Next: the Eclipse Foundation.</b> We are preparing to propose the hub and Klarbefund as an Eclipse open-source project, the Eclipse Health Integration Hub. The proposal is drafted; it is <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1389">not published or accepted yet</a>.</p>
         <div class="btns" style="margin-top:22px">
           <a class="btn" href="https://ma3u.github.io/MinimumViableHealthDataspacev2/">Open the hub demo</a>
           <a class="btn ghost" href="https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/klarbefund">Klarbefund in the hub docs</a>
