@@ -133,6 +133,15 @@ public struct ReportMetadata: Sendable, Equatable, Codable {
     return ReportMetadataExtractor.day(parts.year!, parts.month!, parts.day!) ?? date
   }
 
+  /// The time zone to show `date` in. A calendar day is kept as noon UTC and a
+  /// chart's month as midnight UTC, so those are read in UTC: west of Greenwich,
+  /// midnight UTC is still the day, and the month, before. Anything else is a
+  /// moment, such as the scan that stands in for a missing lab date, and belongs
+  /// to the clock of the person who made it.
+  public static func displayTimeZone(for date: Date, local: TimeZone = .current) -> TimeZone {
+    date.timeIntervalSince1970.truncatingRemainder(dividingBy: 43_200) == 0 ? .gmt : local
+  }
+
   /// The evidence behind `labDate`, for the review screen.
   public var labDateEvidence: DetectedDate? {
     guard let labDate, let role = labDateRole else { return nil }

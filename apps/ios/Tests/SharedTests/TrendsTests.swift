@@ -815,4 +815,33 @@ struct OrderAndDerivedTests {
       $0.placement == .outsideGuideline
     })
   }
+
+  // MARK: - The day a point is labelled with
+
+  private static let zones = ["Europe/Berlin", "America/Los_Angeles", "Asia/Tokyo"]
+
+  @Test("a day and a chart's month read the same in every time zone", arguments: zones)
+  func calendarDaysDoNotMove(zone: String) throws {
+    let local = try #require(TimeZone(identifier: zone))
+    let german = Locale(identifier: "de_DE")
+    // As the extractor writes a printed date: noon UTC.
+    let printed = try #require(ReportMetadataExtractor.day(2026, 6, 1))
+    #expect(TrendPoint.dayText(printed, local: local, locale: german) == "1. Juni 2026")
+    // As a chart's own history writes a month: midnight UTC on the first.
+    let month = try #require(
+      DeviceScreen.ChartHistory.axis(in: ChartHistoryTests.card, updatedOn: ChartHistoryTests.updated).last
+    ).month
+    #expect(TrendPoint.dayText(month, local: local, locale: german) == "1. Mai 2026")
+    #expect(TrendPoint.monthText(month, local: local, locale: german) == "Mai 26")
+  }
+
+  @Test("the scan standing in for a missing lab date keeps the phone's own day")
+  func scanMomentIsLocal() throws {
+    // 00:30 on 1 July in Berlin is still June in UTC.
+    let scanned = try Date("2026-06-30T22:30:12Z", strategy: .iso8601)
+    let berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+    let german = Locale(identifier: "de_DE")
+    #expect(TrendPoint.dayText(scanned, local: berlin, locale: german) == "1. Juli 2026")
+    #expect(TrendPoint.monthText(scanned, local: berlin, locale: german) == "Juli 26")
+  }
 }

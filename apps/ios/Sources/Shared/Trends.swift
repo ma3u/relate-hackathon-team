@@ -107,6 +107,32 @@ public struct TrendPoint: Sendable, Equatable, Identifiable {
   }
 }
 
+extension TrendPoint {
+  /// The day of the measurement, for the card and VoiceOver.
+  public var dayText: String { Self.dayText(date) }
+
+  static func dayText(
+    _ date: Date, local: TimeZone = .current, locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    text(date, Date.FormatStyle(date: .abbreviated, time: .omitted), local, locale)
+  }
+
+  /// The month under the chart.
+  public static func monthText(
+    _ date: Date, local: TimeZone = .current, locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    text(date, .dateTime.month(.abbreviated).year(.twoDigits), local, locale)
+  }
+
+  private static func text(
+    _ date: Date, _ style: Date.FormatStyle, _ local: TimeZone, _ locale: Locale
+  ) -> String {
+    var style = style.locale(locale)
+    style.timeZone = ReportMetadata.displayTimeZone(for: date, local: local)
+    return date.formatted(style)
+  }
+}
+
 /// One analyte, in one unit, over time.
 ///
 /// Keyed on analyte **and** unit on purpose. The unit selects the LOINC code,

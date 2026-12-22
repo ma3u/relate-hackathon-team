@@ -223,7 +223,7 @@ private struct PointCallout: View {
     VStack(alignment: .leading, spacing: 2) {
       Text("\(point.comparator?.rawValue ?? "")\(Measurement.text(point.value)) \(UnitText.display(series.ucum))")
         .font(.callout.monospacedDigit().weight(.medium))
-      Text(point.date.formatted(date: .abbreviated, time: .omitted))
+      Text(point.dayText)
         .font(.caption2)
       HStack(spacing: 4) {
         ProvenanceMark(source: point.source)
@@ -419,7 +419,7 @@ private struct SeriesChart: View {
         AxisGridLine()
         AxisValueLabel {
           if let date = value.as(Date.self) {
-            Text(date.formatted(.dateTime.month(.abbreviated).year(.twoDigits)))
+            Text(TrendPoint.monthText(date))
           }
         }
       }
@@ -456,7 +456,7 @@ private struct SeriesChart: View {
               .position(x: anchor.x, y: anchor.y)
               .accessibilityLabel(
                 Text(
-                  "\(Measurement.text(point.value)) \(UnitText.display(series.ucum)), \(point.date.formatted(date: .abbreviated, time: .omitted))"
+                  "\(Measurement.text(point.value)) \(UnitText.display(series.ucum)), \(point.dayText)"
                 ))
             }
           }
