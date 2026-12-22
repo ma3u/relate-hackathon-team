@@ -67,6 +67,17 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+      # What this macOS reads on the synthetic sheets, to replay elsewhere
+      # (apps/ios/Tests/SharedTests/RecogniserRecordingTests.swift).
+      - name: Record the recogniser's readings
+        if: ${{ !cancelled() }}
+        run: RECORD_READINGS="$RUNNER_TEMP/readings" swift test --filter RecogniserRecordingTests
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: recogniser-readings
+          path: ${{ runner.temp }}/readings
+          retention-days: 30
 
   app:
     name: App build, English and German
