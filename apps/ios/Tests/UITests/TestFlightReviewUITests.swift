@@ -69,4 +69,14 @@ final class TestFlightReviewUITests: XCTestCase {
       AppDriver.text(containing: "Only the year is sent", in: app).exists,
       "the footer says that only the year leaves the phone")
   }
+
+  /// Dec 22, 2026: "cannot be reached" offered only a USB cable, while the way out was the Local
+  /// Network switch or scanning the Mac's code again. The message now names what to check.
+  func testUnreachableMacSaysWhatToCheck() {
+    let app = AppDriver.launch(.relateUnreachable)
+    let result = AppDriver.scrollTo(app.staticTexts["relate-result"], in: app)
+    for needed in ["Nothing was sent", "same Wi-Fi", "Local Network", "scan the code"] {
+      XCTAssertTrue(result.label.contains(needed), "\(needed) missing in: \(result.label)")
+    }
+  }
 }

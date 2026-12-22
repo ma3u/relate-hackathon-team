@@ -131,7 +131,7 @@ final class LocalRelateExport: ObservableObject {
       // over the USB cable needs only the token. A wrong certificate
       // (`.cancelled`) is still refused.
       remember(candidate)
-      notice = String(localized: "Paired with \(candidate.name). It cannot be reached over Wi-Fi right now; you can send over a USB cable instead.")
+      notice = String(localized: "Paired with \(candidate.name), but it cannot be reached over Wi-Fi right now.") + "\n\n" + Self.whatToCheck
     } catch {
       notice = Self.explain(error)
     }
@@ -203,7 +203,7 @@ final class LocalRelateExport: ObservableObject {
     // One quick look first: off the Mac's Wi-Fi, every report would wait for
     // its own timeout, and the screen stayed busy for minutes.
     guard await reachable(link) else {
-      lastResult = String(localized: "\(link.name) cannot be reached over Wi-Fi right now. Nothing was sent; you can send over a USB cable instead.")
+      lastResult = Self.unreachable(link.name)
       return
     }
     var sent = SentRecord.load(Self.sentTag)
@@ -344,7 +344,7 @@ final class LocalRelateExport: ObservableObject {
     /// phone without a person's values or a tap.
     static let usbSelfTestToken = "usb-self-test-token-0000000000000000"
 
-    /// Screenshots only (`-MBShot relatePaired|relateUSB|relateUSBDone`): a
+    /// Screenshots only (`-MBShot relatePaired|relateUnreachable|relateUSB|relateUSBDone`): a
     /// fictional Mac on a TEST-NET address (RFC 5737, never routed), held in
     /// memory and never stored. Nothing is sent, checked or listened for.
     func showFictionalPairing(_ screen: DemoSeed.Screen) {
@@ -356,6 +356,8 @@ final class LocalRelateExport: ObservableObject {
       macObservations = 52
       sendsReports = true
       switch screen {
+      case .relateUnreachable:
+        lastResult = Self.unreachable("Demo-Mac")
       case .relateUSB:
         usb = .waiting
       case .relateUSBDone:
@@ -498,6 +500,18 @@ final class LocalRelateExport: ObservableObject {
     defer { session.finishTasksAndInvalidate() }
     let (data, response) = try await session.data(for: request)
     return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
+  }
+
+  /// Nothing was sent, and what the person can do about it.
+  static func unreachable(_ name: String) -> String {
+    String(localized: "\(name) cannot be reached over Wi-Fi right now. Nothing was sent.") + "\n\n" + whatToCheck
+  }
+
+  /// The causes a person can fix. iOS reports a missing Local Network permission and an old address
+  /// both as "cannot connect", so all of them are listed. No USB cable here: Klarbefund for Mac
+  /// receives over Wi-Fi only, and the cable has its own section below.
+  private static var whatToCheck: String {
+    String(localized: "Please check:\n• Klarbefund is open on the Mac, and both devices are on the same Wi-Fi.\n• On this iPhone, Settings > Privacy & Security > Local Network is on for Klarbefund.\n• The Mac may have a new address: scan the code it shows now.")
   }
 
   static func explain(_ error: Error) -> String {

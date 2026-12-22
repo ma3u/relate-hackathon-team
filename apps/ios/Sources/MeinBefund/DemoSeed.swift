@@ -89,6 +89,8 @@
       case relate
       /// The same, paired with a fictional Mac that cannot be reached.
       case relatePaired
+      /// That fictional Mac again, after a send that did not reach it.
+      case relateUnreachable
       /// Send over USB cable, waiting for that fictional Mac.
       case relateUSB
       /// Send over USB cable, after a transfer with fictional counts.
