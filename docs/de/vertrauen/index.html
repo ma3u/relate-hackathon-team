@@ -56,7 +56,7 @@
       <a class="btn ghost" href="/privacy.html">Datenschutzerklärung</a>
       <a class="btn ghost" href="https://github.com/ma3u/relate-hackathon-team">Quellcode lesen</a>
     </div>
-    <p class="meta">Stand 2026-12-07</p>
+    <p class="meta">Stand 2026-12-22</p>
   </div>
 </section>
 
@@ -98,6 +98,16 @@
       <li><b>An den EHDS-Hub, wenn Sie ihn einschalten.</b> Zwei Schalter, beide aus, bis Sie sie einschalten: meine Befunde senden, und meine Gerätetrends senden, nur als Wochenmittel. Werte ohne LOINC-Code bleiben auf dem Telefon. Trennen ist in der App.</li>
       <li><b>An die Forschung, nur wenn Sie es entscheiden.</b> Geplant: Ihren Graphen anonymisiert an eine sichere Verarbeitungsumgebung nach dem Europäischen Gesundheitsdatenraum zu spenden, in der Forschende nie die Daten bekommen, nur geprüfte Aggregate.</li>
     </ol>
+    <h3 id="ml-kem" style="margin-top:44px;scroll-margin-top:90px">Wie sicher ist die Verbindung nach der Warnung vom Dezember 2026?</h3>
+    <p class="sub">Am 2. Dezember 2026 warnten <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">NSA, CISA und ONCD</a> vor Schwächen, die KI-Unternehmen in einem Teil der heute genutzten Kryptografie gefunden haben. Das <a href="https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/KI-Modelle_Kryptografie_261215.html">BSI</a> nennt elliptische Kurven als Schwerpunkt. Es sieht keine akute Gefahr und rät, Kurven mit 256 Bit zu ersetzen. Unser Plan ist <a href="https://github.com/ma3u/relate-hackathon-team/issues/75">öffentlich</a>.</p>
+    <ul class="facts">
+      <li><b>iPhone zum Mac</b>: Ab macOS 26 wird der Schlüssel mit X25519MLKEM768 vereinbart. Dabei kommt ML-KEM zum klassischen Verfahren hinzu: Ein Angreifer müsste beide brechen. macOS 14 und 15 haben nur das klassische Verfahren. Ein Update von macOS genügt.</li>
+      <li><b>Windows</b>: Aktuelle Windows-Versionen haben ML-KEM, aber ausgeschaltet. Die nächste Version von Klarbefund zeigt, ob es an ist und wie man es einschaltet.</li>
+      <li><b>Android</b>: Die App nutzt ML-KEM, wo das System des Telefons es anbietet.</li>
+      <li><b>EHDS-Hub</b>: noch nur das klassische Verfahren. Ein Proxy mit ML-KEM ist <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465">gebaut und getestet, aber noch nicht in Betrieb</a>.</li>
+      <li><b>Kopplungszertifikate</b>: noch auf einer Kurve mit 256 Bit. Die Umstellung auf 384 Bit folgt als Nächstes.</li>
+      <li><b>Ihr gespeicherter Graph</b>: AES-256 bleibt Standard, hier ändert sich nichts.</li>
+    </ul>
   </div>
 </section>
 
