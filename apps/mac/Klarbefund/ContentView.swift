@@ -116,6 +116,12 @@ struct ContentView: View {
         systemImage: "exclamationmark.shield")
         .font(.caption).foregroundStyle(.orange)
     }
+    // The old pairing keeps working: a new certificate means scanning again, so the user decides when.
+    if model.pairingOnOldCurve {
+      Label("This pairing uses a certificate from an older version, on a 256-bit curve. For the stronger one (384 bits), make a new pairing code and scan it with your iPhone.",
+        systemImage: "exclamationmark.shield")
+        .font(.caption).foregroundStyle(.orange)
+    }
     if let last = model.lastReceived {
       Label("Data received \(last.formatted(.relative(presentation: .named)))", systemImage: "checkmark.circle.fill")
         .foregroundStyle(.green)

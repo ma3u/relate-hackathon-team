@@ -109,7 +109,7 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void CertificateMeetsAppleAndAndroidP256X509v3Requirements()
+    public void CertificateMeetsAppleAndAndroidP384X509v3Requirements()
     {
         var mem = new MemoryIdentityStorage();
         var id = ReceiverIdentity.Ensure(mem, "192.168.1.20");
@@ -123,8 +123,9 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
 
         using var ec = cert.GetECDsaPublicKey();
         Assert.NotNull(ec);
-        Assert.Equal(256, ec!.KeySize);
-        Assert.Equal("1.2.840.10045.3.1.7", ec.ExportParameters(false).Curve.Oid.Value);
+        Assert.Equal(384, ec!.KeySize);
+        Assert.True(id.IsP384);
+        Assert.Equal("1.3.132.0.34", ec.ExportParameters(false).Curve.Oid.Value);
 
         var bc = Assert.Single(cert.Extensions.OfType<X509BasicConstraintsExtension>());
         Assert.False(bc.CertificateAuthority);
@@ -150,6 +151,57 @@ public sealed class IdentityAndSealTests(ITestOutputHelper output)
         var rotated = ReceiverIdentity.RotateAll(mem, "192.168.1.20");
         Assert.NotEqual(rekeyed.Fingerprint, rotated.Fingerprint);
         Assert.NotEqual(rekeyed.Token, rotated.Token);
+    }
+
+    /// <summary>
+    /// Issue #75: a pairing from before (P-256) keeps its certificate, still answers a phone that pins it,
+    /// and says that it is old. A new pairing code moves it to P-384.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PairingsOnBothCurvesAnswerThePinnedPhone(bool p256)
+    {
+        var dir = TestPaths.CreateTempDir();
+        try
+        {
+            var mem = new MemoryIdentityStorage();
+            if (p256)
+            {
+                var made = ReceiverIdentity.MakeCertificate("127.0.0.1", p256: true);
+                mem.Items["cert.pem"] = Encoding.UTF8.GetBytes(made.CertificatePem);
+                mem.Items["key.pem"] = Encoding.UTF8.GetBytes(made.KeyPem);
+            }
+            var id = ReceiverIdentity.Ensure(mem, "127.0.0.1");
+            Assert.Equal(!p256, id.IsP384);
+            Assert.Equal(id.Fingerprint, ReceiverIdentity.Ensure(mem, "127.0.0.1").Fingerprint);
+
+            var core = new ReceiverCore(Path.Combine(dir, "health.rl"), id.Token, "test-win");
+            await using (var server = new KestrelReceiverServer(core, id))
+            {
+                await server.StartAsync(System.Net.IPAddress.Loopback, preferredPort: 0);
+                string? seen = null;
+                using var handler = new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = (_, c, _, _) =>
+                    {
+                        seen = Convert.ToHexString(SHA256.HashData(c!.RawData)).ToLowerInvariant();
+                        return seen == id.Fingerprint;
+                    },
+                };
+                using var client = new HttpClient(handler);
+                client.DefaultRequestHeaders.Authorization = new("Bearer", id.Token);
+                using var answer = await client.GetAsync($"https://127.0.0.1:{server.Port}/v1/status");
+                Assert.Equal(System.Net.HttpStatusCode.OK, answer.StatusCode);
+                Assert.Equal(id.Fingerprint, seen);
+            }
+
+            var rotated = ReceiverIdentity.Ensure(mem, "127.0.0.1", rotate: true);
+            Assert.True(rotated.IsP384);
+            Assert.NotEqual(id.Token, rotated.Token);
+            Assert.Equal(p256, rotated.Fingerprint != id.Fingerprint);
+        }
+        finally { Directory.Delete(dir, true); }
     }
 
     [Fact]

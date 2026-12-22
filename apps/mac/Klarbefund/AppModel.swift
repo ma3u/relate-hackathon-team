@@ -102,6 +102,8 @@ final class AppModel: ObservableObject {
   @Published var link: String?
   @Published var qr: NSImage?
   @Published var address = ""
+  /// The pairing dates from before issue #75: its certificate is on the 256-bit curve P-256.
+  @Published var pairingOnOldCurve = false
   @Published var counts = GraphCounts()
   @Published var lastReceived: Date?
   @Published var activity: [String] = []
@@ -174,6 +176,7 @@ final class AppModel: ObservableObject {
   private func startReceiver() throws {
     address = Network.lanAddress()
     let identity = try Identity.ensure(storage: pairingStorage(), host: address)
+    pairingOnOldCurve = !identity.isP384
     let name = Network.hostName
     let core = ReceiverCore(store: Paths.store, token: identity.token, name: name) { line in
       Task { @MainActor in AppModel.shared.received(line) }

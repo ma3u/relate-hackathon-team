@@ -91,6 +91,13 @@ def _cert_ok(cert: Path) -> bool:
         return False
 
 
+def _on_p384(cert: Path) -> bool:
+    """False for a pairing made before issue #75, whose certificate is on the 256-bit curve P-256."""
+    text = subprocess.run(["openssl", "x509", "-in", str(cert), "-noout", "-text"],
+                          check=True, capture_output=True, text=True).stdout
+    return "secp384r1" in text
+
+
 def _make_certificate(cert: Path, key: Path) -> None:
     """An X.509 v3 server certificate. Apple's TLS stack (iOS, macOS) refuses
     a v1 certificate during the handshake, before any pinning code runs."""
@@ -105,18 +112,21 @@ def _make_certificate(cert: Path, key: Path) -> None:
     subprocess.run(
         # named_curve: LibreSSL (macOS's openssl) otherwise writes explicit
         # curve parameters, which Apple's TLS rejects with a decode error.
-        ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
-         "-pkeyopt", "ec_param_enc:named_curve", "-sha256", "-nodes", "-days", "825", "-config", str(conf),
+        ["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:secp384r1",
+         "-pkeyopt", "ec_param_enc:named_curve", "-sha384", "-nodes", "-days", "825", "-config", str(conf),
          "-keyout", str(key), "-out", str(cert)],
         check=True, capture_output=True)
     key.chmod(0o600)
 
 
 def ensure_identity(rotate: bool = False) -> tuple[Path, Path, str, str]:
-    """Certificate, key, token and the certificate's SHA-256 fingerprint."""
+    """Certificate, key, token and the certificate's SHA-256 fingerprint.
+
+    A P-256 certificate from before issue #75 keeps working, since a new one means scanning again;
+    `rotate` asks for that anyway, so it replaces such a certificate too."""
     CONFIG.mkdir(parents=True, exist_ok=True, mode=0o700)
     cert, key, token_file = CONFIG / "cert.pem", CONFIG / "key.pem", CONFIG / "token"
-    if not cert.exists() or not key.exists() or not _cert_ok(cert):
+    if not cert.exists() or not key.exists() or not _cert_ok(cert) or (rotate and not _on_p384(cert)):
         _make_certificate(cert, key)
     if rotate or not token_file.exists():
         token_file.write_text(secrets.token_urlsafe(32))
@@ -288,6 +298,9 @@ def serve(db: str, port: int = 8787, rotate: bool = False, host: str | None = No
         print(f"\nPairing link (for the Simulator or a paste; it contains the token):\n{link}")
     print(f"\nReceiving at {url} into {db_path}")
     print(f"Certificate SHA-256: {fp}")
+    if not _on_p384(cert):
+        print("This pairing's certificate is on the 256-bit curve P-256 (issue #75).\n"
+              "Start once with --rotate for one on P-384, then scan the new code on the phone.")
     print("Ctrl+C stops the receiver.\n")
     sys.stdout.flush()
     try:

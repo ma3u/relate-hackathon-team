@@ -224,6 +224,7 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
 
         var identityStorage = new ProtectedIdentityStorage(_paths.PairingDirectory, _protector);
         var identity = ReceiverIdentity.Ensure(identityStorage, Address);
+        PairingOnOldCurve = !identity.IsP384;
         if (_protector.BackendName != "Uninitialized")
             KeyProtectionBackend = _protector.BackendName;
 
@@ -260,6 +261,9 @@ public sealed class AppController : ISessionSealLifecycle, IDisposable
         Link = link;
         QrPngBytes = QrCodeHelper.RenderPng(link);
     }
+
+    /// <summary>The pairing dates from before issue #75: its certificate is on the 256-bit curve P-256.</summary>
+    public bool PairingOnOldCurve { get; private set; }
 
     public async Task PairAgainAsync(CancellationToken ct = default)
     {

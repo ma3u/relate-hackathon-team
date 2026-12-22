@@ -227,6 +227,32 @@ extension ReceiverTests {
     r.setValue("Bearer \(identity.token)", forHTTPHeaderField: "Authorization")
     #expect((try await session.data(for: r).1 as! HTTPURLResponse).statusCode == 200)
   }
+
+  /// Issue #75: a pairing from before (P-256) keeps its certificate and still connects, and says that it
+  /// is old. `rotate` and `forget`, which ask for a new scan anyway, move it to P-384.
+  @Test func anOldP256PairingStaysUntilANewCode() async throws {
+    let dir = try tempDir()
+    let storage = FileIdentityStorage(dir)
+    let made = try Identity.makeCertificate(lanAddress: "127.0.0.1", key: .p256(P256.Signing.PrivateKey()))
+    try storage.write("cert.pem", Data(made.cert.utf8))
+    try storage.write("key.pem", Data(made.key.utf8))
+    let old = try Identity.ensure(in: dir, host: "127.0.0.1")
+    #expect(!old.isP384 && old.certificatePEM == made.cert && old.keyPEM == made.key)
+
+    let core = ReceiverCore(store: dir.appendingPathComponent("health.rl"), token: old.token, name: "t") { _ in }
+    let server = try ReceiverServer(core: core, identity: old)
+    defer { server.stop() }
+    let port = try server.start(port: 0)
+    let session = URLSession(configuration: .ephemeral, delegate: Pinning(old.fingerprint), delegateQueue: nil)
+    var r = URLRequest(url: URL(string: "https://127.0.0.1:\(port)/v1/status")!)
+    r.setValue("Bearer \(old.token)", forHTTPHeaderField: "Authorization")
+    #expect((try await session.data(for: r).1 as! HTTPURLResponse).statusCode == 200)
+
+    let new = try Identity.ensure(in: dir, rotate: true, host: "127.0.0.1")
+    #expect(new.isP384 && new.fingerprint != old.fingerprint && new.token != old.token)
+    // From then on `rotate` changes the token alone, as before.
+    #expect(try Identity.ensure(in: dir, rotate: true, host: "127.0.0.1").fingerprint == new.fingerprint)
+  }
 }
 
 @Suite("Identity, pairing, network rules")
@@ -269,7 +295,7 @@ struct PairingTests {
     #expect(text.contains("Version: 3"))
     #expect(text.contains("IP Address:127.0.0.1") && text.contains("IP Address:192.168.1.20"))
     #expect(text.contains("TLS Web Server Authentication"))
-    #expect(text.contains("prime256v1") && !text.contains("Field Type: prime-field"))
+    #expect(text.contains("secp384r1") && text.contains("ecdsa-with-SHA384") && !text.contains("Field Type: prime-field"))
   }
 
   /// The certificate is DER written by hand: an independent X.509 parser reads
@@ -283,7 +309,9 @@ struct PairingTests {
     let sans = try #require(try cert.extensions.subjectAlternativeNames)
     #expect(sans.contains(.dnsName("localhost")))
     #expect(try cert.extensions.basicConstraints == .notCertificateAuthority)
-    #expect(Identity.certificateIsUsable(pem: id.certificatePEM))
+    #expect(Identity.certificateIsUsable(pem: id.certificatePEM, key: ReceiverKey(pem: id.keyPEM)))
+    // Another key of the same curve is not this certificate's.
+    #expect(!Identity.certificateIsUsable(pem: id.certificatePEM, key: .p384(P384.Signing.PrivateKey())))
   }
 
   @Test func replacesAnUnusableCertificate() throws {
@@ -313,7 +341,7 @@ struct PairingTests {
     #expect(memory.items.isEmpty)
     let fresh = try Identity.ensure(storage: memory, host: "192.168.1.20")
     #expect(fresh.fingerprint != id.fingerprint && fresh.token != id.token)
-    // A key that is not a P-256 key makes a new certificate and key; the token stays.
+    // A key that cannot be read makes a new certificate and key; the token stays.
     memory.items["key.pem"] = Data("garbage".utf8)
     let rekeyed = try Identity.ensure(storage: memory, host: "192.168.1.20")
     #expect(rekeyed.fingerprint != fresh.fingerprint && rekeyed.token == fresh.token)

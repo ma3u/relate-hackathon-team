@@ -13,7 +13,7 @@ namespace Klarbefund.Windows.HealthGraphReceiver;
 
 /// <summary>
 /// Embedded Kestrel HTTPS receiver implementing every pairing &amp; PR #40 security invariant:
-/// P-256 TLS 1.2+, pre-TLS private-IP &amp; connection limit gate (32 total / 8 per IP),
+/// P-384 TLS 1.2+, pre-TLS private-IP &amp; connection limit gate (32 total / 8 per IP),
 /// head-only Bearer auth refusal with body discard, 10 s header deadline, 120 s body deadline,
 /// 60 s idle close, and 10 MiB max body size.
 /// </summary>

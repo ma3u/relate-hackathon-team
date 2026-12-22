@@ -152,7 +152,27 @@ def test_certificate_is_x509_v3_for_server_auth(tmp_path, monkeypatch):
     import subprocess
     text = subprocess.run(["openssl", "x509", "-in", str(cert), "-noout", "-text"],
                           capture_output=True, text=True, check=True).stdout
-    assert "Field Type: prime-field" not in text and "prime256v1" in text
+    assert "Field Type: prime-field" not in text and "secp384r1" in text
+    assert "ecdsa-with-SHA384" in text
+
+
+def test_a_p256_pairing_stays_until_rotate(tmp_path, monkeypatch):
+    # Issue #75: new certificates are P-384. A paired phone pins the old one, so it goes only on --rotate.
+    import subprocess
+    config = tmp_path / "c"
+    config.mkdir()
+    monkeypatch.setattr(receiver, "CONFIG", config)
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                    "-pkeyopt", "ec_param_enc:named_curve", "-sha256", "-nodes", "-days", "2",
+                    "-subj", "/CN=old", "-keyout", str(config / "key.pem"), "-out", str(config / "cert.pem")],
+                   check=True, capture_output=True)
+    old = (config / "cert.pem").read_text()
+    cert, _, token, fp = receiver.ensure_identity()
+    assert cert.read_text() == old and not receiver._on_p384(cert)
+    cert, _, new_token, new_fp = receiver.ensure_identity(rotate=True)
+    assert receiver._on_p384(cert) and new_fp != fp and new_token != token
+    # From then on --rotate changes the token alone, as before.
+    assert receiver.ensure_identity(rotate=True)[3] == new_fp
 
 
 def test_require_mount_refuses_an_unmounted_folder(tmp_path):

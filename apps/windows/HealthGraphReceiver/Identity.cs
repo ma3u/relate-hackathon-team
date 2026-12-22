@@ -59,8 +59,12 @@ public sealed record ReceiverIdentity(
     string CertificatePem,
     string KeyPem,
     string Token,
-    string Fingerprint)
+    string Fingerprint,
+    bool IsP384)
 {
+    // IsP384 is false for a pairing made before issue #75, whose certificate is on the 256-bit curve
+    // P-256. It keeps working; the app asks for a new pairing code, which makes a P-384 certificate.
+
     public static readonly string[] Names = ["cert.pem", "key.pem", "token"];
 
     public static ReceiverIdentity Ensure(IIdentityStorage storage, string host, bool rotate = false)
@@ -74,7 +78,9 @@ public sealed record ReceiverIdentity(
         var certPem = ReadText("cert.pem");
         var keyPem = ReadText("key.pem");
 
-        if (!CertificateAndKeyUsable(certPem, keyPem))
+        // A new certificate means every paired phone scans again. `rotate` asks for that anyway, so it
+        // replaces a P-256 certificate too; without it an old pairing keeps its certificate.
+        if (!CertificateAndKeyUsable(certPem, keyPem) || (rotate && !KeyIsP384(keyPem!)))
         {
             var made = MakeCertificate(host);
             keyPem = made.KeyPem;
@@ -92,7 +98,7 @@ public sealed record ReceiverIdentity(
 
         using var cert = X509Certificate2.CreateFromPem(certPem!);
         var fingerprint = Convert.ToHexString(SHA256.HashData(cert.RawData)).ToLowerInvariant();
-        return new ReceiverIdentity(certPem!, keyPem!, token, fingerprint);
+        return new ReceiverIdentity(certPem!, keyPem!, token, fingerprint, KeyIsP384(keyPem!));
     }
 
     public static ReceiverIdentity RotateAll(IIdentityStorage storage, string host)
@@ -107,8 +113,15 @@ public sealed record ReceiverIdentity(
             storage.Remove(name);
     }
 
+    private static bool KeyIsP384(string keyPem)
+    {
+        using var key = ECDsa.Create();
+        key.ImportFromPem(keyPem);
+        return key.KeySize == 384;
+    }
+
     /// <summary>
-    /// Validates X.509 v3 + named-curve ECDSA P-256 + matching private key, as required by
+    /// Validates X.509 v3 + named-curve ECDSA P-384 (or P-256, from before issue #75) + matching private key, as required by
     /// Apple Network/Security stacks (iPhone -> Windows) and Android TrustManagers.
     /// </summary>
     public static bool CertificateAndKeyUsable(string? certPem, string? keyPem)
@@ -119,7 +132,7 @@ public sealed record ReceiverIdentity(
         {
             using var key = ECDsa.Create();
             key.ImportFromPem(keyPem);
-            if (key.KeySize != 256) return false;
+            if (key.KeySize is not (384 or 256)) return false;
 
             using var cert = X509Certificate2.CreateFromPem(certPem);
             if (cert.Version != 3) return false;
@@ -127,7 +140,7 @@ public sealed record ReceiverIdentity(
 
             using var certWithKey = X509Certificate2.CreateFromPem(certPem, keyPem);
             using var pubEc = certWithKey.GetECDsaPublicKey();
-            if (pubEc is null || pubEc.KeySize != 256) return false;
+            if (pubEc is null || pubEc.KeySize != key.KeySize) return false;
 
             var bc = cert.Extensions.OfType<X509BasicConstraintsExtension>().FirstOrDefault();
             if (bc is null || bc.CertificateAuthority) return false;
@@ -142,14 +155,17 @@ public sealed record ReceiverIdentity(
         }
     }
 
-    public static (string CertificatePem, string KeyPem) MakeCertificate(string lanAddress)
+    /// <summary>
+    /// A self-signed P-384 certificate. <paramref name="p256"/> makes one as before issue #75, for the tests.
+    /// </summary>
+    public static (string CertificatePem, string KeyPem) MakeCertificate(string lanAddress, bool p256 = false)
     {
-        using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var ecdsa = ECDsa.Create(p256 ? ECCurve.NamedCurves.nistP256 : ECCurve.NamedCurves.nistP384);
         var host = NetworkHelpers.HostName();
         var req = new CertificateRequest(
             "CN=Relate Health Graph (local)",
             ecdsa,
-            HashAlgorithmName.SHA256);
+            p256 ? HashAlgorithmName.SHA256 : HashAlgorithmName.SHA384);
 
         req.CertificateExtensions.Add(
             new X509BasicConstraintsExtension(certificateAuthority: false, hasPathLengthConstraint: false, 0, critical: true));

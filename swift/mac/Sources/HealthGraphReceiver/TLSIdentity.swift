@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import Network
 import Security
@@ -18,7 +17,7 @@ final class TLSIdentity {
     case key, certificate, keychain(OSStatus), noIdentity
     var description: String {
       switch self {
-      case .key: return "the receiver key is not a P-256 private key"
+      case .key: return "the receiver key is not a P-384 or P-256 private key"
       case .certificate: return "the receiver certificate could not be read"
       case .keychain(let status): return "the keychain refused the receiver identity (\(status))"
       case .noIdentity: return "the keychain holds no identity for the receiver certificate"
@@ -30,7 +29,7 @@ final class TLSIdentity {
   private var added: [(CFString, CFTypeRef)] = []
 
   init(_ identity: Identity) throws {
-    guard let p256 = try? P256.Signing.PrivateKey(pemRepresentation: identity.keyPEM) else { throw Failure.key }
+    guard let key = ReceiverKey(pem: identity.keyPEM) else { throw Failure.key }
     let der = Data(try PEMDocument(pemString: identity.certificatePEM).derBytes)
     guard let cert = SecCertificateCreateWithData(nil, der as CFData) else { throw Failure.certificate }
     label = "Relate Health Graph receiver " + identity.fingerprint.prefix(16)
@@ -38,7 +37,7 @@ final class TLSIdentity {
     // The data-protection keychain first; any failure there (no application
     // identifier, as in `swift test` and local builds, or anything else) falls
     // back to the login keychain, which works sandboxed or not.
-    if Self.addDataProtection(p256, cert: cert, label: label) == errSecSuccess,
+    if Self.addDataProtection(key, cert: cert, label: label) == errSecSuccess,
       let found = Self.identity(for: der, dataProtection: true), let sec = sec_identity_create(found)
     {
       dataProtection = true
@@ -47,7 +46,7 @@ final class TLSIdentity {
     }
     Self.delete(label: label)
     dataProtection = false
-    added = try Self.addLoginKeychain(p256, cert: cert, der: der)
+    added = try Self.addLoginKeychain(key, cert: cert, der: der)
     guard let found = Self.identity(for: der, dataProtection: false), let sec = sec_identity_create(found) else {
       for (cls, ref) in added { SecItemDelete([kSecClass: cls, kSecValueRef: ref] as CFDictionary) }
       throw Failure.noIdentity
@@ -66,15 +65,15 @@ final class TLSIdentity {
   }
 
   /// The data-protection keychain, for apps signed with an application identifier.
-  private static func addDataProtection(_ p256: P256.Signing.PrivateKey, cert: SecCertificate, label: String)
+  private static func addDataProtection(_ receiverKey: ReceiverKey, cert: SecCertificate, label: String)
     -> OSStatus
   {
     var error: Unmanaged<CFError>?
     guard
       let key = SecKeyCreateWithData(
-        p256.x963Representation as CFData,
+        receiverKey.x963 as CFData,
         [kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeyClass: kSecAttrKeyClassPrivate,
-         kSecAttrKeySizeInBits: 256] as CFDictionary, &error)
+         kSecAttrKeySizeInBits: receiverKey.bits] as CFDictionary, &error)
     else { return errSecParam }
     delete(label: label)
     let common: [CFString: Any] = [
@@ -96,7 +95,7 @@ final class TLSIdentity {
 
   /// The login keychain, for unsigned processes. It takes an EC key only as an
   /// imported SEC1 ("EC PRIVATE KEY") document.
-  private static func addLoginKeychain(_ p256: P256.Signing.PrivateKey, cert: SecCertificate, der: Data) throws
+  private static func addLoginKeychain(_ receiverKey: ReceiverKey, cert: SecCertificate, der: Data) throws
     -> [(CFString, CFTypeRef)]
   {
     if let old = identity(for: der, dataProtection: false) {  // left over from a run that crashed
@@ -114,24 +113,13 @@ final class TLSIdentity {
     var items: CFArray?
     var keychain: SecKeychain?
     SecKeychainCopyDefault(&keychain)
-    let status = SecItemImport(sec1(p256) as CFData, "der" as CFString, &format, &type, [], nil, keychain, &items)
+    let status = SecItemImport(receiverKey.sec1 as CFData, "der" as CFString, &format, &type, [], nil, keychain, &items)
     guard status == errSecSuccess, let key = (items as? [SecKey])?.first else { throw Failure.keychain(status) }
     var added: [(CFString, CFTypeRef)] = [(kSecClassKey, key)]
     let certStatus = SecItemAdd([kSecClass: kSecClassCertificate, kSecValueRef: cert] as CFDictionary, nil)
     if certStatus == errSecSuccess { added.append((kSecClassCertificate, cert)) }
     else if certStatus != errSecDuplicateItem { throw Failure.keychain(certStatus) }
     return added
-  }
-
-  /// RFC 5915 ECPrivateKey for P-256: version, d, the curve, the public point.
-  static func sec1(_ key: P256.Signing.PrivateKey) -> Data {
-    func tlv(_ tag: UInt8, _ body: [UInt8]) -> [UInt8] {
-      [tag] + (body.count < 128 ? [UInt8(body.count)] : [0x81, UInt8(body.count)]) + body
-    }
-    let prime256v1: [UInt8] = [0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07]
-    let body = [0x02, 0x01, 0x01] + tlv(0x04, Array(key.rawRepresentation)) + tlv(0xa0, prime256v1)
-      + tlv(0xa1, tlv(0x03, [0x00] + Array(key.publicKey.x963Representation)))
-    return Data(tlv(0x30, body))
   }
 
   /// The keychain identity whose certificate is exactly ours.
