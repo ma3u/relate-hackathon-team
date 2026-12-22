@@ -45,9 +45,11 @@ public sealed class MlKemTests(ITestOutputHelper output)
 
         var text = Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups X25519MLKEM768 -brief");
         var negotiated = text.Contains("X25519MLKEM768", StringComparison.Ordinal) && !text.Contains("handshake failure", StringComparison.Ordinal);
+        var control = Run(openssl, $"s_client -connect 127.0.0.1:{server.Port} -tls1_3 -groups P-256:P-384 -brief");
         var configured = TransportSecurity.ConfiguredGroups();
         output.WriteLine($"Windows groups: {(configured is null ? "(defaults)" : string.Join(", ", configured))}, by policy: {TransportSecurity.SetByPolicy}");
         output.WriteLine($"OpenSSL: {text.Trim()}");
+        output.WriteLine($"OpenSSL without ML-KEM, TLS 1.3: {control.Trim()}");
 
         Assert.Equal(negotiated, TransportSecurity.ReceiverOffersMlKem);
         if (Environment.GetEnvironmentVariable("PQ_EXPECTED") == "1")

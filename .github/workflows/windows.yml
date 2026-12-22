@@ -83,6 +83,8 @@ jobs:
           }
           $now = Get-TlsEccCurve
           "After: $($now -join ', ')"
+          $v = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+          "Windows build: $($v.CurrentBuild).$($v.UBR) ($($v.ProductName) $($v.DisplayVersion))"
           if ($now -contains "x25519_mlkem768") {
             "PQ_EXPECTED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           } else {
