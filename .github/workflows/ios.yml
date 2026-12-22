@@ -1,10 +1,15 @@
 name: ios
 
+# macOS runners are scarce, so the two macOS jobs run after a merge and by hand.
+# Before a push, scripts/test-mac.sh runs the same on a Mac. A pull request gets
+# the checks that need no Mac.
 on:
   push:
     branches: [main]
     paths: &paths
       - "apps/ios/**"
+      - "!apps/ios/**/*.md"
+      - "!apps/ios/appstore/**"
       - "swift/Sources/**"
       - "Package.swift"
       - "scripts/graph3d.html"
@@ -12,6 +17,7 @@ on:
       - ".github/workflows/ios.yml"
   pull_request:
     paths: *paths
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,14 +27,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # iOS 26 and Swift 6 need Xcode 26, so macos-26. The UI tests stay on a Mac
-  # (apps/ios/Scripts/run-ui-tests.sh).
-  unit-tests:
-    name: Unit tests, parity, hub files
-    runs-on: macos-26
-    timeout-minutes: 45
-    env:
-      RECOGNISER_TESTS: 'SamplePracticeSheetTests/(scanned|straightPicture)|ScanDocumentTests/rereadFromPDF'
+  files:
+    name: Hub files, SBOM, English and German
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/ios
@@ -38,6 +39,23 @@ jobs:
         run: Scripts/sync_from_hub.py --check
       - name: Bill of materials is current
         run: Scripts/generate_sbom.py --check
+      - name: Every string in English and German
+        run: Scripts/check-localization.sh
+
+  # iOS 26 and Swift 6 need Xcode 26, so macos-26. The UI tests stay on a Mac
+  # (apps/ios/Scripts/run-ui-tests.sh).
+  unit-tests:
+    name: Unit tests, parity
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      RECOGNISER_TESTS: 'SamplePracticeSheetTests/(scanned|straightPicture)|ScanDocumentTests/rereadFromPDF'
+    defaults:
+      run:
+        working-directory: apps/ios
+    steps:
+      - uses: actions/checkout@v4
       - name: Analyte dictionary behaves like its TypeScript source
         run: swift run AnalyteParity
       # Three tests ask how many rows of a whole page Apple's text recognition
@@ -82,7 +100,8 @@ jobs:
           retention-days: 30
 
   app:
-    name: App build, English and German
+    name: App build
+    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -98,5 +117,3 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=YES build -quiet
-      - name: Every string in English and German
-        run: Scripts/check-localization.sh

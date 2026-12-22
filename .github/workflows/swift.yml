@@ -1,0 +1,41 @@
+name: swift
+
+# macOS runners are scarce (33 of 34 red macOS jobs up to 2026-12-22 never got one),
+# so pull requests are tested on a Mac with scripts/test-mac.sh. This runs after a
+# merge that touches the Swift code or what it is generated from, weekly, and by hand.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "swift/**"
+      - "Package.swift"
+      - "Package.resolved"
+      - "fixtures/**"
+      - "health_graph/**"
+      - ".github/workflows/swift.yml"
+  schedule:
+    - cron: "11 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    # The same graph in Swift: the HealthGraph library (iPhone + Mac) and the
+    # Mac receiver/CLI, checked against the same fixtures as the Python tests.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      # MLKEMTests (issue #75) probe the receivers with an OpenSSL 3.5+ client; on macOS 15
+      # the app's receiver must refuse X25519MLKEM768, the BoringSSL one must accept it.
+      - run: |
+          openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
+          "$openssl_bin" version
+          echo "OPENSSL=$openssl_bin" >> "$GITHUB_ENV"
+      - run: swift test --package-path swift/mac

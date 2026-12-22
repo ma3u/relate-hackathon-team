@@ -42,8 +42,8 @@ Scripts/codeql-swift.sh       # CodeQL on the app (and Shared), before a push
 ```
 
 CodeQL needs a real build to see Swift, so on GitHub it runs weekly, by hand,
-and on a pull request only when the workflow, the script or `project.yml`
-changes ([`codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)). The
+and on a pull request only when the workflow, the script or the root
+`Package.swift` changes ([`codeql-swift.yml`](../../.github/workflows/codeql-swift.yml)). The
 script runs the same suite with the same build here and exits 1 on any finding
 not listed, with its reason, in `Scripts/codeql-accepted.txt`. It needs
 `brew install --cask codeql`, and skips on macOS 27, where CodeQL cannot trace
@@ -550,8 +550,20 @@ resolve into one rising trend. The upward line is the passage of time, not a
 
 ## CI
 
-[`ios.yml`](../../.github/workflows/ios.yml) runs on a macOS runner when this
-folder, the HealthGraph library or the 3D page changes: the unit tests, the
-analyte parity, the files from the hub, the bill of materials, a simulator build
-and the check that every string is there in English and German. The UI tests run
-on a Mac (`Scripts/run-ui-tests.sh`).
+[`ios.yml`](../../.github/workflows/ios.yml) runs when this folder, the
+HealthGraph library or the 3D page changes. A pull request gets the checks that
+need no Mac: the files from the hub, the bill of materials, and that every string
+is there in English and German. The unit tests, the analyte parity and a
+simulator build need a macOS runner, which GitHub often cannot provide, so they
+run after the merge and by hand.
+
+Before you push, run them on your Mac, from the root of the repository:
+
+```bash
+scripts/test-mac.sh         # also the Swift packages and the Mac receiver
+scripts/test-mac.sh --ui    # and the UI tests in the simulator
+```
+
+It ends with a list for the pull request. On macOS 27 one unit test fails
+(`SampleReportsTests`, "classic-lab-report"): the text recognition there reads
+one row fewer than on macOS 26.

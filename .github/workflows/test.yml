@@ -1,8 +1,14 @@
 name: test
 
+# The Swift tests need a Mac: swift.yml, and scripts/test-mac.sh before a push.
 on:
   push:
+    branches: [main]
   pull_request:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pytest:
@@ -26,18 +32,3 @@ jobs:
         run: |
           .venv/bin/python -m health_graph import --db health.rl fixtures/fhir/*.json
           .venv/bin/python -m health_graph query --db health.rl reports
-
-  swift:
-    # The same graph in Swift: the HealthGraph library (iPhone + Mac) and the
-    # Mac receiver/CLI, checked against the same fixtures as the Python tests.
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - run: swift test
-      # MLKEMTests (issue #75) probe the receivers with an OpenSSL 3.5+ client; on macOS 15
-      # the app's receiver must refuse X25519MLKEM768, the BoringSSL one must accept it.
-      - run: |
-          openssl_bin="$(brew --prefix openssl@3)/bin/openssl"
-          "$openssl_bin" version
-          echo "OPENSSL=$openssl_bin" >> "$GITHUB_ENV"
-      - run: swift test --package-path swift/mac
