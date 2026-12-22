@@ -61,8 +61,9 @@ about: a unit that picks the wrong code, a date read from the wrong line, an
 export column in the wrong place.
 
 Three of its tests ask how many rows of a page Apple's text recognition reads,
-which differs between macOS versions. CI runs them in a step of their own that
-does not block ([`ios.yml`](../../.github/workflows/ios.yml)): on macOS 26 they
+which differs between macOS versions. Xcode Cloud leaves them out. The unit test job of
+[`ios.yml`](../../.github/workflows/ios.yml), started by hand, runs them in a step of their
+own that does not block: on macOS 26 they
 fail, because the recogniser returns no text for some results. Those rows are
 reported as unread. That no value is read wrong is tested in the blocking step:
 on what the runner's system reads (`neverWrong`), and on readings recorded on
@@ -552,11 +553,16 @@ resolve into one rising trend. The upward line is the passage of time, not a
 ## CI
 
 [`ios.yml`](../../.github/workflows/ios.yml) runs when this folder, the
-HealthGraph library or the 3D page changes. A pull request gets the checks that
-need no Mac: the files from the hub and the bill of materials. The unit tests, the
-analyte parity, a simulator build and the check that every string is there in
-English and German need a macOS runner, which GitHub often cannot provide, so
-they run after the merge and by hand.
+HealthGraph library or the 3D page changes, with the checks that need no Mac: the
+files from the hub and the bill of materials.
+
+[Xcode Cloud](https://developer.apple.com/xcode-cloud/) does the rest after a merge
+to `main` that touches the app's code, on macOS 26: `ci_scripts/ci_post_clone.sh`
+checks that every string is there in English and German and runs the analyte parity
+and the unit tests, then the app is built. It reads the committed project. Results
+are in Xcode's report navigator and in App Store Connect. The workflow itself is
+kept at Apple, not in this repository. The same jobs in `ios.yml` start only by
+hand, because GitHub often has no macOS runner.
 
 Before you push, run them on your Mac, from the root of the repository:
 
@@ -564,10 +570,6 @@ Before you push, run them on your Mac, from the root of the repository:
 scripts/test-mac.sh         # also the Swift packages and the Mac receiver
 scripts/test-mac.sh --ui    # and the UI tests in the simulator
 ```
-
-[Xcode Cloud](https://developer.apple.com/xcode-cloud/) reads the committed
-project. `ci_scripts/ci_post_clone.sh` runs the unit tests and the analyte parity
-there before the app is built.
 
 `scripts/test-mac.sh` ends with a list for the pull request. On macOS 27 one unit test fails
 (`SampleReportsTests`, "classic-lab-report"): the text recognition there reads

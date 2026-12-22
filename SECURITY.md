@@ -104,8 +104,9 @@ Self-tested; not an independent penetration test and not a certification.
   suite (the receiver refuses requests without the token, its certificate is a v3 server
   certificate), and the Relate CLI installed with a checked signature.
 - The Swift graph and receiver tests ([`swift.yml`](.github/workflows/swift.yml)) and the
-  iPhone unit tests and build ([`ios.yml`](.github/workflows/ios.yml)) run in CI after a
-  merge that touches them, and before it on a Mac with
+  iPhone unit tests and build (Xcode Cloud,
+  [`ci_post_clone.sh`](apps/ios/ci_scripts/ci_post_clone.sh)) run in CI after a merge that
+  touches them, and before it on a Mac with
   [`scripts/test-mac.sh`](scripts/test-mac.sh). The iPhone app's bill of materials is
   checked on the pull request, and there is a weekly CodeQL analysis
   ([`codeql-swift.yml`](.github/workflows/codeql-swift.yml)).
