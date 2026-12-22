@@ -1403,7 +1403,7 @@ struct ContentView: View {
         model.showingOnDeviceGraph = true
       case .relate:
         model.showingLocalRelate = true
-      case .relatePaired, .relateUSB, .relateUSBDone:
+      case .relatePaired, .relateUnreachable, .relateUSB, .relateUSBDone:
         localRelate.showFictionalPairing(DemoSeed.screen!)
         model.showingLocalRelate = true
       case .list, nil:

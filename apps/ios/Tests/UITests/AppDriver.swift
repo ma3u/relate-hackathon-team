@@ -22,7 +22,7 @@ enum AppDriver {
   /// way there and breaking when a menu moves.
   enum Screen: String {
     case detail, scan, consent, settings, privacy, trends, reference, history, profile, consents, connect
-    case programmes, graph, relatePaired
+    case programmes, graph, relatePaired, relateUnreachable
   }
 
   static func launch(_ screen: Screen? = nil) -> XCUIApplication {

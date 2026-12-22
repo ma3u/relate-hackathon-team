@@ -682,8 +682,9 @@
 "Sent %lld values from %lld reports and %lld weekly values over USB to %@." = "%1$lld Werte aus %2$lld Befunden und %3$lld Wochenwerte über USB an %4$@ gesendet.";
 "USB transfer failed: %@" = "USB-Übertragung fehlgeschlagen: %@";
 "The Mac on the cable is not the paired one, so nothing was sent." = "Der Mac am Kabel ist nicht der gekoppelte, daher wurde nichts gesendet.";
-"Paired with %@. It cannot be reached over Wi-Fi right now; you can send over a USB cable instead." = "Mit %@ verbunden. Er ist gerade nicht über WLAN erreichbar; Sie können stattdessen über ein USB-Kabel senden.";
-"%@ cannot be reached over Wi-Fi right now. Nothing was sent; you can send over a USB cable instead." = "%@ ist gerade nicht über WLAN erreichbar. Es wurde nichts gesendet; Sie können stattdessen über ein USB-Kabel senden.";
+"Paired with %@, but it cannot be reached over Wi-Fi right now." = "Mit %@ gekoppelt, aber gerade nicht über WLAN erreichbar.";
+"%@ cannot be reached over Wi-Fi right now. Nothing was sent." = "%@ ist gerade nicht über WLAN erreichbar. Es wurde nichts gesendet.";
+"Please check:\n• Klarbefund is open on the Mac, and both devices are on the same Wi-Fi.\n• On this iPhone, Settings > Privacy & Security > Local Network is on for Klarbefund.\n• The Mac may have a new address: scan the code it shows now." = "Bitte prüfen Sie:\n• Klarbefund ist am Mac geöffnet, und beide Geräte sind im selben WLAN.\n• Auf diesem iPhone ist Klarbefund unter Einstellungen > Datenschutz & Sicherheit > Lokales Netzwerk eingeschaltet.\n• Der Mac hat vielleicht eine neue Adresse: Scannen Sie den Code, den er jetzt zeigt.";
 
 /* Klarbefund for Mac */
 "Open Klarbefund for Mac and scan the QR code it shows. It comes from TestFlight, the same beta as this app." = "Öffnen Sie Klarbefund für Mac und scannen Sie den QR-Code, den es zeigt. Sie erhalten es über TestFlight, in derselben Beta wie diese App.";
