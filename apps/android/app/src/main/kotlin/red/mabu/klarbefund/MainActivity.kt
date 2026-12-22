@@ -43,6 +43,7 @@ import red.mabu.klarbefund.healthgraph.BiometricUnlockGate
 import red.mabu.klarbefund.healthgraph.VaultController
 import red.mabu.klarbefund.healthgraph.VaultLifecycleObserver
 import red.mabu.klarbefund.healthgraph.VaultState
+import red.mabu.klarbefund.sync.KeyExchange
 import red.mabu.klarbefund.sync.PairingPreview
 import red.mabu.klarbefund.sync.SyncManager
 import red.mabu.klarbefund.sync.SyncState
@@ -373,6 +374,7 @@ private fun KlarbefundDashboardScreen(
                                 "Desktop store observations: ${st.observations}",
                                 style = MaterialTheme.typography.bodySmall,
                             )
+                            st.keyExchange?.let { KeyExchangeNote(it) }
                         }
                         syncState.lastSyncSummary?.let { msg ->
                             Text(msg, style = MaterialTheme.typography.bodySmall)
@@ -481,6 +483,28 @@ private fun KlarbefundDashboardScreen(
             }
         }
     }
+}
+
+/** Issue #75: a transfer without ML-KEM goes on, but the person sees it and which side is missing it. */
+@Composable
+private fun KeyExchangeNote(keyExchange: KeyExchange) {
+    Text(
+        text = when (keyExchange) {
+            KeyExchange.ML_KEM -> "Key exchange with the new NIST standard (ML-KEM)."
+            KeyExchange.PHONE_WITHOUT_ML_KEM ->
+                "Key exchange without the new NIST standard (ML-KEM): this phone's Android does not " +
+                    "offer it. Sending still works. Install Android and Google Play system updates when you can."
+            KeyExchange.COMPUTER_WITHOUT_ML_KEM ->
+                "Key exchange without the new NIST standard (ML-KEM): your computer does not offer it. " +
+                    "Sending still works. Klarbefund on the computer shows how to change that."
+        },
+        color = if (keyExchange == KeyExchange.ML_KEM) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.tertiary
+        },
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable

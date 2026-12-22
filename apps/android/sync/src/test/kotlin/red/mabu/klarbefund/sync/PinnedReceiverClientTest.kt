@@ -198,6 +198,8 @@ class PinnedReceiverClientTest {
             val st = client.fetchStatus(goodEp)
             assertEquals("WindowsDesktop", st.name)
             assertEquals(42, st.observations)
+            // The JDK of this test has no ML-KEM; the probe says so and does not disturb the status
+            assertEquals(KeyExchange.PHONE_WITHOUT_ML_KEM, st.keyExchange)
 
             val rec = client.pushRecord(goodEp, "rpt-2026-09-04", """{"resourceType":"Bundle"}""".toByteArray())
             assertEquals(7, rec.stored)

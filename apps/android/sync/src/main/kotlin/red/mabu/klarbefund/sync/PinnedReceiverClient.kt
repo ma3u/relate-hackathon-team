@@ -6,6 +6,7 @@ import red.mabu.klarbefund.healthgraph.getNonEmptyText
 import red.mabu.klarbefund.healthgraph.getObjects
 import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
 import java.security.MessageDigest
@@ -23,6 +24,8 @@ data class ReceiverStatus(
     val name: String,
     val store: String,
     val observations: Int,
+    /** How this phone and the receiver agree their key; null when that could not be read. */
+    val keyExchange: KeyExchange? = null,
 )
 
 data class RecordUploadResult(
@@ -66,7 +69,22 @@ class PinnedReceiverClient(
             name = map.getNonEmptyText("name") ?: endpoint.name,
             store = map.getNonEmptyText("store") ?: endpoint.store,
             observations = (map["observations"] as? Number)?.toInt() ?: 0,
+            // Only information for the person: a receiver that answered must not fail because of it.
+            keyExchange = runCatching { probeKeyExchange(endpoint) }.getOrNull(),
         )
+    }
+
+    private fun probeKeyExchange(endpoint: PairingEndpoint): KeyExchange {
+        val url = URL(endpoint.normalizedUrl)
+        val host = url.host.removeSurrounding("[", "]")
+        val port = if (url.port > 0) url.port else url.defaultPort
+        val engine = sslContext(hexToBytes(endpoint.fingerprint)).createSSLEngine(host, port)
+        modernProtocols(engine.supportedProtocols)?.let { engine.enabledProtocols = it }
+        return Socket().use { socket ->
+            socket.connect(InetSocketAddress(host, port), connectTimeoutMs)
+            socket.soTimeout = connectTimeoutMs
+            KeyExchangeProbe.negotiate(engine, socket)
+        }
     }
 
     override fun pushRecord(
@@ -125,15 +143,7 @@ class PinnedReceiverClient(
             ?: throw IOException("Expected HttpsURLConnection for ${endpoint.normalizedUrl}")
 
         val expectedPin = hexToBytes(endpoint.fingerprint)
-        val trustManager = PinnedLeafTrustManager(expectedPin)
-        // "TLS", not a version: TLS 1.3 is what carries the hybrid key exchange with ML-KEM
-        // (X25519MLKEM768, issue #75). No groups are pinned here, so the platform's Conscrypt offers
-        // whatever it supports, including ML-KEM where Android turns it on.
-        val sslContext = SSLContext.getInstance("TLS").apply {
-            init(null, arrayOf(trustManager), null)
-        }
-
-        conn.sslSocketFactory = Tls12PlusSocketFactory(sslContext.socketFactory)
+        conn.sslSocketFactory = Tls12PlusSocketFactory(sslContext(expectedPin).socketFactory)
         conn.hostnameVerifier = PinnedLeafHostnameVerifier(expectedPin)
         conn.instanceFollowRedirects = false
         conn.useCaches = false
@@ -165,6 +175,17 @@ class PinnedReceiverClient(
             conn.disconnect()
         }
     }
+
+    /**
+     * "TLS", not a version: TLS 1.3 is what carries the hybrid key exchange with ML-KEM
+     * (X25519MLKEM768, issue #75). No groups are pinned here, so the platform's Conscrypt offers
+     * whatever it supports, including ML-KEM where Android turns it on. [probeKeyExchange] uses the
+     * same context, so it sees what the transfer negotiates.
+     */
+    private fun sslContext(expectedPin: ByteArray): SSLContext =
+        SSLContext.getInstance("TLS").apply {
+            init(null, arrayOf(PinnedLeafTrustManager(expectedPin)), null)
+        }
 
     private fun parseServerError(payload: ByteArray): String? {
         if (payload.isEmpty()) return null
@@ -243,17 +264,18 @@ class PinnedReceiverClient(
 
         private fun harden(socket: Socket): Socket {
             if (socket is SSLSocket) {
-                // TLS 1.3 first; 1.2 only for receivers that cannot do 1.3.
-                val modern = listOf("TLSv1.3", "TLSv1.2").filter { it in socket.supportedProtocols }
-                if (modern.isNotEmpty()) {
-                    socket.enabledProtocols = modern.toTypedArray()
-                }
+                modernProtocols(socket.supportedProtocols)?.let { socket.enabledProtocols = it }
             }
             return socket
         }
     }
 
     companion object {
+        /** TLS 1.3 first; 1.2 only for receivers that cannot do 1.3. */
+        private fun modernProtocols(supported: Array<String>): Array<String>? =
+            listOf("TLSv1.3", "TLSv1.2").filter { it in supported }
+                .takeIf { it.isNotEmpty() }?.toTypedArray()
+
         private fun hexToBytes(hex: String): ByteArray {
             require(hex.length == 64) { "Expected 64 hex characters for SHA-256 fingerprint" }
             return ByteArray(32) { i ->
