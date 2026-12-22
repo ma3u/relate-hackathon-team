@@ -1,8 +1,10 @@
 name: ios
 
-# macOS runners are scarce, so the two macOS jobs run after a merge and by hand.
-# Before a push, scripts/test-mac.sh runs the same on a Mac. A pull request gets
-# the checks that need no Mac.
+# The checks that need no Mac. After a merge, Xcode Cloud runs the unit tests, the
+# parity, the language check and the app build (apps/ios/ci_scripts/ci_post_clone.sh);
+# before a push, scripts/test-mac.sh runs them on a Mac. The two macOS jobs here do
+# the same and more on the recogniser, and start only by hand: GitHub often has no
+# macOS runner.
 on:
   push:
     branches: [main]
@@ -44,7 +46,7 @@ jobs:
   # (apps/ios/Scripts/run-ui-tests.sh).
   unit-tests:
     name: Unit tests, parity
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -99,7 +101,7 @@ jobs:
 
   app:
     name: App build, English and German
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 45
     defaults:

@@ -18,5 +18,6 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 recogniser="$(sed -n "s/^ *RECOGNISER_TESTS: '\(.*\)'$/\1/p" ../../.github/workflows/ios.yml)"
 [ -n "$recogniser" ] || { echo "RECOGNISER_TESTS not found in ios.yml" >&2; exit 1; }
 
+Scripts/check-localization.sh
 swift run AnalyteParity
 swift test --skip "$recogniser"
