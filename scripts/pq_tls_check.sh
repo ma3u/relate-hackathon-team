@@ -20,8 +20,8 @@ if [ "$#" -gt 0 ]; then
 else
   HOSTS="klarbefund.mabu.red 1
 ma3u.github.io 1
-ehds.mabu.red 0
-auth.ehds.mabu.red 0"
+ehds.mabu.red 1
+auth.ehds.mabu.red 1"
 fi
 
 failed=0
