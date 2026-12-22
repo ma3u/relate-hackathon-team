@@ -1,0 +1,20 @@
+{
+  "repository": "ma3u/MinimumViableHealthDataspacev2",
+  "commit": "cc4aaab3f0c300db0428f7cc3077bfa36bbc466a",
+  "files": {
+    "Sources/Shared/Analytes.generated.swift": "services/epa-ingest/generated/Analytes.generated.swift",
+    "Sources/Shared/ReferenceRanges.generated.swift": "services/epa-ingest/generated/ReferenceRanges.generated.swift",
+    "Sources/Shared/PromptText.generated.swift": "services/claude-federation/generated/PromptText.generated.swift",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-cgm.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-cgm.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-cpet.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-cpet.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-dxa.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-dxa.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-ecg.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-ecg.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-exercise.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-exercise.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-holter.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-holter.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-lactate.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-lactate.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle-spirometry.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-spirometry.json",
+    "Tests/SharedTests/Fixtures/fhir-golden-bundle.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle.json",
+    "Tests/SharedTests/Fixtures/patient_programmes.json": "ui/public/mock/patient_programmes.json",
+    "Tests/SharedTests/Fixtures/analyse-request.json": "contract/analyse-request.json"
+  }
+}

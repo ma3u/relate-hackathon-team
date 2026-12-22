@@ -1,8 +1,8 @@
 """Derive two more SYNTHETIC lab reports from the Klarbefund golden fixture.
 
 All people, labs and values are fictional. The golden bundle comes from
-ma3u/MinimumViableHealthDataspacev2 (clients/ios/Tests/SharedTests/Fixtures/
-fhir-golden-bundle.json); the two derived reports give the demo a time series.
+ma3u/MinimumViableHealthDataspacev2 (services/epa-ingest); its copy here is
+apps/ios/Tests/SharedTests/Fixtures/fhir-golden-bundle.json. The two derived reports give the demo a time series.
 Each derived value's source line (the line on the paper) prints its own value.
 
 It also writes fixtures/sample/2026-09-04-praxis-muster.json, used only for the

@@ -1,14 +1,14 @@
 # Security policy
 
-This repository is Klarbefund's local health graph: **Klarbefund for Mac** with its
+This repository is Klarbefund's local health graph: **Klarbefund for iPhone**, **Klarbefund for Mac** with its
 MCP server, the receiver the iPhone sends to, the Python and Swift code that builds the
 [Neo4j Relate](https://neo4j.com/) graph, the vault script and the 3D view. All of it
-runs on the person's own Mac and holds their own health data; none of it is a server on
+runs on the person's own iPhone and Mac and holds their own health data; none of it is a server on
 the internet. It is a research project with one maintainer, not a certified product.
 
-Klarbefund for iPhone and the EHDS Integration Hub live in
+The EHDS Integration Hub, where the iPhone app began, lives in
 [ma3u/MinimumViableHealthDataspacev2](https://github.com/ma3u/MinimumViableHealthDataspacev2),
-with their own [security policy](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/SECURITY.md).
+with its own [security policy](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/SECURITY.md).
 
 ## Reporting a vulnerability
 
@@ -18,7 +18,7 @@ Please do not open a public issue, pull request or discussion for it.
 
 Include what you can of:
 
-- the component (see [Scope](#scope)) and the commit or Klarbefund for Mac build;
+- the component (see [Scope](#scope)) and the commit or the Klarbefund build;
 - the steps to reproduce it, or a proof of concept;
 - the impact you see.
 
@@ -38,7 +38,7 @@ English or German, as you prefer.
 | Fix, medium or low                  | the next build                                                                                 |
 | Public advisory                     | after the fix, at most 90 days after the report, at a date agreed with you                     |
 
-The fix lands on `main` and in the next Klarbefund for Mac build. The advisory is
+The fix lands on `main` and in the next Klarbefund build. The advisory is
 published as a GitHub Security Advisory of this repository, with a CVE requested through
 GitHub where one applies, and credits you unless you prefer otherwise. If a deadline
 slips, you hear why and by when.
@@ -48,6 +48,7 @@ slips, you hear why and by when.
 | Version                                           | Supported |
 | ------------------------------------------------- | --------- |
 | `main`                                            | ✅        |
+| Klarbefund for iPhone, the newest build (TestFlight) | ✅     |
 | Klarbefund for Mac, the newest build (TestFlight) | ✅        |
 | Older builds                                      | ❌        |
 
@@ -57,6 +58,7 @@ What each part promises; a way to break one of these promises is a vulnerability
 
 | Component                                        | Where                                                                              | Its promise                                                                                                                                                                                                                                                                        |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Klarbefund for iPhone                            | [`apps/ios/`](apps/ios/)                                                           | Each report is sealed on its own with AES-256-GCM; the key stays in the Keychain, on this device only. Face ID or the passcode opens the app. A report leaves the phone only when the person sends it |
 | Klarbefund for Mac                               | [`apps/mac/Klarbefund/`](apps/mac/Klarbefund/)                                     | Sandboxed. While the app is closed, the screen locked or the Mac asleep, the graph exists only sealed with AES-256-GCM; the key stays in this Mac's data protection keychain, and so do the pairing's private key and token. _New pairing code_ replaces both                      |
 | The MCP server, `klarbefund-mcp`                 | [`apps/mac/klarbefund-mcp/`](apps/mac/klarbefund-mcp/)                             | No network: sandboxed with only the app-sandbox and app-group entitlements. Reads a read-only snapshot, refuses write clauses, returns at most 500 rows. Writes nothing but anamnesis answers, and those only as a request the app checks and stores. Reads and hands over nothing until Klarbefund for Mac has allowed the program that started it ([`ClientAccess`](apps/mac/Shared/ClientAccess.swift): parent processes and their code signatures; a signed app is remembered, anything else asked each session) |
 | The receiver, in the app and on the command line | [`swift/mac/`](swift/mac/), [`health_graph/receiver.py`](health_graph/receiver.py) | TLS 1.2 or later, pinned by the certificate's SHA-256 from the QR code; a 256-bit bearer token, checked from the request head before any body is read; private-network and loopback clients only; at most 32 connections, 8 from one address; a FHIR Bundle of at most 10 MB       |
@@ -74,7 +76,7 @@ Not in scope, or to report upstream:
   documented design ([`docs/MCP.md`](docs/MCP.md#security)), not a leak;
 - attacks that need code already running as the person's macOS user, or as root,
   unless they cross the app sandbox or the sealing;
-- Klarbefund for iPhone and the EHDS Integration Hub: their
+- the EHDS Integration Hub: its
   [own policy](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/SECURITY.md).
 
 ## Testing rules
@@ -102,6 +104,9 @@ Self-tested; not an independent penetration test and not a certification.
   (the receiver refuses requests without the token, its certificate is a v3 server
   certificate), the Swift graph and receiver tests, and the Relate CLI installed with a
   checked signature.
+- Klarbefund for iPhone: its unit tests, build and bill of materials in CI
+  ([`ios.yml`](.github/workflows/ios.yml)), and a weekly CodeQL analysis
+  ([`codeql-swift.yml`](.github/workflows/codeql-swift.yml)).
 - Klarbefund for iPhone and the hub: STRIDE threat models, a security test report and a
   BSI C5 gap analysis, at
   [ma3u.github.io/MinimumViableHealthDataspacev2/docs/security](https://ma3u.github.io/MinimumViableHealthDataspacev2/docs/security).

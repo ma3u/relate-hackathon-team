@@ -183,7 +183,7 @@ python -m health_graph anamnesis --plan --db examples/health-graph/health.rl
 
 **AI tools (disclosed as the rules ask):** the code, docs and video were written with Claude Code (Anthropic); Claude Desktop is the assistant that queries the graph in the demo.
 
-**Started during the hackathon (from Nov 11, 2026):** this repository: the health graph model and importer, the knowledge layer, the risk scores, the Swift library and Mac receiver, the iPhone graph and the Mac export in Klarbefund, the dashboard, the video and this presentation. **Reused, existing before:** the Klarbefund iPhone app itself (lab report scanning and LOINC coding, started March 2026, [MinimumViableHealthDataspacev2](https://github.com/ma3u/MinimumViableHealthDataspacev2)) and its reference-range table. Only the Relate integration is new.
+**Started during the hackathon (from Nov 11, 2026):** this repository: the health graph model and importer, the knowledge layer, the risk scores, the Swift library and Mac receiver, the iPhone graph and the Mac export in Klarbefund, the dashboard, the video and this presentation. **Reused, existing before:** the Klarbefund iPhone app itself (lab report scanning and LOINC coding, built in [MinimumViableHealthDataspacev2](https://github.com/ma3u/MinimumViableHealthDataspacev2), started March 2026; in [`apps/ios`](apps/ios) here since December 2026, after the hackathon, with its history) and its reference-range table. Only the Relate integration is new.
 
 ## About Relate
 
