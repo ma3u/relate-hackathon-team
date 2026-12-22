@@ -121,6 +121,15 @@ struct SamplePracticeSheetTests {
     #expect(Set(extraction.coded.compactMap(\.coding.loinc)).count == extraction.coded.count)
   }
 
+  /// And the limits shown beside a result are the ones printed there, or none.
+  static func expectNoWrongLimit(_ extraction: ExtractionResult) {
+    for value in extraction.coded {
+      let row = Self.printed.first { $0.loinc == value.coding.loinc }
+      if let low = value.raw.referenceLow { #expect(low == row?.low, "\(value.raw.line)") }
+      if let high = value.raw.referenceHigh { #expect(high == row?.high, "\(value.raw.line)") }
+    }
+  }
+
   /// A scan's reading against the sheet: no value that the sheet does not
   /// print, under no code but its own, and no line of the notes as a value.
   static func expectNothingWrong(_ extraction: ExtractionResult) {
@@ -147,6 +156,7 @@ struct SamplePracticeSheetTests {
     let reading = try await VisionDocumentReader.read(image, page: 1)
     let extraction = PageExtraction.extract(reading, source: .ocrTranscribed)
     Self.expectNoWrongValue(extraction)
+    Self.expectNoWrongLimit(extraction)
     #expect(!extraction.coded.isEmpty)
   }
 

@@ -136,6 +136,7 @@ public enum LabLineParser {
   /// - no second range or bound follows (`< 75 <15`, `2.20 - 2.60 C.20 - 6.00`:
   ///   two readings of a cell, or the next row's range read into this one);
   /// - the low limit is not above the high one;
+  /// - the high limit is not a unit run into it, `80-9911` for `80 - 99 fl`;
   /// - no number ends in a separator or mixes comma and point (`5,1.` is
   ///   parsed as 51).
   ///
@@ -145,7 +146,12 @@ public enum LabLineParser {
   public static func limitsAreLegible(_ raw: String) -> Bool {
     let range = parseReferenceRange(raw)
     guard range.low != nil || range.high != nil else { return true }
-    if let low = range.low, let high = range.high, low > high { return false }
+    if let low = range.low, let high = range.high {
+      if low > high { return false }
+      // `80 - 99 fl` read as `80-9911`: the unit's two strokes taken for
+      // digits (macOS 26, 2026-12-22).
+      if low >= 1, high > 20 * low, high.truncatingRemainder(dividingBy: 100) == 11 { return false }
+    }
     var t = withoutLegendMarker(raw)
       .replacingOccurrences(of: "≤", with: "<")
       .replacingOccurrences(of: "≥", with: ">")

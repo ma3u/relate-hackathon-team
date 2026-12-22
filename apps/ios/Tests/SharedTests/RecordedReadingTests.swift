@@ -69,6 +69,7 @@ struct RecordedReadingTests {
   func replayed(_ recording: Recording) {
     let extraction = recording.extraction()
     SamplePracticeSheetTests.expectNoWrongValue(extraction)
+    SamplePracticeSheetTests.expectNoWrongLimit(extraction)
     #expect(extraction.coded.count == Self.coded[recording.testDescription])
     // A row that is not coded is in front of the person, one way or the other.
     #expect(
