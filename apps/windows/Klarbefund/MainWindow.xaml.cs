@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Klarbefund.Windows.AppCore;
+using Klarbefund.Windows.HealthGraphReceiver;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -244,6 +245,15 @@ public sealed partial class MainWindow : Window
 
         var endpoint = _controller.Port > 0 ? $"{_controller.Address}:{_controller.Port}" : _controller.Address;
         LanNoticeText.Text = Strings.Format("Phone and PC need the same Wi-Fi. The connection is TLS-encrypted and pinned to this PC ({0}).", lang, endpoint);
+        // Issue #75: Windows has the hybrid key exchange with ML-KEM, but ships it turned off.
+        var mlKem = TransportSecurity.ReceiverOffersMlKem;
+        KeyExchangeText.Text = mlKem
+            ? Strings.T("Key exchange with the new NIST standard (ML-KEM).", lang)
+            : TransportSecurity.SetByPolicy
+                ? Strings.Format("Key exchange without the new NIST standard (ML-KEM). A Windows policy sets this on your PC: whoever manages it can put {0} first.", lang, TransportSecurity.HybridGroup)
+                : Strings.Format("Key exchange without the new NIST standard (ML-KEM). Windows 11 24H2 or later can do it once you turn it on: run in PowerShell as administrator: {0}", lang, TransportSecurity.EnableCommand);
+        KeyExchangeText.Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
+            mlKem ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush"];
         FirewallStatusText.Text = _controller.FirewallStatus;
         FirewallButton.Content = Strings.T("Allow on private networks…", lang);
         FirewallButton.Visibility = _controller.FirewallRuleMissing ? Visibility.Visible : Visibility.Collapsed;

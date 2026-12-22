@@ -67,8 +67,37 @@ jobs:
           dotnet restore Klarbefund.Tests/Klarbefund.Tests.csproj
       - name: HealthGraph.Tests
         run: dotnet test HealthGraph.Tests/HealthGraph.Tests.csproj -c Release --no-restore
+      # Issue #75: turn on the hybrid group with ML-KEM (off by default in Windows), so MlKemTests checks
+      # with OpenSSL that the receiver negotiates it and that the app reads the setting right. The runner
+      # image sets its groups by Group Policy, which overrides Enable-TlsEccCurve, so take that out first.
+      - name: ML-KEM TLS group and OpenSSL 3.5+
+        run: |
+          "Before: $((Get-TlsEccCurve) -join ', ')"
+          $policy = "HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002"
+          if (Get-ItemProperty -Path $policy -Name EccCurves -ErrorAction SilentlyContinue) {
+            "The image sets the groups by policy; removing it, since writing the policy key does not reach Schannel."
+            Remove-ItemProperty -Path $policy -Name EccCurves
+          }
+          Enable-TlsEccCurve -Name x25519_mlkem768 -Position 0
+          $now = Get-TlsEccCurve
+          "After: $($now -join ', ')"
+          $v = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+          "Windows build: $($v.CurrentBuild).$($v.UBR) ($($v.ProductName) $($v.DisplayVersion))"
+          # What Schannel does with that setting as a client: Cloudflare reports the negotiated group.
+          "Schannel client: $((curl.exe -s https://www.cloudflare.com/cdn-cgi/trace) -match '^(kex|tls)=' -join ', ')"
+          if ($now -contains "x25519_mlkem768") {
+            "PQ_EXPECTED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          } else {
+            Write-Warning "This runner's Windows does not offer x25519_mlkem768."
+          }
+          choco install openssl -y --no-progress | Out-Null
+          $openssl = "C:\Program Files\OpenSSL-Win64\bin\openssl.exe"
+          if (Test-Path $openssl) {
+            & $openssl version
+            "OPENSSL=$openssl" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
       - name: HealthGraphReceiver.Tests
-        run: dotnet test HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj -c Release --no-restore
+        run: dotnet test HealthGraphReceiver.Tests/HealthGraphReceiver.Tests.csproj -c Release --no-restore --logger "console;verbosity=normal"
       - name: Klarbefund.Tests
         run: dotnet test Klarbefund.Tests/Klarbefund.Tests.csproj -c Release --no-restore
 

@@ -219,6 +219,12 @@
                             TextWrapping="Wrap" />
 
                         <TextBlock
+                            x:Name="KeyExchangeText"
+                            FontSize="12"
+                            IsTextSelectionEnabled="True"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock
                             x:Name="FirewallStatusText"
                             FontSize="12"
                             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
