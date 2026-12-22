@@ -13,7 +13,7 @@ import Testing
 
 @testable import Shared
 
-/// The app against the wire contract in `contract/analyse-request.json`.
+/// The app against the wire contract, the hub repository's `contract/analyse-request.json`.
 ///
 /// The matching TypeScript test asserts the service accepts the same file. Two
 /// tests that never meet can both pass while the app talks to a server that
@@ -25,11 +25,7 @@ struct CloudAnalysisContractTests {
   private static func fixture() throws -> (raw: String, json: [String: Any]) {
     let url = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent()  // SharedTests
-      .deletingLastPathComponent()  // Tests
-      .deletingLastPathComponent()  // ios
-      .deletingLastPathComponent()  // clients
-      .deletingLastPathComponent()  // repository root
-      .appendingPathComponent("contract/analyse-request.json")
+      .appendingPathComponent("Fixtures/analyse-request.json")
     let raw = try String(contentsOf: url, encoding: .utf8)
     let json = try JSONSerialization.jsonObject(with: Data(raw.utf8)) as! [String: Any]
     return (raw, json)

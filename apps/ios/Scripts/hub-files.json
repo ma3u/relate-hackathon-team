@@ -14,6 +14,7 @@
     "Tests/SharedTests/Fixtures/fhir-golden-bundle-lactate.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-lactate.json",
     "Tests/SharedTests/Fixtures/fhir-golden-bundle-spirometry.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle-spirometry.json",
     "Tests/SharedTests/Fixtures/fhir-golden-bundle.json": "services/epa-ingest/__tests__/fixtures/fhir-golden-bundle.json",
-    "Tests/SharedTests/Fixtures/patient_programmes.json": "ui/public/mock/patient_programmes.json"
+    "Tests/SharedTests/Fixtures/patient_programmes.json": "ui/public/mock/patient_programmes.json",
+    "Tests/SharedTests/Fixtures/analyse-request.json": "contract/analyse-request.json"
   }
 }
