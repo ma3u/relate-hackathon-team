@@ -1,0 +1,1164 @@
+{
+  "now": "2026-09-13T12:00:00.000Z",
+  "meta": {
+    "patientId": "example-patient",
+    "effectiveDateTime": "2026-09-04",
+    "performer": "Praxis Dr. Muster",
+    "title": "Laborbefund"
+  },
+  "source": {
+    "kind": "ocr-transcribed",
+    "sourceDocument": "laborbefund-2026-09-04.pdf",
+    "ocrConfidence": 0.94,
+    "extractor": "tesseract"
+  },
+  "values": [
+    {
+      "label": "LDL-Cholesterin",
+      "value": 141,
+      "unitRaw": "mg/dl",
+      "referenceHigh": 116,
+      "referenceText": "< 116",
+      "line": "LDL-Cholesterin  141  mg/dl  < 116",
+      "lineNumber": 3,
+      "analyteKey": "ldl",
+      "coding": {
+        "loincNumber": "2089-1",
+        "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma",
+        "ucum": "mg/dL"
+      },
+      "region": {
+        "page": 1,
+        "x": 0.0706,
+        "y": 0.7525,
+        "width": 0.8466,
+        "height": 0.0292
+      }
+    },
+    {
+      "label": "HbA1c",
+      "value": 5.4,
+      "unitRaw": "%",
+      "referenceLow": 4,
+      "referenceHigh": 6,
+      "referenceText": "4,0 - 6,0",
+      "line": "HbA1c  5,4  %  4,0 - 6,0",
+      "lineNumber": 7,
+      "analyteKey": "hba1c",
+      "coding": {
+        "loincNumber": "4548-4",
+        "display": "Hemoglobin A1c/Hemoglobin.total in Blood",
+        "ucum": "%"
+      },
+      "region": {
+        "page": 1,
+        "x": 0.0706,
+        "y": 0.6525,
+        "width": 0.8466,
+        "height": 0.0292
+      },
+      "verification": {
+        "verifiedAt": "2026-09-05T08:01:00Z"
+      }
+    },
+    {
+      "label": "NT-proBNP",
+      "value": 1240,
+      "unitRaw": "pg/ml",
+      "referenceHigh": 125,
+      "line": "NT-proBNP  1.240  pg/ml  < 125",
+      "lineNumber": 9,
+      "analyteKey": "ntprobnp",
+      "coding": {
+        "loincNumber": "33762-6",
+        "display": "Natriuretic peptide.B prohormone N-Terminal [Mass/volume] in Serum or Plasma",
+        "ucum": "pg/mL"
+      },
+      "region": {
+        "page": 1,
+        "x": 0.0706,
+        "y": 0.5525,
+        "width": 0.8466,
+        "height": 0.0292
+      }
+    },
+    {
+      "label": "Ferritin",
+      "value": 10,
+      "unitRaw": "ug/l",
+      "comparator": "<",
+      "referenceLow": 30,
+      "line": "Ferritin  <10  ug/l  30 - 400",
+      "lineNumber": 10,
+      "analyteKey": "ferritin",
+      "coding": {
+        "loincNumber": "2276-4",
+        "display": "Ferritin [Mass/volume] in Serum or Plasma",
+        "ucum": "ug/L"
+      }
+    },
+    {
+      "label": "CRP",
+      "value": 0.31,
+      "unitRaw": "mg/dl",
+      "referenceText": "Erw. unter 0,5",
+      "line": "CRP  0,31  mg/dl  Erw. unter 0,5",
+      "lineNumber": 12,
+      "analyteKey": "crp",
+      "coding": {
+        "loincNumber": "1988-5",
+        "display": "C reactive protein [Mass/volume] in Serum or Plasma",
+        "ucum": "mg/dL"
+      }
+    },
+    {
+      "label": "Akkermansia muciniphila",
+      "value": 3.2,
+      "unitRaw": "%",
+      "line": "Akkermansia muciniphila  3,2  %",
+      "lineNumber": 14,
+      "analyteKey": "mb-akkermansia-muciniphila",
+      "coding": {
+        "loincNumber": null,
+        "display": "Akkermansia muciniphila [relative abundance] in Stool",
+        "ucum": "%",
+        "uncodedReason": "LOINC names tests, not organisms: it has no term for the relative abundance of a taxon in stool. The organism is named by its NCBI Taxonomy id instead.",
+        "taxon": {
+          "ncbiTaxId": "239935",
+          "scientificName": "Akkermansia muciniphila",
+          "rank": "species"
+        }
+      }
+    },
+    {
+      "label": "Körpergewicht",
+      "value": 80,
+      "unitRaw": "kg",
+      "line": "Körpergewicht  80  kg",
+      "lineNumber": 16,
+      "analyteKey": "body-weight",
+      "coding": {
+        "loincNumber": "29463-7",
+        "display": "Body weight",
+        "ucum": "kg"
+      },
+      "verification": {
+        "verifiedAt": "2026-09-05T08:00:00Z",
+        "original": {
+          "label": "Körpergewicht",
+          "value": 30,
+          "unitRaw": "kg"
+        }
+      }
+    }
+  ],
+  "bundle": {
+    "resourceType": "Bundle",
+    "identifier": {
+      "system": "urn:ietf:rfc:3986",
+      "value": "urn:uuid:5dd91b73-4262-5318-ad26-4cbb254abdad"
+    },
+    "type": "document",
+    "timestamp": "2026-09-13T12:00:00.000Z",
+    "entry": [
+      {
+        "fullUrl": "urn:uuid:a4f037aa-ead1-5869-a0f5-0428dd5f6b57",
+        "resource": {
+          "resourceType": "Composition",
+          "id": "composition-1",
+          "identifier": {
+            "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-report",
+            "value": "eb2d8010-4f8f-510f-a825-5865b976f1cb"
+          },
+          "status": "preliminary",
+          "type": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "11502-2",
+                "display": "Laboratory report"
+              }
+            ]
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "date": "2026-09-13T12:00:00.000Z",
+          "author": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "title": "Laborbefund",
+          "section": [
+            {
+              "title": "Laboratory results",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "version": "2.83",
+                    "code": "26436-6",
+                    "display": "Laboratory studies (set)"
+                  }
+                ]
+              },
+              "text": {
+                "status": "generated",
+                "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><ul><li>LDL-Cholesterin</li><li>HbA1c</li><li>NT-proBNP</li><li>Ferritin</li><li>CRP</li><li>Akkermansia muciniphila</li></ul></div>"
+              },
+              "entry": [
+                {
+                  "reference": "urn:uuid:1240ae50-37a9-501e-8b0c-6f58593e7656"
+                },
+                {
+                  "reference": "urn:uuid:26e5f6f8-c86b-57ad-8f83-90657f4f81a8"
+                },
+                {
+                  "reference": "urn:uuid:c2898370-8a01-58df-9864-ec363399e430"
+                },
+                {
+                  "reference": "urn:uuid:3f579dbc-9ee5-5f07-8553-3abb6527566d"
+                },
+                {
+                  "reference": "urn:uuid:443beaa2-92e0-5a7f-b056-03cdfbe72b4b"
+                },
+                {
+                  "reference": "urn:uuid:9e197cde-22b4-5d67-b7d3-b64e0fd2e681"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53",
+        "resource": {
+          "resourceType": "Patient",
+          "id": "example-patient",
+          "name": [
+            {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "masked"
+                }
+              ]
+            }
+          ],
+          "_birthDate": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "masked"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:db6eba8c-083e-552f-a9e8-2e3a67bcb22f",
+        "resource": {
+          "resourceType": "DocumentReference",
+          "id": "source-document",
+          "status": "current",
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "date": "2026-09-13T12:00:00.000Z",
+          "description": "laborbefund-2026-09-04.pdf",
+          "content": [
+            {
+              "attachment": {
+                "title": "laborbefund-2026-09-04.pdf",
+                "creation": "2026-09-04"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:3a33aa98-9a6f-5085-a4d8-6cb0cda3ba40",
+        "resource": {
+          "resourceType": "DiagnosticReport",
+          "id": "report-1",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "FILL",
+                    "display": "Filler Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-report",
+              "value": "eb2d8010-4f8f-510f-a825-5865b976f1cb",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "basedOn": [
+            {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                  "valueCode": "unknown"
+                }
+              ]
+            }
+          ],
+          "status": "preliminary",
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
+                  "code": "LAB",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "11502-2",
+                "display": "Laboratory report"
+              }
+            ],
+            "text": "Laborbefund"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "result": [
+            {
+              "reference": "urn:uuid:1240ae50-37a9-501e-8b0c-6f58593e7656"
+            },
+            {
+              "reference": "urn:uuid:26e5f6f8-c86b-57ad-8f83-90657f4f81a8"
+            },
+            {
+              "reference": "urn:uuid:c2898370-8a01-58df-9864-ec363399e430"
+            },
+            {
+              "reference": "urn:uuid:3f579dbc-9ee5-5f07-8553-3abb6527566d"
+            },
+            {
+              "reference": "urn:uuid:443beaa2-92e0-5a7f-b056-03cdfbe72b4b"
+            },
+            {
+              "reference": "urn:uuid:9e197cde-22b4-5d67-b7d3-b64e0fd2e681"
+            }
+          ],
+          "presentedForm": [
+            {
+              "title": "laborbefund-2026-09-04.pdf"
+            }
+          ],
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/5.0/StructureDefinition/extension-DiagnosticReport.composition",
+              "valueReference": {
+                "reference": "urn:uuid:a4f037aa-ead1-5869-a0f5-0428dd5f6b57"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:1240ae50-37a9-501e-8b0c-6f58593e7656",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-1",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "ab67914e-9f57-5640-8367-fcd83bd0d9fa",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "LDL-Cholesterin  141  mg/dl  < 116"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
+              "valueString": "1@0.0706,0.7525,0.8466,0.0292"
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "2089-1",
+                "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma"
+              }
+            ],
+            "text": "LDL-Cholesterin"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 141,
+            "unit": "mg/dL",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg/dL"
+          },
+          "referenceRange": [
+            {
+              "high": {
+                "value": 116,
+                "unit": "mg/dL",
+                "system": "http://unitsofmeasure.org",
+                "code": "mg/dL"
+              },
+              "text": "< 116"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:26e5f6f8-c86b-57ad-8f83-90657f4f81a8",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-2",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "c6cfe21c-25c2-5cba-b186-5e25b216d501",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "HbA1c  5,4  %  4,0 - 6,0"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
+              "valueString": "1@0.0706,0.6525,0.8466,0.0292"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-verified-by-patient",
+              "valueDateTime": "2026-09-05T08:01:00Z"
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "4548-4",
+                "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+              }
+            ],
+            "text": "HbA1c"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 5.4,
+            "unit": "%",
+            "system": "http://unitsofmeasure.org",
+            "code": "%"
+          },
+          "referenceRange": [
+            {
+              "low": {
+                "value": 4,
+                "unit": "%",
+                "system": "http://unitsofmeasure.org",
+                "code": "%"
+              },
+              "high": {
+                "value": 6,
+                "unit": "%",
+                "system": "http://unitsofmeasure.org",
+                "code": "%"
+              },
+              "text": "4,0 - 6,0"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:c2898370-8a01-58df-9864-ec363399e430",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-3",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "ea95cd06-7533-5802-8969-09e13f9304c5",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "NT-proBNP  1.240  pg/ml  < 125"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-region",
+              "valueString": "1@0.0706,0.5525,0.8466,0.0292"
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "33762-6",
+                "display": "Natriuretic peptide.B prohormone N-Terminal [Mass/volume] in Serum or Plasma"
+              }
+            ],
+            "text": "NT-proBNP"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 1240,
+            "unit": "pg/mL",
+            "system": "http://unitsofmeasure.org",
+            "code": "pg/mL"
+          },
+          "referenceRange": [
+            {
+              "high": {
+                "value": 125,
+                "unit": "pg/mL",
+                "system": "http://unitsofmeasure.org",
+                "code": "pg/mL"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:3f579dbc-9ee5-5f07-8553-3abb6527566d",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-4",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "c5ca0c8f-c809-56b9-90c8-1918f9ab63df",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "Ferritin  <10  ug/l  30 - 400"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "2276-4",
+                "display": "Ferritin [Mass/volume] in Serum or Plasma"
+              }
+            ],
+            "text": "Ferritin"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 10,
+            "comparator": "<",
+            "unit": "ug/L",
+            "system": "http://unitsofmeasure.org",
+            "code": "ug/L"
+          },
+          "referenceRange": [
+            {
+              "low": {
+                "value": 30,
+                "unit": "ug/L",
+                "system": "http://unitsofmeasure.org",
+                "code": "ug/L"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:443beaa2-92e0-5a7f-b056-03cdfbe72b4b",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-5",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "c8c0c942-507b-5223-b7f3-a6d765cf83b1",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "CRP  0,31  mg/dl  Erw. unter 0,5"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "1988-5",
+                "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+              }
+            ],
+            "text": "CRP"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 0.31,
+            "unit": "mg/dL",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg/dL"
+          },
+          "referenceRange": [
+            {
+              "text": "Erw. unter 0,5"
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:9e197cde-22b4-5d67-b7d3-b64e0fd2e681",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-6",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "632ae0a6-7e2d-5430-8e94-c77058bdfe1d",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "Akkermansia muciniphila  3,2  %"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "laboratory",
+                  "display": "Laboratory"
+                },
+                {
+                  "system": "http://loinc.org",
+                  "version": "2.83",
+                  "code": "26436-6",
+                  "display": "Laboratory studies (set)"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/data-absent-reason",
+                "valueCode": "not-applicable",
+                "_valueCode": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/rendered-value",
+                      "valueString": "LOINC names tests, not organisms: it has no term for the relative abundance of a taxon in stool. The organism is named by its NCBI Taxonomy id instead."
+                    }
+                  ]
+                }
+              }
+            ],
+            "text": "Akkermansia muciniphila"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 3.2,
+            "unit": "%",
+            "system": "http://unitsofmeasure.org",
+            "code": "%"
+          },
+          "component": [
+            {
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "version": "2.83",
+                    "code": "41852-5",
+                    "display": "Microorganism or agent identified in Specimen"
+                  }
+                ]
+              },
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "http://www.ncbi.nlm.nih.gov/taxonomy",
+                    "code": "239935",
+                    "display": "Akkermansia muciniphila"
+                  }
+                ],
+                "text": "Akkermansia muciniphila"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:1699b266-eb6e-578c-aee6-d3fdc6079750",
+        "resource": {
+          "resourceType": "Observation",
+          "id": "obs-7",
+          "identifier": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/v2-0203",
+                    "code": "OBI",
+                    "display": "Observation Instance Identifier"
+                  }
+                ]
+              },
+              "system": "https://ehds.mabu.red/fhir/sid/epa-ingest-observation",
+              "value": "f3a748ac-9b21-5433-9b9e-2337f2bb0007",
+              "assigner": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "status": "preliminary",
+          "extension": [
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-kind",
+              "valueCode": "ocr-transcribed"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-source-line",
+              "valueString": "Körpergewicht  80  kg"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-ocr-confidence",
+              "valueDecimal": 0.94
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-verified-by-patient",
+              "valueDateTime": "2026-09-05T08:00:00Z"
+            },
+            {
+              "url": "https://ehds.mabu.red/fhir/StructureDefinition/epa-ingest-original-reading",
+              "valueString": "Körpergewicht 30 kg"
+            }
+          ],
+          "category": [
+            {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                  "code": "vital-signs",
+                  "display": "Vital Signs"
+                }
+              ]
+            }
+          ],
+          "code": {
+            "coding": [
+              {
+                "system": "http://loinc.org",
+                "version": "2.83",
+                "code": "29463-7",
+                "display": "Body weight"
+              }
+            ],
+            "text": "Körpergewicht"
+          },
+          "subject": {
+            "reference": "urn:uuid:93cd7889-eac3-5dbd-9ba6-22f752677c53"
+          },
+          "effectiveDateTime": "2026-09-04",
+          "issued": "2026-09-13T12:00:00.000Z",
+          "performer": [
+            {
+              "reference": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+              "display": "Praxis Dr. Muster"
+            }
+          ],
+          "valueQuantity": {
+            "value": 80,
+            "unit": "kg",
+            "system": "http://unitsofmeasure.org",
+            "code": "kg"
+          }
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:d4ef62bd-92f6-5468-a932-3d860678c814",
+        "resource": {
+          "resourceType": "Provenance",
+          "id": "provenance-1",
+          "target": [
+            {
+              "reference": "urn:uuid:3a33aa98-9a6f-5085-a4d8-6cb0cda3ba40"
+            },
+            {
+              "reference": "urn:uuid:1240ae50-37a9-501e-8b0c-6f58593e7656"
+            },
+            {
+              "reference": "urn:uuid:26e5f6f8-c86b-57ad-8f83-90657f4f81a8"
+            },
+            {
+              "reference": "urn:uuid:c2898370-8a01-58df-9864-ec363399e430"
+            },
+            {
+              "reference": "urn:uuid:3f579dbc-9ee5-5f07-8553-3abb6527566d"
+            },
+            {
+              "reference": "urn:uuid:443beaa2-92e0-5a7f-b056-03cdfbe72b4b"
+            },
+            {
+              "reference": "urn:uuid:9e197cde-22b4-5d67-b7d3-b64e0fd2e681"
+            },
+            {
+              "reference": "urn:uuid:1699b266-eb6e-578c-aee6-d3fdc6079750"
+            }
+          ],
+          "recorded": "2026-09-13T12:00:00.000Z",
+          "activity": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+                "code": "CREATE",
+                "display": "create"
+              }
+            ],
+            "text": "Values transcribed from a scanned document by OCR"
+          },
+          "agent": [
+            {
+              "type": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                    "code": "assembler"
+                  }
+                ]
+              },
+              "who": {
+                "display": "epa-ingest (tesseract)"
+              }
+            }
+          ],
+          "entity": [
+            {
+              "role": "source",
+              "what": {
+                "reference": "urn:uuid:db6eba8c-083e-552f-a9e8-2e3a67bcb22f"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "fullUrl": "urn:uuid:840e19d2-8098-5e66-a415-b5e24e18f155",
+        "resource": {
+          "resourceType": "Organization",
+          "id": "performer-1",
+          "name": "Praxis Dr. Muster"
+        }
+      }
+    ]
+  }
+}
