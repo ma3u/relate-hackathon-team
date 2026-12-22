@@ -104,7 +104,7 @@
       <li><b>iPhone zum Mac</b>: Ab macOS 26 wird der Schlüssel mit X25519MLKEM768 vereinbart. Dabei kommt ML-KEM zum klassischen Verfahren hinzu: Ein Angreifer müsste beide brechen. macOS 14 und 15 haben nur das klassische Verfahren. Ein Update von macOS genügt.</li>
       <li><b>Windows</b>: Aktuelle Windows-Versionen haben ML-KEM, aber ausgeschaltet. Die nächste Version von Klarbefund zeigt, ob es an ist und wie man es einschaltet.</li>
       <li><b>Android</b>: Die App nutzt ML-KEM, wo das System des Telefons es anbietet.</li>
-      <li><b>EHDS-Hub</b>: noch nur das klassische Verfahren. Ein Proxy mit ML-KEM ist <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465">gebaut und getestet, aber noch nicht in Betrieb</a>.</li>
+      <li><b>EHDS-Hub</b>: ML-KEM seit dem 22. Dezember 2026, über <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465">unseren eigenen Proxy</a>. Ein Gerät ohne ML-KEM bekommt eine Kurve mit 384 Bit, nichts Schwächeres. In den Rechenzentren von Microsoft, zwischen Proxy und Hub, ist es noch das klassische Verfahren.</li>
       <li><b>Kopplungszertifikate</b>: noch auf einer Kurve mit 256 Bit. Die Umstellung auf 384 Bit folgt als Nächstes.</li>
       <li><b>Ihr gespeicherter Graph</b>: AES-256 bleibt Standard, hier ändert sich nichts.</li>
     </ul>
