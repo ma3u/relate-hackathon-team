@@ -552,10 +552,10 @@ resolve into one rising trend. The upward line is the passage of time, not a
 
 [`ios.yml`](../../.github/workflows/ios.yml) runs when this folder, the
 HealthGraph library or the 3D page changes. A pull request gets the checks that
-need no Mac: the files from the hub, the bill of materials, and that every string
-is there in English and German. The unit tests, the analyte parity and a
-simulator build need a macOS runner, which GitHub often cannot provide, so they
-run after the merge and by hand.
+need no Mac: the files from the hub and the bill of materials. The unit tests, the
+analyte parity, a simulator build and the check that every string is there in
+English and German need a macOS runner, which GitHub often cannot provide, so
+they run after the merge and by hand.
 
 Before you push, run them on your Mac, from the root of the repository:
 
