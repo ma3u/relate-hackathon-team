@@ -83,6 +83,8 @@ jobs:
           "After: $($now -join ', ')"
           $v = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
           "Windows build: $($v.CurrentBuild).$($v.UBR) ($($v.ProductName) $($v.DisplayVersion))"
+          # What Schannel does with that setting as a client: Cloudflare reports the negotiated group.
+          "Schannel client: $((curl.exe -s https://www.cloudflare.com/cdn-cgi/trace) -match '^(kex|tls)=' -join ', ')"
           if ($now -contains "x25519_mlkem768") {
             "PQ_EXPECTED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           } else {
