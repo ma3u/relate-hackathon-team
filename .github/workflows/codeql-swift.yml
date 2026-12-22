@@ -3,14 +3,14 @@
 # ---------------------------------------------------------------------------
 # CodeQL cannot read Swift from source; it watches a real build on a macOS
 # runner, which has taken up to the 90-minute limit (hub issue 765). So it runs weekly
-# and by hand, and on a pull request only when this workflow, the local
-# script or project.yml changes, so a fix to the analysis shows on its own PR.
+# and by hand, and on a pull request only when this workflow, the local script
+# or the root Package.swift changes, so a fix to the analysis shows on its own PR.
 # On a Mac, apps/ios/Scripts/codeql-swift.sh runs the same analysis; it skips
 # on macOS 27, where CodeQL cannot trace a build.
 #
-# project.yml and the root Package.swift are here because they name the
-# packages (HealthGraph, and through it Relate), and no Package.resolved is
-# committed: Relate 1.1.0 broke exactly this build once (hub issue 1157).
+# The root Package.swift is here because it names the packages (Relate), and no
+# Package.resolved is committed: Relate 1.1.0 broke exactly this build once (hub
+# issue 1157). project.yml is not: every release changes its build number.
 #
 # The build is the app scheme from project.yml (Sources/MeinBefund and
 # Sources/Shared). The default setup this
@@ -26,7 +26,6 @@ on:
     paths:
       - ".github/workflows/codeql-swift.yml"
       - "apps/ios/Scripts/codeql-swift.sh"
-      - "apps/ios/project.yml"
       - "Package.swift"
   schedule:
     - cron: "41 4 * * 1"

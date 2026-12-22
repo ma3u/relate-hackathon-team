@@ -100,12 +100,14 @@ Self-tested; not an independent penetration test and not a certification.
 - The receiver's threats and mitigations:
   [`docs/KLARBEFUND.md`](docs/KLARBEFUND.md#security--privacy-model); the app's sandbox
   and sealing: [`docs/MAC.md`](docs/MAC.md).
-- Tests in CI on every push ([`test.yml`](.github/workflows/test.yml)): the Python suite
-  (the receiver refuses requests without the token, its certificate is a v3 server
-  certificate), the Swift graph and receiver tests, and the Relate CLI installed with a
-  checked signature.
-- Klarbefund for iPhone: its unit tests, build and bill of materials in CI
-  ([`ios.yml`](.github/workflows/ios.yml)), and a weekly CodeQL analysis
+- Tests in CI on every pull request ([`test.yml`](.github/workflows/test.yml)): the Python
+  suite (the receiver refuses requests without the token, its certificate is a v3 server
+  certificate), and the Relate CLI installed with a checked signature.
+- The Swift graph and receiver tests ([`swift.yml`](.github/workflows/swift.yml)) and the
+  iPhone unit tests and build ([`ios.yml`](.github/workflows/ios.yml)) run in CI after a
+  merge that touches them, and before it on a Mac with
+  [`scripts/test-mac.sh`](scripts/test-mac.sh). The iPhone app's bill of materials is
+  checked on the pull request, and there is a weekly CodeQL analysis
   ([`codeql-swift.yml`](.github/workflows/codeql-swift.yml)).
 - Klarbefund for iPhone and the hub: STRIDE threat models, a security test report and a
   BSI C5 gap analysis, at
