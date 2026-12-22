@@ -34,14 +34,31 @@ public sealed class ProtectedIdentityStorage : IIdentityStorage
     {
         var path = Path.Combine(_directory, name + ".enc");
         if (!File.Exists(path)) return null;
-        return _protector.Unprotect(File.ReadAllBytes(path));
+        var blob = File.ReadAllBytes(path);
+        var data = _protector.Unprotect(blob);
+        if (_protector.Upgrade(blob, data) is { } stronger)
+        {
+            try
+            {
+                WriteBlob(path, stronger);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // The old file stays and still opens; the next start tries again.
+            }
+        }
+        return data;
     }
 
     public void Write(string name, byte[] data)
     {
         Directory.CreateDirectory(_directory);
         var path = Path.Combine(_directory, name + ".enc");
-        var protectedBlob = _protector.Protect(data);
+        WriteBlob(path, _protector.Protect(data));
+    }
+
+    private static void WriteBlob(string path, byte[] protectedBlob)
+    {
         var tmp = path + ".tmp-" + Guid.NewGuid().ToString("N");
         File.WriteAllBytes(tmp, protectedBlob);
         File.Move(tmp, path, overwrite: true);

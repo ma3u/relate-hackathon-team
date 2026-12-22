@@ -11,27 +11,47 @@ public interface IKeyProtector
     string BackendName { get; }
     byte[] Protect(ReadOnlySpan<byte> plaintext);
     byte[] Unprotect(ReadOnlySpan<byte> protectedBlob);
+
+    /// <summary>
+    /// Protects <paramref name="plaintext"/> for the place of <paramref name="oldBlob"/> when that blob is in
+    /// an older, weaker format; null when it is not, or when the stronger format cannot be made now. The
+    /// result is already read back once, so it can replace the old blob.
+    /// </summary>
+    byte[]? Upgrade(ReadOnlySpan<byte> oldBlob, ReadOnlySpan<byte> plaintext) => null;
 }
 
 /// <summary>
 /// Wraps sensitive keys (AES-256 graph key, P-384 TLS private key, pairing token) using a
 /// non-exportable TPM key via CNG Microsoft Platform Crypto Provider when available, falling back
 /// cleanly to CurrentUser DPAPI (<see cref="ProtectedData"/>) when TPM access is unavailable.
+/// <para>
+/// The TPM key is RSA-2048, so the TPM envelope also gets a DPAPI layer around it (<c>KBT2</c>, issue #75):
+/// with a copy of the file, someone who can break RSA-2048 still faces DPAPI, which is symmetric, and who
+/// has the DPAPI keys still needs this PC's TPM. Blobs without that layer (<c>KBT1</c>) are read and
+/// upgraded.
+/// </para>
 /// </summary>
 public sealed class WindowsKeyProtector : IKeyProtector
 {
+    private const string TpmOnlyBackend = "TPM (Microsoft Platform Crypto Provider)";
+    private const string TpmAndDpapiBackend = TpmOnlyBackend + " + DPAPI (CurrentUser)";
+
     private static readonly byte[] TpmMagic = "KBT1"u8.ToArray();
+    private static readonly byte[] TpmAndDpapiMagic = "KBT2"u8.ToArray();
     private static readonly byte[] DpapiMagic = "KBD1"u8.ToArray();
     private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("red.mabu.klarbefund.windows.v1");
 
     private readonly string _tpmKeyName;
     private readonly bool _allowTpm;
+    private readonly CngProvider _provider;
     private string _lastBackend = "Uninitialized";
 
     public string BackendName => _lastBackend;
 
-    public WindowsKeyProtector(string tpmKeyName = "Klarbefund-HealthGraph-TPM-v1", bool allowTpm = true)
+    /// <param name="provider">The TPM's provider by default. Tests pass Windows' software provider, since CI has no TPM.</param>
+    public WindowsKeyProtector(string tpmKeyName = "Klarbefund-HealthGraph-TPM-v1", bool allowTpm = true, CngProvider? provider = null)
     {
+        _provider = provider ?? CngProvider.MicrosoftPlatformCryptoProvider;
         _tpmKeyName = tpmKeyName;
         _allowTpm = allowTpm;
     }
@@ -42,8 +62,8 @@ public sealed class WindowsKeyProtector : IKeyProtector
         {
             try
             {
-                var blob = ProtectWithTpmHybrid(plaintext);
-                _lastBackend = "TPM (Microsoft Platform Crypto Provider)";
+                var blob = WithDpapi(TpmAndDpapiMagic, ProtectWithTpmHybrid(plaintext));
+                _lastBackend = TpmAndDpapiBackend;
                 return blob;
             }
             catch (Exception ex) when (ex is CryptographicException or PlatformNotSupportedException or UnauthorizedAccessException)
@@ -52,12 +72,41 @@ public sealed class WindowsKeyProtector : IKeyProtector
             }
         }
 
-        var dpapiCipher = ProtectedData.Protect(plaintext.ToArray(), Entropy, DataProtectionScope.CurrentUser);
+        var result = WithDpapi(DpapiMagic, plaintext.ToArray());
         _lastBackend = "DPAPI (CurrentUser)";
-        var result = new byte[DpapiMagic.Length + dpapiCipher.Length];
-        DpapiMagic.CopyTo(result, 0);
-        dpapiCipher.CopyTo(result, DpapiMagic.Length);
         return result;
+    }
+
+    public byte[]? Upgrade(ReadOnlySpan<byte> oldBlob, ReadOnlySpan<byte> plaintext)
+    {
+        if (!_allowTpm || oldBlob.Length < 4 || !oldBlob[..4].SequenceEqual(TpmMagic))
+            return null;
+        var backend = _lastBackend;
+        try
+        {
+            // Protect falls back to DPAPI alone when the TPM does not answer. That is no upgrade: the old
+            // blob stays bound to the TPM, and the next time tries again.
+            var blob = Protect(plaintext);
+            if (blob.AsSpan(0, 4).SequenceEqual(TpmAndDpapiMagic))
+            {
+                var back = Unprotect(blob);
+                var same = CryptographicOperations.FixedTimeEquals(back, plaintext);
+                CryptographicOperations.ZeroMemory(back);
+                if (same) return blob;
+            }
+        }
+        catch (CryptographicException)
+        {
+            // Not now: the old blob stays.
+        }
+        _lastBackend = backend;
+        return null;
+    }
+
+    private static byte[] WithDpapi(byte[] magic, byte[] data)
+    {
+        var cipher = ProtectedData.Protect(data, Entropy, DataProtectionScope.CurrentUser);
+        return [.. magic, .. cipher];
     }
 
     public byte[] Unprotect(ReadOnlySpan<byte> protectedBlob)
@@ -68,10 +117,18 @@ public sealed class WindowsKeyProtector : IKeyProtector
         var magic = protectedBlob[..4];
         var payload = protectedBlob[4..];
 
+        if (magic.SequenceEqual(TpmAndDpapiMagic))
+        {
+            var envelope = ProtectedData.Unprotect(payload.ToArray(), Entropy, DataProtectionScope.CurrentUser);
+            var plain = UnprotectWithTpmHybrid(envelope);
+            _lastBackend = TpmAndDpapiBackend;
+            return plain;
+        }
+
         if (magic.SequenceEqual(TpmMagic))
         {
             var plain = UnprotectWithTpmHybrid(payload);
-            _lastBackend = "TPM (Microsoft Platform Crypto Provider)";
+            _lastBackend = TpmOnlyBackend;
             return plain;
         }
 
@@ -100,13 +157,12 @@ public sealed class WindowsKeyProtector : IKeyProtector
             }
             var wrappedKey = tpmRsa.Encrypt(aesKey, RSAEncryptionPadding.OaepSHA256);
 
-            var outBuf = new byte[4 + 2 + wrappedKey.Length + 12 + 16 + cipher.Length];
-            TpmMagic.CopyTo(outBuf, 0);
-            BinaryPrimitives.WriteUInt16BigEndian(outBuf.AsSpan(4, 2), (ushort)wrappedKey.Length);
-            wrappedKey.CopyTo(outBuf, 6);
-            nonce.CopyTo(outBuf, 6 + wrappedKey.Length);
-            tag.CopyTo(outBuf, 6 + wrappedKey.Length + 12);
-            cipher.CopyTo(outBuf, 6 + wrappedKey.Length + 28);
+            var outBuf = new byte[2 + wrappedKey.Length + 12 + 16 + cipher.Length];
+            BinaryPrimitives.WriteUInt16BigEndian(outBuf.AsSpan(0, 2), (ushort)wrappedKey.Length);
+            wrappedKey.CopyTo(outBuf, 2);
+            nonce.CopyTo(outBuf, 2 + wrappedKey.Length);
+            tag.CopyTo(outBuf, 2 + wrappedKey.Length + 12);
+            cipher.CopyTo(outBuf, 2 + wrappedKey.Length + 28);
             return outBuf;
         }
         finally
@@ -144,19 +200,20 @@ public sealed class WindowsKeyProtector : IKeyProtector
         }
     }
 
-    private static RSACng OpenExistingTpmRsaKey(string keyName)
+    private RSACng OpenExistingTpmRsaKey(string keyName)
     {
-        var key = CngKey.Open(keyName, CngProvider.MicrosoftPlatformCryptoProvider);
+        var key = CngKey.Open(keyName, _provider);
         return new RSACng(key);
     }
 
-    public static void DeleteTpmKeyIfExists(string keyName)
+    public static void DeleteTpmKeyIfExists(string keyName, CngProvider? provider = null)
     {
+        provider ??= CngProvider.MicrosoftPlatformCryptoProvider;
         try
         {
-            if (CngKey.Exists(keyName, CngProvider.MicrosoftPlatformCryptoProvider))
+            if (CngKey.Exists(keyName, provider))
             {
-                using var key = CngKey.Open(keyName, CngProvider.MicrosoftPlatformCryptoProvider);
+                using var key = CngKey.Open(keyName, provider);
                 key.Delete();
             }
         }
@@ -166,14 +223,14 @@ public sealed class WindowsKeyProtector : IKeyProtector
         }
     }
 
-    private static RSACng OpenOrCreateTpmRsaKey(string keyName)
+    private RSACng OpenOrCreateTpmRsaKey(string keyName)
     {
-        if (CngKey.Exists(keyName, CngProvider.MicrosoftPlatformCryptoProvider))
+        if (CngKey.Exists(keyName, _provider))
             return OpenExistingTpmRsaKey(keyName);
 
         var p = new CngKeyCreationParameters
         {
-            Provider = CngProvider.MicrosoftPlatformCryptoProvider,
+            Provider = _provider,
             ExportPolicy = CngExportPolicies.None,
             KeyCreationOptions = CngKeyCreationOptions.None,
             KeyUsage = CngKeyUsages.Decryption | CngKeyUsages.Signing,
