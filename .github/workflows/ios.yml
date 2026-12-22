@@ -107,8 +107,6 @@ jobs:
         working-directory: apps/ios
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
-      - run: xcodegen generate
       - name: Build for the simulator
         run: |
           xcodebuild -project MeinBefund.xcodeproj -scheme MeinBefund \

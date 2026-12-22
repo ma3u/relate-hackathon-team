@@ -1,0 +1,15 @@
+{
+  "originHash" : "ad7eda03f5d90f510cad1ea0d7960b0a6cc3db25f7182ea768ed593fa72e7e06",
+  "pins" : [
+    {
+      "identity" : "relate",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/relatedb/relate",
+      "state" : {
+        "revision" : "f529cbb512f69e7175f83c192af9707777ef57f4",
+        "version" : "1.1.0"
+      }
+    }
+  ],
+  "version" : 3
+}

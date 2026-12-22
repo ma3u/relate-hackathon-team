@@ -16,7 +16,7 @@ brew install xcodegen          # once
 swift test                     # the parser and provenance model
 swift run AnalyteParity        # generated table agrees with its TypeScript source
 swift run IconGen              # re-render the app icon
-xcodegen generate && open MeinBefund.xcodeproj
+Scripts/generate-project.sh && open MeinBefund.xcodeproj
 ```
 
 Simulator build from the command line, note the **ad-hoc signature**, without
@@ -514,7 +514,8 @@ Do not hand-edit a copy. Add an analyte to `analytes.ts` in the hub, run
 
 ```
 apps/ios/
-  project.yml                    XcodeGen spec; the .xcodeproj is generated, not committed
+  project.yml                    XcodeGen spec; after a change run Scripts/generate-project.sh
+                                 and commit the .xcodeproj, which Xcode Cloud reads
   Package.swift                  SwiftPM: Shared + the tools + tests
   Sources/
     Shared/                      parser, provenance model, generated analyte table
@@ -564,6 +565,10 @@ scripts/test-mac.sh         # also the Swift packages and the Mac receiver
 scripts/test-mac.sh --ui    # and the UI tests in the simulator
 ```
 
-It ends with a list for the pull request. On macOS 27 one unit test fails
+[Xcode Cloud](https://developer.apple.com/xcode-cloud/) reads the committed
+project. `ci_scripts/ci_post_clone.sh` runs the unit tests and the analyte parity
+there before the app is built.
+
+`scripts/test-mac.sh` ends with a list for the pull request. On macOS 27 one unit test fails
 (`SampleReportsTests`, "classic-lab-report"): the text recognition there reads
 one row fewer than on macOS 26.

@@ -35,7 +35,7 @@ read -r -a SCREENS <<<"${SCREENS:-list detail consent settings privacy}"
 settle() { python3 -c "import time; time.sleep($1)"; }
 
 command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcodegen"; exit 1; }
-xcodegen generate >/dev/null
+Scripts/generate-project.sh
 
 runtime="$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS-[0-9-]*' | tail -1)"
 sim="$(xcrun simctl list devices -j | python3 -c "
