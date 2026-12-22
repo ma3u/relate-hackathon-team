@@ -69,18 +69,16 @@ jobs:
         run: dotnet test HealthGraph.Tests/HealthGraph.Tests.csproj -c Release --no-restore
       # Issue #75: turn on the hybrid group with ML-KEM (off by default in Windows), so MlKemTests checks
       # with OpenSSL that the receiver negotiates it and that the app reads the setting right. The runner
-      # image sets its groups by Group Policy, which overrides Enable-TlsEccCurve, so set the policy too.
+      # image sets its groups by Group Policy, which overrides Enable-TlsEccCurve, so take that out first.
       - name: ML-KEM TLS group and OpenSSL 3.5+
         run: |
           "Before: $((Get-TlsEccCurve) -join ', ')"
           $policy = "HKLM:\SOFTWARE\Policies\Microsoft\Cryptography\Configuration\SSL\00010002"
-          $byPolicy = (Get-ItemProperty -Path $policy -Name EccCurves -ErrorAction SilentlyContinue).EccCurves
-          if ($byPolicy) {
-            $groups = @("x25519_mlkem768") + $byPolicy
-            Set-ItemProperty -Path $policy -Name EccCurves -Type MultiString -Value $groups
-          } else {
-            Enable-TlsEccCurve -Name x25519_mlkem768 -Position 0
+          if (Get-ItemProperty -Path $policy -Name EccCurves -ErrorAction SilentlyContinue) {
+            "The image sets the groups by policy; removing it, since writing the policy key does not reach Schannel."
+            Remove-ItemProperty -Path $policy -Name EccCurves
           }
+          Enable-TlsEccCurve -Name x25519_mlkem768 -Position 0
           $now = Get-TlsEccCurve
           "After: $($now -join ', ')"
           $v = Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion"
