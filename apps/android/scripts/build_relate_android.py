@@ -9,11 +9,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_RELATE_SRC = Path(r"c:\Users\tarun\Documents\Codex\2026-11-30\new-chat\work\relate-src")
-DEFAULT_RUST = Path(r"c:\Users\tarun\Documents\Codex\2026-11-30\new-chat\work\rust\1.99.1")
-DEFAULT_CARGO_HOME = Path(r"c:\Users\tarun\Documents\Codex\2026-11-30\new-chat\work\rust\cargo-home")
-DEFAULT_NDK = Path(r"c:\Users\tarun\Documents\Codex\2026-11-30\new-chat\work\android-sdk\ndk\27.3.13750724")
-
 TARGETS = [
     ("aarch64-linux-android", "arm64-v8a", "aarch64-linux-android28-clang"),
     ("x86_64-linux-android", "x86_64", "x86_64-linux-android28-clang"),
@@ -22,10 +17,10 @@ TARGETS = [
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compile Relate C FFI (.so) for Android ABIs")
-    parser.add_argument("--relate-src", type=Path, default=DEFAULT_RELATE_SRC)
-    parser.add_argument("--rust", type=Path, default=DEFAULT_RUST)
-    parser.add_argument("--cargo-home", type=Path, default=DEFAULT_CARGO_HOME)
-    parser.add_argument("--ndk", type=Path, default=DEFAULT_NDK)
+    parser.add_argument("--relate-src", type=Path, required=True, help="checkout of relatedb/relate at the release tag")
+    parser.add_argument("--rust", type=Path, required=True, help="Rust toolchain folder (rustc --print sysroot)")
+    parser.add_argument("--cargo-home", type=Path, default=Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")))
+    parser.add_argument("--ndk", type=Path, required=True, help="Android NDK folder, e.g. $ANDROID_HOME/ndk/27.3.13750724")
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
 
