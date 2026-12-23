@@ -46,7 +46,7 @@ struct LocalRelateView: View {
       .sheet(isPresented: $scanning) {
         QRScanner(prefix: "klarbefund://relate") { text in
           scanning = false
-          Task { await export.pair(with: text) }
+          Task { await pair(with: text) }
         } onCancel: {
           scanning = false
         }
@@ -58,11 +58,14 @@ struct LocalRelateView: View {
       ) { offer in
         Button("Pair") {
           export.offered = nil
-          Task { await export.pair(offer) }
+          Task {
+            await export.pair(offer)
+            await export.firstSend(reports())
+          }
         }
         Button("Cancel", role: .cancel) { export.offered = nil }
       } message: { offer in
-        Text("A link asks to send your values to \(offer.name) at \(offer.url.host() ?? ""). Pair only if this is your own Mac showing Klarbefund's QR code right now.")
+        Text("A link asks to send your values to \(offer.name) at \(offer.url.host() ?? ""). Pair only if this is your own Mac showing Klarbefund's QR code right now: your reports and Apple Health weekly means are sent at once.")
       }
       .task { await export.refreshStatus() }
       .onDisappear { export.stopUSB() }
@@ -111,10 +114,18 @@ struct LocalRelateView: View {
     }
   }
 
+  /// Pairs, and sends to a new Mac at once.
+  private func pair(with text: String) async {
+    await export.pair(with: text)
+    await export.firstSend(reports())
+  }
+
   private var unpaired: some View {
     Group {
       Section {
         Text("Keep a connected copy of your values in a Relate graph on your own Mac: your reports with their LOINC codes and where each value came from, and your Apple Health weekly means. It goes over your Wi-Fi, encrypted, to that Mac only. No cloud is involved.")
+        Text("Sending starts as soon as the Mac is paired. You can switch it off here afterwards. Your year of birth and sex are sent only if you switch that on.")
+          .accessibilityIdentifier("relate-sends-at-once")
       }
       Section("On the Mac") {
         Text("Open Klarbefund for Mac and scan the QR code it shows. It comes from TestFlight, the same beta as this app.")
@@ -143,7 +154,7 @@ struct LocalRelateView: View {
           .autocorrectionDisabled()
           .accessibilityIdentifier("relate-paste")
         Button("Pair") {
-          Task { await export.pair(with: pasted) }
+          Task { await pair(with: pasted) }
         }
         .disabled(pasted.isEmpty || export.busy)
         .accessibilityIdentifier("relate-pair")
@@ -176,7 +187,7 @@ struct LocalRelateView: View {
         )
         .accessibilityIdentifier("relate-sends-wearables")
       } footer: {
-        Text("While on, each report you scan or correct goes to the Mac. Device trends are the weekly means of resting heart rate, heart rate variability, steps and weight that Trends shows. Switching off stops further sending; the Mac keeps what it has.")
+        Text("While on, each report you scan or correct goes to the Mac. The weekly means are those of every Apple Health reading Trends can show: heart, activity, fitness, sleep, breathing, blood oxygen and body. Switching off stops further sending; the Mac keeps what it has.")
       }
       Section {
         Toggle(

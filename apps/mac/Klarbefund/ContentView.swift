@@ -102,7 +102,7 @@ struct ContentView: View {
     Numbered(items: [
       "On your iPhone, open **Klarbefund**.",
       "More (…) → **Export to my Mac (Relate)**.",
-      "Scan this code, then tap **Send everything now**.",
+      "Scan this code. The iPhone then sends your data. If nothing arrives, tap **Send everything now**.",
     ])
     Text("iPhone and Mac need the same Wi-Fi. The connection is encrypted and pinned to this Mac (\(model.address)).")
       .font(.caption).foregroundStyle(.secondary)
@@ -136,7 +136,7 @@ struct ContentView: View {
         Button("New pairing code", role: .destructive) { model.pairAgain() }
         Button("Cancel", role: .cancel) {}
       } message: {
-        Text("The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone, then switch on again what it should send. Do this if someone else may have seen the code. Your health graph stays as it is.")
+        Text("The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone: it then sends your data again. Check there what it should send. Do this if someone else may have seen the code. Your health graph stays as it is.")
       }
   }
 
