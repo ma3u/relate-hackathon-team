@@ -118,6 +118,8 @@ struct ProviderSettings: View {
             .foregroundStyle(.secondary)
           }
         }
+
+        HubFeatureSection()
       }
       .navigationTitle("Analysis provider")
       .navigationBarTitleDisplayMode(.inline)

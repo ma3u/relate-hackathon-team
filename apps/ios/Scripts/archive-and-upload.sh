@@ -40,18 +40,26 @@
 # `--validate-only` builds and signs the .ipa and lets App Store Connect check
 # it, but uploads nothing: an upload reaches the internal testers by itself.
 # Send the same .ipa later with `--upload-only`.
+#
+# `--testflight`, together with any of the above, makes the TestFlight build:
+# it also has the connection to the EHDS demo hub (HubFeature.swift). Without
+# it the build is fit for the App Store. Never submit a TestFlight build to App
+# Review; each kind needs its own build number.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 UPLOAD_ONLY=false
 VALIDATE_ONLY=false
-case "${1:-}" in
-  "") ;;
-  --upload-only) UPLOAD_ONLY=true ;;
-  --validate-only) VALIDATE_ONLY=true ;;
-  *) echo "Unknown option: $1" >&2; exit 2 ;;
-esac
+TEST_FEATURES=""
+for option in "$@"; do
+  case "$option" in
+    --upload-only) UPLOAD_ONLY=true ;;
+    --validate-only) VALIDATE_ONLY=true ;;
+    --testflight) TEST_FEATURES="EHDS_HUB" ;;
+    *) echo "Unknown option: $option" >&2; exit 2 ;;
+  esac
+done
 
 : "${TEAM_ID:=38R8Z4P7S8}"
 BUILD_DIR="${BUILD_DIR:-.build/release}"
@@ -109,6 +117,7 @@ xcodebuild archive \
   -archivePath "$ARCHIVE" \
   DEVELOPMENT_TEAM="$TEAM_ID" \
   CODE_SIGN_STYLE=Automatic \
+  MB_TEST_FEATURES="$TEST_FEATURES" \
   -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"}
 
 # Export needs a **distribution** profile, and automatic signing only creates
@@ -194,6 +203,14 @@ if [ ! -f "$BUILD_DIR/ExportOptions.plist" ]; then
   exit 1
 fi
 echo "    $IPA"
+
+# The kind asked for must be the kind in the file, above all with --upload-only.
+built="$(unzip -p "$IPA" 'Payload/MeinBefund.app/Info.plist' | plutil -extract MBTestFeatures raw -o - - )"
+if [ "$built" != "$TEST_FEATURES" ]; then
+  echo "This .ipa has the test features \"$built\", but \"$TEST_FEATURES\" was asked for (--testflight)." >&2
+  exit 1
+fi
+if [ -n "$built" ]; then echo "    TestFlight build: has $built, not for App Review"; else echo "    App Store build: no test features"; fi
 
 if [ "$VALIDATE_ONLY" = true ]; then
   : "${ASC_KEY_ID:?--validate-only needs an API key}" "${ASC_ISSUER_ID:?--validate-only needs an issuer id}"

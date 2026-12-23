@@ -184,6 +184,10 @@ WHAT_TO_TEST = {
         "the next time you open it.\n"
         "- Your year of birth and sex are still sent only if you switch that "
         "on.\n"
+        "- The connection to the EHDS demo hub is now a test feature and hidden "
+        "at first. Only TestFlight builds have it. If you are connected, "
+        "nothing changes. Otherwise switch it on under Analysis provider > "
+        "\"Show the EHDS demo hub\".\n"
         "- \"Send my device trends to my EHDS record\" now sends only what it "
         "names: resting heart rate, heart rate variability, steps and body "
         "weight. Earlier builds sent the weekly means of your other Apple "
@@ -205,6 +209,10 @@ WHAT_TO_TEST = {
         "versucht es die App beim nächsten Öffnen wieder.\n"
         "- Geburtsjahr und Geschlecht werden weiterhin nur gesendet, wenn Sie "
         "das einschalten.\n"
+        "- Die Verbindung zum EHDS-Demo-Hub ist jetzt eine Testfunktion und "
+        "zunächst ausgeblendet. Es gibt sie nur in TestFlight-Builds. Sind Sie "
+        "verbunden, ändert sich nichts. Sonst schalten Sie sie unter "
+        "Analyse-Anbieter > \"EHDS-Demo-Hub anzeigen\" ein.\n"
         "- \"Meine Geräte-Trends an meine EHDS-Akte senden\" sendet jetzt nur noch, was dort steht: Ruhepuls, "
         "Herzfrequenzvariabilität, Schritte und Körpergewicht. Frühere Builds "
         "haben auch die Wochenmittel Ihrer anderen Apple-Health-Werte "
@@ -228,7 +236,9 @@ WHAT_TO_TEST = {
 # Version 1.0 (15) was turned down on 2026-11-13 under Guideline 2.1,
 # "Information Needed": Apple asked six questions and wants the answers in this
 # field. The numbers below are Apple's. Every statement was checked against
-# the source of build 31; check it again before reusing it for a later build.
+# the source; check it again for the build that is submitted. That build is made
+# without --testflight, so the connection to the EHDS demo hub is not in it and is
+# not mentioned here.
 REVIEW_NOTES = """Answers to your message of 13 November 2026 (Guideline 2.1).
 
 1. SCREEN RECORDING
@@ -243,17 +253,15 @@ No login is needed for the main features.
 - Save it to Files, then in the app tap + > Import a PDF or photo. Or print it and use + > Scan report.
 - Tap the report to see its values; tap a value for its history and source line.
 - Menu (...) > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
-- Menu > Delete all my data erases everything on the phone, and the EHDS test account if you made one.
+- Menu > Delete all my data erases everything on the phone.
 Optional:
 - Apple Health: read only, after the system permission.
 - Menu > Export to my Mac (Relate): needs our Mac app, pairs by QR code on the local network. Pairing sends the reports and weekly means to that Mac at once.
-- My EHDS record, on the start screen: a demo health record on our own test server. "Create an EHDS account" makes a test account with an empty record, no email needed. "Delete account" on the same screen deletes the account and its record. The server runs on weekdays, about 07:00 to 19:00 Berlin time; outside those hours this one feature is not reachable. Everything else works without it.
 
 4. EXTERNAL SERVICES
 None is needed for the core features: text recognition (Apple Vision), storage and explanations (Apple's on-device model) run on the iPhone. Optional, only if the user sets them up:
 - Azure OpenAI with the user's own resource and key
 - Anthropic API with the user's own key
-- our EHDS demo server (ehds.mabu.red, sign-in at auth.ehds.mabu.red), with Apple App Attest to create an account
 - the user's own Mac on the local network
 Before values go to an AI service, the app lists them and asks for consent. No analytics, advertising or tracking. No payments.
 

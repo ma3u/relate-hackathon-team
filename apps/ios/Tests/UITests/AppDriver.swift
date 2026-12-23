@@ -27,7 +27,8 @@ enum AppDriver {
 
   static func launch(_ screen: Screen? = nil) -> XCUIApplication {
     let app = XCUIApplication()
-    app.launchArguments = ["-MBDemoSeed"]
+    // The EHDS demo hub is a test feature that starts switched off (HubFeature).
+    app.launchArguments = ["-MBDemoSeed", "-red.mabu.meinbefund.testfeatures.ehds", "YES"]
     if let screen {
       app.launchArguments += ["-MBShot", screen.rawValue]
     }

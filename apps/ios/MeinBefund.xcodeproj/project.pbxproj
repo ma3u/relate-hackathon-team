@@ -110,6 +110,7 @@
 		C5994BECCB494D28C649513C /* DataExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AD3B68202A616609EB64E78 /* DataExport.swift */; };
 		CF07DFBF460D7822B050C321 /* HealthGraph in Frameworks */ = {isa = PBXBuildFile; productRef = EBD572FA3EE6DF7404EF476C /* HealthGraph */; };
 		CF843C2F6F403EDA77C6F772 /* CardiopulmonaryExercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76C826C59F630743E8FAA259 /* CardiopulmonaryExercise.swift */; };
+		CFF8A2A1F22D8372A6F842EB /* HubFeature.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE4E36ED286380BFA36CF553 /* HubFeature.swift */; };
 		D1A895F74367A56D6D577803 /* ChartPlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47DF8AB2C524BC47E16BDDB8 /* ChartPlot.swift */; };
 		D350217C8C5FC90E893E65B7 /* DeviceScreenHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70DAF5957C4315972E4B7EBC /* DeviceScreenHistory.swift */; };
 		D3819B7F41385EF8455EA06A /* ReportMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 987848CF30938D9D6FFCF602 /* ReportMetadata.swift */; };
@@ -261,6 +262,7 @@
 		B5E974381EC6A1B003FF9C2A /* ConnectUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectUITests.swift; sourceTree = "<group>"; };
 		B9EF9DE92F99508B7FE8BC81 /* AppDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDriver.swift; sourceTree = "<group>"; };
 		BD2D3C9F58CF49EF8DC49BF8 /* LocalRelateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalRelateView.swift; sourceTree = "<group>"; };
+		BE4E36ED286380BFA36CF553 /* HubFeature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubFeature.swift; sourceTree = "<group>"; };
 		C023B93D6DA4678D920344B6 /* DeviceScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceScreen.swift; sourceTree = "<group>"; };
 		C14A5DAE586DAD12EE2E544F /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		C1E2C60585508FB4933BC636 /* ProvenanceStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvenanceStyle.swift; sourceTree = "<group>"; };
@@ -382,6 +384,7 @@
 				818EDD542603726AC37DFFBB /* EHDSConnection.swift */,
 				947D1D609E06ECEA8D613DDB /* Graph3DPhoneView.swift */,
 				66CCC09C2C8400ECD145505B /* HomeShortcuts.swift */,
+				BE4E36ED286380BFA36CF553 /* HubFeature.swift */,
 				F36741DDB14503A5277E1D3E /* Info.plist */,
 				37CE7EA52A383673F07109B1 /* InfoPlist.strings */,
 				D840501A4637D066BA58FC0C /* LegalViews.swift */,
@@ -751,6 +754,7 @@
 				C2F3DD26FA2F9A45EC0FB87A /* EHDSConnection.swift in Sources */,
 				C3748BD6C6119C249E3963E7 /* Graph3DPhoneView.swift in Sources */,
 				0638699E28E29E5A1FC6139F /* HomeShortcuts.swift in Sources */,
+				CFF8A2A1F22D8372A6F842EB /* HubFeature.swift in Sources */,
 				0EC46489951A1EE7386E8898 /* LegalViews.swift in Sources */,
 				5445EC1F50E5943F96B8B3DA /* LocalRelateExport.swift in Sources */,
 				EBDEB59F953A8A3E26FB8A81 /* LocalRelateView.swift in Sources */,
@@ -882,7 +886,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sources/MeinBefund/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Klarbefund;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Klarbefund uses the camera only to scan your lab reports and the QR code that connects it to your health record. The photographs stay encrypted on this device.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Klarbefund uses the camera only to scan your lab reports and the QR code that pairs it with your Mac. The photographs stay encrypted on this device.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Klarbefund uses Face ID to open your results, so nobody else holding the phone can read them. Your passcode works as well.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Klarbefund reads resting heart rate, heart rate variability, steps, weight, exercise minutes, cardio fitness (VO2 max), respiratory rate, blood oxygen, active energy, body fat and sleep to show them beside your lab values. It keeps no copy on this phone and writes nothing to Health; weekly means leave the phone only where you switch that on.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Klarbefund never writes to Health. It only reads the values listed in the read request, to show them beside your lab values.";
@@ -898,9 +902,11 @@
 				MB_OIDC_CLIENT_ID = "";
 				MB_OIDC_ISSUER = "";
 				MB_OIDC_REDIRECT_SCHEME = "";
+				MB_TEST_FEATURES = "";
 				PRODUCT_BUNDLE_IDENTIFIER = red.mabu.meinbefund;
 				PRODUCT_NAME = MeinBefund;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(MB_TEST_FEATURES)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -915,7 +921,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Sources/MeinBefund/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Klarbefund;
-				INFOPLIST_KEY_NSCameraUsageDescription = "Klarbefund uses the camera only to scan your lab reports and the QR code that connects it to your health record. The photographs stay encrypted on this device.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Klarbefund uses the camera only to scan your lab reports and the QR code that pairs it with your Mac. The photographs stay encrypted on this device.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Klarbefund uses Face ID to open your results, so nobody else holding the phone can read them. Your passcode works as well.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Klarbefund reads resting heart rate, heart rate variability, steps, weight, exercise minutes, cardio fitness (VO2 max), respiratory rate, blood oxygen, active energy, body fat and sleep to show them beside your lab values. It keeps no copy on this phone and writes nothing to Health; weekly means leave the phone only where you switch that on.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Klarbefund never writes to Health. It only reads the values listed in the read request, to show them beside your lab values.";
@@ -931,9 +937,11 @@
 				MB_OIDC_CLIENT_ID = "";
 				MB_OIDC_ISSUER = "";
 				MB_OIDC_REDIRECT_SCHEME = "";
+				MB_TEST_FEATURES = EHDS_HUB;
 				PRODUCT_BUNDLE_IDENTIFIER = red.mabu.meinbefund;
 				PRODUCT_NAME = MeinBefund;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(MB_TEST_FEATURES)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

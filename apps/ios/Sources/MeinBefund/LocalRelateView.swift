@@ -196,7 +196,7 @@ struct LocalRelateView: View {
         )
         .accessibilityIdentifier("relate-sends-person")
       } footer: {
-        Text("From your Profile, to this Mac only, so it can work out scores that depend on age and sex. Only the year is sent, never the day. Nothing about you goes to the EHDS hub or into a report for your doctor.")
+        Text("From your Profile, to this Mac only, so it can work out scores that depend on age and sex. Only the year is sent, never the day. It goes nowhere else, and not into a report for your doctor.")
       }
       Section {
         Button {

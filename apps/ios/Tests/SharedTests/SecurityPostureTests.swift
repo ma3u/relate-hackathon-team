@@ -113,6 +113,19 @@ struct SecurityPostureTests {
     #expect(!connection.contains("UserDefaults.standard.set(token"), "no token in UserDefaults")
   }
 
+  // Guideline 2.3.1: the hub is built in only for TestFlight, never switched on in a Release build
+  // by default, and nothing of an old connection is picked up without it.
+  @Test("The EHDS demo hub is not in an App Store build")
+  func hubOnlyInTestFlight() throws {
+    let project = try text("project.yml")
+    #expect(project.contains("        MB_TEST_FEATURES: \"\"\n"))
+    #expect(project.contains("SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(MB_TEST_FEATURES)"))
+    let connection = try text("Sources/MeinBefund/EHDSConnection.swift")
+    #expect(connection.contains("if HubFeature.isBuiltIn { restore() }"))
+    #expect(try text("Sources/MeinBefund/HomeShortcuts.swift").contains("if HubFeature.isBuiltIn,"))
+    #expect(try text("Sources/MeinBefund/ContentView.swift").contains("guard HubFeature.isBuiltIn,"))
+  }
+
   // O.Plat: HealthKit is read-only.
   @Test("HealthKit: nothing is written back")
   func healthKitReadOnly() throws {

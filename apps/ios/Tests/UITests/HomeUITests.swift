@@ -19,6 +19,14 @@ final class HomeUITests: XCTestCase {
     continueAfterFailure = false
   }
 
+  func testTheHubIsHiddenUntilSwitchedOn() {
+    let app = XCUIApplication()
+    app.launchArguments = ["-MBDemoSeed", "-red.mabu.meinbefund.testfeatures.ehds", "NO"]
+    app.launch()
+    AppDriver.require(app.buttons["home-trends"], "the list")
+    XCTAssertFalse(app.buttons["home-ehds"].exists, "the EHDS record is not offered")
+  }
+
   func testTheListOpensTrendsAndShowsTheRecord() {
     let app = AppDriver.launch()
     AppDriver.require(app.buttons["home-ehds"], "the EHDS record row")
