@@ -127,8 +127,79 @@ jobs:
         run: |
           dotnet restore Klarbefund/Klarbefund.csproj -p:Platform=x64
           dotnet restore Klarbefund.Mcp/Klarbefund.Mcp.csproj -r win-x64 -p:SelfContained=true
-      - name: Build
-        run: dotnet build Klarbefund/Klarbefund.csproj -c Release -p:Platform=x64 --no-restore
+      - name: Build the Store package
+        # StoreUpload writes the .msixupload for Partner Center and, beside it, the same .msix
+        # for sideloading. Neither is signed: the Store signs what it publishes.
+        run: >-
+          dotnet build Klarbefund/Klarbefund.csproj -c Release -p:Platform=x64 --no-restore
+          -p:UapAppxPackageBuildMode=StoreUpload -p:AppxBundle=Never
+          "-p:AppxPackageDir=$env:RUNNER_TEMP\package\\"
+      - name: The package holds what it should
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "package"
+          Get-ChildItem $dir -Recurse -File | ForEach-Object { "{0,12:N0}  {1}" -f $_.Length, $_.FullName.Substring($dir.Length + 1) }
+          $upload = @(Get-ChildItem $dir -Recurse -Filter *.msixupload)
+          if ($upload.Count -ne 1) { throw "expected one .msixupload, found $($upload.Count)" }
+          $unpacked = Join-Path $env:RUNNER_TEMP "upload"
+          Expand-Archive -Path $upload[0].FullName -DestinationPath $unpacked
+          $msix = @(Get-ChildItem $unpacked -Recurse -Filter *.msix)
+          if ($msix.Count -ne 1) { throw "expected one .msix in the upload, found $($msix.Count)" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead($msix[0].FullName)
+          try {
+            $names = $zip.Entries.FullName
+            foreach ($need in "Klarbefund.exe", "klarbefund-mcp.exe", "relate_ffi.dll", "coreclr.dll", "hostfxr.dll", "WebView2Loader.dll") {
+              if (-not ($names | Where-Object { ($_ -split "/")[-1] -eq $need })) { throw "the package has no $need" }
+            }
+            $reader = [IO.StreamReader]::new($zip.GetEntry("AppxManifest.xml").Open())
+            [xml]$built = $reader.ReadToEnd()
+            $reader.Dispose()
+          } finally { $zip.Dispose() }
+          [xml]$source = Get-Content Klarbefund/Package.appxmanifest -Raw
+          $id = $built.Package.Identity
+          "Package: $($id.Name) $($id.Version) $($id.ProcessorArchitecture)"
+          if ($id.Version -ne $source.Package.Identity.Version) { throw "built $($id.Version), manifest says $($source.Package.Identity.Version)" }
+          if ($id.Publisher -ne $source.Package.Identity.Publisher) { throw "the publisher differs from the manifest" }
+          "MSIX=$($msix[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Install the package and start it
+        # A copy signed with a certificate made here and thrown away with the runner.
+        run: |
+          $publisher = ([xml](Get-Content Klarbefund/Package.appxmanifest -Raw)).Package.Identity.Publisher
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature `
+            -CertStoreLocation Cert:\CurrentUser\My -FriendlyName "CI only" `
+            -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          $cer = Join-Path $env:RUNNER_TEMP "ci.cer"
+          Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+          Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $copy = Join-Path $env:RUNNER_TEMP "signed.msix"
+          Copy-Item $env:MSIX $copy
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copy
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed" }
+          Add-AppxPackage -Path $copy
+          $package = Get-AppxPackage klarbefund.klarbefund
+          "Installed: $($package.PackageFullName)"
+          Start-Process "shell:AppsFolder\$($package.PackageFamilyName)!App"
+          Start-Sleep -Seconds 20
+          $app = Get-Process Klarbefund -ErrorAction SilentlyContinue
+          if (-not $app) {
+            Get-WinEvent -FilterHashtable @{ LogName = "Application"; StartTime = (Get-Date).AddMinutes(-3) } -ErrorAction SilentlyContinue |
+              Where-Object { $_.Message -match "Klarbefund" } | Select-Object -First 5 | Format-List TimeCreated, ProviderName, Message
+            throw "the app is not running 20 seconds after its start"
+          }
+          "Running: $($app.ProcessName), window '$($app.MainWindowTitle)', from $($app.Path)"
+          # The MCP server through the stable path that AI clients use.
+          $alias = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\klarbefund-mcp.exe"
+          $hello = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}'
+          $answer = $hello | & $alias | Select-Object -First 1
+          "MCP: $answer"
+          if ($answer -notmatch '"serverInfo"') { throw "klarbefund-mcp.exe did not answer initialize" }
+          $app | Stop-Process
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klarbefund-windows-store
+          path: ${{ runner.temp }}/package/**/*.msixupload
+          if-no-files-found: error
 
   generated-cypher:
     # apps/windows/HealthGraph/Generated/*.g.cs must match the Python sources.
