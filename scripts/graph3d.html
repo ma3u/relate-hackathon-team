@@ -226,7 +226,7 @@ const T = {
     inGraph: "in your graph", noMarkerValue: "None of its markers has a value of yours yet.",
     latestOnMarkers: "Your latest values on its markers",
     markersWith: n => `${n} marker${n > 1 ? "s" : ""} with a value`, newestEach: ", the newest of each; ",
-    outsideN: n => `${n} outside the range`, noneOutside: "none outside the range", noRange: "no range to compare them with",
+    outsideN: n => `${n} outside the range`, noneOutside: "none outside the range", openN: n => `, ${n} given only as a limit (< or >), cannot be judged`, noRange: "no range to compare them with",
     explainedN: n => `${n} explained by your answers`, withoutRange: n => ` (${n} without a range to compare)`,
     olderCount: "Older values count less, half after a year, and look fainter.", scoresFrom: "Scores from your values",
     notComputed: "not computed",
@@ -317,7 +317,7 @@ const T = {
     notAskedAgain: " Answered within a year, it is not asked again.", notAnswered: "Not answered yet.",
     raisesOut: "In people who have it, studies find more", raisesIn: "It is more common in people who have",
     paper: "Paper (DOI)", publisher: "Publisher page", examines: "Markers it examines, your latest value",
-    outsideRange: "outside range", noValueYours: "No value of yours yet", evidenceFor: "Evidence for",
+    outsideRange: "outside range", openRange: "limit only, cannot be judged", noValueYours: "No value of yours yet", evidenceFor: "Evidence for",
     valuesNewest: "Your values, newest first", noValue: "No value yet", olderClick: n => `… ${n} older: click the code for the chart`,
     moreNames: n => `… and ${n} more names`,
     formerRange: d => `Former guideline range, superseded on ${d}`, guideRange: "Guideline range", labRange: "Range printed by the lab",
@@ -424,7 +424,7 @@ const T = {
     inGraph: "in Ihrem Graphen", noMarkerValue: "Auf keinem seiner Marker gibt es schon einen Wert von Ihnen.",
     latestOnMarkers: "Ihre neuesten Werte auf seinen Markern",
     markersWith: n => `${n} Marker mit Wert`, newestEach: ", jeweils der neueste; ",
-    outsideN: n => `${n} außerhalb des Bereichs`, noneOutside: "keiner außerhalb des Bereichs", noRange: "kein Bereich zum Vergleichen",
+    outsideN: n => `${n} außerhalb des Bereichs`, noneOutside: "keiner außerhalb des Bereichs", openN: n => `, ${n} nur als Grenzwert angegeben (< oder >), nicht beurteilbar`, noRange: "kein Bereich zum Vergleichen",
     explainedN: n => `${n} durch Ihre Antworten erklärt`, withoutRange: n => ` (${n} ohne Bereich zum Vergleichen)`,
     olderCount: "Ältere Werte zählen weniger, nach einem Jahr halb, und sehen blasser aus.", scoresFrom: "Scores aus Ihren Werten",
     notComputed: "nicht berechnet",
@@ -515,7 +515,7 @@ const T = {
     notAskedAgain: " Innerhalb eines Jahres beantwortet, wird sie nicht erneut gestellt.", notAnswered: "Noch nicht beantwortet.",
     raisesOut: "Bei Menschen, die es haben, finden Studien häufiger", raisesIn: "Es ist häufiger bei Menschen mit",
     paper: "Artikel (DOI)", publisher: "Seite des Herausgebers", examines: "Untersuchte Marker, Ihr letzter Wert",
-    outsideRange: "außerhalb des Bereichs", noValueYours: "Noch kein Wert von Ihnen", evidenceFor: "Evidenz für",
+    outsideRange: "außerhalb des Bereichs", openRange: "nur Grenzwert, nicht beurteilbar", noValueYours: "Noch kein Wert von Ihnen", evidenceFor: "Evidenz für",
     valuesNewest: "Ihre Werte, neueste zuerst", noValue: "Noch kein Wert", olderClick: n => `… ${n} ältere: Klicken Sie auf den Code für das Diagramm`,
     moreNames: n => `… und ${n} weitere Namen`,
     formerRange: d => `Früherer Leitlinienbereich, ersetzt am ${d}`, guideRange: "Leitlinienbereich", labRange: "Vom Labor gedruckter Bereich",
@@ -556,7 +556,7 @@ const FAMILIES = [
   ["Anamnesis", [["Anamnesis protocol", "#F2E86D"], ["Protocol question", "#C9C27A"], ["SNOMED code", "#64D2FF"],
     ["Your answer", "#B8F06A"]]],
 ];
-const OUT_COLOR = "#E24B4A";
+const OUT_COLOR = "#E24B4A", OPEN_COLOR = "#9aa4b1";
 
 // ── Time: newer values weigh more ─────────────────────────────────────────
 // A display rule, not a clinical one: a value counts half after one year and a
@@ -1195,14 +1195,25 @@ function explainedBy(c, dt) {
   return Object.values(newest).find(m => m.ex) || null;
 }
 
+// A value against a range: "below", "above", "open" when it was printed as a limit ("<0.3") that does not
+// settle it, null when it is inside. The rule of outside() in scripts/graph3d.py, plus "open".
+function against(o, lo, hi) {
+  const v = o.v, c = (o.cmp || "").trim();
+  if (/^[<≤]/.test(c)) return lo != null && v <= lo ? "below" : lo > 0 || (hi != null && v > hi) ? "open" : null;
+  if (/^[>≥]/.test(c)) return hi != null && v >= hi ? "above" : hi != null || (lo != null && v < lo) ? "open" : null;
+  return lo != null && v < lo ? "below" : hi != null && v > hi ? "above" : null;
+}
+const openLab = o => o.g === "Lab value" && against(o, o.rl, o.rh) === "open";
+const labFlag = o => o.out ? ` <span class="flag">${t("outsideRange")}</span></button>`
+  : openLab(o) ? ` <span class="age">${t("openRange")}</span></button>` : "</button>";
+
 function markerRows(n) {
   return markerCodes(n).map(c => {
     const s = series(c), last = s.pts[s.pts.length - 1];
     if (!last) return null;
-    const b = bandFor(c, s), v = last.v;
-    const off = b && ((b.lo != null && v < b.lo) ? "below" : (b.hi != null && v > b.hi) ? "above" : null);
+    const b = bandFor(c, s), j = b && against(last.o, b.lo, b.hi), open = j === "open", off = open ? null : j;
     const expl = off ? explainedBy(c, last.o.dt) : null;
-    return { c, o: last.o, off, expl, b, ranged: !!b, guide: b && !b.lab, w: weightOf(last.o.dt) };
+    return { c, o: last.o, off, open, expl, b, ranged: !!b, guide: b && !b.lab, w: weightOf(last.o.dt) };
   }).filter(Boolean)
     // One marker can sit on two LOINC codes, one per unit (LDL in mg/dL from one
     // lab, mmol/L from another): keep the newest value per marker, named by the
@@ -1252,11 +1263,11 @@ function riskStanding(n) {
   html += `<div class="sc" style="font-size:13px"><span class="lt" style="background:${S.color}"></span><span><b>${S.label}</b> ${t("inGraph")}</span></div>`;
   if (!st.rows.length) return html + `<div class="hint">${t("noMarkerValue")}</div>`;
   const off = st.rows.filter(r => r.off), unranged = st.rows.filter(r => !r.ranged).length,
-    explained = off.filter(r => r.expl).length;
+    explained = off.filter(r => r.expl).length, open = st.rows.filter(r => r.open).length;
   html += `<div class="rel">${t("latestOnMarkers")}</div>`;
   html += `<div class="hint" style="margin-top:0">${t("markersWith", st.rows.length)}${t("newestEach")}` +
     (off.length ? `${t("outsideN", off.length)}${explained ? `, ${t("explainedN", explained)}` : ""}` :
-      st.rows.length > unranged ? t("noneOutside") : t("noRange")) +
+      st.rows.length > unranged ? t("noneOutside") : t("noRange")) + (open ? t("openN", open) : "") +
     (unranged && st.rows.length > unranged ? t("withoutRange", unranged) : "") + (off.length ? ":" : ".") + `</div>`;
   off.forEach(r => html += offRow(r));
   html += `<div class="hint" style="margin-top:4px">${t("olderCount")}</div>`;
@@ -1586,13 +1597,13 @@ function showOverview() {
   }
   html += `<div class="callout">${t("notDiagnosis")}</div>`;
   RANKED.forEach(n => {
-    const st = n.st, S = STATUS[st.status], off = st.rows.filter(r => r.off);
+    const st = n.st, S = STATUS[st.status], off = st.rows.filter(r => r.off), open = st.rows.filter(r => r.open).length;
     html += `<div class="risk ${st.status}"><button class="head" data-id="${n.id}">${dotHtml(S.color)}${esc(n.n)}<span class="chip ${st.status}">${S.label}</span></button>`;
     if (st.rows.length) {
       const newest = st.rows[0].o.dt;
       html += `<div class="hint" style="margin-top:4px">${t("markersWith", st.rows.length)} · ` +
         `${off.length ? t("outsideN", off.length) : t("noneOutside")}` +
-        `${off.some(r => r.expl) ? `, ${t("explainedN", off.filter(r => r.expl).length)}` : ""} · ${esc(t("newest", ago(newest)))}</div>`;
+        `${off.some(r => r.expl) ? `, ${t("explainedN", off.filter(r => r.expl).length)}` : ""}${open ? t("openN", open) : ""} · ${esc(t("newest", ago(newest)))}</div>`;
       off.sort((a, b) => b.w - a.w).slice(0, st.status === "main" ? 6 : 3).forEach(r => html += offRow(r));
     } else html += `<div class="hint" style="margin-top:4px">${t("noValueOnMarkers")}</div>`;
     st.scores.forEach(x => html += scoreRow(x));
@@ -1754,7 +1765,7 @@ function showDetail(n) {
         .sort((a, b) => (b.v ? 1 : 0) - (a.v ? 1 : 0) || (b.v?.out ? 1 : 0) - (a.v?.out ? 1 : 0))
         .forEach(({ c, v }) => {
           html += btn(c, c.n, "code");
-          html += v ? btn(v, `${v.dt ? dayOf(v.dt) : "?"} · ${v.val || v.n}`, "inset").replace("</button>", v.out ? ` <span class="flag">${t("outsideRange")}</span></button>` : "</button>")
+          html += v ? btn(v, `${v.dt ? dayOf(v.dt) : "?"} · ${v.val || v.n}`, "inset").replace("</button>", labFlag(v))
                     : `<div class="hint inset" style="margin-top:0">${t("noValueYours")}</div>`;
         });
     }
@@ -1778,7 +1789,7 @@ function showDetail(n) {
       html += btn(c, `${c.n}${vs.length ? ` (${vs.length})` : ""}`, "code");
       if (!vs.length) html += `<div class="hint inset" style="margin-top:0">${t("noValue")}</div>`;
       else if (vs.length > 1) html += `<div class="inset" style="padding-left:20px">${chart(c, { spark: true, w: 300 })}</div>`;
-      vs.slice(0, 3).forEach(v => html += btn(v, `${v.dt ? dayOf(v.dt) : "?"} · ${v.val || v.n}`, "inset") .replace("</button>", v.out ? ` <span class="flag">${t("outsideRange")}</span></button>` : "</button>"));
+      vs.slice(0, 3).forEach(v => html += btn(v, `${v.dt ? dayOf(v.dt) : "?"} · ${v.val || v.n}`, "inset").replace("</button>", labFlag(v)));
       if (vs.length > 3) html += `<div class="hint inset" style="margin-top:0">${t("olderClick", vs.length - 3)}</div>`;
     });
   }
@@ -1942,8 +1953,8 @@ function chart(code, { device = false, spark = false, focus = null, w = 328 } = 
     .sort((a, b) => s.pts.filter(p => (p.o.lab || "") === b).length - s.pts.filter(p => (p.o.lab || "") === a).length);
   const shapeOf = o => SHAPES[Math.min(labs.indexOf(o.lab || ""), SHAPES.length - 1)];
   if (!device) s.pts.forEach(p => {
-    const x = X(p.t), y = Y(p.v), c = p.o.out ? OUT_COLOR : "#5DCAA5";
-    const tip = `${dayOf(p.o.dt)} · ${p.o.val}${p.o.out ? t("outsideLab") : ""}${p.o.lab ? " · " + p.o.lab : ""}`;
+    const x = X(p.t), y = Y(p.v), c = p.o.out ? OUT_COLOR : openLab(p.o) ? OPEN_COLOR : "#5DCAA5";
+    const tip = `${dayOf(p.o.dt)} · ${p.o.val}${p.o.out ? t("outsideLab") : openLab(p.o) ? " · " + t("openRange") : ""}${p.o.lab ? " · " + p.o.lab : ""}`;
     if (!spark) g += `<circle class="hit" data-id="${p.o.id}" cx="${x}" cy="${y}" r="10"><title>${esc(tip)}</title></circle>`;
     g += mark(shapeOf(p.o), x, y, spark ? 2.2 : 4, `class="pt${p.o === focus ? " hl" : ""}" fill="${c}" stroke="#0e1116" stroke-width="1.5"`);
     if (p.o.out && !spark) g += `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="${OUT_COLOR}" stroke-width="1"/>`;

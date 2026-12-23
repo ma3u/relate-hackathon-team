@@ -73,6 +73,18 @@ def recommendation_lines(p):
     ]
 
 
+def outside(value, comparator, low, high):
+    """Whether a value is surely outside the lab's range, the rule of `flag` in DoctorLetter.swift: a printed
+    "<5" or ">90" counts only where the bound settles it. "<0.3" against an upper limit of 0.1 may be anything
+    below 0.3, so nobody can tell; "<5" under a lower limit of 5 is low."""
+    c = (comparator or "").strip()
+    if c in ("<", "<=", "≤"):
+        return low is not None and value <= low
+    if c in (">", ">=", "≥"):
+        return high is not None and value >= high
+    return (low is not None and value < low) or (high is not None and value > high)
+
+
 def describe(label, p):
     """(group, name, detail lines) for one node."""
     if label == "Observation":
@@ -287,6 +299,8 @@ def build(nodes_in, links_in):
                     node["rl"] = p["referenceLow"]
                 if p.get("referenceHigh") is not None:
                     node["rh"] = p["referenceHigh"]
+                if p.get("comparator"):
+                    node["cmp"] = p["comparator"]
         if r["label"] == "HealthRisk":
             node["rid"] = p.get("id")
         if r["label"] == "Answer":
@@ -329,8 +343,7 @@ def build(nodes_in, links_in):
             if p.get("duplicateOf"):
                 node["dup"] = 1
             v, lo, hi = p.get("valueQuantity"), p.get("referenceLow"), p.get("referenceHigh")
-            if group == "Lab value" and isinstance(v, (int, float)) and (
-                    (lo is not None and v < lo) or (hi is not None and v > hi)):
+            if group == "Lab value" and isinstance(v, (int, float)) and outside(v, p.get("comparator"), lo, hi):
                 node["out"] = 1
                 node["d"].insert(1, "Outside the lab's range")
         nodes.append(node)

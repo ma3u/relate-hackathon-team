@@ -130,6 +130,50 @@ public sealed class DomainAndGraph3DTests
         }
     }
 
+    /// <summary>A printed "&lt;5" or "&gt;90" is only marked where the bound settles it: the cases of tests/test_graph3d.py.</summary>
+    [Theory]
+    [InlineData(0.3, "<", null, 0.1, false)] // anything below 0.3: nobody can tell
+    [InlineData(0.05, "<", null, 0.1, false)]
+    [InlineData(5.0, "<", 5.0, 30.0, true)]
+    [InlineData(5.0, "<", 10.0, 30.0, true)]
+    [InlineData(5.0, "<", 3.0, 30.0, false)]
+    [InlineData(0.6, "<", 0.0, 5.0, false)]
+    [InlineData(90.0, ">", null, 90.0, true)]
+    [InlineData(90.0, ">", null, 80.0, true)]
+    [InlineData(90.0, ">", 100.0, null, false)]
+    [InlineData(90.0, ">", 60.0, null, false)]
+    [InlineData(90.0, ">", 60.0, 120.0, false)]
+    [InlineData(90.0, ">=", null, 80.0, true)]
+    [InlineData(5.0, "<=", 10.0, null, true)]
+    [InlineData(0.3, null, null, 0.1, true)]
+    [InlineData(0.3, null, 0.5, null, true)]
+    [InlineData(0.3, null, 0.1, 0.5, false)]
+    [InlineData(5.0, "<", null, null, false)]
+    public void Graph3DMarksABoundOnlyWhereItSettlesTheQuestion(
+        double value, string? comparator, double? low, double? high, bool outside)
+    {
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["id"] = 1L,
+            ["label"] = "Observation",
+            ["p"] = new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["display"] = "Test",
+                ["valueQuantity"] = value,
+                ["comparator"] = comparator,
+                ["unit"] = "g/L",
+                ["effectiveDate"] = "2026-09-04",
+                ["referenceLow"] = low,
+                ["referenceHigh"] = high,
+            },
+        };
+        var page = Graph3DBuilder.Build([row], []);
+        var node = Assert.Single(Assert.IsAssignableFrom<IEnumerable<object?>>(page["nodes"])
+            .OfType<Dictionary<string, object?>>());
+        Assert.Equal(outside, node.ContainsKey("out"));
+        Assert.Equal(comparator, node.GetValueOrDefault("cmp"));
+    }
+
     [Fact]
     public void Graph3DDataAndHtmlPageMatchPythonScriptParity()
     {

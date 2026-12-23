@@ -305,6 +305,7 @@ public enum Graph3D {
           node["lab"] = str(p, "performer") ?? reportLab[id] ?? ""
           if isNumber(p["referenceLow"]) { node["rl"] = p["referenceLow"] }
           if isNumber(p["referenceHigh"]) { node["rh"] = p["referenceHigh"] }
+          if let c = str(p, "comparator") { node["cmp"] = c }
         }
       }
       if lab == "HealthRisk" { node["rid"] = p["id"] ?? NSNull() }
@@ -345,8 +346,10 @@ public enum Graph3D {
         node["val"] = lines.first ?? ""
         if str(p, "duplicateOf") != nil { node["dup"] = 1 }
         if group == "Lab value", let v = double(p["valueQuantity"]) {
-          let lo = double(p["referenceLow"]), hi = double(p["referenceHigh"])
-          if (lo.map { v < $0 } ?? false) || (hi.map { v > $0 } ?? false) {
+          // The doctor's letter's rule: a "<0.3" is only judged where the bound settles it.
+          let flag = DoctorLetter.flag(
+            v, comparator: str(p, "comparator"), low: double(p["referenceLow"]), high: double(p["referenceHigh"]))
+          if flag == .low || flag == .high {
             node["out"] = 1
             var d = node["d"] as? [String] ?? []
             d.insert("Outside the lab's range", at: min(1, d.count))
