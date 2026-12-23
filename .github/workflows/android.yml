@@ -22,8 +22,8 @@ permissions:
 jobs:
   unit-tests:
     # JVM unit tests of the Android modules plus a compile of the app. They use fakes for the
-    # graph session and the Keystore, so no librelate_ffi.so (cargo-ndk) and no emulator: the
-    # instrumented tests and :app:assemble* (which build the JNI bridge) are not run here.
+    # graph session and the Keystore, so no librelate_ffi.so and no emulator. The packages and
+    # the instrumented tests are in release-package below.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -70,4 +70,109 @@ jobs:
         with:
           name: android-unit-test-reports
           path: apps/android/*/build/reports/tests/
+          if-no-files-found: ignore
+
+  release-package:
+    # The app as it ships: Relate's native library built from the pinned release source, the
+    # release App Bundle and APK (unsigned: the signing key is not in GitHub), and the
+    # instrumented tests on an Android 16 emulator.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      RELATE_TAG: v1.5.0
+      RELATE_COMMIT: 2e1b4ad81adb06a7d248f861cfc788a4fb9dfc68
+      RUST_VERSION: 1.99.1
+      NDK_VERSION: 27.3.13750724
+      RELATE_TELEMETRY: "0"
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle.kts
+            apps/android/gradle/libs.versions.toml
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Android SDK, NDK and CMake
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 platforms;android-36 build-tools;36.0.0 ndk;27.3.13750724 cmake;3.31.6"
+
+      - name: Relate's native library, from the cache
+        id: relate
+        uses: actions/cache@v4
+        with:
+          path: |
+            apps/android/relate-android/src/main/jniLibs
+            apps/android/relate-android/src/main/cpp/include
+          key: relate-ffi-android-${{ env.RELATE_COMMIT }}-${{ env.RUST_VERSION }}-${{ env.NDK_VERSION }}-${{ hashFiles('apps/android/scripts/build_relate_android.py') }}
+
+      - name: Relate's native library, built from source
+        if: steps.relate.outputs.cache-hit != 'true'
+        run: |
+          src="$RUNNER_TEMP/relate-src"
+          git clone --quiet --depth 1 --branch "$RELATE_TAG" https://github.com/relatedb/relate.git "$src"
+          test "$(git -C "$src" rev-parse HEAD)" = "$RELATE_COMMIT"
+          rustup toolchain install "$RUST_VERSION" --profile minimal \
+            --target aarch64-linux-android --target x86_64-linux-android
+          python3 scripts/build_relate_android.py \
+            --relate-src "$src" \
+            --rust "$(rustc "+$RUST_VERSION" --print sysroot)" \
+            --ndk "$ANDROID_HOME/ndk/$NDK_VERSION"
+
+      - name: Release bundle and APK, debug app and its tests
+        run: >-
+          ./gradlew --no-daemon --stacktrace
+          :app:bundleRelease :app:assembleRelease :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Native libraries, 16 KB alignment and resources
+        run: python3 scripts/verify_native_apk.py --release
+
+      - name: Version and target of the release APK
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging \
+            app/build/outputs/apk/release/app-release-unsigned.apk | grep -E "^package|targetSdk|uses-permission"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klarbefund-android-release-unsigned
+          path: |
+            apps/android/app/build/outputs/bundle/release/app-release.aab
+            apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            apps/android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Android's debug key, so the release APK (R8, shrunk) can be installed and started too.
+      - name: Instrumented tests, then the release app, on Android 16
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          working-directory: apps/android
+          script: bash scripts/emulator_check.sh
+
+      - name: Emulator results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-results
+          path: |
+            apps/android/app/build/reports/androidTests/
+            apps/android/app/build/emulator/
           if-no-files-found: ignore

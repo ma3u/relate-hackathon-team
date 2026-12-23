@@ -35,8 +35,10 @@ Android companion app, native Neo4j Relate JNI bridge, Keystore-sealed sovereign
 
 ## Building Native Relate Libraries (`librelate_ffi.so`)
 
-```powershell
-python apps/android/scripts/build_relate_android.py --offline
+Needs a checkout of [relatedb/relate](https://github.com/relatedb/relate) at `v1.5.0`, Rust 1.99.1 with both Android targets, and the NDK:
+
+```bash
+python3 apps/android/scripts/build_relate_android.py --relate-src ../relate --rust "$(rustc +1.99.1 --print sysroot)" --ndk "$ANDROID_HOME/ndk/27.3.13750724"
 ```
 
 Stages 16 KB-aligned `librelate_ffi.so` (`arm64-v8a`, `x86_64`) and `relate.h` (both gitignored) under `apps/android/relate-android/src/main/`.
@@ -58,6 +60,8 @@ python scripts/verify_native_apk.py --run-connected
 ```
 
 ## Signing Beta Releases for Firebase App Distribution
+
+CI (job `release-package` in [`android.yml`](../../.github/workflows/android.yml)) builds the App Bundle and the APK unsigned, runs the instrumented tests on an Android 16 emulator and starts the release app there. The texts and steps for the next release are in [`store/release-1.0.0-beta.2.md`](store/release-1.0.0-beta.2.md). To build and sign it yourself:
 
 Keep your `.jks` keystore strictly outside git. Set the release signing environment variables (or Gradle properties `klarbefundKeystorePath`, `klarbefundKeystorePassword`, `klarbefundKeyAlias`, `klarbefundKeyPassword`, optional `KLARBEFUND_VERSION_CODE` / `KLARBEFUND_VERSION_NAME`) before running `:app:assembleRelease`:
 

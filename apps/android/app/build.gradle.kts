@@ -13,13 +13,13 @@ android {
     defaultConfig {
         applicationId = "red.mabu.klarbefund"
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("KLARBEFUND_VERSION_CODE")?.toIntOrNull()
             ?: providers.gradleProperty("klarbefundVersionCode").orNull?.toIntOrNull()
-            ?: 2)
+            ?: 3)
         versionName = (System.getenv("KLARBEFUND_VERSION_NAME")
             ?: providers.gradleProperty("klarbefundVersionName").orNull
-            ?: "1.0.0-beta.1")
+            ?: "1.0.0-beta.2")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
