@@ -155,7 +155,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # Android's debug key, so the release APK (R8, shrunk) can be installed and started too.
+      # The release APK (R8, shrunk) is signed with a throwaway key there, to install and start it.
       - name: Instrumented tests, then the release app, on Android 16
         uses: reactivecircus/android-emulator-runner@v2
         with:
