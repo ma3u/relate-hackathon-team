@@ -704,6 +704,10 @@
         },
         {
           "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/HubFeature.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/LegalViews.swift"
         },
         {
