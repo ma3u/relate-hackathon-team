@@ -47,6 +47,8 @@
 	<string>$(MB_OIDC_ISSUER)</string>
 	<key>MBOIDCRedirectScheme</key>
 	<string>$(MB_OIDC_REDIRECT_SCHEME)</string>
+	<key>MBTestFeatures</key>
+	<string>$(MB_TEST_FEATURES)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

@@ -1600,7 +1600,9 @@ private struct ConnectSheet: ViewModifier {
       // the QR code, both arrive here as a klarbefund://connect link, once
       // the app lock has let it through.
       .onChange(of: lock.opened) { _, link in
-        guard let url = link?.url, url.scheme == "klarbefund", url.host == "connect" else { return }
+        guard HubFeature.isBuiltIn, let url = link?.url, url.scheme == "klarbefund",
+          url.host == "connect"
+        else { return }
         model.showingConnect = true
         connection.connect(with: url.absoluteString)
       }

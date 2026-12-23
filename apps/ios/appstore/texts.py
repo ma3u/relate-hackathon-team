@@ -177,37 +177,55 @@ BETA_DESCRIPTION = {
 # being asked to look at, not a changelog.
 WHAT_TO_TEST = {
     "en-GB": (
-        "Build 30. New since build 29:\n"
-        "- What you send to your Mac is now also encrypted with the secret from "
-        "the pairing code. The secret itself is no longer sent. This needs "
-        "Klarbefund for Mac build 26 or later; with an older build, sending "
-        "works as before.\n"
-        "- If a Mac cannot prove that it knows the pairing code, the iPhone "
-        "sends nothing readable and tells you.\n\n"
+        "Build 31. New since build 30:\n"
+        "- When you pair a new Mac, the iPhone now sends your reports and Apple "
+        "Health weekly means at once. You no longer need to tap \"Send "
+        "everything now\". If the Mac cannot be reached, the app tries again "
+        "the next time you open it.\n"
+        "- Your year of birth and sex are still sent only if you switch that "
+        "on.\n"
+        "- The connection to the EHDS demo hub is now a test feature and hidden "
+        "at first. Only TestFlight builds have it. If you are connected, "
+        "nothing changes. Otherwise switch it on under Analysis provider > "
+        "\"Show the EHDS demo hub\".\n"
+        "- \"Send my device trends to my EHDS record\" now sends only what it "
+        "names: resting heart rate, heart rate variability, steps and body "
+        "weight. Earlier builds sent the weekly means of your other Apple "
+        "Health readings too.\n\n"
         "Worth trying:\n"
-        "1. Update Klarbefund on the iPhone and the Mac, then send a report "
-        "without pairing again.\n"
-        "2. On the Mac, choose \"New pairing code…\" and scan the code with the "
-        "iPhone. Please do this once after the update: it replaces the old "
-        "secret.\n"
-        "3. Switch on again what the iPhone should send, and send once more."
+        "1. On the Mac, choose \"New pairing code…\" and scan the code with "
+        "the iPhone. Your data should arrive without another tap.\n"
+        "2. Switch off Wi-Fi on the iPhone, choose \"New pairing code…\" on the "
+        "Mac again and scan it. Switch Wi-Fi back on, leave the app and open it "
+        "again: the data should arrive now.\n"
+        "3. Switch off \"Send my reports\", then correct a value: nothing "
+        "should be sent."
     ),
     "de-DE": (
-        "Build 30. Neu seit Build 29:\n"
-        "- Was Sie an Ihren Mac senden, wird jetzt zusätzlich mit dem Geheimnis "
-        "aus dem Kopplungscode verschlüsselt. Das Geheimnis selbst wird nicht "
-        "mehr übertragen. Dafür brauchen Sie Klarbefund für Mac ab Build 26; "
-        "mit einem älteren Build klappt das Senden wie bisher.\n"
-        "- Kann ein Mac nicht beweisen, dass er den Kopplungscode kennt, sendet "
-        "das iPhone nichts Lesbares und sagt es Ihnen.\n\n"
+        "Build 31. Neu seit Build 30:\n"
+        "- Wenn Sie einen neuen Mac koppeln, sendet das iPhone Ihre Befunde und "
+        "die Wochenmittel aus Apple Health jetzt sofort. \"Jetzt alles senden\" "
+        "müssen Sie dafür nicht mehr antippen. Ist der Mac nicht erreichbar, "
+        "versucht es die App beim nächsten Öffnen wieder.\n"
+        "- Geburtsjahr und Geschlecht werden weiterhin nur gesendet, wenn Sie "
+        "das einschalten.\n"
+        "- Die Verbindung zum EHDS-Demo-Hub ist jetzt eine Testfunktion und "
+        "zunächst ausgeblendet. Es gibt sie nur in TestFlight-Builds. Sind Sie "
+        "verbunden, ändert sich nichts. Sonst schalten Sie sie unter "
+        "Analyse-Anbieter > \"EHDS-Demo-Hub anzeigen\" ein.\n"
+        "- \"Meine Geräte-Trends an meine EHDS-Akte senden\" sendet jetzt nur noch, was dort steht: Ruhepuls, "
+        "Herzfrequenzvariabilität, Schritte und Körpergewicht. Frühere Builds "
+        "haben auch die Wochenmittel Ihrer anderen Apple-Health-Werte "
+        "gesendet.\n\n"
         "Lohnt sich:\n"
-        "1. Klarbefund auf iPhone und Mac aktualisieren und einen Befund senden, "
-        "ohne neu zu koppeln.\n"
-        "2. Am Mac „Neuer Code zum Koppeln …“ wählen und den Code mit dem iPhone "
-        "scannen. Bitte machen Sie das nach dem Update einmal: Es ersetzt das "
-        "alte Geheimnis.\n"
-        "3. Wieder einschalten, was das iPhone senden soll, und noch einmal "
-        "senden."
+        "1. Wählen Sie auf dem Mac \"Neuer Code zum Koppeln …\" und scannen Sie den Code mit "
+        "dem iPhone. Ihre Daten sollten ohne weiteres Antippen ankommen.\n"
+        "2. Schalten Sie am iPhone das WLAN aus, wählen Sie auf dem Mac noch "
+        "einmal \"Neuer Code zum Koppeln …\" und scannen Sie ihn. Schalten Sie "
+        "das WLAN wieder ein, verlassen Sie die App und öffnen Sie sie erneut: "
+        "Jetzt sollten die Daten ankommen.\n"
+        "3. Schalten Sie \"Meine Befunde senden\" aus und korrigieren Sie dann einen "
+        "Wert: Es sollte nichts gesendet werden."
     ),
 }
 
@@ -218,7 +236,9 @@ WHAT_TO_TEST = {
 # Version 1.0 (15) was turned down on 2026-11-13 under Guideline 2.1,
 # "Information Needed": Apple asked six questions and wants the answers in this
 # field. The numbers below are Apple's. Every statement was checked against
-# the source of build 30; check it again before reusing it for a later build.
+# the source; check it again for the build that is submitted. That build is made
+# without --testflight, so the connection to the EHDS demo hub is not in it and is
+# not mentioned here.
 REVIEW_NOTES = """Answers to your message of 13 November 2026 (Guideline 2.1).
 
 1. SCREEN RECORDING
@@ -233,17 +253,15 @@ No login is needed for the main features.
 - Save it to Files, then in the app tap + > Import a PDF or photo. Or print it and use + > Scan report.
 - Tap the report to see its values; tap a value for its history and source line.
 - Menu (...) > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
-- Menu > Delete all my data erases everything on the phone, and the EHDS test account if you made one.
+- Menu > Delete all my data erases everything on the phone.
 Optional:
 - Apple Health: read only, after the system permission.
-- Menu > Export to my Mac (Relate): needs our Mac app, pairs by QR code on the local network.
-- My EHDS record, on the start screen: a demo health record on our own test server. "Create an EHDS account" makes a test account with an empty record, no email needed. "Delete account" on the same screen deletes the account and its record. The server runs on weekdays, about 07:00 to 19:00 Berlin time; outside those hours this one feature is not reachable. Everything else works without it.
+- Menu > Export to my Mac (Relate): needs our Mac app, pairs by QR code on the local network. Pairing sends the reports and weekly means to that Mac at once.
 
 4. EXTERNAL SERVICES
 None is needed for the core features: text recognition (Apple Vision), storage and explanations (Apple's on-device model) run on the iPhone. Optional, only if the user sets them up:
 - Azure OpenAI with the user's own resource and key
 - Anthropic API with the user's own key
-- our EHDS demo server (ehds.mabu.red, sign-in at auth.ehds.mabu.red), with Apple App Attest to create an account
 - the user's own Mac on the local network
 Before values go to an AI service, the app lists them and asks for consent. No analytics, advertising or tracking. No payments.
 

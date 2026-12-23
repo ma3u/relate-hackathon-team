@@ -107,7 +107,9 @@ final class EHDSConnection: ObservableObject {
     #endif
     self.transport = transport ?? URLSessionEHDSTransport()
     self.attestor = attestor ?? DeviceAppAttestor()
-    restore()
+    // Without the feature an old connection is not picked up either, so an App Store build installed
+    // over a TestFlight build sends nothing to the hub.
+    if HubFeature.isBuiltIn { restore() }
   }
 
   #if DEBUG
@@ -131,6 +133,7 @@ final class EHDSConnection: ObservableObject {
   /// Starts from a scanned, tapped or pasted link. Refuses an untrusted one
   /// before anything leaves the phone.
   func connect(with text: String) {
+    guard HubFeature.isBuiltIn else { return }
     let link: ConnectLink
     do {
       link = try ConnectLink.parse(text, trusted: Self.trusted)

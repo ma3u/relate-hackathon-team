@@ -29,9 +29,9 @@ final class AppLockUITests: XCTestCase {
 
   func testTheLockHidesTheApp() {
     let app = launchLocked()
-    XCTAssertFalse(app.buttons["home-ehds"].exists, "the list is not reachable under the lock")
+    XCTAssertFalse(app.buttons["home-trends"].exists, "the list is not reachable under the lock")
     app.buttons["appLock.unlock"].tap()
-    AppDriver.require(app.buttons["home-ehds"], "the list after unlocking")
+    AppDriver.require(app.buttons["home-trends"], "the list after unlocking")
     XCTAssertFalse(app.buttons["appLock.unlock"].exists, "the lock screen is gone")
   }
 

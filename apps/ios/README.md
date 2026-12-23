@@ -431,6 +431,11 @@ both writers to it.
 
 ## Connect to EHDS
 
+A test feature: only a build made with `Scripts/archive-and-upload.sh --testflight`
+has it, and a tester switches it on under Analysis provider. Without the option the
+code cannot be reached in the app (`HubFeature.swift`), so submit only such a build
+to App Review. A Debug build has it.
+
 #473, [ADR-049](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-049-klarbefund-connects-by-device-grant.md). The
 patient screen starts an OAuth 2.0 device grant for the public Keycloak client
 `klarbefund-app` and shows it as a QR code carrying a `klarbefund://connect`

@@ -19,6 +19,7 @@ import SwiftUI
 struct HomeShortcuts: View {
   @ObservedObject var model: AppModel
   @ObservedObject var connection: EHDSConnection
+  @AppStorage(HubFeature.shownKey) private var showsHub = false
 
   var body: some View {
     Section {
@@ -26,10 +27,14 @@ struct HomeShortcuts: View {
         title: "Trends", detail: Text("How your values moved over time"),
         systemImage: "chart.xyaxis.line", id: "home-trends"
       ) { model.showingTrends = true }
-      ShortcutRow(
-        title: "My EHDS record", detail: Text(recordDetail),
-        systemImage: "link", id: "home-ehds"
-      ) { model.showingConnect = true }
+      // A test feature (HubFeature). Someone with an account or a connection keeps the row whatever
+      // the switch says: it is where sending is switched off and the account deleted.
+      if HubFeature.isBuiltIn, showsHub || connection.account != nil || connection.isConnected {
+        ShortcutRow(
+          title: "My EHDS record", detail: Text(recordDetail),
+          systemImage: "link", id: "home-ehds"
+        ) { model.showingConnect = true }
+      }
       // Only when there is something to review: the search used to be a menu
       // entry a person had to think of.
       if model.hasDuplicates {
