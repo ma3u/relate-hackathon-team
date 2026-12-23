@@ -33,6 +33,10 @@ public struct LocalRelateLink: Codable, Sendable, Equatable {
   public let name: String
   /// The store file on the Mac, e.g. `health.rl`.
   public let store: String
+  /// True when this receiver takes sealed requests (`seal=1` in the code, or it has done so before): then
+  /// the token is never sent, and a receiver that cannot answer sealed gets nothing. Nil in a pairing
+  /// stored before the seal existed.
+  public var seal: Bool?
 
   public enum Problem: Error, Equatable, Sendable {
     /// Not a `klarbefund://relate` link.
@@ -46,12 +50,13 @@ public struct LocalRelateLink: Codable, Sendable, Equatable {
     case weakToken
   }
 
-  public init(url: URL, token: String, fingerprint: String, name: String, store: String) {
+  public init(url: URL, token: String, fingerprint: String, name: String, store: String, seal: Bool? = nil) {
     self.url = url
     self.token = token
     self.fingerprint = fingerprint
     self.name = name
     self.store = store
+    self.seal = seal
   }
 
   /// Reads and checks a link from a QR code, a tap or a paste.
@@ -84,7 +89,8 @@ public struct LocalRelateLink: Codable, Sendable, Equatable {
     return LocalRelateLink(
       url: url, token: token, fingerprint: fingerprint,
       name: items.first(where: { $0.name == "name" })?.value ?? host,
-      store: items.first(where: { $0.name == "store" })?.value ?? "health.rl")
+      store: items.first(where: { $0.name == "store" })?.value ?? "health.rl",
+      seal: items.first(where: { $0.name == "seal" })?.value?.isEmpty == false ? true : nil)
   }
 
   /// A private IPv4 range, loopback, an IPv6 unique-local or link-local

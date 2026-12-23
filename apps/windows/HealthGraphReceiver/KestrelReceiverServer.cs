@@ -144,7 +144,7 @@ public sealed class KestrelReceiverServer : IAsyncDisposable
             return;
         }
 
-        if (context.Request.ContentLength is > ReceiverCore.MaxBodyBytes)
+        if (context.Request.ContentLength is > ReceiverCore.MaxWireBytes)
         {
             var tooBig = ReceiverResponse.Json(413, new { error = "a FHIR Bundle up to 10 MB is required" });
             await WriteResponseAsync(context, tooBig, closeConnection: true).ConfigureAwait(false);
@@ -186,7 +186,7 @@ public sealed class KestrelReceiverServer : IAsyncDisposable
             var read = await stream.ReadAsync(buffer, deadlineCts.Token).ConfigureAwait(false);
             if (read == 0)
                 break;
-            if (ms.Length + read > ReceiverCore.MaxBodyBytes)
+            if (ms.Length + read > ReceiverCore.MaxWireBytes)
                 throw new BodyTooLargeException();
             ms.Write(buffer, 0, read);
         }
@@ -196,7 +196,9 @@ public sealed class KestrelReceiverServer : IAsyncDisposable
     private static async Task WriteResponseAsync(HttpContext context, ReceiverResponse response, bool closeConnection)
     {
         context.Response.StatusCode = response.Status;
-        context.Response.ContentType = "application/json";
+        context.Response.ContentType = response.Sealed ? "application/octet-stream" : "application/json";
+        if (response.Sealed)
+            context.Response.Headers[SealedExchange.HeaderName] = "1";
         context.Response.Headers["Server"] = "RelateHealthGraph/2 (Windows)";
         context.Response.ContentLength = response.Body.Length;
         if (closeConnection)

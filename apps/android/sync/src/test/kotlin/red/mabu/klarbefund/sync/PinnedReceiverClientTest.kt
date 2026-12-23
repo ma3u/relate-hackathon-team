@@ -1,6 +1,7 @@
 package red.mabu.klarbefund.sync
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -9,10 +10,12 @@ import org.junit.rules.TemporaryFolder
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.net.InetAddress
 import java.security.KeyStore
 import java.security.MessageDigest
 import java.security.cert.X509Certificate
+import java.util.Collections
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.KeyManagerFactory
@@ -35,6 +38,8 @@ class PinnedReceiverClientTest {
         sanExt: String,
         expectedToken: String,
         startDate: String? = null,
+        sealSession: ByteArray? = null, // null: a receiver from before the seal
+        wire: MutableList<String> = Collections.synchronizedList(ArrayList()), // as whoever ends TLS sees it
         responder: (method: String, path: String, headers: Map<String, String>, body: ByteArray) -> Pair<Int, String>,
     ): EphemeralTlsServer {
         val ksFile = tempFolder.newFile("test-receiver-${System.nanoTime()}.p12").apply { delete() }
@@ -94,7 +99,7 @@ class PinnedReceiverClientTest {
                     sock.use { s ->
                         runCatching {
                             s.startHandshake()
-                            handleHttp(s, expectedToken, responder)
+                            handleHttp(s, expectedToken, sealSession, wire, responder)
                         }
                     }
                 }
@@ -111,6 +116,8 @@ class PinnedReceiverClientTest {
     private fun handleHttp(
         sock: SSLSocket,
         expectedToken: String,
+        sealSession: ByteArray?,
+        wire: MutableList<String>,
         responder: (String, String, Map<String, String>, ByteArray) -> Pair<Int, String>,
     ) {
         val input = BufferedInputStream(sock.inputStream)
@@ -149,13 +156,33 @@ class PinnedReceiverClientTest {
             off += n
         }
 
-        val (status, respJson) = if (headers["authorization"] != "Bearer $expectedToken") {
-            401 to """{"error":"scan the QR code again"}"""
-        } else {
-            responder(method, path, headers, body)
+        wire.add(headerBytes.toString(Charsets.ISO_8859_1.name()) + String(body, Charsets.ISO_8859_1))
+
+        val seal = headers[SealedExchange.HEADER.lowercase()]
+        var sealedReply = false
+        val (status, respBytes) = when {
+            path == SealedExchange.SESSION_PATH && sealSession != null ->
+                200 to """{"session":"${SealedExchange.encode(sealSession)}"}""".toByteArray()
+            path == SealedExchange.SESSION_PATH -> 404 to """{"error":"not found"}""".toByteArray()
+            seal != null && sealSession != null -> {
+                val salt = SealedExchange.decode(seal.split(".")[2])!!
+                val report = headers["x-klarbefund-report"].orEmpty()
+                val exchange = SealedExchange(expectedToken, sealSession, method, path, report, salt)
+                if (exchange.header != seal) {
+                    401 to """{"error":"scan the QR code again"}""".toByteArray()
+                } else {
+                    val plain = if (body.isEmpty()) body else exchange.openRequest(body)
+                    val (code, json) = responder(method, path, headers, plain)
+                    sealedReply = true
+                    code to exchange.sealResponse(json.toByteArray(Charsets.UTF_8), code)
+                }
+            }
+            headers["authorization"] != "Bearer $expectedToken" ->
+                401 to """{"error":"scan the QR code again"}""".toByteArray()
+            else -> responder(method, path, headers, body).let { (code, json) -> code to json.toByteArray(Charsets.UTF_8) }
         }
-        val respBytes = respJson.toByteArray(Charsets.UTF_8)
-        val head = "HTTP/1.1 $status OK\r\nContent-Type: application/json\r\nContent-Length: ${respBytes.size}\r\nConnection: close\r\n\r\n"
+        val sealHeader = if (sealedReply) "${SealedExchange.HEADER}: 1\r\n" else ""
+        val head = "HTTP/1.1 $status OK\r\nContent-Type: application/json\r\n${sealHeader}Content-Length: ${respBytes.size}\r\nConnection: close\r\n\r\n"
         sock.outputStream.write(head.toByteArray(Charsets.US_ASCII))
         sock.outputStream.write(respBytes)
         sock.outputStream.flush()
@@ -252,6 +279,87 @@ class PinnedReceiverClientTest {
             server.closeServer()
             wrongSanServer.closeServer()
             expiredServer.closeServer()
+        }
+    }
+
+    private fun endpointOf(server: EphemeralTlsServer, token: String, sealed: Boolean) = PairingEndpoint(
+        url = "https://127.0.0.1:${server.port}",
+        token = token,
+        fingerprint = server.fingerprintHex,
+        name = "WinPC",
+        store = "health.rl",
+        sealed = sealed,
+    )
+
+    @Test
+    fun sealedTransferKeepsTokenAndValuesOffTheWire() {
+        val token = "SecretBearerToken_1234567890"
+        val wire: MutableList<String> = Collections.synchronizedList(ArrayList())
+        val received = ArrayList<String>()
+        val server = startTlsServer("SAN=ip:127.0.0.1", token, sealSession = ByteArray(32) { 7 }, wire = wire) { _, path, _, body ->
+            received.add(String(body, Charsets.UTF_8))
+            when (path) {
+                "/v1/status" -> 200 to """{"name":"WinPC","store":"health.rl","observations":42}"""
+                "/v1/record" -> 201 to """{"stored":7,"skipped":[],"hubReady":6}"""
+                else -> 400 to """{"error":"not a FHIR Bundle"}"""
+            }
+        }
+        try {
+            val client = PinnedReceiverClient()
+            // A pairing from before the seal finds out by itself, one with seal=1 insists on it.
+            for (sealed in listOf(false, true)) {
+                val endpoint = endpointOf(server, token, sealed)
+                val status = client.fetchStatus(endpoint)
+                assertEquals(42, status.observations)
+                assertTrue(status.sealed)
+                assertEquals(7, client.pushRecord(endpoint, "rpt-1", "some values".toByteArray()).stored)
+                try {
+                    client.pushWearables(endpoint, "some values".toByteArray())
+                    fail("Expected the receiver's 400")
+                } catch (ex: ReceiverClientException) {
+                    assertEquals(400, ex.statusCode)
+                    assertTrue(ex.message!!.contains("FHIR Bundle"))
+                }
+            }
+            assertEquals(4, received.count { it == "some values" })
+            assertFalse(wire.any { token in it || "some values" in it })
+
+            try {
+                client.fetchStatus(endpointOf(server, "AnOldToken_123456789012345", sealed = true))
+                fail("Expected 401")
+            } catch (ex: ReceiverClientException) {
+                assertEquals(401, ex.statusCode)
+            }
+        } finally {
+            server.closeServer()
+        }
+    }
+
+    /** Someone with the receiver's certificate and key, but without the token. */
+    @Test
+    fun aForgerGetsNeitherTokenNorValuesAndIsNotBelieved() {
+        val token = "SecretBearerToken_1234567890"
+        val wire: MutableList<String> = Collections.synchronizedList(ArrayList())
+        // Its answers are sealed with another token, or it claims to be from before the seal.
+        val seals = startTlsServer("SAN=ip:127.0.0.1", "guess", sealSession = ByteArray(32), wire = wire) { _, _, _, _ ->
+            200 to "{}"
+        }
+        val claimsToBeOld = startTlsServer("SAN=ip:127.0.0.1", token, wire = wire) { _, _, _, _ -> 200 to "{}" }
+        try {
+            val client = PinnedReceiverClient()
+            for (server in listOf(seals, claimsToBeOld)) {
+                try {
+                    client.pushRecord(endpointOf(server, token, sealed = true), "rpt-1", "some values".toByteArray())
+                    fail("Expected a refusal")
+                } catch (_: IOException) {
+                    // Expected
+                }
+            }
+            assertTrue(wire.isNotEmpty())
+            assertFalse(wire.any { token in it || "some values" in it })
+        } finally {
+            seals.closeServer()
+            claimsToBeOld.closeServer()
         }
     }
 }

@@ -117,7 +117,7 @@ class SyncManager(
             val sameEndpoint = existing?.endpoint?.normalizedUrl == endpoint.normalizedUrl &&
                 existing.endpoint.fingerprint == endpoint.fingerprint
             val record = PairedReceiverRecord(
-                endpoint = endpoint.copy(name = status.name, store = status.store),
+                endpoint = endpoint.copy(name = status.name, store = status.store, sealed = endpoint.sealed || status.sealed),
                 pairedAtIso = now,
                 // Toggles belong to one receiver: a new url or fingerprint starts with both off.
                 autoSendReports = sameEndpoint && existing?.autoSendReports == true,
@@ -154,6 +154,10 @@ class SyncManager(
         }
     }
 
+    /** Once the receiver has answered sealed, this pairing accepts nothing less. */
+    private fun PairedReceiverRecord.withSeal(status: ReceiverStatus?): PairedReceiverRecord =
+        if (status?.sealed == true) copy(endpoint = endpoint.copy(sealed = true)) else this
+
     suspend fun refreshStatus(): ReceiverStatus {
         val current = _state.value.pairedRecord ?: storage.load()
             ?: throw IllegalStateException("Not paired yet.")
@@ -162,8 +166,10 @@ class SyncManager(
             val status = withContext(Dispatchers.IO) {
                 transport.fetchStatus(current.endpoint)
             }
+            val updated = current.withSeal(status)
+            if (updated != current) withContext(Dispatchers.IO) { storage.save(updated) }
             _state.value = _state.value.copy(
-                pairedRecord = current,
+                pairedRecord = updated,
                 receiverStatus = status,
                 isBusy = false,
                 error = null,
@@ -265,7 +271,7 @@ class SyncManager(
                 if (wearableWeeksSent > 0) append(", $wearableWeeksSent wearable week(s)")
                 status?.let { append(" · desktop has ${it.observations} total") }
             }
-            val updatedRecord = current.copy(
+            val updatedRecord = current.withSeal(status).copy(
                 sentReportHashes = updatedHashes,
                 lastWearablesHash = updatedWearHash,
                 lastSyncedAtIso = Instant.now().toString(),

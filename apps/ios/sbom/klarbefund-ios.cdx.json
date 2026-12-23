@@ -887,6 +887,21 @@
         "name": "Apple Inc."
       },
       "type": "framework"
+    },
+    {
+      "description": "Apple system framework, shipped with iOS; not bundled with the app",
+      "name": "struct",
+      "properties": [
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/LocalRelateExport.swift"
+        }
+      ],
+      "scope": "required",
+      "supplier": {
+        "name": "Apple Inc."
+      },
+      "type": "framework"
     }
   ],
   "metadata": {

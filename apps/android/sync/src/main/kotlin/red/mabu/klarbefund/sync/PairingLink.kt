@@ -15,6 +15,11 @@ data class PairingEndpoint(
     val fingerprint: String,
     val name: String,
     val store: String,
+    /**
+     * This receiver takes sealed requests (`seal=1` in the code, or it has done so before): then the
+     * token is never sent, and a receiver that cannot answer sealed gets nothing ([SealedExchange]).
+     */
+    val sealed: Boolean = false,
 ) {
     val host: String
         get() = URI(url).host.orEmpty().trim('[', ']')
@@ -33,7 +38,7 @@ data class PairingEndpoint(
 }
 
 /**
- * Parses and validates `klarbefund://relate?url=...&token=...&fp=...&name=...&store=...` URIs.
+ * Parses and validates `klarbefund://relate?url=...&token=...&fp=...&name=...&store=...&seal=1` URIs.
  * Enforces strict transport invariants: `https` only, RFC 1918 private / loopback / link-local /
  * `.local` host only (no public IPs, no CGNAT `100.64.0.0/10`, no userinfo), 64-hex SHA-256
  * leaf fingerprint pin, and a strong bearer token free of control characters.
@@ -123,6 +128,7 @@ object PairingLink {
             fingerprint = fp,
             name = name,
             store = store,
+            sealed = !query["seal"].isNullOrBlank(),
         )
     }
 
@@ -176,7 +182,8 @@ object PairingLink {
             "&token=${escapeUnreserved(endpoint.token)}" +
             "&fp=${endpoint.fingerprint}" +
             "&name=${escapeUnreserved(endpoint.name)}" +
-            "&store=${escapeUnreserved(endpoint.store)}"
+            "&store=${escapeUnreserved(endpoint.store)}" +
+            if (endpoint.sealed) "&seal=1" else ""
 
     fun escapeUnreserved(value: String): String {
         val bytes = value.toByteArray(Charsets.UTF_8)

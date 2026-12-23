@@ -9,6 +9,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.URL
+import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
@@ -26,6 +27,8 @@ data class ReceiverStatus(
     val observations: Int,
     /** How this phone and the receiver agree their key; null when that could not be read. */
     val keyExchange: KeyExchange? = null,
+    /** The receiver proved the token by a sealed answer. */
+    val sealed: Boolean = false,
 )
 
 data class RecordUploadResult(
@@ -63,14 +66,15 @@ class PinnedReceiverClient(
 ) : ReceiverTransport {
 
     override fun fetchStatus(endpoint: PairingEndpoint): ReceiverStatus {
-        val resp = request(endpoint, method = "GET", path = "/v1/status", body = null, headers = emptyMap())
-        val map = JsonHelpers.parseObject(resp)
+        val resp = request(endpoint, method = "GET", path = "/v1/status", body = null)
+        val map = JsonHelpers.parseObject(resp.body)
         return ReceiverStatus(
             name = map.getNonEmptyText("name") ?: endpoint.name,
             store = map.getNonEmptyText("store") ?: endpoint.store,
             observations = (map["observations"] as? Number)?.toInt() ?: 0,
             // Only information for the person: a receiver that answered must not fail because of it.
             keyExchange = runCatching { probeKeyExchange(endpoint) }.getOrNull(),
+            sealed = resp.sealed,
         )
     }
 
@@ -97,9 +101,9 @@ class PinnedReceiverClient(
             method = "POST",
             path = "/v1/record",
             body = fhirBundleJson,
-            headers = mapOf("X-Klarbefund-Report" to reportId),
+            report = reportId,
         )
-        val map = JsonHelpers.parseObject(resp)
+        val map = JsonHelpers.parseObject(resp.body)
         val skipped = map.getObjects("skipped").map {
             SkippedItem(it.getNonEmptyText("id"), it.getNonEmptyText("reason") ?: "")
         }
@@ -119,9 +123,8 @@ class PinnedReceiverClient(
             method = "POST",
             path = "/v1/wearables",
             body = wearablesBundleJson,
-            headers = emptyMap(),
         )
-        val map = JsonHelpers.parseObject(resp)
+        val map = JsonHelpers.parseObject(resp.body)
         val skipped = map.getObjects("skipped").map {
             SkippedItem(it.getNonEmptyText("id"), it.getNonEmptyText("reason") ?: "")
         }
@@ -131,13 +134,70 @@ class PinnedReceiverClient(
         )
     }
 
+    private class Reply(val status: Int, val body: ByteArray, val sealed: Boolean)
+
+    /**
+     * One request, sealed with the pairing token inside the pinned TLS connection ([SealedExchange]), so
+     * neither the token nor a value depends on the certificate alone. Only a receiver from before the
+     * seal (404 for the session), and only on a pairing that never sealed, still gets the token itself.
+     */
     private fun request(
         endpoint: PairingEndpoint,
         method: String,
         path: String,
         body: ByteArray?,
+        report: String = "",
+    ): Reply {
+        val headers = if (report.isEmpty()) emptyMap() else mapOf("X-Klarbefund-Report" to report)
+        val hello = send(endpoint, "GET", SealedExchange.SESSION_PATH, null, emptyMap())
+        if (hello.status == 404 && !endpoint.sealed) {
+            return send(endpoint, method, path, body, headers + ("Authorization" to "Bearer ${endpoint.token}"))
+                .orThrow()
+        }
+        val session = if (hello.status == 200) {
+            runCatching { JsonHelpers.parseObject(hello.body).getNonEmptyText("session") }.getOrNull()
+                ?.let(SealedExchange::decode)
+        } else {
+            null
+        }
+        val exchange = SealedExchange(endpoint.token, session ?: throw notProven(), method, path, report)
+        val reply = send(
+            endpoint, method, path, body?.let(exchange::sealRequest),
+            headers + (SealedExchange.HEADER to exchange.header),
+        )
+        if (reply.sealed) {
+            val opened = try {
+                exchange.openResponse(reply.body, reply.status)
+            } catch (ex: GeneralSecurityException) {
+                throw notProven(ex)
+            }
+            return Reply(reply.status, opened, sealed = true).orThrow()
+        }
+        // Refused before the seal could be opened (an old code, a restart). Never a success.
+        if (reply.status in 200..299) throw notProven()
+        return reply.orThrow()
+    }
+
+    private fun notProven(cause: Throwable? = null) = IOException(
+        "The computer did not prove that it knows the pairing code, so nothing readable was sent. " +
+            "Update Klarbefund on the computer and scan the code it shows now.",
+        cause,
+    )
+
+    private fun Reply.orThrow(): Reply {
+        if (status !in 200..299) {
+            throw ReceiverClientException(status, parseServerError(body) ?: "Receiver returned HTTP $status")
+        }
+        return this
+    }
+
+    private fun send(
+        endpoint: PairingEndpoint,
+        method: String,
+        path: String,
+        body: ByteArray?,
         headers: Map<String, String>,
-    ): ByteArray {
+    ): Reply {
         val targetUrl = URL("${endpoint.normalizedUrl}$path")
         val conn = (targetUrl.openConnection() as? HttpsURLConnection)
             ?: throw IOException("Expected HttpsURLConnection for ${endpoint.normalizedUrl}")
@@ -150,7 +210,6 @@ class PinnedReceiverClient(
         conn.connectTimeout = connectTimeoutMs
         conn.readTimeout = readTimeoutMs
         conn.requestMethod = method
-        conn.setRequestProperty("Authorization", "Bearer ${endpoint.token}")
         conn.setRequestProperty("Accept", "application/json")
         headers.forEach { (k, v) -> conn.setRequestProperty(k, v) }
 
@@ -166,11 +225,7 @@ class PinnedReceiverClient(
             val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
             val payload = stream?.use { it.readBytes() } ?: ByteArray(0)
 
-            if (code !in 200..299) {
-                val errMsg = parseServerError(payload) ?: "Receiver returned HTTP $code"
-                throw ReceiverClientException(code, errMsg)
-            }
-            return payload
+            return Reply(code, payload, sealed = conn.getHeaderField(SealedExchange.HEADER) == "1")
         } finally {
             conn.disconnect()
         }

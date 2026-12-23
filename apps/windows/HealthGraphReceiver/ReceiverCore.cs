@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Klarbefund.Windows.HealthGraph;
@@ -13,7 +14,8 @@ public sealed record ReceiverRequest(
     string? RemoteIp,
     byte[] Body);
 
-public sealed record ReceiverResponse(int Status, byte[] Body)
+/// <param name="Sealed">The body is sealed with the pairing token, not JSON to read.</param>
+public sealed record ReceiverResponse(int Status, byte[] Body, bool Sealed = false)
 {
     public static ReceiverResponse Json(int status, object payload) =>
         new(status, Encoding.UTF8.GetBytes(JsonSerializer.Serialize(payload)));
@@ -69,6 +71,8 @@ public sealed class ConnectionLimit
 public sealed class ReceiverCore
 {
     public const int MaxBodyBytes = 10 * 1024 * 1024;
+    /// <summary>The same body sealed (<see cref="SealedExchange"/>): what the server reads at most.</summary>
+    public const int MaxWireBytes = MaxBodyBytes + SealedExchange.Overhead;
 
     private readonly string _storePath;
     private readonly string _token;
@@ -76,6 +80,13 @@ public sealed class ReceiverCore
     private readonly Action<string> _log;
     private readonly SemaphoreSlim _storeGate = new(1, 1);
     private readonly object _writeLock;
+    /// <summary>New with each start: a request sealed for an earlier run is refused.</summary>
+    private readonly byte[] _session = RandomNumberGenerator.GetBytes(32);
+    /// <summary>
+    /// The salts of this session's sealed requests, so a recorded one cannot be sent again. Only proven
+    /// requests get here.
+    /// </summary>
+    private readonly HashSet<string> _seenSalts = new(StringComparer.Ordinal);
 
     /// <param name="writeLock">
     /// The lock every writer of the store and the sealing share (AppController's lifecycle lock), so an
@@ -101,7 +112,9 @@ public sealed class ReceiverCore
         IReadOnlyDictionary<string, string> headers,
         string? remoteIp)
     {
-        if (!((method == "GET" && path == "/v1/status")
+        var asksForSession = method == "GET" && path == SealedExchange.SessionPath;
+        if (!(asksForSession
+            || (method == "GET" && path == "/v1/status")
             || (method == "POST" && (path == "/v1/record" || path == "/v1/wearables"))))
         {
             return ReceiverResponse.Json(404, new { error = "not found" });
@@ -110,11 +123,38 @@ public sealed class ReceiverCore
         if (!NetworkHelpers.IsPrivate(remoteIp))
             return ReceiverResponse.Json(403, new { error = "only devices on your own network" });
 
+        if (asksForSession)
+            return null; // random bytes, no secret
+
+        switch (Unseal(method, path, headers, out var exchange))
+        {
+            case SealedExchange.Refusal.OtherSession:
+                return ReceiverResponse.Json(409, new { error = "the receiver has started again, try again" });
+            case SealedExchange.Refusal.NotProven:
+                return ReceiverResponse.Json(401, new { error = "scan the QR code again" });
+        }
+        if (exchange is not null)
+            return null;
+
         headers.TryGetValue("authorization", out var auth);
         if (!NetworkHelpers.ConstantTimeEqual(auth ?? string.Empty, $"Bearer {_token}"))
             return ReceiverResponse.Json(401, new { error = "scan the QR code again" });
 
         return null;
+    }
+
+    /// <summary>
+    /// The sealed exchange a request belongs to; null for a phone app from before the seal, which sends
+    /// the token itself.
+    /// </summary>
+    private SealedExchange.Refusal Unseal(
+        string method, string path, IReadOnlyDictionary<string, string> headers, out SealedExchange? exchange)
+    {
+        exchange = null;
+        if (!headers.TryGetValue(SealedExchange.HeaderName.ToLowerInvariant(), out var seal))
+            return SealedExchange.Refusal.None;
+        headers.TryGetValue("x-klarbefund-report", out var report);
+        return SealedExchange.Check(_token, _session, seal, method, path, report ?? string.Empty, out exchange);
     }
 
     public void LogRefused(string method, string path, string? remoteIp, ReceiverResponse response) =>
@@ -141,8 +181,35 @@ public sealed class ReceiverCore
         if (refused is not null)
             return refused;
 
-        return request.Method == "GET" ? Status() : Post(request);
+        if (request.Path == SealedExchange.SessionPath)
+            return ReceiverResponse.Json(200, new { session = SealedExchange.Encode(_session) });
+
+        Unseal(request.Method, request.Path, request.Headers, out var exchange);
+        if (exchange is null)
+            return Answer(request);
+
+        lock (_seenSalts)
+        {
+            if (!_seenSalts.Add(exchange.Salt))
+                return ReceiverResponse.Json(409, new { error = "this request was already received" });
+        }
+        if (request.Method != "GET")
+        {
+            try
+            {
+                request = request with { Body = exchange.OpenRequest(request.Body) };
+            }
+            catch (CryptographicException)
+            {
+                return ReceiverResponse.Json(400, new { error = "the request was changed on its way" });
+            }
+        }
+        var answer = Answer(request);
+        return new ReceiverResponse(answer.Status, exchange.SealResponse(answer.Body, answer.Status), Sealed: true);
     }
+
+    private ReceiverResponse Answer(ReceiverRequest request) =>
+        request.Method == "GET" ? Status() : Post(request);
 
     private ReceiverResponse Status()
     {

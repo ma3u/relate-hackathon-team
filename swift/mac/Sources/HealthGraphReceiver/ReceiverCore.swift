@@ -6,6 +6,8 @@ import HealthGraph
 /// codes and JSON. All store access runs on one serial queue (one writer).
 public final class ReceiverCore: @unchecked Sendable {
   public static let maxBody = 10 * 1024 * 1024
+  /// The same body sealed (`SealedExchange`): what the server reads at most.
+  static let maxWireBody = maxBody + SealedExchange.overhead
 
   public struct Request: Sendable {
     public var method: String
@@ -28,8 +30,16 @@ public final class ReceiverCore: @unchecked Sendable {
   public struct Response: Sendable {
     public let status: Int
     public let body: Data
+    /// The body is sealed with the pairing token, not JSON to read.
+    public let sealed: Bool
+    init(_ status: Int, sealed body: Data) {
+      self.status = status
+      self.body = body
+      sealed = true
+    }
     init(_ status: Int, _ json: [String: Any]) {
       self.status = status
+      sealed = false
       self.body = (try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys])) ?? Data("{}".utf8)
     }
   }
@@ -39,6 +49,11 @@ public final class ReceiverCore: @unchecked Sendable {
   let name: String
   let log: @Sendable (String) -> Void
   public let queue = DispatchQueue(label: "health-graph.receiver.store")
+  /// New with each start: a request sealed for an earlier run is refused.
+  let session = SealedExchange.randomBytes()
+  /// The salts of this session's sealed requests, so a recorded one cannot be sent again. Only proven
+  /// requests get here (32 bytes each). Used on `queue` alone.
+  private var seenSalts: Set<Data> = []
 
   public init(store: URL, token: String, name: String, log: @escaping @Sendable (String) -> Void = { print($0) }) {
     self.store = store
@@ -61,13 +76,21 @@ public final class ReceiverCore: @unchecked Sendable {
   }
 
   /// What the request head alone decides: an unknown path, a device outside the home network or a
-  /// wrong token is refused here, before any of the body is read. The server calls this as soon as
+  /// wrong token (sent, or proven by the seal) is refused here, before any of the body is read. The server calls this as soon as
   /// the head arrives and then throws the body away instead of holding it.
   public func refusal(method: String, path: String, headers: [String: String], remoteIP: String?) -> Response? {
     switch (method, path) {
-    case ("GET", "/v1/status"), ("POST", "/v1/record"), ("POST", "/v1/wearables"):
+    case ("GET", "/v1/status"), ("POST", "/v1/record"), ("POST", "/v1/wearables"), ("GET", SealedExchange.sessionPath):
       guard Network.isPrivate(remoteIP) else {
         return Response(403, ["error": "only devices on your own network"])
+      }
+      if path == SealedExchange.sessionPath { return nil }  // random bytes, no secret
+      do {
+        if try exchange(method: method, path: path, headers: headers) != nil { return nil }
+      } catch SealedExchange.Refusal.otherSession {
+        return Response(409, ["error": "the receiver has started again, try again"])
+      } catch {
+        return Response(401, ["error": "scan the QR code again"])
       }
       guard Network.constantTimeEqual(headers["authorization"] ?? "", "Bearer \(token)") else {
         return Response(401, ["error": "scan the QR code again"])
@@ -76,6 +99,15 @@ public final class ReceiverCore: @unchecked Sendable {
     default:
       return Response(404, ["error": "not found"])
     }
+  }
+
+  /// The sealed exchange a request belongs to; nil for a phone app from before the seal, which sends
+  /// the token itself.
+  private func exchange(method: String, path: String, headers: [String: String]) throws -> SealedExchange? {
+    guard let seal = headers[SealedExchange.headerName.lowercased()] else { return nil }
+    return try SealedExchange(
+      token: token, session: session, header: seal, method: method, path: path,
+      report: headers["x-klarbefund-report"] ?? "")
   }
 
   /// Logs a request the server refused from its head alone (`refusal`), as `respond` logs the others.
@@ -87,7 +119,27 @@ public final class ReceiverCore: @unchecked Sendable {
     if let refused = refusal(method: r.method, path: r.path, headers: r.headers, remoteIP: r.remoteIP) {
       return refused
     }
-    return r.method == "GET" ? status() : post(r)
+    if r.path == SealedExchange.sessionPath {
+      return Response(200, ["session": SealedExchange.encode(session)])
+    }
+    guard let exchange = try? exchange(method: r.method, path: r.path, headers: r.headers) else {
+      return r.method == "GET" ? status() : post(r)
+    }
+    guard seenSalts.insert(exchange.salt).inserted else {
+      return Response(409, ["error": "this request was already received"])
+    }
+    var opened = r
+    if r.method != "GET" {
+      guard let body = try? exchange.openRequest(r.body) else {
+        return Response(400, ["error": "the request was changed on its way"])
+      }
+      opened.body = body
+    }
+    let answer = r.method == "GET" ? status() : post(opened)
+    guard let sealed = try? exchange.sealResponse(answer.body, status: answer.status) else {
+      return Response(500, ["error": "the answer could not be sealed"])
+    }
+    return Response(answer.status, sealed: sealed)
   }
 
   private func status() -> Response {
