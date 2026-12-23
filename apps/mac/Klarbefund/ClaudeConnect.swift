@@ -69,8 +69,10 @@ enum ClaudeConnect {
       "name": MCPCatalog.serverName,
       "display_name": MCPCatalog.serverTitle,
       "version": extensionVersion,
-      "description": "Your lab reports and Apple Watch data from Klarbefund, as a local Neo4j Relate graph. Read-only, on this Mac.",
-      "long_description": "Klarbefund for Mac keeps your health graph on your own Mac. This extension lets Claude read it, read-only, while Klarbefund for Mac is open. Nothing is uploaded to a cloud by Klarbefund; only the rows Claude asks for go into your conversation.",
+      "description": "Your lab reports and Apple Watch data from Klarbefund, as a local Neo4j Relate graph on this Mac. No internet access.",
+      // Claude Desktop warns before every extension like this one that it can reach the whole computer. The
+      // helper cannot: its sandbox (klarbefund-mcp.entitlements) leaves it Klarbefund's own folder.
+      "long_description": "Klarbefund for Mac keeps your health graph on your own Mac. This extension lets Claude read it while Klarbefund for Mac is open. It cannot change the graph: three tools only hand over answers and findings you confirmed, and Klarbefund for Mac checks and stores them.\n\nWhat it can reach: macOS runs it in Apple's App Sandbox. It can use Klarbefund's own folder. It cannot open your documents, mail or photos, and it has no internet access, camera or microphone. The warning above is Claude Desktop's own text and does not know about this sandbox.\n\nThe rows Claude asks for go into your conversation with Claude.",
       "author": ["name": "Matthias Buchhorn", "url": "https://github.com/ma3u/relate-hackathon-team"],
       "homepage": "https://ma3u.github.io/relate-hackathon-team/",
       "icon": "icon.png",
