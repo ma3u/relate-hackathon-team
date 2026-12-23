@@ -36,12 +36,22 @@
 # iPhone does not show API keys at all.
 #
 #   ASC_ISSUER_ID=... ./Scripts/archive-and-upload.sh --upload-only
+#
+# `--validate-only` builds and signs the .ipa and lets App Store Connect check
+# it, but uploads nothing: an upload reaches the internal testers by itself.
+# Send the same .ipa later with `--upload-only`.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 UPLOAD_ONLY=false
-[ "${1:-}" = "--upload-only" ] && UPLOAD_ONLY=true
+VALIDATE_ONLY=false
+case "${1:-}" in
+  "") ;;
+  --upload-only) UPLOAD_ONLY=true ;;
+  --validate-only) VALIDATE_ONLY=true ;;
+  *) echo "Unknown option: $1" >&2; exit 2 ;;
+esac
 
 : "${TEAM_ID:=38R8Z4P7S8}"
 BUILD_DIR="${BUILD_DIR:-.build/release}"
@@ -183,6 +193,14 @@ if [ ! -f "$BUILD_DIR/ExportOptions.plist" ]; then
   exit 1
 fi
 echo "    $IPA"
+
+if [ "$VALIDATE_ONLY" = true ]; then
+  : "${ASC_KEY_ID:?--validate-only needs an API key}" "${ASC_ISSUER_ID:?--validate-only needs an issuer id}"
+  echo "==> Validating with App Store Connect, no upload"
+  xcrun altool --validate-app --type ios --file "$IPA" \
+    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+  exit 0
+fi
 
 # No API key: upload with the Apple ID signed into Xcode instead.
 #
