@@ -9,7 +9,7 @@
 "Pairing QR code" = "QR-Code zum Koppeln";
 "On your iPhone, open **Klarbefund**." = "Öffnen Sie **Klarbefund** auf Ihrem iPhone.";
 "More (…) → **Export to my Mac (Relate)**." = "Mehr (…) → **An meinen Mac exportieren (Relate)**.";
-"Scan this code, then tap **Send everything now**." = "Scannen Sie diesen Code und tippen Sie dann auf **Jetzt alles senden**.";
+"Scan this code. The iPhone then sends your data. If nothing arrives, tap **Send everything now**." = "Scannen Sie diesen Code. Das iPhone sendet dann Ihre Daten. Kommt nichts an, tippen Sie auf **Jetzt alles senden**.";
 "iPhone and Mac need the same Wi-Fi. The connection is encrypted and pinned to this Mac (%@)." = "iPhone und Mac müssen im selben WLAN sein. Die Verbindung ist verschlüsselt und fest an diesen Mac gebunden (%@).";
 "Key exchange with the new NIST standard (ML-KEM)." = "Schlüsselaustausch mit dem neuen NIST-Standard (ML-KEM).";
 "Key exchange without the new NIST standard (ML-KEM): that needs macOS 26 or later." = "Schlüsselaustausch noch ohne den neuen NIST-Standard (ML-KEM): Dafür braucht es macOS 26 oder neuer.";
@@ -21,7 +21,7 @@
 "Make a new pairing code?" = "Einen neuen Code zum Koppeln erstellen?";
 "New pairing code" = "Neuer Code zum Koppeln";
 "Cancel" = "Abbrechen";
-"The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone, then switch on again what it should send. Do this if someone else may have seen the code. Your health graph stays as it is." = "Der jetzt angezeigte Code funktioniert dann nicht mehr, und das damit gekoppelte iPhone auch nicht. Scannen Sie den neuen Code mit dem iPhone und schalten Sie dort wieder ein, was es senden soll. Tun Sie das, wenn jemand anderes den Code gesehen haben könnte. Ihr Gesundheitsgraph bleibt, wie er ist.";
+"The code shown now stops working, and so does the iPhone paired with it. Scan the new code on the iPhone: it then sends your data again. Check there what it should send. Do this if someone else may have seen the code. Your health graph stays as it is." = "Der jetzt angezeigte Code funktioniert dann nicht mehr, und das damit gekoppelte iPhone auch nicht. Scannen Sie den neuen Code mit dem iPhone: Es sendet Ihre Daten dann erneut. Prüfen Sie dort, was es senden soll. Tun Sie das, wenn jemand anderes den Code gesehen haben könnte. Ihr Gesundheitsgraph bleibt, wie er ist.";
 "New pairing code: scan it with the iPhone." = "Neuer Code zum Koppeln: Scannen Sie ihn mit dem iPhone.";
 "Klarbefund could not make a new pairing code: %@" = "Klarbefund konnte keinen neuen Code zum Koppeln erstellen: %@";
 "lab reports" = "Laborbefunde";

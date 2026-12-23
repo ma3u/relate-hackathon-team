@@ -1323,6 +1323,8 @@ struct ContentView: View {
     .onChange(of: scenePhase) { _, phase in
       guard phase == .active else { return }
       Task { await connection.catchUp(model.reports) }
+      // A Mac paired while it could not be reached still waits for its first send.
+      Task { await localRelate.firstSend(model.reports) }
     }
     // My device trends into my record (ADR-057): when the person switches
     // sending on, and each time the app comes up while it is on. A series
@@ -1333,6 +1335,7 @@ struct ContentView: View {
     }
     .task {
       await connection.syncWearables(reportDates: model.reports.map(\.effectiveDate))
+      await localRelate.firstSend(model.reports)
       await localRelate.exportWearables(reportDates: model.reports.map(\.effectiveDate))
     }
     .onChange(of: model.openReport) { _, id in

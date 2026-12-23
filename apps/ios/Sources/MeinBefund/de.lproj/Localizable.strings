@@ -620,7 +620,7 @@
 "Values on the Mac" = "Werte auf dem Mac";
 "Send my reports" = "Meine Befunde senden";
 "Send Apple Health weekly means" = "Wochenmittel aus Apple Health senden";
-"While on, each report you scan or correct goes to the Mac. Device trends are the weekly means of resting heart rate, heart rate variability, steps and weight that Trends shows. Switching off stops further sending; the Mac keeps what it has." = "Solange eingeschaltet, geht jeder Befund, den Sie scannen oder korrigieren, an den Mac. Geräte-Trends sind die Wochenmittel von Ruhepuls, Herzfrequenzvariabilität, Schritten und Gewicht, die Trends zeigt. Ausschalten beendet weiteres Senden; der Mac behält, was er hat.";
+"While on, each report you scan or correct goes to the Mac. The weekly means are those of every Apple Health reading Trends can show: heart, activity, fitness, sleep, breathing, blood oxygen and body. Switching off stops further sending; the Mac keeps what it has." = "Solange eingeschaltet, geht jeder Befund, den Sie scannen oder korrigieren, an den Mac. Die Wochenmittel sind die aller Apple-Health-Messwerte, die Trends zeigen kann: Herz, Aktivität, Fitness, Schlaf, Atmung, Blutsauerstoff und Körper. Ausschalten beendet weiteres Senden; der Mac behält, was er hat.";
 "Send everything now" = "Jetzt alles senden";
 "Forget this Mac" = "Diesen Mac vergessen";
 "Forget %@?" = "%@ vergessen?";
@@ -712,7 +712,8 @@
 "Klarbefund could not read the graph on this iPhone: %@" = "Klarbefund konnte den Graphen auf diesem iPhone nicht lesen: %@";
 
 /* Export to my Mac: a klarbefund://relate link from outside the app waits for the person's confirmation. */
+"Sending starts as soon as the Mac is paired. You can switch it off here afterwards. Your year of birth and sex are sent only if you switch that on." = "Das Senden beginnt, sobald der Mac gekoppelt ist. Danach können Sie es hier ausschalten. Geburtsjahr und Geschlecht werden nur gesendet, wenn Sie das einschalten.";
 "Pair with this Mac?" = "Mit diesem Mac verbinden?";
-"A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt.";
+"A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now: your reports and Apple Health weekly means are sent at once." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt: Ihre Befunde und die Wochenmittel aus Apple Health werden sofort gesendet.";
 
 "Search a measure: LDL, HbA1c, ferritin…" = "Messwert suchen: LDL, HbA1c, Ferritin …";

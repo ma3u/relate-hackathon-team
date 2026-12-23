@@ -36,11 +36,12 @@ final class LocalRelateExport: ObservableObject {
   /// it is paired only after the person confirms the Mac it names. A scanned or pasted code is the
   /// person's own action and pairs at once.
   @Published var offered: LocalRelateLink?
-  /// The person's decisions, apart from EHDS: reports, and device trends.
+  /// The person's decisions, apart from EHDS: reports, and device trends. Pairing with a new Mac
+  /// switches both on: scanning its code is the decision, and the screens before it say so.
   @Published private(set) var sendsReports = false
   @Published private(set) var sendsWearables = false
   /// Year of birth and sex from the profile, for risk scores on the Mac. Off
-  /// unless the person switches it on; see `LocalGraphExport.withPerson`.
+  /// unless the person switches it on, also after pairing; see `LocalGraphExport.withPerson`.
   @Published private(set) var sendsPerson = false
   /// The profile, kept current by the app; read only when `sendsPerson` is on.
   var person: Profile = .empty
@@ -74,6 +75,7 @@ final class LocalRelateExport: ObservableObject {
   private static var sentTag: String { "red.mabu.meinbefund.relate.sent" + demo }
   private static var reportsTag: String { "red.mabu.meinbefund.relate.sendsReports" + demo }
   private static var wearablesTag: String { "red.mabu.meinbefund.relate.sendsWearables" + demo }
+  private static var firstSendTag: String { "red.mabu.meinbefund.relate.firstSend" + demo }
   private static var personTag: String { "red.mabu.meinbefund.relate.sendsPerson" + demo }
 
   init() {
@@ -148,12 +150,14 @@ final class LocalRelateExport: ObservableObject {
   }
 
   private func remember(_ candidate: LocalRelateLink) {
-    // Another Mac (another certificate) starts with nothing switched on: what goes to it is decided
-    // again, so a new pairing can never inherit a "send my reports" meant for the old one.
+    // Another Mac (another certificate) gets the reports and the weekly means without a further tap
+    // (`firstSend`). Year of birth and sex are never part of that: they are decided for each Mac.
+    // The same Mac scanned again keeps what the person had switched off.
     if link?.fingerprint != candidate.fingerprint {
-      setSendsReports(false)
-      setSendsWearables(false)
+      setSendsReports(true)
+      setSendsWearables(true)
       setSendsPerson(false)
+      UserDefaults.standard.set(true, forKey: Self.firstSendTag)
     }
     link = candidate
     if let data = try? JSONEncoder().encode(candidate) { Keychain.set(data, for: Self.linkTag) }
@@ -168,6 +172,7 @@ final class LocalRelateExport: ObservableObject {
     lastResult = nil
     Keychain.delete(Self.linkTag)
     UserDefaults.standard.removeObject(forKey: Self.sentTag)
+    UserDefaults.standard.removeObject(forKey: Self.firstSendTag)
     setSendsReports(false)
     setSendsWearables(false)
   }
@@ -204,17 +209,35 @@ final class LocalRelateExport: ObservableObject {
 
   // MARK: - Export
 
+  /// The first send to a newly paired Mac, without a tap on "Send everything now". It stays due until
+  /// every report has arrived: a Mac that could not be reached is tried again when the app comes up.
+  /// What the person switches off in the meantime is not sent.
+  func firstSend(_ reports: [LabReport]) async {
+    guard isPaired, !busy, UserDefaults.standard.bool(forKey: Self.firstSendTag) else { return }
+    if sendsReports {
+      guard await export(reports) else { return }
+    }
+    UserDefaults.standard.removeObject(forKey: Self.firstSendTag)
+    let sentReports = lastResult
+    await exportWearables(reportDates: reports.map(\.effectiveDate))
+    if let sentReports, let result = lastResult, result != sentReports {
+      lastResult = sentReports + "\n" + result
+    }
+  }
+
   /// Sends each report whose values changed since it was last sent to this
-  /// Mac; `all` sends every report again (safe: the receiver replaces).
-  func export(_ reports: [LabReport], all: Bool = false) async {
-    guard let link, sendsReports || all, !fictional else { return }
+  /// Mac; `all` sends every report again (safe: the receiver replaces). True when nothing is left
+  /// to send.
+  @discardableResult
+  func export(_ reports: [LabReport], all: Bool = false) async -> Bool {
+    guard let link, sendsReports || all, !fictional else { return false }
     busy = true
     defer { busy = false }
     // One quick look first: off the Mac's Wi-Fi, every report would wait for
     // its own timeout, and the screen stayed busy for minutes.
     if let problem = await problem(link) {
       lastResult = problem
-      return
+      return false
     }
     var sent = SentRecord.load(Self.sentTag)
     var reportsSent = 0
@@ -256,6 +279,7 @@ final class LocalRelateExport: ObservableObject {
     }
     if !lines.isEmpty { lastResult = lines.joined(separator: "\n") }
     await refreshStatus()
+    return failed.isEmpty
   }
 
   /// The same weekly means the Trends screen draws, as the EHDS sync sends them.
