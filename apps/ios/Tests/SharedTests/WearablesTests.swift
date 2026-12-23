@@ -162,4 +162,44 @@ struct WearableFHIRTests {
     #expect(WearableFHIR.json(series, calendar: calendar) == WearableFHIR.json(series, calendar: calendar))
     #expect(WearableFHIR.count(series) == 3)
   }
+
+  @Test("the hub gets only the four readings its switch names, whatever Apple Health returned")
+  func hubGetsOnlyWhatTheSwitchNames() throws {
+    // Two years of weeks for every metric the app can read.
+    let points = (0..<104).map {
+      WearablePoint(
+        weekStart: calendar.date(byAdding: .day, value: -7 * $0, to: monday(2026, 9, 28))!,
+        value: 50, days: 7)
+    }
+    let all = WearableMetric.allCases.map {
+      WearableSeries(metric: $0, points: points, sources: ["Watch"])
+    }
+    let sent = observations(WearableFHIR.hubSeries(all))
+    let codes = Set(
+      sent.compactMap {
+        (($0["code"] as? [String: Any])?["coding"] as? [[String: Any]])?.first?["code"] as? String
+      })
+    #expect(codes == ["40443-4", "80404-7", "41950-7", "29463-7"])
+    #expect(sent.count == 416)
+  }
+
+  @Test("the sync to the hub goes through that filter, and the switch names the four in words")
+  func theSyncUsesTheFilter() throws {
+    let app = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Sources/MeinBefund")
+    let sync = try String(
+      contentsOf: app.appendingPathComponent("EHDSConnection.swift"), encoding: .utf8)
+    let reads = sync.components(separatedBy: "WearableSources.current.series").count - 1
+    let filtered =
+      sync.components(separatedBy: "WearableFHIR.hubSeries(try await WearableSources.current.series")
+      .count - 1
+    #expect(reads == 1)
+    #expect(filtered == reads)
+    let screen = try String(
+      contentsOf: app.appendingPathComponent("ConnectView.swift"), encoding: .utf8)
+    #expect(
+      screen.contains(
+        "Resting heart rate, heart rate variability, steps and body weight from Apple Health"))
+  }
 }

@@ -13,15 +13,16 @@ import Foundation
 /// Weekly device values as FHIR R4, for the person's own EHDS record (ADR-057).
 ///
 /// Only when the person turned on "Send my device trends to my EHDS record":
-/// the four series the Trends screen draws, one Observation per metric and
+/// the series its switch names, one Observation per metric and
 /// week, exactly the points on the chart. Never a single day and never a raw
 /// sample. These are their own Observations, never a `CodedLabValue` and never
 /// part of a report's bundle (#186 criterion 3): status `final`, because the
 /// value is computed from the device's measurements rather than read from
 /// paper, and the week as `effectivePeriod`.
 ///
-/// The hub accepts exactly these codes and units and nothing else
-/// (`ui/src/lib/patient/app-wearables.ts`).
+/// The person's own computer gets every series (`json`). The hub gets only the
+/// readings its switch names (`hubSeries`); it also refuses codes it does not
+/// know (`ui/src/lib/patient/app-wearables.ts`).
 public enum WearableFHIR {
 
   public struct Coding: Sendable, Equatable {
@@ -33,6 +34,19 @@ public enum WearableFHIR {
     public let category: String
     /// Decimal places a weekly mean is sent with.
     public let decimals: Int
+  }
+
+  /// The readings the hub's switch names on screen ("Resting heart rate, heart
+  /// rate variability, steps and body weight"), and so the only ones sent there.
+  /// The person said yes to that sentence: a metric added here has to be added
+  /// to it first, and people who already said yes have to be asked again.
+  public static let hubMetrics: [WearableMetric] = [
+    .restingHeartRate, .heartRateVariability, .steps, .bodyMass,
+  ]
+
+  /// What of the series may go to the hub. Everything else stays on the phone.
+  public static func hubSeries(_ series: [WearableSeries]) -> [WearableSeries] {
+    series.filter { hubMetrics.contains($0.metric) }
   }
 
   public static func coding(_ metric: WearableMetric) -> Coding {

@@ -426,7 +426,8 @@ final class EHDSConnection: ObservableObject {
     }
   }
 
-  /// Sends the weekly means the Trends screen draws, for the same period,
+  /// Sends the weekly means the switch names (`WearableFHIR.hubMetrics`), for
+  /// the period the Trends screen draws,
   /// while the person has switched this on. The hub replaces the previous
   /// sync, so sending again never doubles anything. `force` sends even when
   /// the series did not change since the last send.
@@ -436,7 +437,7 @@ final class EHDSConnection: ObservableObject {
     defer { syncingWearables = false }
     do {
       let period = WearableSeries.period(reportDates: reportDates)
-      let series = try await WearableSources.current.series(in: period)
+      let series = WearableFHIR.hubSeries(try await WearableSources.current.series(in: period))
       let body = WearableFHIR.json(series)
       // A digest, not hashValue: that one is seeded anew at every launch.
       let print = SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
