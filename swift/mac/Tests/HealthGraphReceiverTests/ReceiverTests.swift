@@ -269,7 +269,7 @@ struct PairingTests {
     #expect(
       q == [
         "url": "https://192.168.1.20:8787", "token": id.token, "fp": id.fingerprint, "name": "my mac",
-        "store": "health.rl",
+        "store": "health.rl", "seal": "1",
       ])
     #expect(id.fingerprint.count == 64 && id.token.count >= 43)
     let mode = try FileManager.default.attributesOfItem(atPath: dir.appendingPathComponent("key.pem").path)[.posixPermissions] as! Int

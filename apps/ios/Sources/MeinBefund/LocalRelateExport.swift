@@ -10,6 +10,7 @@
 
 import CryptoKit
 import Foundation
+import struct HealthGraph.SealedRequest
 import Network
 import Shared
 import UIKit
@@ -119,11 +120,12 @@ final class LocalRelateExport: ObservableObject {
     busy = true
     defer { busy = false }
     do {
-      let (status, body) = try await request("GET", candidate.statusEndpoint, link: candidate)
+      let (status, body, sealed) = try await exchange("GET", candidate.statusEndpoint, link: candidate)
       guard status == 200 else { throw ReceiverError(status: status, body: body) }
       let json = (try? JSONSerialization.jsonObject(with: body) as? [String: Any]) ?? [:]
       macObservations = json["observations"] as? Int
       remember(candidate)
+      if sealed { learnSeal(candidate) }
       notice = String(localized: "Paired with \(candidate.name). Your values go to \(candidate.store) on that Mac only.")
     } catch let error as URLError where error.code != .cancelled {
       // Not reachable over Wi-Fi (another network, or only a cable between
@@ -135,6 +137,14 @@ final class LocalRelateExport: ObservableObject {
     } catch {
       notice = Self.explain(error)
     }
+  }
+
+  /// The receiver just answered sealed: from now on this pairing accepts nothing less.
+  private func learnSeal(_ used: LocalRelateLink) {
+    guard var current = link, current.token == used.token, current.seal != true else { return }
+    current.seal = true
+    link = current
+    if let data = try? JSONEncoder().encode(current) { Keychain.set(data, for: Self.linkTag) }
   }
 
   private func remember(_ candidate: LocalRelateLink) {
@@ -226,7 +236,7 @@ final class LocalRelateExport: ObservableObject {
         let (status, body) = try await request(
           "POST", link.recordEndpoint, link: link,
           body: body(report),
-          headers: ["X-Klarbefund-Report": key])
+          report: key)
         guard status == 201 else { throw ReceiverError(status: status, body: body) }
         let json = (try? JSONSerialization.jsonObject(with: body) as? [String: Any]) ?? [:]
         values += (json["stored"] as? Int) ?? 0
@@ -483,23 +493,43 @@ final class LocalRelateExport: ObservableObject {
 
   private func request(
     _ method: String, _ url: URL, link: LocalRelateLink, body: Data? = nil,
-    headers: [String: String] = [:], timeout: TimeInterval = 20
+    report: String = "", timeout: TimeInterval = 20
   ) async throws -> (Int, Data) {
-    var request = URLRequest(url: url)
-    request.httpMethod = method
-    request.timeoutInterval = timeout
-    request.setValue("Bearer \(link.token)", forHTTPHeaderField: "Authorization")
-    request.setValue(EHDSConnection.deviceId(), forHTTPHeaderField: "X-Klarbefund-Device")
-    if let body {
-      request.setValue("application/fhir+json", forHTTPHeaderField: "Content-Type")
-      request.httpBody = body
-    }
-    for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+    let (status, data, sealed) = try await exchange(
+      method, url, link: link, body: body, report: report, timeout: timeout)
+    if sealed { learnSeal(link) }
+    return (status, data)
+  }
+
+  /// Sealed with the pairing token inside the pinned TLS connection (`SealedRequest`), so neither the
+  /// token nor a value depends on the certificate alone.
+  private func exchange(
+    _ method: String, _ url: URL, link: LocalRelateLink, body: Data? = nil,
+    report: String = "", timeout: TimeInterval = 20
+  ) async throws -> (status: Int, body: Data, sealed: Bool) {
     let pin = PinnedCertificate(fingerprint: link.fingerprint)
     let session = URLSession(configuration: .ephemeral, delegate: pin, delegateQueue: nil)
     defer { session.finishTasksAndInvalidate() }
-    let (data, response) = try await session.data(for: request)
-    return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
+    let base = link.url
+    return try await SealedRequest.perform(
+      method, url.path, token: link.token, required: link.seal == true, report: report, body: body
+    ) { method, path, headers, body in
+      var request = URLRequest(url: base.appendingPathComponent(path))
+      request.httpMethod = method
+      request.timeoutInterval = timeout
+      if let body {
+        request.setValue("application/fhir+json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+      }
+      for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
+      let (data, response) = try await session.data(for: request)
+      let http = response as? HTTPURLResponse
+      var received: [String: String] = [:]
+      for (name, value) in http?.allHeaderFields ?? [:] {
+        if let name = name as? String, let value = value as? String { received[name.lowercased()] = value }
+      }
+      return SealedRequest.Reply(status: http?.statusCode ?? 0, headers: received, body: data)
+    }
   }
 
   /// Nothing was sent, and what the person can do about it.
@@ -525,6 +555,8 @@ final class LocalRelateExport: ObservableObject {
     case LocalRelateLink.Problem.badFingerprint, LocalRelateLink.Problem.weakToken,
       LocalRelateLink.Problem.missing:
       return String(localized: "The code is incomplete. Show it again on the Mac and scan once more.")
+    case SealedRequest.Failure.receiverNotProven:
+      return String(localized: "The Mac did not prove that it knows the pairing code, so nothing readable was sent. Update Klarbefund on the Mac and scan the code it shows now.")
     case let e as ReceiverError where e.status == 401:
       return String(localized: "The Mac no longer knows this phone. Scan its code again.")
     case let e as ReceiverError:

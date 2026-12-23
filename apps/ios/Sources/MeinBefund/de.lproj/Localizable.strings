@@ -632,6 +632,7 @@
 "The code asks for an unencrypted connection. Klarbefund only sends over HTTPS." = "Der Code verlangt eine unverschlüsselte Verbindung. Klarbefund sendet nur über HTTPS.";
 "%@ is not on your own network. Klarbefund only exports to a Mac on your Wi-Fi." = "%@ ist nicht in Ihrem eigenen Netzwerk. Klarbefund exportiert nur an einen Mac in Ihrem WLAN.";
 "The code is incomplete. Show it again on the Mac and scan once more." = "Der Code ist unvollständig. Zeigen Sie ihn auf dem Mac erneut an und scannen Sie noch einmal.";
+"The Mac did not prove that it knows the pairing code, so nothing readable was sent. Update Klarbefund on the Mac and scan the code it shows now." = "Der Mac hat nicht bewiesen, dass er den Kopplungscode kennt. Deshalb wurde nichts Lesbares gesendet. Aktualisieren Sie Klarbefund auf dem Mac und scannen Sie den Code, den er jetzt zeigt.";
 "The Mac no longer knows this phone. Scan its code again." = "Der Mac kennt dieses Telefon nicht mehr. Scannen Sie seinen Code erneut.";
 "The Mac answered %lld." = "Der Mac antwortete %lld.";
 "The Mac's certificate is not the one in the code, so nothing was sent. If you made a new pairing code on the Mac, scan it." = "Das Zertifikat des Macs ist nicht das aus dem Code, daher wurde nichts gesendet. Falls Sie am Mac einen neuen Code zum Koppeln erstellt haben, scannen Sie ihn.";

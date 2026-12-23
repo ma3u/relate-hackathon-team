@@ -56,6 +56,7 @@ class PairingStorage(
                     fingerprint = fp,
                     name = epMap.getNonEmptyText("name") ?: url,
                     store = epMap.getNonEmptyText("store") ?: "health.rl",
+                    sealed = (epMap["sealed"] as? Boolean) ?: false,
                 )
             )
         )
@@ -85,6 +86,7 @@ class PairingStorage(
                 "fingerprint" to record.endpoint.fingerprint,
                 "name" to record.endpoint.name,
                 "store" to record.endpoint.store,
+                "sealed" to record.endpoint.sealed,
             ),
             "pairedAtIso" to record.pairedAtIso,
             "autoSendReports" to record.autoSendReports,

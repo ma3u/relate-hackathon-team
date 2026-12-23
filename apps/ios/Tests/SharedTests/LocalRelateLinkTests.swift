@@ -33,6 +33,18 @@ struct LocalRelateLinkTests {
     #expect(l.recordEndpoint.absoluteString == "https://192.168.178.20:8787/v1/record")
   }
 
+  /// `seal=1`: the receiver takes sealed requests, so the token is never sent (HealthGraph.SealedRequest).
+  @Test func knowsWhetherTheReceiverSeals() throws {
+    #expect(try LocalRelateLink.parse(link()).seal == nil)
+    let sealed = try LocalRelateLink.parse(link() + "&seal=1")
+    #expect(sealed.seal == true)
+    let stored = try JSONEncoder().encode(sealed)
+    #expect(try JSONDecoder().decode(LocalRelateLink.self, from: stored) == sealed)
+    // A pairing stored before the seal existed still loads.
+    let old = Data(#"{"url":"https://192.168.178.20:8787","token":"t","fingerprint":"f","name":"n","store":"s"}"#.utf8)
+    #expect(try JSONDecoder().decode(LocalRelateLink.self, from: old).seal == nil)
+  }
+
   @Test func refusesClearText() {
     #expect(throws: LocalRelateLink.Problem.notHTTPS) {
       try LocalRelateLink.parse(link(url: "http%3A%2F%2F192.168.178.20%3A8787"))

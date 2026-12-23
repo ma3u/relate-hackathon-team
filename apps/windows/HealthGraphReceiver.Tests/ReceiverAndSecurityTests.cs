@@ -89,6 +89,7 @@ public sealed class NetworkAndQrTests
             Assert.Equal("relate", uri.Host);
             Assert.Contains("url=https%3A%2F%2F192.168.1.20%3A8787", link);
             Assert.Contains("name=my%20pc", link);
+            Assert.EndsWith("&seal=1", link);
 
             var png = QrCodeHelper.RenderPng(link);
             Assert.True(png.Length > 200);
@@ -621,6 +622,110 @@ public sealed class KestrelReceiverTests
             Assert.Equal(404, core.Refusal("PUT", "/v1/record", ok, "192.168.1.5")?.Status);
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    /// <summary>The phone's side of a sealed transfer (SealedRequest.swift, PinnedReceiverClient.kt) over TLS.</summary>
+    [Fact]
+    public async Task SealedTransferNeedsNoTokenOnTheWire()
+    {
+        var (server, identity, _, dir, client) = await StartTestServerAsync();
+        try
+        {
+            await using (server)
+            using (client)
+            {
+                var (sessionStatus, hello) = await CallAsync(client, HttpMethod.Get, SealedExchange.SessionPath);
+                Assert.Equal(200, sessionStatus);
+                var session = SealedExchange.Decode((string)hello["session"]!)!;
+
+                async Task<(int Status, bool Sealed, byte[] Body)> SendAsync(
+                    SealedExchange exchange, HttpMethod method, string path, byte[]? body, string report = "")
+                {
+                    using var req = new HttpRequestMessage(method, path);
+                    if (body is not null)
+                        req.Content = new ByteArrayContent(body);
+                    req.Headers.TryAddWithoutValidation(SealedExchange.HeaderName, exchange.Header);
+                    if (report.Length > 0)
+                        req.Headers.TryAddWithoutValidation("X-Klarbefund-Report", report);
+                    using var resp = await client.SendAsync(req);
+                    return ((int)resp.StatusCode, resp.Headers.Contains(SealedExchange.HeaderName),
+                        await resp.Content.ReadAsByteArrayAsync());
+                }
+
+                SealedExchange New(string method, string path, string report = "", string? token = null) =>
+                    new(token ?? identity.Token, session, RandomNumberGenerator.GetBytes(32), method, path, report);
+
+                var record = New("POST", "/v1/record", "3f2a-report-uuid");
+                var sealedBody = record.SealRequest(File.ReadAllBytes(TestPaths.GoldenPath));
+                var stored = await SendAsync(record, HttpMethod.Post, "/v1/record", sealedBody, "3f2a-report-uuid");
+                Assert.Equal(201, stored.Status);
+                Assert.True(stored.Sealed);
+                var json = JsonHelpers.ParseObject(Encoding.UTF8.GetString(record.OpenResponse(stored.Body, 201)));
+                Assert.Equal(7, Convert.ToInt32(json["stored"]));
+                Assert.ThrowsAny<CryptographicException>(() => record.OpenResponse(stored.Body, 200));
+
+                // The same request again, and one whose report was changed on the way.
+                Assert.Equal(409, (await SendAsync(record, HttpMethod.Post, "/v1/record", sealedBody, "3f2a-report-uuid")).Status);
+                Assert.Equal(401, (await SendAsync(New("POST", "/v1/record", "a"), HttpMethod.Post, "/v1/record", sealedBody, "b")).Status);
+
+                var status = New("GET", "/v1/status");
+                var answer = await SendAsync(status, HttpMethod.Get, "/v1/status", null);
+                Assert.Equal(200, answer.Status);
+                Assert.Contains("\"observations\":7", Encoding.UTF8.GetString(status.OpenResponse(answer.Body, 200)));
+
+                var damaged = New("POST", "/v1/record");
+                var changed = damaged.SealRequest("{}"u8.ToArray());
+                changed[^1] ^= 1;
+                Assert.Equal(400, (await SendAsync(damaged, HttpMethod.Post, "/v1/record", changed)).Status);
+
+                var stranger = New("GET", "/v1/status", token: "another-token");
+                Assert.Equal(401, (await SendAsync(stranger, HttpMethod.Get, "/v1/status", null)).Status);
+            }
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    /// <summary>A request recorded before the receiver started again is refused.</summary>
+    [Fact]
+    public void ASessionEndsWithTheReceiver()
+    {
+        var core = new ReceiverCore(Path.Combine(Path.GetTempPath(), "none.rl"), "t", "w");
+        var old = new SealedExchange("t", new byte[32], new byte[32], "GET", "/v1/status", "");
+        var headers = new Dictionary<string, string> { ["x-klarbefund-seal"] = old.Header };
+        Assert.Equal(409, core.Refusal("GET", "/v1/status", headers, "192.168.1.5")?.Status);
+        Assert.Null(core.Refusal("GET", "/v1/session", new Dictionary<string, string>(), "192.168.1.5"));
+        Assert.Equal(403, core.Refusal("GET", "/v1/session", new Dictionary<string, string>(), "8.8.8.8")?.Status);
+    }
+
+    /// <summary>The same bytes as the independent Python implementation (scripts/make_seal_vectors.py).</summary>
+    [Fact]
+    public void SealedExchangeMatchesTheVectors()
+    {
+        static byte[] Bytes(string text)
+        {
+            var base64 = text.Replace('-', '+').Replace('_', '/');
+            return Convert.FromBase64String(base64 + new string('=', (4 - base64.Length % 4) % 4));
+        }
+
+        using var doc = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(TestPaths.RepoRoot, "fixtures", "seal", "vectors.json")));
+        Assert.Equal(3, doc.RootElement.GetArrayLength());
+        foreach (var v in doc.RootElement.EnumerateArray())
+        {
+            string Text(string name) => v.GetProperty(name).GetString()!;
+            var session = SealedExchange.Decode(Text("session"))!;
+            var phone = new SealedExchange(
+                Text("token"), session, SealedExchange.Decode(Text("salt"))!, Text("method"), Text("path"), Text("report"));
+            Assert.Equal(Text("header"), phone.Header);
+            Assert.Equal(
+                SealedExchange.Refusal.None,
+                SealedExchange.Check(Text("token"), session, Text("header"), Text("method"), Text("path"), Text("report"), out var receiver));
+            if (Text("body").Length > 0)
+                Assert.Equal(Text("body"), Encoding.UTF8.GetString(receiver!.OpenRequest(Bytes(Text("sealedBody")))));
+            Assert.Equal(
+                Text("reply"),
+                Encoding.UTF8.GetString(phone.OpenResponse(Bytes(Text("sealedReply")), v.GetProperty("status").GetInt32())));
+        }
     }
 
     [Fact]

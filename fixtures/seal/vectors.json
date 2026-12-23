@@ -1,0 +1,44 @@
+[
+  {
+    "token": "example-token-for-the-tests-only-0123456789",
+    "session": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
+    "salt": "ZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5_gIGCg4Q",
+    "method": "GET",
+    "path": "/v1/status",
+    "report": "",
+    "header": "1.AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA.ZWZnaGlqa2xtbm9wcXJzdHV2d3h5ent8fX5_gIGCg4Q.GMljs99hQc7RvTXB8jJwFnTtkgGrEiLV1mBp-opNo8U",
+    "body": "",
+    "sealedBody": "",
+    "status": 200,
+    "reply": "{\"name\":\"Demo-Mac\",\"observations\":7,\"store\":\"health.rl\"}",
+    "sealedReply": "3d7f4OHi4-Tl5ufo35lqB_LVAkr9hwfVXAayywWJjSiBHXbn4-GtJVnivEoxsg_Q-eodYKUON8c95c34WQ4IVcCUqP19sfP5S8oQXpbnwsBE_1tV"
+  },
+  {
+    "token": "example-token-for-the-tests-only-0123456789",
+    "session": "PD0-P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWls",
+    "salt": "oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8",
+    "method": "POST",
+    "path": "/v1/record",
+    "report": "3f2a-report-uuid",
+    "header": "1.PD0-P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWls.oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8.k7CoEY-0TTjHvn_QpdmSAMzbu8ai_hsgGjifYLi7nW8",
+    "body": "{\"resourceType\":\"Bundle\",\"note\":\"Größe µ\"}",
+    "sealedBody": "BAUGBwgJCgsMDQ4Pm-rwYLIhDAO3Yw5-kauq2vwdbxQGoghqzgzXrxuQY7EQRZdokqSicqyLAeC6XVP_3b7gEzinuTdrMsiYhg",
+    "status": 201,
+    "reply": "{\"hubReady\":0,\"skipped\":[],\"stored\":0}",
+    "sealedReply": "GBkaGxwdHh8gISIjtJfKR6vGFtfekIL1aPZw0PRaPvl9qwQlV6Iai-ozvrT7oOepfwr9C0gJEDSxrwzlX11AnGb3"
+  },
+  {
+    "token": "example-token-for-the-tests-only-0123456789",
+    "session": "goOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKE",
+    "salt": "5ufo6err7O3u7_Dx8vP09fb3-Pn6-_z9_v8AAQIDBAU",
+    "method": "POST",
+    "path": "/v1/wearables",
+    "report": "",
+    "header": "1.goOEhYaHiImKi4yNjo-QkZKTlJWWl5iZmpucnZ6foKE.5ufo6err7O3u7_Dx8vP09fb3-Pn6-_z9_v8AAQIDBAU.Yfm1tqG3lUvZDS-odr_Fp1DIbyn6vD3aXY_oDdu6AW8",
+    "body": "{\"resourceType\":\"Bundle\"}",
+    "sealedBody": "SktMTU5PUFFSU1RVlhCN6kVwM86AQm3I9piZjhfox0MOevS4aqfBEHKiUNl71n1OZfAPLUE",
+    "status": 400,
+    "reply": "{\"error\":\"not a FHIR Bundle\"}",
+    "sealedReply": "Xl9gYWJjZGVmZ2hpH0Azhj5H7PYKCpMLOUMg701AH90nRN39gYWkDoluQGfK2ik83YdfSIQXem_H"
+  }
+]

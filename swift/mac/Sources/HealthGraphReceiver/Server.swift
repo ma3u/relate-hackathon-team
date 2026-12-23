@@ -1,4 +1,5 @@
 import Foundation
+import HealthGraph
 import Network
 import NIOCore
 import NIOHTTP1
@@ -185,10 +186,10 @@ final class HTTPHandler: ChannelInboundHandler {
       let ip = context.channel.remoteAddress?.ipAddress
       refused = core.refusal(method: h.method.rawValue, path: h.uri, headers: headers, remoteIP: ip)
       if let refused { core.logRefused(h.method.rawValue, h.uri, ip, refused) }
-      tooLarge = (h.headers.first(name: "content-length").flatMap(Int.init) ?? 0) > ReceiverCore.maxBody
+      tooLarge = (h.headers.first(name: "content-length").flatMap(Int.init) ?? 0) > ReceiverCore.maxWireBody
     case .body(var chunk):
       if refused != nil || tooLarge { return }
-      if body.readableBytes + chunk.readableBytes > ReceiverCore.maxBody {
+      if body.readableBytes + chunk.readableBytes > ReceiverCore.maxWireBody {
         tooLarge = true
         body.clear()
       } else {
@@ -225,7 +226,8 @@ final class HTTPHandler: ChannelInboundHandler {
     close: Bool = false)
   {
     var headers = HTTPHeaders()
-    headers.add(name: "Content-Type", value: "application/json")
+    headers.add(name: "Content-Type", value: response.sealed ? "application/octet-stream" : "application/json")
+    if response.sealed { headers.add(name: SealedExchange.headerName, value: "1") }
     headers.add(name: "Content-Length", value: String(response.body.count))
     headers.add(name: "Server", value: "RelateHealthGraph/2 (Swift)")
     let keepAlive = head.isKeepAlive && !close

@@ -106,7 +106,9 @@
       <li><b>Android</b>: Die App nutzt ML-KEM, wo das System des Telefons es anbietet. Die nächste Version zeigt, wenn eine Verbindung ohne ML-KEM läuft und ob es am Telefon oder am Computer liegt.</li>
       <li><b>EHDS-Hub</b>: ML-KEM seit dem 22. Dezember 2026, über <a href="https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465">unseren eigenen Proxy</a>. Ein Gerät ohne ML-KEM bekommt eine Kurve mit 384 Bit, nichts Schwächeres. In den Rechenzentren von Microsoft, zwischen Proxy und Hub, ist es noch das klassische Verfahren.</li>
       <li><b>Kopplungszertifikate</b>: in den heutigen Versionen auf einer Kurve mit 256 Bit. Die nächste Version erstellt sie mit 384 Bit. Eine bestehende Kopplung funktioniert weiter, und die App auf Ihrem Computer bittet Sie um einen neuen Code zum Koppeln.</li>
+      <li><b>Eine zweite Schicht um Ihre Befunde</b>: Ab der nächsten Version verschlüsselt das Telefon jede Übertragung zusätzlich mit dem Geheimnis aus Ihrem QR-Code. Das Geheimnis selbst wird nicht mehr übertragen. Selbst wer das Zertifikat Ihres Computers fälschen könnte, bekäme weder Ihre Werte noch das Geheimnis. Das funktioniert auf jedem Gerät, mit oder ohne ML-KEM. <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/docs/security/sealed-transfer.md">So funktioniert es</a> (auf Englisch).</li>
       <li><b>Ihr gespeicherter Graph</b>: AES-256 bleibt Standard, hier ändert sich nichts.</li>
+      <li><b>Die ganze Liste</b>: <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/docs/security/crypto-inventory.md">alle Kryptografie, die wir nutzen</a>, und was noch offen ist (auf Englisch).</li>
     </ul>
   </div>
 </section>

@@ -99,8 +99,12 @@ public static class NetworkHelpers
         return diff == 0;
     }
 
+    /// <summary>
+    /// The link in the QR code. <c>seal=1</c> says that this receiver takes sealed requests, so the phone
+    /// never sends the token itself (<see cref="SealedExchange"/>). A phone app from before ignores it.
+    /// </summary>
     public static string PairingLink(string url, string token, string fingerprint, string name, string store) =>
-        $"klarbefund://relate?url={EscapeUnreserved(url)}&token={EscapeUnreserved(token)}&fp={fingerprint}&name={EscapeUnreserved(name)}&store={EscapeUnreserved(store)}";
+        $"klarbefund://relate?url={EscapeUnreserved(url)}&token={EscapeUnreserved(token)}&fp={fingerprint}&name={EscapeUnreserved(name)}&store={EscapeUnreserved(store)}&seal=1";
 
     /// <summary>Matches Python <c>quote(s, safe="")</c>: only ALPHA / DIGIT / '-' '.' '_' '~' remain unescaped.</summary>
     public static string EscapeUnreserved(string value)

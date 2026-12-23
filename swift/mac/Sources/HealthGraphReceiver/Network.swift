@@ -96,12 +96,13 @@ public enum Network {
   }
 }
 
-/// The `klarbefund://relate?...` link the QR code carries.
+/// The `klarbefund://relate?...` link the QR code carries. `seal=1` says that this receiver takes sealed
+/// requests, so the phone never sends the token itself (`SealedExchange`). A phone app from before ignores it.
 public enum Pairing {
   public static func link(url: String, token: String, fingerprint: String, name: String, store: String)
     -> String
   {
-    "klarbefund://relate?url=\(q(url))&token=\(q(token))&fp=\(fingerprint)&name=\(q(name))&store=\(q(store))"
+    "klarbefund://relate?url=\(q(url))&token=\(q(token))&fp=\(fingerprint)&name=\(q(name))&store=\(q(store))&seal=1"
   }
 
   /// Python's `quote(s, safe="")`: everything but unreserved ASCII is escaped.
