@@ -9,16 +9,17 @@ Read from the code and, for the hosts, measured with OpenSSL 3.5 on 23 December 
 - 🟡 public-key cryptography from before the new NIST standards, but not the only protection
 - 🔴 it is the only protection
 
-"Next release" means: merged here, not yet in the apps people have.
+On TestFlight since 23 December 2026: iPhone build 30 and Mac build 26. "Next release" means: merged here, not yet in the Windows
+and Android apps people have.
 
 ## Health data on its way
 
 | Path | What protects it | |
 |---|---|---|
-| Phone to Mac or Windows, content and token | From the next release: [sealed](sealed-transfer.md) with the token from the QR code (HKDF-SHA256, HMAC-SHA256, AES-256-GCM), inside TLS | ✅ |
+| Phone to Mac or Windows, content and token | iPhone build 30 with Mac build 26; Windows and Android from the next release: [sealed](sealed-transfer.md) with the token from the QR code (HKDF-SHA256, HMAC-SHA256, AES-256-GCM), inside TLS | ✅ |
 | The same with an app from before, on either side | TLS and the pinned certificate alone | 🟡 with ML-KEM, 🔴 without |
 | … key exchange of that TLS | X25519MLKEM768 with macOS 26, iOS 26 and Android versions that offer it; Windows only when switched on; otherwise X25519 or another classical curve | ✅ / 🟡 |
-| … certificate of that TLS | ECDSA P-384 for new pairings (next release), P-256 for older ones; pinned by SHA-256. ML-DSA waits for Apple | 🟡 |
+| … certificate of that TLS | ECDSA P-384 for new pairings (Mac build 26; Windows next release), P-256 for older ones; pinned by SHA-256. ML-DSA waits for Apple | 🟡 |
 | iPhone to Mac by USB cable | The cable and the phone's loopback; the token is compared, nothing is encrypted | no cryptography |
 | iPhone to the EHDS hub (`ehds`, `auth.ehds`) | TLS 1.3, X25519MLKEM768, certificate ECDSA P-384 | 🟡 certificate |
 | … between our proxy and the hub, inside Azure | X25519 and RSA-2048 | 🔴 |
@@ -75,4 +76,4 @@ SHA-256 for report ids, content fingerprints and caches, SHA-1 for UUIDs of vers
 
 1. **ML-DSA certificates**, as soon as Apple's TLS accepts them. With the seal, health data no longer waits for this.
 2. **The leg between our proxy and the EHDS hub** ([MVHD issue 1465](https://github.com/ma3u/MinimumViableHealthDataspacev2/issues/1465)).
-3. **The next app releases**: until then, people have the older protection.
+3. **The next Windows and Android releases**: until then, people there have the older protection.

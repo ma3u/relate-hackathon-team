@@ -63,6 +63,7 @@ BUILD_DIR="${BUILD_DIR:-.build/release}"
 # entitlement, so the newest matching profile is used; make a new one in
 # App Store Connect, or through its API, after adding a capability.
 AUTH=()
+KEY_FILE=""
 if [ -n "${ASC_KEY_ID:-}" ] && [ -n "${ASC_ISSUER_ID:-}" ]; then
   KEY_FILE="${ASC_KEY_PATH:-$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8}"
   AUTH=(-authenticationKeyPath "$KEY_FILE" -authenticationKeyID "$ASC_KEY_ID"
@@ -198,7 +199,7 @@ if [ "$VALIDATE_ONLY" = true ]; then
   : "${ASC_KEY_ID:?--validate-only needs an API key}" "${ASC_ISSUER_ID:?--validate-only needs an issuer id}"
   echo "==> Validating with App Store Connect, no upload"
   xcrun altool --validate-app --type ios --file "$IPA" \
-    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --p8-file-path "$KEY_FILE"
   exit 0
 fi
 
@@ -228,17 +229,13 @@ if [ -z "${ASC_KEY_ID:-}" ] || [ -z "${ASC_ISSUER_ID:-}" ]; then
 else
 
 echo "==> Uploading to App Store Connect"
-# The private key must sit where altool looks for it.
-if [ -n "${ASC_KEY_PATH:-}" ]; then
-  mkdir -p ~/.appstoreconnect/private_keys
-  cp "$ASC_KEY_PATH" ~/.appstoreconnect/private_keys/
-fi
-
+# altool reads the key where it is: no copy, and it may lie anywhere.
 xcrun altool --upload-app \
   --type ios \
   --file "$IPA" \
   --apiKey "$ASC_KEY_ID" \
-  --apiIssuer "$ASC_ISSUER_ID"
+  --apiIssuer "$ASC_ISSUER_ID" \
+  --p8-file-path "$KEY_FILE"
 fi
 
 cat <<'DONE'
