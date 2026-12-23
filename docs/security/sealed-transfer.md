@@ -1,6 +1,7 @@
 # Sealed transfer from the phone to the computer
 
-Part of [issue #75](https://github.com/ma3u/relate-hackathon-team/issues/75), phase 2. In the apps with their next release.
+Part of [issue #75](https://github.com/ma3u/relate-hackathon-team/issues/75), phase 2. On TestFlight since
+23 December 2026 with iPhone build 30 and Mac build 26; in the Windows and Android apps with their next release.
 
 ## Why
 
