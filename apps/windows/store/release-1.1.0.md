@@ -40,13 +40,13 @@ The listing names an "ECDSA-P-256" certificate. New pairings use P-384 from this
 runFullTrust: the app is a WinUI 3 desktop app with an embedded database and a local MCP helper (klarbefund-mcp.exe).
 unvirtualizedResources: klarbefund-mcp.exe is started by AI clients outside the package and must read the same folder (%LOCALAPPDATA%\Klarbefund); the app also writes the Claude Desktop configuration when the user asks for it.
 privateNetworkClientServer: the phone sends reports to this PC over the local network. The receiver answers private addresses only.
-No account and no sign-in are needed. To look around without a phone, start the app; it opens with an empty health graph.
+No account and no sign-in are needed. To look around without a phone, start the app. If Windows Hello is set up, the app asks for it, then opens with an empty health graph.
 ```
 
 ## Steps
 
-1. Take the `.msixupload` from the artifact `klarbefund-windows-store` of the last [windows run on `main`](https://github.com/ma3u/relate-hackathon-team/actions/workflows/windows.yml?query=branch%3Amain). CI has installed and started the same package.
-2. On a PC with the Store version and a synthetic graph, install the new package over it and check that the graph still opens. This also tries the key change (`KBT1` to `KBT2`) on a real TPM, which CI cannot do.
+1. Take the `.msix` from the artifact `klarbefund-windows-store` of the last [windows run on `main`](https://github.com/ma3u/relate-hackathon-team/actions/workflows/windows.yml?query=branch%3Amain). It is unsigned, which is right for Partner Center: the Store signs it. CI has installed and started the same package.
+2. On a PC with the Store version and a synthetic graph, install the new package over it (a package flight is the easiest way, since it is signed by the Store) and check that the graph still opens. This also tries the key change (`KBT1` to `KBT2`) on a real TPM, which CI cannot do.
 3. In [Partner Center](https://partner.microsoft.com/dashboard), start an update of `9N03BJV0PRJQ`, replace the package, paste the texts above and submit.
 4. After certification, install it from the Store on a clean Windows 11 PC, and go through the pairing and Claude tests in [issue #83](https://github.com/ma3u/relate-hackathon-team/issues/83).
 

@@ -128,22 +128,16 @@ jobs:
           dotnet restore Klarbefund/Klarbefund.csproj -p:Platform=x64
           dotnet restore Klarbefund.Mcp/Klarbefund.Mcp.csproj -r win-x64 -p:SelfContained=true
       - name: Build the Store package
-        # StoreUpload writes the .msixupload for Partner Center and, beside it, the same .msix
-        # for sideloading. Neither is signed: the Store signs what it publishes.
+        # An unsigned .msix, which Partner Center takes as it is: the Store signs what it publishes.
         run: >-
           dotnet build Klarbefund/Klarbefund.csproj -c Release -p:Platform=x64 --no-restore
-          -p:UapAppxPackageBuildMode=StoreUpload -p:AppxBundle=Never
+          -p:AppxBundle=Never
           "-p:AppxPackageDir=$env:RUNNER_TEMP\package\\"
       - name: The package holds what it should
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "package"
-          Get-ChildItem $dir -Recurse -File | ForEach-Object { "{0,12:N0}  {1}" -f $_.Length, $_.FullName.Substring($dir.Length + 1) }
-          $upload = @(Get-ChildItem $dir -Recurse -Filter *.msixupload)
-          if ($upload.Count -ne 1) { throw "expected one .msixupload, found $($upload.Count)" }
-          $unpacked = Join-Path $env:RUNNER_TEMP "upload"
-          Expand-Archive -Path $upload[0].FullName -DestinationPath $unpacked
-          $msix = @(Get-ChildItem $unpacked -Recurse -Filter *.msix)
-          if ($msix.Count -ne 1) { throw "expected one .msix in the upload, found $($msix.Count)" }
+          $msix = @(Get-ChildItem $dir -Recurse -Filter *.msix)
+          if ($msix.Count -ne 1) { throw "expected one .msix, found $($msix.Count)" }
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [IO.Compression.ZipFile]::OpenRead($msix[0].FullName)
           try {
@@ -198,7 +192,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: klarbefund-windows-store
-          path: ${{ runner.temp }}/package/**/*.msixupload
+          path: ${{ runner.temp }}/package/**/*.msix
           if-no-files-found: error
 
   generated-cypher:
