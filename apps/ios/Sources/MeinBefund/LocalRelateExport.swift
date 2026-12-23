@@ -212,8 +212,8 @@ final class LocalRelateExport: ObservableObject {
     defer { busy = false }
     // One quick look first: off the Mac's Wi-Fi, every report would wait for
     // its own timeout, and the screen stayed busy for minutes.
-    guard await reachable(link) else {
-      lastResult = Self.unreachable(link.name)
+    if let problem = await problem(link) {
+      lastResult = problem
       return
     }
     var sent = SentRecord.load(Self.sentTag)
@@ -261,7 +261,7 @@ final class LocalRelateExport: ObservableObject {
   /// The same weekly means the Trends screen draws, as the EHDS sync sends them.
   func exportWearables(reportDates: [Date], force: Bool = false) async {
     guard let link, sendsWearables || force, !fictional else { return }
-    guard await reachable(link) else { return }
+    guard await problem(link) == nil else { return }
     busy = true
     defer { busy = false }
     do {
@@ -279,12 +279,17 @@ final class LocalRelateExport: ObservableObject {
     await refreshStatus()
   }
 
-  /// The receiver answers within a few seconds (over Wi-Fi).
-  private func reachable(_ link: LocalRelateLink) async -> Bool {
-    guard let (status, _) = try? await request("GET", link.statusEndpoint, link: link, timeout: 4) else {
-      return false
-    }
-    return status == 200
+  /// Nil when the receiver answers within a few seconds (over Wi-Fi); otherwise what to tell the person.
+  /// A Mac that answers but does not know the code is not "cannot be reached": the code is what to change.
+  private func problem(_ link: LocalRelateLink) async -> String? {
+    do {
+      let (status, body) = try await request("GET", link.statusEndpoint, link: link, timeout: 4)
+      if status == 200 { return nil }
+      if status == 401 { return Self.explain(ReceiverError(status: status, body: body)) }
+    } catch let error as SealedRequest.Failure {
+      return Self.explain(error)
+    } catch {}
+    return Self.unreachable(link.name)
   }
 
   func refreshStatus() async {
