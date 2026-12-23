@@ -211,6 +211,48 @@ WHAT_TO_TEST = {
     ),
 }
 
+# ---------------------------------------------------------------------------
+# App Review
+#
+# The notes the reviewer reads, not shown to anyone else, so English only.
+# Version 1.0 (15) was turned down on 2026-11-13 under Guideline 2.1,
+# "Information Needed": Apple asked six questions and wants the answers in this
+# field. The numbers below are Apple's. Every statement was checked against
+# the source of build 30; check it again before reusing it for a later build.
+REVIEW_NOTES = """Answers to your message of 13 November 2026 (Guideline 2.1).
+
+1. SCREEN RECORDING
+Attached to this submission. Recorded on an iPhone 17 Pro. It starts with launching the app. All data shown is invented. The app has no paid content and no user-generated content that others can see.
+
+2. PURPOSE AND AUDIENCE
+Klarbefund is for adults who get lab results on paper or as a PDF and want to keep them in order. It reads the table, shows each value with its unit, the range the laboratory printed and the line it was read from, and plots values measured more than once. This helps people check their results against the paper and prepare questions for their doctor. It does not diagnose, assess risk or recommend treatment, and tells users to consult a doctor.
+
+3. HOW TO TRY IT
+No login is needed for the main features.
+- Sample file (invented data): https://github.com/ma3u/relate-hackathon-team/raw/main/apps/ios/Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf
+- Save it to Files, then in the app tap + > Import a PDF or photo. Or print it and use + > Scan report.
+- Tap the report to see its values; tap a value for its history and source line.
+- Menu (...) > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
+- Menu > Delete all my data erases everything on the phone, and the EHDS test account if you made one.
+Optional:
+- Apple Health: read only, after the system permission.
+- Menu > Export to my Mac (Relate): needs our Mac app, pairs by QR code on the local network.
+- My EHDS record, on the start screen: a demo health record on our own test server. "Create an EHDS account" makes a test account with an empty record, no email needed. "Delete account" on the same screen deletes the account and its record. The server runs on weekdays, about 07:00 to 19:00 Berlin time; outside those hours this one feature is not reachable. Everything else works without it.
+
+4. EXTERNAL SERVICES
+None is needed for the core features: text recognition (Apple Vision), storage and explanations (Apple's on-device model) run on the iPhone. Optional, only if the user sets them up:
+- Azure OpenAI with the user's own resource and key
+- Anthropic API with the user's own key
+- our EHDS demo server (ehds.mabu.red, sign-in at auth.ehds.mabu.red), with Apple App Attest to create an account
+- the user's own Mac on the local network
+Before values go to an AI service, the app lists them and asks for consent. No analytics, advertising or tracking. No payments.
+
+5. REGIONS
+The app has the same features in all regions. It is in English and German. The on-device model depends on Apple Intelligence being available for the device, language and region.
+
+6. REGULATED FIELD AND THIRD-PARTY MATERIAL
+Klarbefund is not a medical device and provides no medical service. It shows what the laboratory printed and general definitions of tests. Published reference ranges are cited with a link to the source. Lab codes are LOINC (Regenstrief Institute) and units are UCUM, both used under their free licences, with the notices in the app."""
+
 # Optional, and deliberately not hard-coded: App Store Connect shows this
 # address to every tester, and whose address it is, is not a decision for a
 # file in a repository. Unset means the field is left alone.
@@ -222,7 +264,7 @@ FEEDBACK_EMAIL = _os.environ.get("ASC_FEEDBACK_EMAIL")
 # are checked here rather than discovered in an HTTP 409.
 LIMITS = {"subtitle": 30, "promotionalText": 170, "keywords": 100,
           "description": 4000, "whatsNew": 4000,
-          "betaDescription": 4000, "whatToTest": 4000}
+          "betaDescription": 4000, "whatToTest": 4000, "reviewNotes": 4000}
 
 # Which dict each length-limited field comes from, so the limits above can be
 # checked without the checker knowing the name of every constant.

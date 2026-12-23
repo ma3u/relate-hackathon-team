@@ -14,7 +14,8 @@ second run replaces rather than appends, and a text that is already correct is
 simply written again.
 
   export ASC_APP_ID=6811688174
-  python3 appstore/push.py [--texts-only | --screenshots-only | --testflight-only]
+  python3 appstore/push.py [--texts-only | --screenshots-only | --testflight-only
+                            | --review-notes]
 
 Two traps this script exists to avoid:
 
@@ -61,12 +62,15 @@ def app_id():
 
 
 def current_version(app):
+    """The editable iPhone version. The Mac version is in the same app record,
+    and App Store Connect lists it first."""
     versions = call("GET", f"/v1/apps/{app}/appStoreVersions?limit=10")["data"]
     editable = [v for v in versions
-                if v["attributes"]["appStoreState"] in
+                if v["attributes"]["platform"] == "IOS"
+                and v["attributes"]["appStoreState"] in
                 ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED")]
     if not editable:
-        raise SystemExit("no editable App Store version; create one in App Store Connect")
+        raise SystemExit("no editable iPhone version; create one in App Store Connect")
     return editable[0]["id"]
 
 
@@ -131,6 +135,21 @@ def check_limit(field, locale, value):
     if len(value) > limit:
         raise SystemExit(f"{locale} {field} is {len(value)} chars, limit is {limit}")
     return value
+
+
+def push_review_notes(version):
+    """The notes for App Review. Contact and demo account stay as they are.
+
+    Its own switch and never part of a full run: the notes answer one message
+    from Apple, and somebody has to have read them before they are sent."""
+    if len(texts.REVIEW_NOTES) > texts.LIMITS["reviewNotes"]:
+        raise SystemExit(f"review notes are {len(texts.REVIEW_NOTES)} chars, "
+                         f"limit is {texts.LIMITS['reviewNotes']}")
+    detail = call("GET", f"/v1/appStoreVersions/{version}/appStoreReviewDetail")["data"]["id"]
+    call("PATCH", f"/v1/appStoreReviewDetails/{detail}", {"data": {
+        "type": "appStoreReviewDetails", "id": detail,
+        "attributes": {"notes": texts.REVIEW_NOTES}}})
+    print("review notes: updated")
 
 
 def push_testflight(app):
@@ -294,6 +313,9 @@ def main(argv):
 
     if only == "--testflight-only":
         push_testflight(app)
+        return
+    if only == "--review-notes":
+        push_review_notes(version)
         return
     if only != "--screenshots-only":
         push_app_info(app)

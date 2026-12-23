@@ -13,6 +13,7 @@ export ASC_APP_ID=6811688174
 python3 push.py                       # categories, texts, TestFlight, screenshots
 python3 push.py --texts-only          # or just one part
 python3 push.py --testflight-only
+python3 push.py --review-notes        # the answers to App Review, never part of a full run
 ```
 
 ## What is set
