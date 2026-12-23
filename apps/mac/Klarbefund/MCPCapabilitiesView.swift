@@ -38,7 +38,7 @@ struct MCPCapabilitiesView: View {
   private var content: some View {
     VStack(alignment: .leading, spacing: 18) {
       header
-      CatalogSection(title: "Tools", detail: String(localized: "4: three read-only, one for your anamnesis answers"),
+      CatalogSection(title: "Tools", detail: String(localized: "8: five read, three hand over what you confirmed"),
                      symbol: "wrench.and.screwdriver") { tools }
       CatalogSection(title: "Prompts", detail: String(localized: "\(MCPCatalog.prompts.count), in Claude's prompt menu (+)"),
                      symbol: "text.bubble") { prompts }
@@ -61,7 +61,7 @@ struct MCPCapabilitiesView: View {
         .foregroundStyle(.secondary)
       Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 6) {
         Fact(label: "Server", value: "\(MCPCatalog.serverTitle) (\(MCPCatalog.serverName))")
-        Fact(label: "Transport", value: String(localized: "stdio, local, read-only"))
+        Fact(label: "Transport", value: String(localized: "stdio, local, sandboxed, no internet access"))
         Fact(label: "Protocol", value: String(localized: "MCP \(MCPCatalog.modernVersions.joined(separator: ", ")) (stateless), \(MCPCatalog.legacyVersions.joined(separator: ", ")) (initialize)"))
         Fact(label: "Authorization", value: String(localized: "OAuth 2.1 applies to HTTP transports; a local stdio server takes no credentials: macOS decides who can start it and what it can read."))
       }
@@ -74,7 +74,11 @@ struct MCPCapabilitiesView: View {
       Item(title: "get_schema", detail: "Labels and relationship types in your health graph, with counts.")
       Item(title: "read_cypher", detail: "One read-only Cypher query (MATCH ... RETURN), at most 500 rows. Queries that would write are rejected.")
       Item(title: "anamnesis_plan", detail: "What stands out in your values, what your data already answers, and only the questions left.")
-      Item(title: "save_anamnesis_answers", detail: "Hands the answers you confirmed to Klarbefund for Mac, which checks and stores them in your graph. The only way anything is written.")
+      Item(title: "doctor_letter", detail: "Your doctor's letter, built from your graph.")
+      Item(title: "anamnesis_protocols", detail: "The validated questionnaires and your earlier answers.")
+      Item(title: "save_anamnesis_answers", detail: "Hands the answers you confirmed to Klarbefund for Mac, which checks and stores them in your graph.")
+      Item(title: "save_protocol_answers", detail: "Hands one questionnaire's confirmed answers to Klarbefund for Mac, which scores and stores them.")
+      Item(title: "save_assessment", detail: "Hands the findings of a reading you confirmed to Klarbefund for Mac, which stores them.")
     }
   }
 
