@@ -252,7 +252,8 @@ final class AnamnesisState: ObservableObject {
     let language = AppLanguage.current
     findings = (plan["findings"] as? [JSONObject] ?? []).map { f in
       let values = (f["values"] as? [JSONObject] ?? []).map { v in
-        let value = language == .de ? Self.plain(v["value"]).replacingOccurrences(of: ".", with: ",") : Self.plain(v["value"])
+        let number = language == .de ? Self.plain(v["value"]).replacingOccurrences(of: ".", with: ",") : Self.plain(v["value"])
+        let value = (v["comparator"] as? String ?? "") + number
         let display = v["display"] as? String ?? "", unit = v["unit"] as? String ?? ""
         let day = AppLanguage.day(v["date"] as? String ?? "")
         return String(localized: "\(display) \(value) \(unit) on \(day)")

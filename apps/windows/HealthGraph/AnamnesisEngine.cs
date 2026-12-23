@@ -48,11 +48,21 @@ public static class AnamnesisEngine
     public static string IsoDay(DateTimeOffset date) =>
         date.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    public static string Flag(double value, double? low, double? high)
+    /// <summary>
+    /// "high", "low", "at_limit", "at_limit_low", "ok", or "open": a "&lt;5" or "&gt;90" that does not settle it
+    /// (the rule is <see cref="DoctorLetterEngine.EvaluateAgainstRange"/>).
+    /// </summary>
+    public static string Flag(double value, double? low, double? high, string? comparator = null)
     {
+        switch (DoctorLetterEngine.EvaluateAgainstRange(value, comparator, low, high).Judgment)
+        {
+            case RangeJudgment.AboveHigh: return "high";
+            case RangeJudgment.BelowLow: return "low";
+            case RangeJudgment.Unsettled: return "open";
+        }
+        // How near a limit's true value is, nobody knows.
+        if (DoctorLetterEngine.IsLimit(comparator)) return "ok";
         var near = JsonHelpers.TryGetNumber(Limits.GetValueOrDefault("near")) ?? 0.05;
-        if (high is { } hi && value > hi) return "high";
-        if (low is { } lo && value < lo) return "low";
         if (high is { } hiLimit && hiLimit > 0 && value >= hiLimit * (1.0 - near)) return "at_limit";
         if (low is { } loLimit && loLimit > 0 && value <= loLimit * (1.0 + near)) return "at_limit_low";
         return "ok";
@@ -61,6 +71,7 @@ public static class AnamnesisEngine
     public static Dictionary<string, object?> Judge(IReadOnlyDictionary<string, object?> row, string today)
     {
         var value = JsonHelpers.TryGetNumber(row.GetValueOrDefault("value")) ?? 0.0;
+        var comparator = row.GetString("comparator");
         var gLow = JsonHelpers.TryGetNumber(row.GetValueOrDefault("low"));
         var gHigh = JsonHelpers.TryGetNumber(row.GetValueOrDefault("high"));
         var labLow = JsonHelpers.TryGetNumber(row.GetValueOrDefault("labLow"));
@@ -69,7 +80,7 @@ public static class AnamnesisEngine
         var (low, high) = guideline ? (gLow, gHigh) : (labLow, labHigh);
 
         var output = new Dictionary<string, object?>(StringComparer.Ordinal);
-        foreach (var k in new[] { "group", "code", "display", "value", "unit", "date" })
+        foreach (var k in new[] { "group", "code", "display", "value", "comparator", "unit", "date" })
             output[k] = row.GetValueOrDefault(k);
 
         output["ageDays"] = DaysBetween(row.GetString("date") ?? today, today);
@@ -80,9 +91,9 @@ public static class AnamnesisEngine
             ["basis"] = guideline ? "guideline" : "lab",
             ["source"] = guideline ? row.GetValueOrDefault("source") : "the lab's printed range",
         };
-        var f = (low is not null || high is not null) ? Flag(value, low, high) : "no_range";
+        var f = (low is not null || high is not null) ? Flag(value, low, high, comparator) : "no_range";
         output["flag"] = f;
-        var labFlag = guideline ? Flag(value, labLow, labHigh) : f;
+        var labFlag = guideline ? Flag(value, labLow, labHigh, comparator) : f;
         output["labFlag"] = labFlag;
         if (guideline && labFlag == "high" && f != "high" && f != "at_limit")
             output["flagLabOnly"] = true;
@@ -313,14 +324,28 @@ public static class AnamnesisEngine
                 recent[kv.Key] = kv.Value;
         }
 
+        // unjudged: printed only as a limit that does not settle it, never "within range".
         var rechecks = new List<Dictionary<string, object?>>();
+        var unjudged = new List<Dictionary<string, object?>>();
         foreach (var g in Groups)
         {
             var id = g.GetString("id");
             if (id is null || !values.TryGetValue(id, out var v)) continue;
-            if (v.GetLong("ageDays") is not { } age || age <= oldDays) continue;
+            if (v.GetLong("ageDays") is not { } age) continue;
             var f = v.GetString("flag");
             if (f is null || f == "ok" || f == "no_range") continue;
+            if (f == "open")
+            {
+                if (age <= oldDays && v.GetBool("flagLabOnly") != true)
+                {
+                    var open = new Dictionary<string, object?>(StringComparer.Ordinal) { ["name"] = g.GetString("name") ?? id };
+                    foreach (var k in new[] { "display", "value", "comparator", "unit", "date", "range" })
+                        open[k] = v.GetValueOrDefault(k);
+                    unjudged.Add(open);
+                }
+                continue;
+            }
+            if (age <= oldDays) continue;
             rechecks.Add(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["name"] = g.GetString("name") ?? id,
@@ -408,6 +433,7 @@ public static class AnamnesisEngine
                             detail = new Dictionary<string, object?>(StringComparer.Ordinal)
                             {
                                 ["value"] = row.GetValueOrDefault("value") ?? val,
+                                ["comparator"] = row.GetValueOrDefault("comparator"),
                                 ["unit"] = row.GetValueOrDefault("unit"),
                                 ["date"] = d,
                                 ["limit"] = (long)limit,
@@ -594,6 +620,7 @@ public static class AnamnesisEngine
             ["questions"] = questions,
             ["skipped"] = skipped,
             ["rechecks"] = rechecks,
+            ["unjudged"] = unjudged,
         };
     }
 

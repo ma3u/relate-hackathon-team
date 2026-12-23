@@ -139,7 +139,7 @@ internal sealed record ReferenceRangeRow(
 /// </summary>
 public static class DoctorLetterEngine
 {
-    private const int BriefMaxAgeDays = 548; // ~18 months
+    internal const int BriefMaxAgeDays = 548; // ~18 months
     private const int MaxBriefRed = 4;
     private const int MaxBriefYellow = 3;
 
@@ -217,6 +217,14 @@ public static class DoctorLetterEngine
         return null;
     }
 
+    public static bool IsLimit(string? comparator) =>
+        (comparator ?? string.Empty).Trim() is "<" or "<=" or "≤" or ">" or ">=" or "≥";
+
+    /// <summary>
+    /// A printed "&lt;5" or "&gt;90" is judged only where the limit settles it, the rule of <c>health_graph/bounds.py</c>:
+    /// "&lt;5" under a lower limit of 5 is low; against 0.5, or against 3 to 30, it may be inside or outside
+    /// (<see cref="RangeJudgment.Unsettled"/>), never within.
+    /// </summary>
     public static (RangeJudgment Judgment, double Excursion) EvaluateAgainstRange(
         double value,
         string? comparator,
@@ -229,20 +237,21 @@ public static class DoctorLetterEngine
             return (RangeJudgment.NoRange, 0);
 
         var cmp = (comparator ?? string.Empty).Trim();
-        if (cmp is "<" or "<=")
+        if (cmp is "<" or "<=" or "≤")
         {
             if (low is { } lo && (cmp == "<" ? value <= lo : value < lo))
                 return (RangeJudgment.BelowLow, ExcursionBelow(value, lo));
-            if (high is { } hi && value <= hi && low is null)
+            // A lower limit of 0 rules nothing out: a measured amount is never below it.
+            if ((high is null || value <= high) && low is null or 0.0)
                 return (RangeJudgment.Within, 0);
             return (RangeJudgment.Unsettled, 0);
         }
 
-        if (cmp is ">" or ">=")
+        if (cmp is ">" or ">=" or "≥")
         {
             if (high is { } hi && (cmp == ">" ? value >= hi : value > hi))
                 return (RangeJudgment.AboveHigh, ExcursionAbove(value, hi));
-            if (low is { } lo && value >= lo && high is null)
+            if (high is null && (low is null || value >= low))
                 return (RangeJudgment.Within, 0);
             return (RangeJudgment.Unsettled, 0);
         }
@@ -714,7 +723,7 @@ public static class DoctorLetterEngine
             RangeJudgment.OutsideOptimal => ("yellow", de ? $"Im {kindLabel}, nicht optimal ({span})" : $"Within {kindLabel.ToLowerInvariant()}, not optimal"),
             RangeJudgment.BelowLow => ("red", de ? $"Unter {kindLabel} ({span})" : $"Below {kindLabel.ToLowerInvariant()} ({span})"),
             RangeJudgment.AboveHigh => ("red", de ? $"Über {kindLabel} ({span})" : $"Above {kindLabel.ToLowerInvariant()} ({span})"),
-            RangeJudgment.Unsettled => ("unsettled", de ? $"Grenzwertangabe ({span})" : $"Comparator bound ({span})"),
+            RangeJudgment.Unsettled => ("unsettled", de ? $"Nur Grenzwert, nicht beurteilbar ({span})" : $"Limit only, cannot be judged ({span})"),
             _ => ("none", de ? "Kein Bereich" : "No range"),
         };
     }
@@ -893,6 +902,23 @@ public static class DoctorLetterEngine
 
 internal static class DoctorLetterRenderer
 {
+    /// <summary>The newest values printed only as a limit that their range does not settle; null without any.</summary>
+    private static string? UnjudgedLine(DoctorLetter letter, bool de)
+    {
+        var open = letter.MarkerTrends
+            .Select(t => t.Points[^1])
+            .Where(p => p.RangeStatus == "unsettled"
+                && AnamnesisEngine.DaysBetween(p.Date, letter.Today) <= DoctorLetterEngine.BriefMaxAgeDays)
+            .Select(p => $"{p.Display} {DoctorLetterEngine.FormatValue(p)} ({FormatDate(p.Date, de)})")
+            .ToList();
+        if (open.Count == 0)
+            return null;
+        return (de
+            ? "Nur als Grenzwert (< oder >) angegeben, mit dem Bereich nicht beurteilbar: "
+            : "Printed only as a limit (< or >) that its range does not settle, cannot be judged: ")
+            + string.Join(", ", open) + ".";
+    }
+
     public static string RenderMarkdown(DoctorLetter letter)
     {
         var de = letter.Language == "de";
@@ -933,6 +959,12 @@ internal static class DoctorLetterRenderer
             sb.AppendLine(de
                 ? "Keine neueren Werte außerhalb der Leitlinien- oder Laborbereiche."
                 : "No recent values outside guideline or lab reference ranges.");
+            sb.AppendLine();
+        }
+
+        if (UnjudgedLine(letter, de) is { } unjudged)
+        {
+            sb.AppendLine(unjudged);
             sb.AppendLine();
         }
 
@@ -1122,6 +1154,9 @@ internal static class DoctorLetterRenderer
                 AppendTopicCard(sb, yellow, de);
             sb.AppendLine("</div>");
         }
+
+        if (UnjudgedLine(letter, de) is { } unjudged)
+            sb.AppendLine($"<p class=\"meta\">{H(unjudged)}</p>");
 
         if (letter.Detail == DoctorLetterDetail.Brief)
         {

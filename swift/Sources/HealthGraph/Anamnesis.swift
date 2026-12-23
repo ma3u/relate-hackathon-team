@@ -38,10 +38,13 @@ public enum Anamnesis {
     return f.string(from: date)
   }
 
-  static func flag(_ value: Double, _ low: Double?, _ high: Double?) -> String {
+  /// "high", "low", "at_limit", "at_limit_low", "ok", or "open": a "<5" or ">90" that does not settle it
+  /// (the rule is `DoctorLetter.flag`).
+  static func flag(_ value: Double, _ low: Double?, _ high: Double?, comparator: String? = nil) -> String {
+    guard let side = DoctorLetter.flag(value, comparator: comparator, low: low, high: high) else { return "open" }
+    // How near a limit's true value is, nobody knows.
+    if side != .ok || DoctorLetter.isLimit(comparator) { return side.rawValue }
     let near = double(limits["near"]) ?? 0.05
-    if let high, value > high { return "high" }
-    if let low, value < low { return "low" }
     if let high, high > 0, value >= high * (1 - near) { return "at_limit" }
     if let low, low > 0, value <= low * (1 + near) { return "at_limit_low" }
     return "ok"
@@ -49,22 +52,22 @@ public enum Anamnesis {
 
   /// One analyte's newest value judged against the guideline (else the lab's) range.
   static func judge(_ row: JSONObject, today: String) -> JSONObject {
-    let value = double(row["value"]) ?? 0
+    let value = double(row["value"]) ?? 0, comparator = row.string("comparator")
     let gLow = double(row["low"]), gHigh = double(row["high"])
     let labLow = double(row["labLow"]), labHigh = double(row["labHigh"])
     let guideline = gLow != nil || gHigh != nil
     let (low, high) = guideline ? (gLow, gHigh) : (labLow, labHigh)
     var out: JSONObject = [:]
-    for k in ["group", "code", "display", "value", "unit", "date"] { out[k] = row[k] ?? NSNull() }
+    for k in ["group", "code", "display", "value", "comparator", "unit", "date"] { out[k] = row[k] ?? NSNull() }
     out["ageDays"] = days(row.string("date") ?? today, today)
     out["range"] = [
       "low": low as Any? ?? NSNull(), "high": high as Any? ?? NSNull(),
       "basis": guideline ? "guideline" : "lab",
       "source": guideline ? (row["source"] ?? NSNull()) : "the lab's printed range",
     ] as JSONObject
-    let f = (low != nil || high != nil) ? flag(value, low, high) : "no_range"
+    let f = (low != nil || high != nil) ? flag(value, low, high, comparator: comparator) : "no_range"
     out["flag"] = f
-    let lab = guideline ? flag(value, labLow, labHigh) : f
+    let lab = guideline ? flag(value, labLow, labHigh, comparator: comparator) : f
     out["labFlag"] = lab
     if guideline && lab == "high" && f != "high" && f != "at_limit" { out["flagLabOnly"] = true }
     return out
@@ -164,11 +167,21 @@ extension HealthStore {
       return Anamnesis.days(at, today) <= answerDays
     }
 
-    var rechecks: [JSONObject] = []
+    // `unjudged`: printed only as a limit that does not settle it, never "within range".
+    var rechecks: [JSONObject] = [], unjudged: [JSONObject] = []
     for g in Anamnesis.groups {
-      guard let id = g.string("id"), let v = values[id], let age = v["ageDays"] as? Int, age > oldDays,
+      guard let id = g.string("id"), let v = values[id], let age = v["ageDays"] as? Int,
         let f = v.string("flag"), f != "ok", f != "no_range"
       else { continue }
+      if f == "open" {
+        if age <= oldDays, (v["flagLabOnly"] as? Bool) != true {
+          var row: JSONObject = ["name": g.string("name") ?? id]
+          for k in ["display", "value", "comparator", "unit", "date", "range"] { row[k] = v[k] ?? NSNull() }
+          unjudged.append(row)
+        }
+        continue
+      }
+      guard age > oldDays else { continue }
       rechecks.append(["name": g.string("name") ?? id, "display": v["display"] ?? NSNull(),
                        "date": v["date"] ?? NSNull(), "flag": f, "ageDays": age])
     }
@@ -211,7 +224,7 @@ extension HealthStore {
         {
           let limit: Double = (r.string("sex") ?? "").lowercased() == "female" ? 190 : 210
           if v >= limit && Anamnesis.days(d, today) <= 3 * 365 {
-            detail = ["value": r["value"] ?? v, "unit": r["unit"] ?? NSNull(), "date": d, "limit": Int(limit)]
+            detail = ["value": r["value"] ?? v, "comparator": r["comparator"] ?? NSNull(), "unit": r["unit"] ?? NSNull(), "date": d, "limit": Int(limit)]
             hits = [["code": "87739-9"]]
           }
         }
@@ -299,7 +312,7 @@ extension HealthStore {
     return [
       "asOf": today, "sex": facts["sex"] ?? NSNull(), "birthYear": facts["birthYear"] ?? NSNull(),
       "findings": findings, "known": known.map { ["fact": $0.0, "detail": $0.1] },
-      "questions": questions, "skipped": skipped, "rechecks": rechecks,
+      "questions": questions, "skipped": skipped, "rechecks": rechecks, "unjudged": unjudged,
     ]
   }
 

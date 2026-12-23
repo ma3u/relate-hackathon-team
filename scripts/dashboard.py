@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 
 from health_graph import scores, store  # noqa: E402
 from health_graph.risk import (MARKERS, compute_scores, lab_light, latest, load_ranges,  # noqa: E402
-                               marker_series, series)
+                               marker_series, series, settled_light)
 
 TODAY = dt.date.today()
 
@@ -87,28 +87,30 @@ def line_chart(points, title, unit, width=360, height=150, light=None):
             f'<text x="{width - pad_r}" y="{height - 4}" class="tick" text-anchor="end">{esc(last)}</text>')
     marks = ""
     r = 4 if len(points) <= 40 else 2.5
-    for (d, v, src, lab, *_), x, y in zip(points, xs, ys):
-        tip = f"{d}: {fmt(v)} {unit}" + (f" · {lab}" if lab else "") + (f" · {src}" if src else "")
+    for p, x, y in zip(points, xs, ys):
+        d, _, src, lab = p[:4]
+        tip = f"{d}: {p[8] or ''}{fmt(p[1])} {unit}" + (f" · {lab}" if lab else "") + (f" · {src}" if src else "")
         marks += (f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="{r}" class="dot"/>'
                   f'<circle cx="{sx(x):.1f}" cy="{sy(y):.1f}" r="10" class="hit" data-tip="{esc(tip)}"><title>{esc(tip)}</title></circle>')
-    last_v = points[-1][1]
+    last_v = f"{points[-1][8] or ''}{fmt(points[-1][1])}"
     badge = ""
     if light:
         badge = lamp(light[0], light[1]) + f'<p class="meta">{esc(light[2])}</p>'
     return (f'<figure class="chart"><figcaption><span>{esc(title)}</span>'
-            f'<b>{esc(fmt(last_v))} <small>{esc(unit)}</small></b></figcaption>{badge}'
+            f'<b>{esc(last_v)} <small>{esc(unit)}</small></b></figcaption>{badge}'
             f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{esc(title)} over time">'
             f'{grid}{xlab}<path d="{path}" class="line"/>{marks}</svg>'
             f'<p class="meta">{len(points)} values · latest {esc(points[-1][0])}</p></figure>')
 
 
-LAMP = {scores.GREEN: ("✓", "Green"), scores.AMBER: ("!", "Amber"), scores.RED: ("✕", "Red")}
+LAMP = {scores.GREEN: ("✓", "Green"), scores.AMBER: ("!", "Amber"), scores.RED: ("✕", "Red"),
+        None: ("?", "No light")}  # a value printed only as a limit that does not settle it
 
 
-def lamp(light: str, label: str, title: str = "") -> str:
+def lamp(light: str | None, label: str, title: str = "") -> str:
     """A traffic light: colour, icon and words, never colour alone."""
     icon, word = LAMP[light]
-    return (f'<p class="lamp {light}" title="{esc(title)}"><i aria-hidden="true">{icon}</i>'
+    return (f'<p class="lamp {light or 'open'}" title="{esc(title)}"><i aria-hidden="true">{icon}</i>'
             f'<span class="sr">{word}: </span>{esc(label)}</p>')
 
 
@@ -121,7 +123,7 @@ def score_card(s: scores.Score) -> str:
     note = f'<p class="note">{esc(s.note)}</p>' if s.note else ""
     edge = f" edge-{s.light}" if s.light else ""
     return (f'<article class="score{edge}"><h3>{esc(s.name)}</h3>'
-            f'<p class="value">{esc(fmt(s.value))} <small>{esc(s.unit)}</small></p>{band}{note}'
+            f'<p class="value">{esc((s.comparator or "") + fmt(s.value))} <small>{esc(s.unit)}</small></p>{band}{note}'
             f'<details><summary>Inputs</summary><ul>{inputs}</ul></details>'
             f'<p class="src">{esc(s.source)}</p></article>')
 
@@ -211,8 +213,8 @@ def measure_value(conn, title, codes, ranges, sex):
         return None
     light = lab_light(ranges, p, unit, sex) if marker else None
     if light is None and title in ("Systolic BP", "Diastolic BP"):  # no range in the table: ESC 2024 categories
-        light = scores.bp_light(p[1], None) if title == "Systolic BP" else scores.bp_light(0, p[1])
-    return f"{fmt(p[1])} {unit}".strip(), (light[0] if light else None)
+        light = settled_light(lambda v: scores.bp_light(v, None) if title == "Systolic BP" else scores.bp_light(0, v), p)
+    return f"{p[8] or ''}{fmt(p[1])} {unit}".strip(), (light[0] if light else None)
 
 
 def risk_measures(conn, risk_id, ranges, sex):
@@ -273,7 +275,7 @@ def risk_view(conn, risk_id, by_score, ranges, sex) -> str:
         x, y = spos[sid]
         s = by_score.get(sid)
         fill = LIGHT_HEX.get(s.light) if s and s.light else "#5b6270"
-        val = f"{fmt(s.value)}{(' ' + s.unit) if s.unit in ('%',) else ''}" if s and s.value is not None else "–"
+        val = f"{s.comparator or ''}{fmt(s.value)}{(' ' + s.unit) if s.unit in ('%',) else ''}" if s and s.value is not None else "–"
         icon = ICON.get(s.light, "") if s and s.light else ""
         out.append(f'<rect x="{x - 62:.0f}" y="{y - 20:.0f}" width="124" height="40" rx="20" style="fill:{fill}" class="vscore"/>'
                    f'<text x="{x:.0f}" y="{y - 3:.0f}" class="vscorelabel" text-anchor="middle">{icon} {esc(sname.split(" (")[0])}</text>'
@@ -462,7 +464,7 @@ display:flex;flex-direction:column;align-items:center;text-align:center}
 .lamp{display:flex;align-items:center;gap:8px;margin:6px 0 2px;font-weight:600;font-size:14px}
 .lamp i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;
 font-size:13px;font-weight:800;color:#fff;flex:none}
-.lamp.green i{background:var(--good)}.lamp.amber i{background:var(--warn);color:#1a1a19}.lamp.red i{background:var(--crit)}
+.lamp.green i{background:var(--good)}.lamp.amber i{background:var(--warn);color:#1a1a19}.lamp.red i{background:var(--crit)}.lamp.open i{background:var(--muted)}
 .chart .lamp{font-size:12px;font-weight:500;color:var(--ink2)}.chart .lamp i{width:18px;height:18px;font-size:11px}
 .score.edge-green{border-left:5px solid var(--good)}.score.edge-amber{border-left:5px solid var(--warn)}
 .score.edge-red{border-left:5px solid var(--crit)}
@@ -545,7 +547,7 @@ use and the measures guidelines name as its markers, each with your latest value
 <h2>Lab trends</h2><p>Every value once. Lights: green inside the optimal band (or inside the guideline range when no
 optimal band is published), amber inside the guideline range but not optimal, red outside it. Ranges from Klarbefund's
 sourced reference table, stored in the graph as <code>ReferenceRange</code> nodes; without one, the range the
-laboratory printed decides.</p>
+laboratory printed decides. A value printed only as a limit (&lt; or &gt;) gets a light where that settles it.</p>
 <div class="grid">{"".join(labs)}</div>
 <h2>The metadata model</h2><p>Every label and relationship in this graph, with live counts, from
 <code>MATCH (a)-[r]-&gt;(b) RETURN labels(a)[0], type(r), labels(b)[0], count(*)</code>.</p>

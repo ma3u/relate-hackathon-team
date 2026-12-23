@@ -19,8 +19,9 @@ TODAY = "2026-11-15"  # the Swift writer's date
 
 def anamnesis_digest(plan: dict) -> dict:
     """What the page shows of the anamnesis plan: findings, their values and tests, the open questions."""
-    return {"findings": [(f["id"], [(v["name"], v["value"], v["trigger"]) for v in f.get("values") or []],
+    return {"findings": [(f["id"], [(v["name"], v.get("comparator"), v["value"], v["trigger"]) for v in f.get("values") or []],
                           list(f.get("tests") or [])) for f in plan.get("findings", [])],
+            "unjudged": [(u["name"], u["comparator"], u["value"], u["date"]) for u in plan.get("unjudged", [])],
             "questions": [q["key"] for q in plan.get("questions", [])]}
 
 

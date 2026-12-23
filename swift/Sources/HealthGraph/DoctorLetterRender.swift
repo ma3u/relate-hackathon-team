@@ -104,6 +104,7 @@ extension DoctorLetter {
     }
 
     func arrow(_ v: LabValue) -> String {
+      if v.isOpen { return s(" (limit only, cannot be judged)", " (nur Grenzwert, nicht beurteilbar)") }
       switch v.flag {
       case .high?: return " ↑"
       case .low?: return " ↓"
