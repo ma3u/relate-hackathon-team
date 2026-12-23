@@ -199,6 +199,12 @@ jobs:
               Where-Object { $_.Message -match "Klarbefund" } | Select-Object -First 5 | Format-List TimeCreated, ProviderName, Message
             throw "the app is not running 20 seconds after its start"
           }
+          # What the window looks like, with the empty graph of a new install.
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = [Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+          $picture.Save((Join-Path $env:RUNNER_TEMP "window.png"))
           "Running: $($app.ProcessName), window '$($app.MainWindowTitle)', from $($app.Path)"
           # The MCP server through the stable path that AI clients use.
           $alias = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\klarbefund-mcp.exe"
@@ -207,6 +213,10 @@ jobs:
           "MCP: $answer"
           if ($answer -notmatch '"serverInfo"') { throw "klarbefund-mcp.exe did not answer initialize" }
           $app | Stop-Process
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klarbefund-windows-screenshot
+          path: ${{ runner.temp }}/window.png
       - uses: actions/upload-artifact@v4
         with:
           name: klarbefund-windows-store
