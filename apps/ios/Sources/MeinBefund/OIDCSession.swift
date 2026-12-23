@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if HOSTED_SERVICE
+
 import AuthenticationServices
 import CryptoKit
 import Foundation
@@ -268,3 +270,5 @@ extension Data {
       .replacingOccurrences(of: "=", with: "")
   }
 }
+
+#endif  // HOSTED_SERVICE

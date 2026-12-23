@@ -211,10 +211,12 @@ final class OnDeviceGraph: ObservableObject {
     do {
       let store = try HealthStore(path: storeURL.path)
       try store.initSchema()
-      // The knowledge layer, the same for everyone and nothing about the person: the health
-      // risks, the markers guidelines name for them and the guideline ranges. The risk map
-      // reads it; it ships inside the library, so nothing is downloaded.
-      _ = try store.seedKnowledge()
+      #if RISK_OVERVIEW
+        // The knowledge layer, the same for everyone and nothing about the person: the health
+        // risks, the markers guidelines name for them and the guideline ranges. Only the risk map
+        // reads it; it ships inside the library, so nothing is downloaded.
+        _ = try store.seedKnowledge()
+      #endif
       for bundle in bundles {
         _ = try store.receiveReport(JSON.object(bundle.data), reportId: bundle.id)
       }

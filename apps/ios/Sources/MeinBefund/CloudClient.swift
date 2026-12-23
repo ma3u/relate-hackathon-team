@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if HOSTED_SERVICE
+
 import Foundation
 import Shared
 
@@ -88,3 +90,5 @@ struct CloudClient {
     return try JSONDecoder().decode(CloudAnalysis.Reply.self, from: data)
   }
 }
+
+#endif  // HOSTED_SERVICE

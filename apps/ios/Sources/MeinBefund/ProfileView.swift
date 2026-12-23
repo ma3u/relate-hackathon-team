@@ -164,7 +164,7 @@ struct ProfileView: View {
           Text("You")
         } footer: {
           Text(
-            "Used only to pick the published ranges that apply to you. Encrypted on this device, and never sent anywhere: a question you ask about your values carries the values and their codes, never anything about you."
+            "Used to pick the published ranges that apply to you, and kept encrypted on this device. A question you ask about your values carries the values and their codes, never anything about you. Only if you switch it on under Export to my Mac (Relate) do your year of birth and sex go to your own Mac."
           )
         }
 

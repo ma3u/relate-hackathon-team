@@ -252,7 +252,7 @@ final class LocalRelateExport: ObservableObject {
       // report again, so the Mac gets them without a separate request.
       let print = SentRecord.digest(
         LocalGraphExport.fingerprint(
-          coded: EHDSConnection.fingerprint(report), unmapped: report.extraction.unmapped)
+          coded: SentRecord.fingerprint(report), unmapped: report.extraction.unmapped)
           + (personSent.map { "|person:\($0.year ?? 0)-\($0.sex.rawValue)" } ?? ""))
       guard all || sent[key] != print else { continue }
       do {

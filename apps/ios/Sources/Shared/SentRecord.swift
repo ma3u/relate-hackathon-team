@@ -16,6 +16,14 @@ import Foundation
 /// sealed report store, so it must say nothing about the person: a digest only tells whether a report
 /// changed since it was sent.
 public enum SentRecord {
+  /// What a report's values are, so an unchanged report is not sent again.
+  public static func fingerprint(_ report: LabReport) -> String {
+    let values = report.extraction.coded.map {
+      "\($0.coding.loinc ?? $0.coding.analyteKey)=\($0.raw.value)\($0.coding.ucum)"
+    }
+    return "\(report.effectiveDate.timeIntervalSince1970)|" + values.joined(separator: ";")
+  }
+
   public static func digest(_ fingerprint: String) -> String {
     SHA256.hash(data: Data(fingerprint.utf8)).map { String(format: "%02x", $0) }.joined()
   }

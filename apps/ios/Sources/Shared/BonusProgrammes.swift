@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import Foundation
 
 /// Bonus programs from another data space, as the hub lists them (#934, step 4).
@@ -289,3 +291,5 @@ public enum ProgrammeAnswer: Equatable, Sendable {
     return (try? JSONDecoder().decode(Wire.self, from: body))?.error
   }
 }
+
+#endif  // EHDS_HUB

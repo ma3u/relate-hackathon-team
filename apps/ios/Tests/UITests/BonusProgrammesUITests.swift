@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import XCTest
 
 /// Bonus programs (#934, step 4; ADR-080), with the hub played by the demo
@@ -83,3 +85,5 @@ final class BonusProgrammesUITests: XCTestCase {
     AppDriver.scrollTo(app.buttons["programme-join"], in: app)
   }
 }
+
+#endif  // EHDS_HUB

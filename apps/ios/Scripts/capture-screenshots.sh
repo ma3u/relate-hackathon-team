@@ -30,7 +30,7 @@ BUNDLE=red.mabu.meinbefund
 LOCALE="${LOCALE:-en}"
 OUT="${OUT:-appstore/screenshots/$LOCALE}"
 SEED="${SEED:--MBDemoSeed}"
-read -r -a SCREENS <<<"${SCREENS:-list detail consent settings privacy}"
+read -r -a SCREENS <<<"${SCREENS:-list detail trends consent privacy}"
 
 settle() { python3 -c "import time; time.sleep($1)"; }
 
@@ -54,12 +54,15 @@ fi
 xcrun simctl boot "$sim" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$sim" -b >/dev/null
 
+# The App Store variant: a screenshot must not show a feature the store build lacks. For the
+# documentation of a TestFlight build, set MB_TEST_FEATURES="EHDS_HUB RISK_OVERVIEW".
+VARIANT=("MB_TEST_FEATURES=${MB_TEST_FEATURES:-}" "MB_HOSTED_SERVICE=")
 echo "==> Building"
 xcodebuild -project MeinBefund.xcodeproj -scheme MeinBefund -sdk iphonesimulator \
-  -destination "id=$sim" -configuration Debug build >/dev/null
+  -destination "id=$sim" -configuration Debug "${VARIANT[@]}" build >/dev/null
 
 app="$(xcodebuild -project MeinBefund.xcodeproj -scheme MeinBefund -sdk iphonesimulator \
-  -destination "id=$sim" -configuration Debug -showBuildSettings 2>/dev/null |
+  -destination "id=$sim" -configuration Debug "${VARIANT[@]}" -showBuildSettings 2>/dev/null |
   awk '/ BUILT_PRODUCTS_DIR = /{d=$3} / FULL_PRODUCT_NAME = /{n=$3} END{print d"/"n}')"
 xcrun simctl install "$sim" "$app"
 

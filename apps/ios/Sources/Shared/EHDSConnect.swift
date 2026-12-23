@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import Foundation
 
 /// Connecting Klarbefund to a patient's record on the EHDS hub (#473, ADR-049).
@@ -296,3 +298,5 @@ public struct DataspaceRecord: Sendable, Equatable {
     return DataspaceRecord(observations: observations, fictional: fictional, sandbox: sandbox)
   }
 }
+
+#endif  // EHDS_HUB

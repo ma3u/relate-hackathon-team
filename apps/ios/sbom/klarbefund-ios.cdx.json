@@ -253,6 +253,10 @@
         },
         {
           "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/Keychain.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/LocalRelateExport.swift"
         },
         {
@@ -685,6 +689,10 @@
         {
           "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/BringYourOwnProvider.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/Keychain.swift"
         }
       ],
       "scope": "required",
@@ -767,6 +775,10 @@
         },
         {
           "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/QRScanner.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/RangePalette.swift"
         },
         {
@@ -834,6 +846,10 @@
         },
         {
           "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/QRScanner.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/ReportExport.swift"
         },
         {
@@ -896,6 +912,10 @@
         {
           "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/ConnectView.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/QRScanner.swift"
         },
         {
           "name": "klarbefund:imported-by",

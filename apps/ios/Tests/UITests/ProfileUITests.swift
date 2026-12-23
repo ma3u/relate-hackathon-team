@@ -98,8 +98,14 @@ final class ProfileUITests: XCTestCase {
 
   func testTheProfileSaysWhyItAsks() {
     let app = openProfile()
+    let text = AppDriver.visibleText(app)
     XCTAssertTrue(
-      AppDriver.visibleText(app).contains("never sent anywhere"),
-      "the screen states that nothing about the person leaves the device")
+      text.contains("never anything about you"),
+      "the screen states that a question carries nothing about the person")
+    // It used to say "never sent anywhere", which stopped being true with "Send year of birth and
+    // sex" to the person's own Mac.
+    XCTAssertTrue(
+      text.contains("Only if you switch it on"),
+      "and names the one case in which year of birth and sex leave the phone")
   }
 }

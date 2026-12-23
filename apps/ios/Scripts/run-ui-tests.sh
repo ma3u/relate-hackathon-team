@@ -18,6 +18,8 @@
 #   Scripts/run-ui-tests.sh TrendsUITests/testTappingAPointShowsItsMeasurement
 #
 #   SIMULATOR="iPhone 17 Pro"   which simulator to use
+#   MB_TEST_FEATURES= MB_HOSTED_SERVICE= Scripts/run-ui-tests.sh
+#                               the App Store variant, without the test features
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -38,6 +40,9 @@ args=(
   CODE_SIGN_IDENTITY=-
   CODE_SIGNING_REQUIRED=YES
 )
+# Set, even to nothing: passed on. Unset: the Debug configuration's own value.
+[ -n "${MB_TEST_FEATURES+x}" ] && args+=("MB_TEST_FEATURES=$MB_TEST_FEATURES")
+[ -n "${MB_HOSTED_SERVICE+x}" ] && args+=("MB_HOSTED_SERVICE=$MB_HOSTED_SERVICE")
 [ -n "$only" ] && args+=(-only-testing:"MeinBefundUITests/$only")
 
 echo "==> Running UI tests on $SIMULATOR"

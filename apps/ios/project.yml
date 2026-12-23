@@ -12,6 +12,25 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # Features only a TestFlight build has, as compilation conditions:
+    #   EHDS_HUB       the connection to the EHDS demo hub (HubFeature.swift)
+    #   RISK_OVERVIEW  the 3D graph that ranks health risks (Graph3DPhoneView.swift)
+    # Empty, so a Release build is fit for the App Store unless someone asks for
+    # more: Scripts/archive-and-upload.sh --testflight passes both. Without them
+    # the code, the page, the texts and the App Attest entitlement are not in
+    # the app at all (App Review Guideline 2.5.19: nothing hidden or dormant,
+    # in the binary either); Scripts/check-store-build.sh checks the result.
+    MB_TEST_FEATURES: ""
+    # The operator's own analysis service (ADR-034), as HOSTED_SERVICE. Set it
+    # together with MB_OIDC_ISSUER and MB_FEDERATION_BASE_URL; no build that
+    # goes to Apple has it.
+    MB_HOSTED_SERVICE: ""
+    # What follows from MB_TEST_FEATURES, looked up by its value with the space
+    # made an underscore. The empty value, the store build, is the first line.
+    MB_EXCLUDED_: graph3d.html 3d-force-graph.min.js
+    MB_EXCLUDED_EHDS_HUB_RISK_OVERVIEW: ""
+    MB_ENTITLEMENTS_: MeinBefund.entitlements
+    MB_ENTITLEMENTS_EHDS_HUB_RISK_OVERVIEW: MeinBefundTestFlight.entitlements
     # Matches the App Store Connect record, which was created as "Version 1.0".
     # A build whose CFBundleShortVersionString differs lands in its own
     # TestFlight train and cannot be attached to that version later, so the
@@ -20,6 +39,14 @@ settings:
     # Rises with every upload: App Store Connect refuses a build number it has
     # already seen, and it refuses it after the upload, having spent minutes.
     CURRENT_PROJECT_VERSION: "31"
+
+  configs:
+    Debug:
+      MB_TEST_FEATURES: EHDS_HUB RISK_OVERVIEW
+      MB_HOSTED_SERVICE: HOSTED_SERVICE
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG $(MB_TEST_FEATURES) $(MB_HOSTED_SERVICE)
+    Release:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(MB_TEST_FEATURES) $(MB_HOSTED_SERVICE)
 
 packages:
   # Health graph on this iPhone: Relate (Neo4j's embedded graph database,
@@ -66,6 +93,12 @@ targets:
         buildPhase: resources
       - path: ../../scripts/vendor/3d-force-graph.min.js
         buildPhase: resources
+    postBuildScripts:
+      # An App Store build carries no text of a TestFlight feature.
+      - name: Leave the test features' texts out of an App Store build
+        path: Scripts/store-strings.py
+        shell: /usr/bin/python3
+        basedOnDependencyAnalysis: false
     settings:
       base:
         # The bundle id is registered with Apple and carries the App Store
@@ -76,6 +109,9 @@ targets:
         PRODUCT_NAME: MeinBefund
         # Synthesise Info.plist from the INFOPLIST_KEY_* settings below.
         GENERATE_INFOPLIST_FILE: YES
+        # store-strings.py rewrites files another build step made, which the
+        # script sandbox does not allow.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
         INFOPLIST_KEY_CFBundleDisplayName: Klarbefund
         # The device language decides. English base, German translation.
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -130,12 +166,10 @@ targets:
         MB_OIDC_CLIENT_ID: ""
         MB_OIDC_REDIRECT_SCHEME: ""
         MB_FEDERATION_BASE_URL: ""
-        # Features only a TestFlight build has (HubFeature.swift). Empty, so a
-        # Release build is fit for the App Store unless someone asks for more:
-        # Scripts/archive-and-upload.sh --testflight passes EHDS_HUB.
-        MB_TEST_FEATURES: ""
         # The store must be unreadable while the device is locked.
-        CODE_SIGN_ENTITLEMENTS: Sources/MeinBefund/MeinBefund.entitlements
+        # The TestFlight file adds App Attest, which only the hub needs.
+        CODE_SIGN_ENTITLEMENTS: Sources/MeinBefund/$(MB_ENTITLEMENTS_$(MB_TEST_FEATURES:c99extidentifier))
+        EXCLUDED_SOURCE_FILE_NAMES: $(MB_EXCLUDED_$(MB_TEST_FEATURES:c99extidentifier))
         TARGETED_DEVICE_FAMILY: "1"
       # App Attest (ADR-054): a development build's keys are attested in
       # Apple's development environment, a TestFlight or App Store build's in
@@ -143,11 +177,8 @@ targets:
       configs:
         Debug:
           MB_APP_ATTEST_ENV: development
-          MB_TEST_FEATURES: EHDS_HUB
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG $(MB_TEST_FEATURES)
         Release:
           MB_APP_ATTEST_ENV: production
-          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(MB_TEST_FEATURES)
     info:
       # Generated, so Info.plist must never be hand-edited: `xcodegen generate`
       # silently overwrites it, and the edit reappears as a mystery regression.
@@ -157,8 +188,10 @@ targets:
         # upload. The app encrypts only with Apple's own platform
         # cryptography: CryptoKit AES-GCM sealing each stored record, the
         # Keychain holding the key as ThisDeviceOnly, and
-        # NSFileProtectionComplete on the file. No cryptography of its own, no
-        # protocol of its own, and no key ever leaves the device. Without this
+        # NSFileProtectionComplete on the file. A backup file is sealed the same
+        # way, its key derived from the person's password by the system's
+        # PBKDF2, and connections use the system's TLS. No
+        # cryptography of its own and no protocol of its own. Without this
         # a build processes to VALID and then sits at "Missing Compliance",
         # where no tester can install it until someone answers by hand.
         ITSAppUsesNonExemptEncryption: false

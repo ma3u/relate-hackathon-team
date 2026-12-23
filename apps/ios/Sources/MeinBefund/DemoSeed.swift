@@ -79,10 +79,12 @@
       case profile
       /// The three consent decisions, kept apart.
       case consents
-      /// Connect to EHDS, with the hub and Keycloak played by the demo.
-      case connect
-      /// Bonus programs (#934), connected to the demo hub as `patient1`.
-      case programmes
+      #if EHDS_HUB
+        /// Connect to EHDS, with the hub and Keycloak played by the demo.
+        case connect
+        /// Bonus programs (#934), connected to the demo hub as `patient1`.
+        case programmes
+      #endif
       /// Health graph on this iPhone (Relate on the device).
       case graph
       /// Backup and restore.

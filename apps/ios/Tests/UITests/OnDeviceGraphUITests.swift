@@ -53,27 +53,29 @@ final class OnDeviceGraphUITests: XCTestCase {
         .waitForExistence(timeout: 2), "switching off removes the graph")
   }
 
-  /// The graph in 3D: the Mac's page, built on the phone from its own graph, with the bundled
-  /// library. The page's risk overview proves the data and the library both loaded.
-  func testTheGraphOpensIn3D() {
-    let app = AppDriver.launch(.graph)
-    let enabled = AppDriver.require(app.switches["graph-enabled"], "the graph switch")
-    if enabled.value as? String != "1" { enabled.switches.firstMatch.tap() }
-    AppDriver.require(
-      app.descendants(matching: .any).matching(identifier: "graph-reports").firstMatch,
-      "the report count", timeout: 20)
-    AppDriver.require(app.descendants(matching: .any).matching(identifier: "graph-3d").firstMatch, "the 3D link")
-      .tap()
-    let web = app.webViews.firstMatch
-    XCTAssertTrue(web.waitForExistence(timeout: 10), "the 3D view")
-    XCTAssertTrue(
-      web.staticTexts["Your risk overview"].waitForExistence(timeout: 20)
-        || web.staticTexts["YOUR RISK OVERVIEW"].exists,
-      "the page built its risk overview")
-    app.navigationBars.buttons.firstMatch.tap()
-    for _ in 0..<6 where !enabled.isHittable { app.swipeDown() }
-    enabled.switches.firstMatch.tap()  // leave the demo graph off for the next run
-  }
+  #if RISK_OVERVIEW
+    /// The graph in 3D: the Mac's page, built on the phone from its own graph, with the bundled
+    /// library. The page's risk overview proves the data and the library both loaded.
+    func testTheGraphOpensIn3D() {
+      let app = AppDriver.launch(.graph)
+      let enabled = AppDriver.require(app.switches["graph-enabled"], "the graph switch")
+      if enabled.value as? String != "1" { enabled.switches.firstMatch.tap() }
+      AppDriver.require(
+        app.descendants(matching: .any).matching(identifier: "graph-reports").firstMatch,
+        "the report count", timeout: 20)
+      AppDriver.require(app.descendants(matching: .any).matching(identifier: "graph-3d").firstMatch, "the 3D link")
+        .tap()
+      let web = app.webViews.firstMatch
+      XCTAssertTrue(web.waitForExistence(timeout: 10), "the 3D view")
+      XCTAssertTrue(
+        web.staticTexts["Your risk overview"].waitForExistence(timeout: 20)
+          || web.staticTexts["YOUR RISK OVERVIEW"].exists,
+        "the page built its risk overview")
+      app.navigationBars.buttons.firstMatch.tap()
+      for _ in 0..<6 where !enabled.isHittable { app.swipeDown() }
+      enabled.switches.firstMatch.tap()  // leave the demo graph off for the next run
+    }
+  #endif
 
   /// The development dataset has one lipid panel in two reports of the same
   /// day (fictional): each of those values is counted once, and the copies

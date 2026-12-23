@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import XCTest
 
 /// An account the app creates for itself on the live hub (ADR-054), with
@@ -60,3 +62,5 @@ final class LiveAccountUITests: XCTestCase {
     XCTAssertTrue(create.waitForExistence(timeout: 20), "the account was not deleted")
   }
 }
+
+#endif  // EHDS_HUB

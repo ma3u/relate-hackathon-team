@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import CryptoKit
 import DeviceCheck
 import Foundation
@@ -107,9 +109,7 @@ final class EHDSConnection: ObservableObject {
     #endif
     self.transport = transport ?? URLSessionEHDSTransport()
     self.attestor = attestor ?? DeviceAppAttestor()
-    // Without the feature an old connection is not picked up either, so an App Store build installed
-    // over a TestFlight build sends nothing to the hub.
-    if HubFeature.isBuiltIn { restore() }
+    restore()
   }
 
   #if DEBUG
@@ -133,7 +133,6 @@ final class EHDSConnection: ObservableObject {
   /// Starts from a scanned, tapped or pasted link. Refuses an untrusted one
   /// before anything leaves the phone.
   func connect(with text: String) {
-    guard HubFeature.isBuiltIn else { return }
     let link: ConnectLink
     do {
       link = try ConnectLink.parse(text, trusted: Self.trusted)
@@ -385,7 +384,7 @@ final class EHDSConnection: ObservableObject {
     var failed: [String] = []
     for report in reports where !report.extraction.coded.isEmpty {
       let key = report.id.uuidString.lowercased()
-      let print = SentRecord.digest(Self.fingerprint(report))
+      let print = SentRecord.digest(SentRecord.fingerprint(report))
       guard all || sent[key] != print else { continue }
       do {
         let token = try await freshToken()
@@ -458,14 +457,6 @@ final class EHDSConnection: ObservableObject {
     } catch {
       lastWearableSend = String(localized: "Device trends not sent: \(Self.explain(error))")
     }
-  }
-
-  /// What a report's values are, so an unchanged report is not sent again.
-  static func fingerprint(_ report: LabReport) -> String {
-    let values = report.extraction.coded.map {
-      "\($0.coding.loinc ?? $0.coding.analyteKey)=\($0.raw.value)\($0.coding.ucum)"
-    }
-    return "\(report.effectiveDate.timeIntervalSince1970)|" + values.joined(separator: ";")
   }
 
   private func keep(_ account: EHDSAccount) {
@@ -915,37 +906,6 @@ struct URLSessionEHDSTransport: EHDSTransport {
   }()
 }
 
-/// The few Keychain calls the connection needs, all `ThisDeviceOnly`.
-enum Keychain {
-  static func set(_ data: Data, for account: String) {
-    delete(account)
-    let add: [String: Any] = [
-      kSecClass as String: kSecClassGenericPassword,
-      kSecAttrAccount as String: account,
-      kSecValueData as String: data,
-      kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-    ]
-    SecItemAdd(add as CFDictionary, nil)
-  }
-
-  static func get(_ account: String) -> Data? {
-    let query: [String: Any] = [
-      kSecClass as String: kSecClassGenericPassword,
-      kSecAttrAccount as String: account,
-      kSecReturnData as String: true,
-    ]
-    var item: CFTypeRef?
-    guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess else { return nil }
-    return item as? Data
-  }
-
-  static func delete(_ account: String) {
-    SecItemDelete(
-      [kSecClass as String: kSecClassGenericPassword, kSecAttrAccount as String: account]
-        as CFDictionary)
-  }
-}
-
 #if DEBUG
   /// App Attest for the simulator and the UI tests: no Secure Enclave, so a
   /// fixed key and an attestation only the demo transport accepts.
@@ -1092,3 +1052,5 @@ enum Keychain {
     }
   }
 #endif
+
+#endif  // EHDS_HUB

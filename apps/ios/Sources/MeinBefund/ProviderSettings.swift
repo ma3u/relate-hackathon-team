@@ -119,7 +119,9 @@ struct ProviderSettings: View {
           }
         }
 
-        HubFeatureSection()
+        #if EHDS_HUB
+          HubFeatureSection()
+        #endif
       }
       .navigationTitle("Analysis provider")
       .navigationBarTitleDisplayMode(.inline)

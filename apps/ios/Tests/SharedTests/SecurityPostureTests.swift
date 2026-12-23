@@ -113,17 +113,35 @@ struct SecurityPostureTests {
     #expect(!connection.contains("UserDefaults.standard.set(token"), "no token in UserDefaults")
   }
 
-  // Guideline 2.3.1: the hub is built in only for TestFlight, never switched on in a Release build
-  // by default, and nothing of an old connection is picked up without it.
-  @Test("The EHDS demo hub is not in an App Store build")
-  func hubOnlyInTestFlight() throws {
+  // Guideline 2.5.19: nothing hidden or dormant, in the binary either. The hub and the risk overview
+  // are compiled only for TestFlight, the operator's service only where someone asks for it.
+  @Test("The hub, the risk overview and the hosted service are not compiled into an App Store build")
+  func testFeaturesOnlyInTestFlight() throws {
     let project = try text("project.yml")
-    #expect(project.contains("        MB_TEST_FEATURES: \"\"\n"))
-    #expect(project.contains("SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(MB_TEST_FEATURES)"))
-    let connection = try text("Sources/MeinBefund/EHDSConnection.swift")
-    #expect(connection.contains("if HubFeature.isBuiltIn { restore() }"))
-    #expect(try text("Sources/MeinBefund/HomeShortcuts.swift").contains("if HubFeature.isBuiltIn,"))
-    #expect(try text("Sources/MeinBefund/ContentView.swift").contains("guard HubFeature.isBuiltIn,"))
+    #expect(project.contains("\n    MB_TEST_FEATURES: \"\"\n"))
+    #expect(project.contains("\n    MB_HOSTED_SERVICE: \"\"\n"))
+    #expect(
+      project.contains(
+        "    Release:\n      SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(MB_TEST_FEATURES) $(MB_HOSTED_SERVICE)\n"))
+    #expect(project.contains("    MB_EXCLUDED_: graph3d.html 3d-force-graph.min.js\n"))
+    #expect(!(try text("Sources/MeinBefund/MeinBefund.entitlements")).contains("appattest"))
+    let gated: [(String, [String])] = [
+      ("EHDS_HUB", [
+        "MeinBefund/EHDSConnection", "MeinBefund/ConnectView", "MeinBefund/BonusProgrammesView",
+        "MeinBefund/HubFeature", "Shared/EHDSAccount", "Shared/EHDSConnect", "Shared/BonusProgrammes",
+        "Shared/RecordCatchUp",
+      ]),
+      ("RISK_OVERVIEW", ["MeinBefund/Graph3DPhoneView"]),
+      ("HOSTED_SERVICE", ["MeinBefund/CloudClient", "MeinBefund/OIDCSession"]),
+    ]
+    for (condition, files) in gated {
+      for file in files {
+        let source = try text("Sources/\(file).swift")
+        let code = source.components(separatedBy: "*/\n").dropFirst().joined(separator: "*/\n")
+        #expect(code.hasPrefix("\n#if \(condition)\n"), "\(file)")
+        #expect(code.hasSuffix("\n#endif  // \(condition)\n"), "\(file)")
+      }
+    }
   }
 
   // O.Plat: HealthKit is read-only.

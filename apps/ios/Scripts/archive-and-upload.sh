@@ -42,8 +42,9 @@
 # Send the same .ipa later with `--upload-only`.
 #
 # `--testflight`, together with any of the above, makes the TestFlight build:
-# it also has the connection to the EHDS demo hub (HubFeature.swift). Without
-# it the build is fit for the App Store. Never submit a TestFlight build to App
+# it also has the connection to the EHDS demo hub (HubFeature.swift) and the 3D
+# graph with the risk overview (Graph3DPhoneView.swift). Without it the build is
+# fit for the App Store, and check-store-build.sh looks that neither is in it. Never submit a TestFlight build to App
 # Review; each kind needs its own build number.
 set -euo pipefail
 
@@ -56,7 +57,7 @@ for option in "$@"; do
   case "$option" in
     --upload-only) UPLOAD_ONLY=true ;;
     --validate-only) VALIDATE_ONLY=true ;;
-    --testflight) TEST_FEATURES="EHDS_HUB" ;;
+    --testflight) TEST_FEATURES="EHDS_HUB RISK_OVERVIEW" ;;
     *) echo "Unknown option: $option" >&2; exit 2 ;;
   esac
 done
@@ -210,7 +211,14 @@ if [ "$built" != "$TEST_FEATURES" ]; then
   echo "This .ipa has the test features \"$built\", but \"$TEST_FEATURES\" was asked for (--testflight)." >&2
   exit 1
 fi
-if [ -n "$built" ]; then echo "    TestFlight build: has $built, not for App Review"; else echo "    App Store build: no test features"; fi
+if [ -n "$built" ]; then
+  echo "    TestFlight build: has $built, not for App Review"
+else
+  unpacked="$(mktemp -d)"
+  trap 'rm -rf "$unpacked"' EXIT
+  unzip -q "$IPA" 'Payload/*' -d "$unpacked"
+  ./Scripts/check-store-build.sh "$unpacked/Payload/MeinBefund.app"
+fi
 
 if [ "$VALIDATE_ONLY" = true ]; then
   : "${ASC_KEY_ID:?--validate-only needs an API key}" "${ASC_ISSUER_ID:?--validate-only needs an issuer id}"

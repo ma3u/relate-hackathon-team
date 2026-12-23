@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import XCTest
 
 /// Connect to EHDS against a real hub and a real Keycloak (#473), not the demo.
@@ -54,3 +56,5 @@ final class LiveConnectUITests: XCTestCase {
     add(shot)
   }
 }
+
+#endif  // EHDS_HUB

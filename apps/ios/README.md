@@ -32,8 +32,27 @@ Onto a connected iPhone: `Scripts/install-device.sh`. The generated project
 carries no signing team, so a plain `xcodebuild` for a device fails; the script
 supplies one from `TEAM_ID` or from the keychain, and installs what it built.
 
-TestFlight: `Scripts/archive-and-upload.sh`, see its header for the four things
-that must exist in your Apple Developer account first.
+TestFlight and App Store: `Scripts/archive-and-upload.sh`, see its header for the
+four things that must exist in your Apple Developer account first.
+
+## What it is, and two variants
+
+Klarbefund is a person's own compilation of their lab values for a short appointment
+with their family doctor. It is not a medical device, and the app, the PDF for the
+doctor and the App Store text say so.
+
+| | App Store | TestFlight (`--testflight`) and Debug |
+| --- | --- | --- |
+| `MB_TEST_FEATURES` in `project.yml` | empty | `EHDS_HUB RISK_OVERVIEW` |
+| Connect to EHDS, with App Attest | not in the app | yes, off until switched on |
+| 3D graph with the risk overview | not in the app | yes |
+
+"Not in the app" means not compiled: no code, no page, no text, no entitlement. App
+Review Guideline 2.5.19 allows nothing hidden or dormant, in the binary either.
+`Scripts/check-store-build.sh` looks into the finished app and runs before every App
+Store upload. What stays is the health graph's library with its whole knowledge layer
+(`swift/Sources/HealthGraph`), which an App Store build links but never loads into the
+graph. The operator's own analysis service (`HOSTED_SERVICE`) is in Debug builds only.
 
 ## Static analysis
 
@@ -54,6 +73,7 @@ a build.
 ```bash
 swift test                    # what the app computes
 Scripts/run-ui-tests.sh       # what it shows, and what a tap does
+MB_TEST_FEATURES= MB_HOSTED_SERVICE= Scripts/run-ui-tests.sh   # the App Store variant
 ```
 
 The unit suite is the larger one and catches the things that can be reasoned
@@ -445,8 +465,8 @@ iCloud Drive is removed again. The store itself stays out of iCloud Backup.
 
 A test feature: only a build made with `Scripts/archive-and-upload.sh --testflight`
 has it, and a tester switches it on under Analysis provider. Without the option the
-code cannot be reached in the app (`HubFeature.swift`), so submit only such a build
-to App Review. A Debug build has it.
+code is not compiled (`HubFeature.swift`), so submit only such a build to App Review.
+A Debug build has it.
 
 #473, [ADR-049](https://github.com/ma3u/MinimumViableHealthDataspacev2/blob/main/docs/ADRs/ADR-049-klarbefund-connects-by-device-grant.md). The
 patient screen starts an OAuth 2.0 device grant for the public Keycloak client

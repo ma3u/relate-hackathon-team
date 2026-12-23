@@ -9,10 +9,14 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- What can leave the device: the values a person selects, only when
-	     they ask a question through the operator's service (ADR-034). Not
-	     linked to identity, not used for tracking. This must say the same as
-	     the App Privacy label in App Store Connect. -->
+	<!-- What can leave the device in an App Store build: the values a person
+	     selects, only when they ask a question through an AI service they set
+	     up with their own key. The developer receives nothing, and the app
+	     adds nothing that says who asks. Declared all the same, as the
+	     careful reading: health data, not linked to identity, not used for
+	     tracking. The EHDS demo hub, which has accounts, is in TestFlight
+	     builds only. This must say the same as the App Privacy label in App
+	     Store Connect. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>

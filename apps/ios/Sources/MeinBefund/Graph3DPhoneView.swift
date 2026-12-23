@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if RISK_OVERVIEW
+
 import HealthGraph
 import SwiftUI
 import WebKit
@@ -21,6 +23,9 @@ import WebKit
 /// three.js inside), byte for byte the npm package's `dist/3d-force-graph.min.js`. Nothing is
 /// loaded from the network, and the page keeps nothing on disk. Links to a paper or PubMed open
 /// in Safari.
+///
+/// Not in an App Store build (`RISK_OVERVIEW`, project.yml): the page ranks health risks by the
+/// person's own values, and the app says it is no medical device and does not assess risk.
 struct Graph3DPhoneView: View {
   @State private var web: WKWebView?
 
@@ -197,3 +202,5 @@ private struct Graph3DWeb: UIViewRepresentable {
     }
   }
 }
+
+#endif  // RISK_OVERVIEW

@@ -12,6 +12,12 @@
 # insights", no "take control of your health". Apple rejects copy it cannot
 # verify, and a medical app that oversells is the one that gets asked for a
 # CE mark.
+#
+# What Klarbefund is, in the listing, in the app (LegalViews.swift) and on the
+# PDF for the doctor: the person's own compilation of their values for a short
+# appointment, not a medical device. The App Store build has nothing that ranks
+# or assesses a health risk (RISK_OVERVIEW in project.yml), so the listing may
+# say so. TestFlight builds have the risk overview, so BETA_DESCRIPTION may not.
 
 # The App Store name is reserved per locale across every developer account, so
 # a name has to be free in every locale the app lists in. "Klarbefund" was
@@ -35,13 +41,13 @@ SUBTITLE = {
 
 PROMO = {
     "en-GB": (
-        "Scan a lab report and see every value coded to LOINC, with the line it "
-        "came from and how it has moved since. Runs on your iPhone, with no "
-        "network and no account."
+        "Have your lab values together for a short doctor's appointment: scanned "
+        "from paper, with their source and history. Not a medical device. "
+        "No account needed."
     ),
     "de-DE": (
-        "Befund scannen und jeden Wert mit LOINC-Code, Fundstelle und Verlauf "
-        "sehen. Läuft auf Ihrem iPhone, ohne Netz und ohne Konto."
+        "Ihre Laborwerte für das kurze Hausarztgespräch beisammen: vom Papier "
+        "gescannt, mit Fundstelle und Verlauf. Kein Medizinprodukt. Ohne Konto."
     ),
 }
 
@@ -55,7 +61,9 @@ MARKETING_URL = "https://klarbefund.mabu.red/"  # the website for iPhone and Mac
 PRIVACY_URL = "https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html"
 
 DESCRIPTION = {
-"en-GB": """Klarbefund turns a paper lab report into something you can read, and keeps it so you can see how a value has moved.
+"en-GB": """Klarbefund puts your lab values together for the conversation with your family doctor. An appointment often lasts only a few minutes. With Klarbefund you have your values, where each one comes from and how it has changed at hand.
+
+Klarbefund is not a medical device. It does not diagnose, does not assess your risk and does not recommend treatment.
 
 Point the camera at an A4 result sheet, or import a PDF your laboratory sent you. The app finds the page edges, reads the table, and shows every measurement with its unit, the reference range your laboratory printed, and the page and line it was read from, so you can check any value against the paper in front of you.
 
@@ -71,30 +79,35 @@ WHAT IT DOES
 • Quotes published reference ranges with the guideline or study behind them and a link to it, beside the range your own laboratory printed
 • Reads a body-composition scale's screen from a photograph, so a measurement from the gym joins the same timeline
 • Exports a PDF for your doctor, a FHIR R4 bundle for your electronic patient record, and OMOP CDM tables for research
+• Saves an encrypted backup file that only your password opens
+
+APPLE HEALTH
+
+If you allow it, the app reads weekly means from Apple Health to show them beside your lab values: resting heart rate, heart rate variability, steps, weight, exercise minutes, cardio fitness, respiratory rate, blood oxygen, active energy, body fat and sleep. It only reads and never writes to Apple Health.
 
 WHAT STAYS ON YOUR PHONE
 
-The photographs never leave the device. The values read from them are encrypted individually, with a key that is unavailable while the phone is locked and is never restored onto another device. The store is excluded from iCloud Backup.
+The app sends your scanned pages nowhere. They leave the phone only in a file you export or back up yourself. Pages and values are encrypted individually, with a key that is unavailable while the phone is locked and is never restored onto another device. The store is excluded from iCloud Backup.
+
+If you use Klarbefund for Mac, you can pair it by QR code. Your reports and weekly means then go to your own Mac over your own network, with no cloud involved.
 
 WHERE AN EXPLANATION COMES FROM
 
-By default the model on your iPhone answers, so your question never reaches a network at all. If you would rather use a service, you pick the values, see them listed, and confirm before anything is sent. Your name and date of birth are never sent, because the app does not hold them. The scanned image is never sent either.
-
-You can also point the app at your own Azure OpenAI resource or your own Anthropic key. Your phone then talks to your service directly, and neither the key nor the values reach the provider of this app.
+By default the model on your iPhone answers, so your question never reaches a network at all. If you would rather use a service, you enter your own Azure OpenAI resource or your own Anthropic key. You pick the values, see them listed, and confirm before anything is sent. The app adds neither your name nor your date of birth, and never the scanned image. Your phone talks to your service directly, and neither the key nor the values reach the provider of this app.
 
 WORKS OFFLINE
 
-Scanning, reading, coding, storing, explaining and exporting all run on the device. None of it needs an account.
+Scanning, reading, coding, storing and exporting run on the device. Explanations do too on an iPhone with Apple Intelligence. None of it needs an account.
 
-NOT A MEDICAL DEVICE
+PLEASE NOTE
 
-Klarbefund explains what a measurement is. It does not diagnose, does not assess your risk and does not recommend treatment. Values read from a photograph can be misread and are marked preliminary until you check them against the paper. Reference ranges are shown exactly as your laboratory printed them.
+Klarbefund explains what a measurement is and compares it with the range your laboratory printed and with published ranges. What that means for you is for your doctor to say. Values read from a photograph can be misread and are marked preliminary until you check them against the paper. Reference ranges are shown exactly as your laboratory printed them.
 
-Always consult a doctor before making any decision about your health.
+Always consult a doctor before making any decision about your health.""",
 
-Available in English and German.""",
+"de-DE": """Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer Hausarztpraxis zusammen. Ein Termin dauert oft nur wenige Minuten. Mit Klarbefund haben Sie Ihre Werte, ihre Herkunft und ihren Verlauf griffbereit.
 
-"de-DE": """Klarbefund macht aus einem Laborbefund auf Papier etwas Lesbares und behält ihn, damit Sie sehen, wie sich ein Wert verändert hat.
+Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose, bewertet kein Risiko und empfiehlt keine Behandlung.
 
 Halten Sie die Kamera auf ein A4-Befundblatt oder importieren Sie ein PDF, das Ihr Labor Ihnen geschickt hat. Die App erkennt die Seitenränder, liest die Tabelle und zeigt jeden Messwert mit Einheit, dem Referenzbereich, den Ihr Labor gedruckt hat, und der Seite und Zeile, aus der er gelesen wurde. So können Sie jeden Wert mit dem Papier vor Ihnen abgleichen.
 
@@ -104,34 +117,37 @@ WAS DIE APP TUT
 • Liest Werte, Einheiten und Referenzbereiche aus der Tabelle
 • Codiert jeden Analyten nach LOINC, mit UCUM-Einheiten
 • Zeigt zu jedem Wert Seite und Zeile, damit nichts unüberprüfbar bleibt
-• Listet auf, was sie nicht zuordnen und welche Zeilen sie nicht lesen konnte, statt es stillschweigend zu verwerfen
-• Zeichnet einen Verlauf für alles, was mehr als einmal gemessen wurde, und kennzeichnet, welche Punkte aus einem Originaldokument des Labors stammen und welche aus einem Foto gelesen wurden
+• Listet auf, was sie nicht zuordnen und welche Zeilen sie nicht lesen konnte, statt es zu verwerfen
+• Zeichnet den Verlauf mehrfach gemessener Werte und kennzeichnet, welche Punkte aus einem Originaldokument des Labors stammen und welche aus einem Foto
 • Erklärt in einem Satz, was ein Messwert ist: eine Definition des Tests, nie eine Deutung Ihres Ergebnisses
 • Zitiert veröffentlichte Referenzbereiche mit der Leitlinie oder Studie dahinter und einem Link darauf, neben dem Bereich, den Ihr eigenes Labor gedruckt hat
 • Liest das Display einer Körperanalysewaage vom Foto, damit eine Messung aus dem Fitnessstudio in denselben Verlauf einfließt
 • Exportiert ein PDF für Ihre Ärztin oder Ihren Arzt, ein FHIR-R4-Bundle für Ihre elektronische Patientenakte und OMOP-CDM-Tabellen für die Forschung
+• Sichert Ihre Befunde in einer verschlüsselten Datei, die nur Ihr Passwort öffnet
+
+APPLE HEALTH
+
+Wenn Sie es erlauben, liest die App Wochenmittel aus Apple Health, um sie neben Ihren Laborwerten zu zeigen: Ruhepuls, Herzfrequenzvariabilität, Schritte, Gewicht, Trainingsminuten, Cardiofitness, Atemfrequenz, Blutsauerstoff, Aktivitätsenergie, Körperfett und Schlaf. Sie liest nur und schreibt nie in Apple Health.
 
 WAS AUF DEM IPHONE BLEIBT
 
-Die Fotos verlassen das Gerät nie. Die daraus gelesenen Werte werden einzeln verschlüsselt, mit einem Schlüssel, der bei gesperrtem iPhone nicht verfügbar ist und nie auf ein anderes Gerät übertragen wird. Der Speicher ist vom iCloud-Backup ausgenommen.
+Die App sendet Ihre gescannten Seiten nirgendwohin. Sie verlassen das iPhone nur in einer Datei, die Sie selbst exportieren oder sichern. Seiten und Werte sind einzeln verschlüsselt, mit einem Schlüssel, der bei gesperrtem iPhone nicht verfügbar ist und nie auf ein anderes Gerät übertragen wird. Der Speicher ist vom iCloud-Backup ausgenommen.
+
+Wenn Sie Klarbefund für Mac nutzen, können Sie es per QR-Code koppeln. Ihre Befunde und Wochenmittel gehen dann über Ihr eigenes Netzwerk an Ihren eigenen Mac, ohne Cloud.
 
 WOHER DIE ERKLÄRUNG KOMMT
 
-Standardmäßig antwortet das Modell auf Ihrem iPhone, Ihre Frage erreicht also gar kein Netz. Wenn Sie lieber einen Dienst nutzen, wählen Sie die Werte aus, sehen sie aufgelistet und bestätigen, bevor etwas gesendet wird. Name und Geburtsdatum werden nie gesendet, weil die App sie gar nicht speichert. Das gescannte Bild wird ebenfalls nie gesendet.
-
-Sie können die App auch auf Ihre eigene Azure-OpenAI-Ressource oder Ihren eigenen Anthropic-Schlüssel richten. Dann spricht Ihr iPhone direkt mit Ihrem Dienst, und weder der Schlüssel noch die Werte erreichen den Anbieter dieser App.
+Standardmäßig antwortet das Modell auf Ihrem iPhone, Ihre Frage erreicht also gar kein Netz. Wenn Sie lieber einen Dienst nutzen, hinterlegen Sie Ihre eigene Azure-OpenAI-Ressource oder Ihren eigenen Anthropic-Schlüssel. Sie wählen die Werte aus, sehen sie aufgelistet und bestätigen, bevor etwas gesendet wird. Die App fügt weder Namen noch Geburtsdatum hinzu und nie das gescannte Bild. Ihr iPhone spricht direkt mit Ihrem Dienst, und weder der Schlüssel noch die Werte erreichen den Anbieter dieser App.
 
 FUNKTIONIERT OFFLINE
 
-Scannen, Lesen, Codieren, Speichern, Erklären und Exportieren laufen auf dem Gerät. Nichts davon braucht ein Konto.
+Scannen, Lesen, Codieren, Speichern und Exportieren laufen auf dem Gerät. Das Erklären auch, auf einem iPhone mit Apple Intelligence. Nichts davon braucht ein Konto.
 
-KEIN MEDIZINPRODUKT
+BITTE BEACHTEN
 
-Klarbefund erklärt, was ein Messwert ist. Die App stellt keine Diagnose, bewertet kein Risiko und empfiehlt keine Behandlung. Aus einem Foto gelesene Werte können falsch erkannt werden und gelten als vorläufig, bis Sie sie mit dem Papier abgleichen. Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat.
+Klarbefund erklärt, was ein Messwert ist, und vergleicht ihn mit dem Bereich, den Ihr Labor gedruckt hat, und mit veröffentlichten Bereichen. Was das für Sie bedeutet, sagt Ihnen Ihre Ärztin oder Ihr Arzt. Aus einem Foto gelesene Werte können falsch erkannt werden und gelten als vorläufig, bis Sie sie mit dem Papier abgleichen. Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat.
 
-Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen.
-
-Verfügbar auf Englisch und Deutsch."""
+Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen."""
 }
 
 WHATS_NEW = {
@@ -151,25 +167,28 @@ WHATS_NEW = {
 # Shown on the app's page in TestFlight, above the build list.
 BETA_DESCRIPTION = {
     "en-GB": (
-        "Klarbefund reads a paper lab report with the camera and keeps the "
-        "values so you can see how one has moved.\n\n"
-        "Everything runs on the iPhone: the photographs never leave it, and "
-        "the values read from them are encrypted individually with a key that "
-        "is unavailable while the phone is locked.\n\n"
-        "It explains what a measurement is. It does not diagnose, assess risk "
-        "or recommend treatment. Values read from a photograph are marked "
-        "preliminary until you check them against the paper."
+        "Klarbefund puts your lab values together for the conversation with "
+        "your family doctor. It reads a paper lab report with the camera and "
+        "keeps the values, where they come from and how they have changed.\n\n"
+        "Reading and storing run on the iPhone. The app sends your scanned "
+        "pages nowhere, and pages and values are encrypted individually with a "
+        "key that is unavailable while the phone is locked.\n\n"
+        "Klarbefund is not a medical device. It does not diagnose or recommend "
+        "treatment. Values read from a photograph are marked preliminary until "
+        "you check them against the paper."
     ),
     "de-DE": (
-        "Klarbefund liest einen Laborbefund auf Papier mit der Kamera und "
-        "behält die Werte, damit Sie sehen, wie sich einer verändert hat.\n\n"
-        "Alles läuft auf dem iPhone: Die Fotos verlassen es nie, und die "
-        "daraus gelesenen Werte werden einzeln verschlüsselt, mit einem "
-        "Schlüssel, der bei gesperrtem Gerät nicht verfügbar ist.\n\n"
-        "Die App erklärt, was ein Messwert ist. Sie stellt keine Diagnose, "
-        "bewertet kein Risiko und empfiehlt keine Behandlung. Aus einem Foto "
-        "gelesene Werte gelten als vorläufig, bis Sie sie mit dem Papier "
-        "abgleichen."
+        "Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer "
+        "Hausarztpraxis zusammen. Die App liest einen Laborbefund auf Papier "
+        "mit der Kamera und behält die Werte, ihre Herkunft und ihren "
+        "Verlauf.\n\n"
+        "Lesen und Speichern laufen auf dem iPhone. Die App sendet Ihre "
+        "gescannten Seiten nirgendwohin. Seiten und Werte sind einzeln "
+        "verschlüsselt, mit einem Schlüssel, der bei gesperrtem Gerät nicht "
+        "verfügbar ist.\n\n"
+        "Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose "
+        "und empfiehlt keine Behandlung. Aus einem Foto gelesene Werte gelten "
+        "als vorläufig, bis Sie sie mit dem Papier abgleichen."
     ),
 }
 
@@ -243,26 +262,27 @@ WHAT_TO_TEST = {
 # "Information Needed": Apple asked six questions and wants the answers in this
 # field. The numbers below are Apple's. Every statement was checked against
 # the source; check it again for the build that is submitted. That build is made
-# without --testflight, so the connection to the EHDS demo hub is not in it and is
-# not mentioned here.
+# without --testflight, so the connection to the EHDS demo hub and the risk
+# overview are not in it and are not mentioned here.
 REVIEW_NOTES = """Answers to your message of 13 November 2026 (Guideline 2.1).
 
 1. SCREEN RECORDING
 Attached to this submission. Recorded on an iPhone 17 Pro. It starts with launching the app. All data shown is invented. The app has no paid content and no user-generated content that others can see.
 
 2. PURPOSE AND AUDIENCE
-Klarbefund is for adults who get lab results on paper or as a PDF and want to keep them in order. It reads the table, shows each value with its unit, the range the laboratory printed and the line it was read from, and plots values measured more than once. This helps people check their results against the paper and prepare questions for their doctor. It does not diagnose, assess risk or recommend treatment, and tells users to consult a doctor.
+Klarbefund is a personal compilation of lab values for the conversation with one's family doctor. In Germany such an appointment often lasts only a few minutes, so patients need their values at hand. It is for adults who get lab results on paper or as a PDF. It reads the table, shows each value with its unit, the range the laboratory printed and the line it was read from, plots values measured more than once, and writes a PDF for the doctor. It does not diagnose, assess risk or recommend treatment, and tells users to consult a doctor.
 
 3. HOW TO TRY IT
 No login is needed for the main features.
 - Sample file (invented data): https://github.com/ma3u/relate-hackathon-team/raw/main/apps/ios/Tests/SharedTests/Fixtures/three-column-practice-sheet.pdf
 - Save it to Files, then in the app tap + > Import a PDF or photo. Or print it and use + > Scan report.
 - Tap the report to see its values; tap a value for its history and source line.
-- Menu (...) > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
+- Menu (...) > Health graph: the same values as a small database on the iPhone, with counts and the history of each test.
+- Menu > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
 - Menu > Backup and restore: writes an encrypted file with a password the user chooses. The user decides where to save it. The app does not store it in iCloud: if iCloud Drive is chosen, the app removes the file again and says why.
 - Menu > Delete all my data erases everything on the phone.
 Optional:
-- Apple Health: read only, after the system permission.
+- Apple Health: Trends > Show trends from Apple Health. Read only, after the system permission.
 - Menu > Export to my Mac (Relate): needs our Mac app, pairs by QR code on the local network. Pairing sends the reports and weekly means to that Mac at once.
 
 4. EXTERNAL SERVICES

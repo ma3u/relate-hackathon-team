@@ -34,8 +34,11 @@ enum BringYourOwnProvider {
     /// leaves the phone. The default, per issue #186 section 4.3, and the
     /// reason the app keeps working when the cluster does not.
     case onDevice
-    /// The operator's service: OIDC sign-in, EU by default, daily limit.
-    case hosted
+    #if HOSTED_SERVICE
+      /// The operator's service: OIDC sign-in, EU by default, daily limit. Only in a build made
+      /// with its address; TestFlight and App Store builds do not contain it (project.yml).
+      case hosted
+    #endif
     /// The user's own Azure OpenAI resource.
     case azure
     /// The user's own Anthropic API key.
@@ -44,7 +47,9 @@ enum BringYourOwnProvider {
     var label: String {
       switch self {
       case .onDevice: return String(localized: "On this iPhone")
-      case .hosted: return String(localized: "Klarbefund service (EU, limited)")
+      #if HOSTED_SERVICE
+        case .hosted: return String(localized: "Klarbefund service (EU, limited)")
+      #endif
       case .azure: return String(localized: "Your own Azure OpenAI")
       case .anthropic: return String(localized: "Your own Anthropic API key")
       }
@@ -56,10 +61,12 @@ enum BringYourOwnProvider {
         return String(
           localized:
             "Nothing leaves your phone. Works with no network and no account.")
-      case .hosted:
-        return String(
-          localized:
-            "Runs on the app provider's service in the EU. Up to 20 analyses per day.")
+      #if HOSTED_SERVICE
+        case .hosted:
+          return String(
+            localized:
+              "Runs on the app provider's service in the EU. Up to 20 analyses per day.")
+      #endif
       case .azure:
         return String(
           localized:
@@ -79,12 +86,20 @@ enum BringYourOwnProvider {
   /// Store builds ship without them, and offering the choice there gave a
   /// tester an option that could only fail ("explanations unavailable").
   static var offeredKinds: [Kind] {
-    Kind.allCases.filter { $0 != .hosted || hostedIsConfigured }
+    #if HOSTED_SERVICE
+      Kind.allCases.filter { $0 != .hosted || hostedIsConfigured }
+    #else
+      Kind.allCases
+    #endif
   }
 
   static var hostedIsConfigured: Bool {
-    OIDCSession.Configuration.fromBundle() != nil
-      && CloudClient.Configuration.fromBundle() != nil
+    #if HOSTED_SERVICE
+      OIDCSession.Configuration.fromBundle() != nil
+        && CloudClient.Configuration.fromBundle() != nil
+    #else
+      false
+    #endif
   }
 
   struct Configuration: Codable, Equatable, Sendable {
@@ -109,7 +124,9 @@ enum BringYourOwnProvider {
     var isUsable: Bool {
       switch kind {
       case .onDevice: return OnDeviceAnalysis.isAvailable
-      case .hosted: return true
+      #if HOSTED_SERVICE
+        case .hosted: return true
+      #endif
       case .azure:
         return URL(string: endpoint)?.scheme == "https" && !deployment.isEmpty
       case .anthropic: return !model.isEmpty
@@ -120,7 +137,9 @@ enum BringYourOwnProvider {
       switch kind {
       // Not merely EU-resident: it never leaves the device at all.
       case .onDevice: return true
-      case .hosted: return true
+      #if HOSTED_SERVICE
+        case .hosted: return true
+      #endif
       // The user chose the region when they created the resource. The app
       // cannot know it and must not claim to.
       case .azure: return false
@@ -222,10 +241,14 @@ enum BringYourOwnProvider {
 
     let prompt = PromptText.user(values: values, question: question)
     switch configuration.kind {
-    case .onDevice, .hosted:
-      // Neither arrives here: on-device runs before any key is needed, and
-      // hosted goes through the backend client.
+    case .onDevice:
+      // Never arrives here: on-device runs before any key is needed.
       throw CallError.notConfigured
+    #if HOSTED_SERVICE
+      case .hosted:
+        // Goes through the backend client.
+        throw CallError.notConfigured
+    #endif
     case .azure:
       return try await callAzure(configuration, key: key, prompt: prompt)
     case .anthropic:

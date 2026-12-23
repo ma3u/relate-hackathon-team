@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import XCTest
 
 /// An account the app creates for itself on the hub (ADR-054), with the hub,
@@ -91,3 +93,5 @@ final class AccountUITests: XCTestCase {
     XCTAssertFalse(app.alerts.firstMatch.exists)
   }
 }
+
+#endif  // EHDS_HUB
