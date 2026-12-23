@@ -720,3 +720,34 @@
 "A link asks to send your values to %@ at %@. Pair only if this is your own Mac showing Klarbefund's QR code right now: your reports and Apple Health weekly means are sent at once." = "Ein Link möchte Ihre Werte an %1$@ unter %2$@ senden. Verbinden Sie nur, wenn das Ihr eigener Mac ist, der gerade den QR-Code von Klarbefund zeigt: Ihre Befunde und die Wochenmittel aus Apple Health werden sofort gesendet.";
 
 "Search a measure: LDL, HbA1c, ferritin…" = "Messwert suchen: LDL, HbA1c, Ferritin …";
+
+/* Backup and restore */
+"Backup and restore" = "Sichern und wiederherstellen";
+"Repeat password" = "Passwort wiederholen";
+"Suggest a password" = "Passwort vorschlagen";
+"Create backup" = "Sicherung erstellen";
+"Create a backup" = "Sicherung erstellen";
+"At least %lld characters. Keep the password somewhere other than the file, for example in your password manager. Without it nobody can open the backup, not even we." = "Mindestens %lld Zeichen. Bewahren Sie das Passwort getrennt von der Datei auf, zum Beispiel in Ihrem Passwortmanager. Ohne das Passwort kann niemand die Sicherung öffnen, auch wir nicht.";
+"Save to Files" = "In „Dateien“ sichern";
+"Send with AirDrop or another app" = "Mit AirDrop oder einer anderen App senden";
+"The backup is ready" = "Die Sicherung ist bereit";
+"Save it outside this iPhone, for example on your computer or a USB stick. Do not choose iCloud Drive: Apple does not allow apps to store health data there, so Klarbefund removes the file again." = "Speichern Sie sie außerhalb dieses iPhones, zum Beispiel auf Ihrem Computer oder einem USB-Stick. Wählen Sie nicht iCloud Drive: Apple erlaubt Apps nicht, dort Gesundheitsdaten zu speichern, deshalb entfernt Klarbefund die Datei dort wieder.";
+"In the backup: your reports with every value and the scanned pages, your profile and your consents. Not in it: Apple Health data, the pairing with your Mac, and passwords or keys for other services." = "In der Sicherung: Ihre Befunde mit allen Werten und den gescannten Seiten, Ihr Profil und Ihre Einwilligungen. Nicht enthalten: Daten aus Apple Health, die Kopplung mit Ihrem Mac sowie Passwörter oder Schlüssel für andere Dienste.";
+"Encrypting…" = "Wird verschlüsselt …";
+"Restoring…" = "Wird wiederhergestellt …";
+"Backup created, reports in it: %lld. Now save it." = "Sicherung erstellt, Befunde darin: %lld. Speichern Sie sie jetzt.";
+"Backup saved. Keep the password safe. If the file is on this iPhone, also copy it to another device: it would be lost with the phone." = "Sicherung gespeichert. Bewahren Sie das Passwort sicher auf. Liegt die Datei auf diesem iPhone, kopieren Sie sie auch auf ein anderes Gerät: Mit dem Telefon wäre sie verloren.";
+"Klarbefund removed the backup from iCloud Drive again, because Apple does not allow apps to store health data there. Create it again and choose another place." = "Klarbefund hat die Sicherung wieder aus iCloud Drive entfernt, weil Apple Apps nicht erlaubt, dort Gesundheitsdaten zu speichern. Erstellen Sie sie noch einmal und wählen Sie einen anderen Ort.";
+"The backup is in iCloud Drive. Apple does not allow apps to store health data there. Please delete it in the Files app and choose another place." = "Die Sicherung liegt in iCloud Drive. Apple erlaubt Apps nicht, dort Gesundheitsdaten zu speichern. Bitte löschen Sie sie in der App „Dateien“ und wählen Sie einen anderen Ort.";
+"Choose a backup file" = "Sicherungsdatei wählen";
+"Choose another file" = "Andere Datei wählen";
+"Password of the backup" = "Passwort der Sicherung";
+"Restore" = "Wiederherstellen";
+"Restore a backup" = "Sicherung wiederherstellen";
+"Adds the reports that are missing on this iPhone. Reports that are already here stay as they are, and nothing is deleted." = "Ergänzt die Befunde, die auf diesem iPhone fehlen. Vorhandene Befunde bleiben, wie sie sind, und nichts wird gelöscht.";
+"Reports restored: %lld. Already on this iPhone: %lld." = "Wiederhergestellte Befunde: %1$lld. Schon auf diesem iPhone: %2$lld.";
+"This file is not a Klarbefund backup." = "Diese Datei ist keine Sicherung von Klarbefund.";
+"This backup was made with a newer version of Klarbefund. Update the app first." = "Diese Sicherung stammt aus einer neueren Version von Klarbefund. Aktualisieren Sie zuerst die App.";
+"The password is wrong, or the file is damaged." = "Das Passwort ist falsch, oder die Datei ist beschädigt.";
+"This backup is damaged or incomplete. Nothing was restored from it." = "Diese Sicherung ist beschädigt oder unvollständig. Es wurde nichts daraus wiederhergestellt.";
+"The password is too short." = "Das Passwort ist zu kurz.";

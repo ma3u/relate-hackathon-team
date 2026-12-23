@@ -297,6 +297,90 @@ public actor ReportStore {
     return cached
   }
 
+  // MARK: - Backup
+
+  /// Writes everything the store holds into one file only `password` opens (`BackupFile`).
+  ///
+  /// The scanned pages go before their report, so a restore that is interrupted leaves no report
+  /// without its pages. Returns how many reports are in it.
+  public func writeBackup(to file: URL, password: String) throws -> Int {
+    let reports = try load()
+    FileManager.default.createFile(
+      atPath: file.path, contents: nil, attributes: [.protectionKey: FileProtectionType.complete])
+    let writer = try BackupWriter(
+      url: file, password: password, manifest: .init(created: Date(), reports: reports.count))
+    for report in reports {
+      if let pages = try scan(for: report.id) { try writer.add(.scan(report.id), pages) }
+      if let plain = try open(url(for: report.id, .diagnostics)) {
+        try writer.add(.diagnostics(report.id), plain)
+      }
+      try writer.add(.report(report.id), try JSONEncoder().encode(report))
+    }
+    if let plain = try open(profileURL) { try writer.add(.profile, plain) }
+    if let plain = try open(consentsURL) { try writer.add(.consents, plain) }
+    try writer.finish()
+    Log.store.notice("backup written: \(reports.count, privacy: .public) report(s)")
+    return reports.count
+  }
+
+  public struct Restored: Equatable, Sendable {
+    public var added = 0
+    /// Already on this phone: what is here stays, since it may have been corrected since.
+    public var kept = 0
+  }
+
+  /// Brings back what a backup holds and this phone does not.
+  ///
+  /// The whole file is checked first; nothing is written from one that is damaged anywhere. Profile
+  /// and consents come back only where the phone has none.
+  public func restoreBackup(from file: URL, password: String) throws -> Restored {
+    try ensureDirectory()
+    let reader = try BackupReader(url: file, password: password)
+    try reader.forEach { item, data in
+      do {
+        switch item {
+        case .report(let id):
+          guard try JSONDecoder().decode(LabReport.self, from: data).id == id else {
+            throw BackupFile.Problem.damaged
+          }
+        case .profile: _ = try JSONDecoder().decode(Profile.self, from: data)
+        case .consents: _ = try JSONDecoder().decode(ConsentLedger.self, from: data)
+        case .diagnostics: _ = try JSONDecoder().decode(ScanDiagnostics.self, from: data)
+        case .scan: break
+        }
+      } catch { throw BackupFile.Problem.damaged }
+    }
+
+    let here = Set(try load().map(\.id))
+    let hasProfile = try profile() != .empty
+    let hasConsents = try consents() != .empty
+    var outcome = Restored()
+    // Also after a failure halfway (a full disk): what was written is read again.
+    defer {
+      loaded = false
+      cached = []
+    }
+    try reader.forEach { item, data in
+      switch item {
+      case .report(let id):
+        if here.contains(id) {
+          outcome.kept += 1
+        } else {
+          try seal(data, to: url(for: id))
+          outcome.added += 1
+        }
+      case .scan(let id): if !here.contains(id) { try seal(data, to: url(for: id, .scan)) }
+      case .diagnostics(let id):
+        if !here.contains(id) { try seal(data, to: url(for: id, .diagnostics)) }
+      case .profile: if !hasProfile { try seal(data, to: profileURL) }
+      case .consents: if !hasConsents { try seal(data, to: consentsURL) }
+      }
+    }
+    Log.store.notice(
+      "backup restored: \(outcome.added, privacy: .public) added, \(outcome.kept, privacy: .public) kept")
+    return outcome
+  }
+
   /// Every coded value across all reports, oldest first, the trend series.
   public func timeline() throws -> [(date: Date, value: CodedLabValue)] {
     try load()

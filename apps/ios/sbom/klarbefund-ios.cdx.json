@@ -71,6 +71,21 @@
     },
     {
       "description": "Apple system framework, shipped with iOS; not bundled with the app",
+      "name": "CommonCrypto",
+      "properties": [
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/Shared/BackupFile.swift"
+        }
+      ],
+      "scope": "required",
+      "supplier": {
+        "name": "Apple Inc."
+      },
+      "type": "framework"
+    },
+    {
+      "description": "Apple system framework, shipped with iOS; not bundled with the app",
       "name": "CoreGraphics",
       "properties": [
         {
@@ -157,6 +172,10 @@
         {
           "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/ReportStore.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/Shared/BackupFile.swift"
         },
         {
           "name": "klarbefund:imported-by",
@@ -287,6 +306,10 @@
         {
           "name": "klarbefund:imported-by",
           "value": "Sources/Shared/AppLockPolicy.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/Shared/BackupFile.swift"
         },
         {
           "name": "klarbefund:imported-by",
@@ -676,6 +699,10 @@
       "properties": [
         {
           "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/BackupView.swift"
+        },
+        {
+          "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/BonusProgrammesView.swift"
         },
         {
@@ -824,6 +851,10 @@
       "description": "Apple system framework, shipped with iOS; not bundled with the app",
       "name": "UniformTypeIdentifiers",
       "properties": [
+        {
+          "name": "klarbefund:imported-by",
+          "value": "Sources/MeinBefund/BackupView.swift"
+        },
         {
           "name": "klarbefund:imported-by",
           "value": "Sources/MeinBefund/ConnectView.swift"
