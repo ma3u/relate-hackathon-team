@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import Shared
 import SwiftUI
 
@@ -348,3 +350,5 @@ private struct YearResultView: View {
     }
   }
 }
+
+#endif  // EHDS_HUB

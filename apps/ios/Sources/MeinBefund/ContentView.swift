@@ -928,7 +928,9 @@ final class AppModel: ObservableObject {
   @Published var reply: CloudAnalysis.Reply?
   @Published var asking = false
 
-  let signIn = OIDCSession()
+  #if HOSTED_SERVICE
+    let signIn = OIDCSession()
+  #endif
 
   /// True only when both halves are configured. Without either, the button is
   /// not offered at all rather than shown and then failing: an action that
@@ -939,9 +941,10 @@ final class AppModel: ObservableObject {
   /// nothing from anyone, so on a phone with Apple Intelligence the feature is
   /// available even with no network, no account and no backend deployed.
   var analysisAvailable: Bool {
-    if providerConfig.kind != .hosted { return providerConfig.isUsable }
-    return OIDCSession.Configuration.fromBundle() != nil
-      && CloudClient.Configuration.fromBundle() != nil
+    #if HOSTED_SERVICE
+      if providerConfig.kind == .hosted { return BringYourOwnProvider.hostedIsConfigured }
+    #endif
+    return providerConfig.isUsable
   }
 
   @Published var providerConfig = BringYourOwnProvider.configuration()
@@ -954,8 +957,10 @@ final class AppModel: ObservableObject {
   @Published var showingProfile = false
   @Published var consents: ConsentLedger = .empty
   @Published var showingConsents = false
-  /// The Connect to EHDS sheet (#473).
-  @Published var showingConnect = false
+  #if EHDS_HUB
+    /// The Connect to EHDS sheet (#473).
+    @Published var showingConnect = false
+  #endif
   /// The Export to my Mac (Relate) sheet.
   @Published var showingLocalRelate = false
   @Published var showingBackup = false
@@ -1005,6 +1010,13 @@ final class AppModel: ObservableObject {
       return
     }
 
+    #if HOSTED_SERVICE
+      if providerConfig.kind == .hosted {
+        await askHostedService(values, question: question)
+        return
+      }
+    #endif
+
     // Your own provider: no sign-in, no backend, no quota.
     //
     // Signing in exists for one reason, to tell people apart so the daily limit
@@ -1012,46 +1024,48 @@ final class AppModel: ObservableObject {
     // operator is not paying for anything, so asking someone to authenticate
     // would be collecting an identity for no purpose. The call goes straight
     // from the phone to the endpoint they configured.
-    if providerConfig.kind != .hosted {
-      do {
-        reply = try await BringYourOwnProvider.analyse(
-          values: values, question: question, configuration: providerConfig)
-      } catch {
-        self.error = error.localizedDescription
-      }
-      return
-    }
-
-    guard let clientConfig = CloudClient.Configuration.fromBundle(),
-      let oidcConfig = OIDCSession.Configuration.fromBundle()
-    else {
-      error = CloudClient.ClientError.notConfigured.localizedDescription
-      return
-    }
-
     do {
-      // Sign in lazily, and only when the user has already chosen to send
-      // something. Asking someone to authenticate before they have decided
-      // what they want is how a consent step becomes a habit.
-      if signIn.currentIdentityToken() == nil {
-        try await signIn.signIn(configuration: oidcConfig)
-      }
-      guard let token = signIn.currentIdentityToken() else {
-        error = CloudClient.ClientError.notSignedIn.localizedDescription
-        return
-      }
-      reply = try await CloudClient(configuration: clientConfig)
-        .analyse(values: values, question: question, identityToken: token)
+      reply = try await BringYourOwnProvider.analyse(
+        values: values, question: question, configuration: providerConfig)
     } catch {
       self.error = error.localizedDescription
     }
   }
+
+  #if HOSTED_SERVICE
+    /// The operator's service: signs in first, only once the person has chosen what to send.
+    private func askHostedService(
+      _ values: [CloudAnalysis.SharedValue], question: String
+    ) async {
+      guard let clientConfig = CloudClient.Configuration.fromBundle(),
+        let oidcConfig = OIDCSession.Configuration.fromBundle()
+      else {
+        error = CloudClient.ClientError.notConfigured.localizedDescription
+        return
+      }
+
+      do {
+        // Sign in lazily, and only when the user has already chosen to send
+        // something. Asking someone to authenticate before they have decided
+        // what they want is how a consent step becomes a habit.
+        if signIn.currentIdentityToken() == nil {
+          try await signIn.signIn(configuration: oidcConfig)
+        }
+        guard let token = signIn.currentIdentityToken() else {
+          error = CloudClient.ClientError.notSignedIn.localizedDescription
+          return
+        }
+        reply = try await CloudClient(configuration: clientConfig)
+          .analyse(values: values, question: question, identityToken: token)
+      } catch {
+        self.error = error.localizedDescription
+      }
+    }
+  #endif
 }
 
 struct ContentView: View {
   @StateObject private var model = AppModel()
-  /// The phone's connection to the patient's record on the hub (#473).
-  @StateObject private var connection = EHDSConnection()
   @Environment(\.scenePhase) private var scenePhase
   @StateObject private var localRelate = LocalRelateExport()
   @StateObject private var onDeviceGraph = OnDeviceGraph()
@@ -1065,7 +1079,7 @@ struct ContentView: View {
           EmptyStateView { model.showingBackup = true }
         } else {
           List {
-            HomeShortcuts(model: model, connection: connection)
+            HomeShortcuts(model: model)
             Section("Reports") {
               ForEach(model.reports) { report in
                 NavigationLink(value: report.id) {
@@ -1322,9 +1336,11 @@ struct ContentView: View {
       )
       .ignoresSafeArea()
     }
-    .modifier(AppSheets(model: model, connection: connection))
+    .modifier(AppSheets(model: model))
     .modifier(ReportActions(model: model, path: $path, scanning: $scanning))
-    .modifier(ConnectSheet(model: model, connection: connection))
+    #if EHDS_HUB
+      .modifier(HubConnection(model: model))
+    #endif
     .modifier(LocalRelateSheet(model: model, export: localRelate))
     .sheet(isPresented: $model.showingBackup) {
       BackupView(model: model) { model.showingBackup = false }
@@ -1336,38 +1352,17 @@ struct ContentView: View {
     .modifier(
       OnDeviceGraphSheet(
         isPresented: $model.showingOnDeviceGraph, graph: onDeviceGraph, reports: model.reports))
-    // My values into my record (#473 phase 3): whenever the reports change,
-    // and when the person switches sending on, while it is on.
     .onChange(of: model.reports) { _, reports in
-      connection.reportsToSync = { reports }
-      Task { await connection.sync(reports) }
       Task { await localRelate.export(reports) }
     }
-    .onAppear { connection.reportsToSync = { [model] in model.reports } }
     // Erasing everything forgets the Mac too; the graph follows the (now empty) reports.
     .onChange(of: model.erased) { _, _ in localRelate.forget() }
-    .onChange(of: connection.sendsReportsSince) { _, since in
-      guard since != nil else { return }
-      Task { await connection.sync(model.reports) }
-    }
-    // And each time the app comes up: what waited while the hub slept, or
-    // while the session had ended, goes now (RecordCatchUp).
-    .task { await connection.catchUp(model.reports) }
     .onChange(of: scenePhase) { _, phase in
       guard phase == .active else { return }
-      Task { await connection.catchUp(model.reports) }
       // A Mac paired while it could not be reached still waits for its first send.
       Task { await localRelate.firstSend(model.reports) }
     }
-    // My device trends into my record (ADR-057): when the person switches
-    // sending on, and each time the app comes up while it is on. A series
-    // that did not change since the last send is not sent again.
-    .onChange(of: connection.sendsWearablesSince) { _, since in
-      guard since != nil else { return }
-      Task { await connection.syncWearables(reportDates: model.reports.map(\.effectiveDate)) }
-    }
     .task {
-      await connection.syncWearables(reportDates: model.reports.map(\.effectiveDate))
       await localRelate.firstSend(model.reports)
       await localRelate.exportWearables(reportDates: model.reports.map(\.effectiveDate))
     }
@@ -1431,8 +1426,10 @@ struct ContentView: View {
         model.showingProfile = true
       case .consents:
         model.showingConsents = true
-      case .connect, .programmes:
-        model.showingConnect = true
+      #if EHDS_HUB
+        case .connect, .programmes:
+          model.showingConnect = true
+      #endif
       case .graph:
         // Switched on, so the shot shows the counts. Demo launches keep the
         // switch and the store under their own names (HealthGraphDemo).
@@ -1516,7 +1513,7 @@ private struct EmptyStateView: View {
     ContentUnavailableView {
       Label("No reports yet", systemImage: "doc.text.magnifyingglass")
     } description: {
-      Text("Scan a lab report. The values stay encrypted on this device.")
+      Text("Scan a lab report and have your values together for your next doctor's appointment. They are kept encrypted on this device.")
     } actions: {
       Button("Restore a backup", action: onRestore)
         .accessibilityIdentifier("empty-restore")
@@ -1628,30 +1625,6 @@ struct ProvenanceBadge: View {
 /// inline, is more than the type checker will infer in reasonable time. The
 /// error it gives ("unable to type-check this expression in reasonable time")
 /// names no line, so the cure is structural rather than a smaller edit.
-/// Connect to EHDS (#473): its sheet, and the link that opens it.
-private struct ConnectSheet: ViewModifier {
-  @EnvironmentObject private var lock: AppLock
-  @ObservedObject var model: AppModel
-  @ObservedObject var connection: EHDSConnection
-
-  func body(content: Content) -> some View {
-    content
-      .sheet(isPresented: $model.showingConnect) {
-        ConnectView(connection: connection) { model.showingConnect = false }
-      }
-      // The patient screen's "Open in Klarbefund", and the camera app reading
-      // the QR code, both arrive here as a klarbefund://connect link, once
-      // the app lock has let it through.
-      .onChange(of: lock.opened) { _, link in
-        guard HubFeature.isBuiltIn, let url = link?.url, url.scheme == "klarbefund",
-          url.host == "connect"
-        else { return }
-        model.showingConnect = true
-        connection.connect(with: url.absoluteString)
-      }
-  }
-}
-
 /// Export to my Mac (Relate): its sheet, and the klarbefund://relate link
 /// the Mac's receiver shows as a QR code (the camera app opens it here too).
 private struct LocalRelateSheet: ViewModifier {
@@ -1676,7 +1649,6 @@ private struct LocalRelateSheet: ViewModifier {
 
 private struct AppSheets: ViewModifier {
   @ObservedObject var model: AppModel
-  @ObservedObject var connection: EHDSConnection
 
   func body(content: Content) -> some View {
     content
@@ -1737,7 +1709,7 @@ private struct AppSheets: ViewModifier {
         model.sharingDiagnostics = nil
       }
     }
-      .modifier(AppDialogs(model: model, connection: connection))
+      .modifier(AppDialogs(model: model))
   }
 }
 
@@ -1748,42 +1720,30 @@ private struct AppSheets: ViewModifier {
 /// inline `Binding`, is past what the type checker will infer.
 private struct AppDialogs: ViewModifier {
   @ObservedObject var model: AppModel
-  /// For "Delete all my data": the account the app created goes with it.
-  @ObservedObject var connection: EHDSConnection
+  #if EHDS_HUB
+    /// For "Delete all my data": the account the app created goes with it.
+    @EnvironmentObject private var connection: EHDSConnection
+  #endif
 
-  /// Article 17 everywhere the app put your data (2026-10-29): the account
-  /// the app created on the hub first, with its record, every value sent to
-  /// it and its consents, then everything on this phone. When the hub cannot
-  /// be reached the phone is still cleared, and the account's password is
-  /// kept so its deletion can be tried again; it says which happened.
-  /// The deletion says where it reaches: the hub too, when the app made an
-  /// account there.
+  /// The deletion says where it reaches.
   private var eraseMessage: Text {
-    if let account = connection.account, account.createdByApp {
-      return Text(
-        "Every report, every scanned page and your profile will be removed from this phone, along with the key that opens them. Your EHDS account \(account.username) is deleted on the hub as well: your record, every value sent to it and your research consents. This cannot be undone. Export your data first if you want to keep a copy."
-      )
-    }
+    #if EHDS_HUB
+      if let message = connection.eraseMessage { return message }
+    #endif
     return Text(
       "Every report, every scanned page and your profile will be removed from this phone, along with the key that opens them. They are stored nowhere else, so this cannot be undone. Export your data first if you want to keep a copy."
     )
   }
 
+  /// Article 17 everywhere the app put your data (2026-10-29).
   private func eraseEverywhere() async {
-    let hub = await connection.deleteAccount()
-    await model.eraseEverything()
-    switch hub {
-    case .none:
-      break
-    case .deleted(let username):
-      model.notice = String(
-        localized:
-          "Deleted on this phone and on the hub: the account \(username), its record and every value sent to it.")
-    case .failed(let username, let reason):
-      model.notice = String(
-        localized:
-          "Deleted on this phone. The account \(username) on the hub could not be deleted; its password stays on this phone, so you can delete it under My EHDS record once the hub can be reached. Reason: \(reason)")
-    }
+    #if EHDS_HUB
+      let hub = await connection.deleteAccount()
+      await model.eraseEverything()
+      if let notice = EHDSConnection.eraseNotice(hub) { model.notice = notice }
+    #else
+      await model.eraseEverything()
+    #endif
   }
 
   func body(content: Content) -> some View {

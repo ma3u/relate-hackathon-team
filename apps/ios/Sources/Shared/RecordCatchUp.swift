@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import Foundation
 
 /// When the app brings the person's EHDS record up to date by itself
@@ -62,3 +64,5 @@ extension EHDSAccount {
       ehds: ehds, issuer: issuer, username: name, password: password, createdByApp: false)
   }
 }
+
+#endif  // EHDS_HUB

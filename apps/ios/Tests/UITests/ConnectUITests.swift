@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import XCTest
 
 /// Connect to EHDS (#473, ADR-049), with the hub and Keycloak played by the
@@ -102,3 +104,5 @@ final class ConnectUITests: XCTestCase {
       "still connected")
   }
 }
+
+#endif  // EHDS_HUB

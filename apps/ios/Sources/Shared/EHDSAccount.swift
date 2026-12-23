@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#if EHDS_HUB
+
 import CryptoKit
 import Foundation
 
@@ -99,3 +101,5 @@ public struct EHDSAccount: Codable, Sendable, Equatable {
     ]
   }
 }
+
+#endif  // EHDS_HUB

@@ -128,11 +128,20 @@ struct LocalRelateView: View {
           .accessibilityIdentifier("relate-sends-at-once")
       }
       Section("On the Mac") {
-        Text("Open Klarbefund for Mac and scan the QR code it shows. It comes from TestFlight, the same beta as this app.")
-        Link(destination: URL(string: "https://testflight.apple.com/join/ssADSXX6")!) {
-          Label("Klarbefund for Mac on TestFlight", systemImage: "desktopcomputer")
-        }
-        .accessibilityIdentifier("relate-mac-app")
+        #if EHDS_HUB || RISK_OVERVIEW
+          // A TestFlight build points to the Mac beta; an App Store build must not.
+          Text("Open Klarbefund for Mac and scan the QR code it shows. It comes from TestFlight, the same beta as this app.")
+          Link(destination: URL(string: "https://testflight.apple.com/join/ssADSXX6")!) {
+            Label("Klarbefund for Mac on TestFlight", systemImage: "desktopcomputer")
+          }
+          .accessibilityIdentifier("relate-mac-app")
+        #else
+          Text("Open Klarbefund for Mac and scan the QR code it shows.")
+          Link(destination: URL(string: "https://klarbefund.mabu.red/")!) {
+            Label("About Klarbefund for Mac", systemImage: "desktopcomputer")
+          }
+          .accessibilityIdentifier("relate-mac-app")
+        #endif
         DisclosureGroup("Command-line receiver") {
           // A command line, not prose: never translated.
           Text(verbatim: "scripts/health_vault.sh receive")

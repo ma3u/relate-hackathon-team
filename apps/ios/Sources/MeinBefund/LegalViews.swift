@@ -19,8 +19,8 @@ import SwiftUI
 /// not a disclosure if the person never opens it.
 ///
 /// The wording is deliberately concrete. "We take your privacy seriously" tells
-/// a reader nothing; "the photograph never leaves this device" is a claim that
-/// can be checked, and is the one worth making.
+/// a reader nothing; "the photographs leave this device only in a file you
+/// export" is a claim that can be checked, and is the one worth making.
 struct PrivacySummary: View {
   let onClose: () -> Void
 
@@ -28,17 +28,38 @@ struct PrivacySummary: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 18) {
+          // The intended purpose, first: a compilation for a short appointment, no medical device.
+          Group {
+            Label("What Klarbefund is for", systemImage: "list.clipboard")
+              .font(.headline)
+            Text(
+              """
+              Klarbefund puts your lab values together for the conversation \
+              with your family doctor. An appointment often lasts only a few \
+              minutes, so it helps to have the values, where they come from \
+              and how they have changed at hand.
+
+              Klarbefund is not a medical device. It does not diagnose and \
+              does not recommend treatment. What your values mean is for your \
+              doctor to say.
+              """)
+              .accessibilityIdentifier("legal-purpose")
+          }
+
+          Divider()
+
           Group {
             Text("Your reports stay on this phone")
               .font(.headline)
             Text(
               """
-              The photographs never leave this device. They are kept as a PDF \
-              next to the values read from them, so a reading can be checked \
-              against the original, and both are encrypted individually, with \
-              a key that is unavailable while the phone is locked and is never \
-              restored onto another device. The store is excluded from iCloud \
-              Backup.
+              The photographs are not sent anywhere by the app; they leave \
+              this device only in a file you export or back up yourself. They \
+              are kept as a PDF next to the values read from them, so a \
+              reading can be checked against the original, and both are \
+              encrypted individually, with a key that is unavailable while \
+              the phone is locked and is never restored onto another device. \
+              The store is excluded from iCloud Backup.
               """)
           }
 
@@ -49,9 +70,14 @@ struct PrivacySummary: View {
               """
               When you ask for an explanation you choose the values, see them \
               listed, and confirm. Only those values and your question travel. \
-              Your name, date of birth and insurance number are never sent. \
-              They may be printed on the scanned page, which stays on this \
-              device and is never sent either.
+              The app adds nothing about you: not your name, your date of \
+              birth or your insurance number. The scanned page they may be \
+              printed on is not sent either.
+
+              If you pair your own Mac, your reports and Apple Health weekly \
+              means go to that Mac over your own network, without the scanned \
+              pages. Your year of birth and sex go there only if you switch \
+              that on.
               """)
           }
 
@@ -67,37 +93,8 @@ struct PrivacySummary: View {
               """)
           }
 
-          // The Klarbefund service is described only where the build offers
-          // it; TestFlight builds do not (BringYourOwnProvider.offeredKinds).
           if BringYourOwnProvider.hostedIsConfigured {
-            Group {
-              Text("Where the explanation comes from")
-                .font(.headline)
-              Text(
-                """
-                By default the model on this iPhone answers, so your question \
-                never reaches a network at all. You may instead choose the \
-                Klarbefund service, which processes in the EU, or your own Azure \
-                resource or Anthropic key, in which case your phone talks to \
-                your service directly and neither your key nor your values reach \
-                the app provider at all. Whichever is in use is named on the \
-                screen before you send.
-
-                No model vendor uses your values for training.
-                """)
-            }
-
-            Group {
-              Text("Why signing in is sometimes asked for")
-                .font(.headline)
-              Text(
-                """
-                Only the default service asks you to sign in, and only so the \
-                limit of 20 explanations a day can be counted per person. The \
-                counter stores a one-way hash and a number, not your name. With \
-                your own provider there is no sign-in and no limit.
-                """)
-            }
+            hostedServiceNotes
           } else {
             Group {
               Text("Where the explanation comes from")
@@ -111,7 +108,9 @@ struct PrivacySummary: View {
                 reach the app provider at all. Whichever is in use is named on \
                 the screen before you send.
 
-                No model vendor uses your values for training.
+                What your own provider does with the values, for example \
+                whether it stores them or uses them for training, follows from \
+                your contract with it.
                 """)
             }
           }
@@ -123,9 +122,8 @@ struct PrivacySummary: View {
               .font(.headline)
             Text(
               """
-              Klarbefund explains what a measurement is. It does not diagnose, \
-              does not assess your risk and does not recommend treatment. \
-              Values read from a photograph can be misread and are marked \
+              Klarbefund explains what a measurement is, never what your \
+              result means for you. Values read from a photograph can be misread and are marked \
               preliminary until you check them against the paper. Reference \
               ranges are shown exactly as your laboratory printed them.
 
@@ -176,6 +174,43 @@ struct PrivacySummary: View {
         ToolbarItem(placement: .confirmationAction) { Button("Done", action: onClose) }
       }
     }
+  }
+
+  /// The Klarbefund service is described only where the build has it
+  /// (`HOSTED_SERVICE`); TestFlight and App Store builds do not.
+  @ViewBuilder private var hostedServiceNotes: some View {
+    #if HOSTED_SERVICE
+        Group {
+          Text("Where the explanation comes from")
+            .font(.headline)
+          Text(
+            """
+            By default the model on this iPhone answers, so your question \
+            never reaches a network at all. You may instead choose the \
+            Klarbefund service, which processes in the EU, or your own Azure \
+            resource or Anthropic key, in which case your phone talks to \
+            your service directly and neither your key nor your values reach \
+            the app provider at all. Whichever is in use is named on the \
+            screen before you send.
+
+            What your own provider does with the values, for example \
+            whether it stores them or uses them for training, follows from \
+            your contract with it.
+            """)
+        }
+
+        Group {
+          Text("Why signing in is sometimes asked for")
+            .font(.headline)
+          Text(
+            """
+            Only the default service asks you to sign in, and only so the \
+            limit of 20 explanations a day can be counted per person. The \
+            counter stores a one-way hash and a number, not your name. With \
+            your own provider there is no sign-in and no limit.
+            """)
+        }
+    #endif
   }
 }
 

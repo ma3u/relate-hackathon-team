@@ -271,7 +271,7 @@ enum ReportExport {
       draw(
         String(
           localized:
-            "Produced by Klarbefund on this device. Not a diagnosis and not a medical device. A machine-readable FHIR R4 bundle accompanies this document."),
+            "Compiled by the patient with Klarbefund, for the conversation with the doctor. Klarbefund is not a medical device, and this is not a diagnosis. A machine-readable FHIR R4 bundle accompanies this document."),
         small, x: margin, colour: .darkGray)
       if hasScan {
         y += 4

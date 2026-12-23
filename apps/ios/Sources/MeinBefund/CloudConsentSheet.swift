@@ -140,10 +140,12 @@ struct CloudConsentSheet: View {
     switch provider {
     case .onDevice:
       return ""
-    case .hosted:
-      return String(
-        localized:
-          "The selected values go to the Klarbefund service in the EU. Your name, date of birth and the scanned image are not sent.")
+    #if HOSTED_SERVICE
+      case .hosted:
+        return String(
+          localized:
+            "The selected values go to the Klarbefund service in the EU. Your name, date of birth and the scanned image are not sent.")
+    #endif
     case .azure:
       return String(
         localized:

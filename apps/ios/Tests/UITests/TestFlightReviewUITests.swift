@@ -37,13 +37,15 @@ final class TestFlightReviewUITests: XCTestCase {
       "the hosted service is not offered by a build that cannot reach it")
   }
 
-  func testTheConnectSheetSaysWhenTheDemoHubRuns() {
-    let app = AppDriver.launch(.connect)
-    AppDriver.require(app.navigationBars["Connect to EHDS"], "the Connect sheet")
-    let hours = AppDriver.scrollTo(app.staticTexts["connect-hub-hours"], in: app)
-    XCTAssertTrue(hours.label.contains("weekdays"), hours.label)
-    XCTAssertTrue(hours.label.contains("Berlin time"), hours.label)
-  }
+  #if EHDS_HUB
+    func testTheConnectSheetSaysWhenTheDemoHubRuns() {
+      let app = AppDriver.launch(.connect)
+      AppDriver.require(app.navigationBars["Connect to EHDS"], "the Connect sheet")
+      let hours = AppDriver.scrollTo(app.staticTexts["connect-hub-hours"], in: app)
+      XCTAssertTrue(hours.label.contains("weekdays"), hours.label)
+      XCTAssertTrue(hours.label.contains("Berlin time"), hours.label)
+    }
+  #endif
 
   func testPrivacyAndSafetyCarriesTheLoincAndUcumNotices() {
     let app = AppDriver.launch(.privacy)

@@ -23,7 +23,7 @@ python3 push.py --review-notes        # the answers to App Review, never part of
 | Primary category   | Medical                                                 |
 | Secondary category | Health & Fitness                                        |
 | Name               | Klarbefund, in both locales                             |
-| Subtitle           | Read your lab report                                    |
+| Subtitle           | Read and track lab results                              |
 | Privacy policy URL | `ma3u.github.io/.../meinbefund/privacy.html`            |
 | Support URL        | the GitHub issue tracker                                |
 | Screenshots        | 5, 6.9-inch, from `DemoSeed`, not committed (see below) |

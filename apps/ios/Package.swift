@@ -21,7 +21,10 @@ let package = Package(
     .library(name: "Shared", targets: ["Shared"])
   ],
   targets: [
-    .target(name: "Shared", path: "Sources/Shared"),
+    // EHDS_HUB as in a TestFlight build, so the tests cover the hub too. The app sets it per
+    // build (project.yml); an App Store build leaves that code out.
+    .target(
+      name: "Shared", path: "Sources/Shared", swiftSettings: [.define("EHDS_HUB")]),
     .executableTarget(name: "AnalyteParity", dependencies: ["Shared"], path: "Tools/AnalyteParity"),
     .executableTarget(name: "ScanReplay", dependencies: ["Shared"], path: "Tools/ScanReplay"),
     .executableTarget(name: "LabFile", dependencies: ["Shared"], path: "Tools/LabFile"),

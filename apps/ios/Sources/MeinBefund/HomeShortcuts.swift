@@ -18,8 +18,6 @@ import SwiftUI
 /// settings and the rights over your data.
 struct HomeShortcuts: View {
   @ObservedObject var model: AppModel
-  @ObservedObject var connection: EHDSConnection
-  @AppStorage(HubFeature.shownKey) private var showsHub = false
 
   var body: some View {
     Section {
@@ -27,14 +25,9 @@ struct HomeShortcuts: View {
         title: "Trends", detail: Text("How your values moved over time"),
         systemImage: "chart.xyaxis.line", id: "home-trends"
       ) { model.showingTrends = true }
-      // A test feature (HubFeature). Someone with an account or a connection keeps the row whatever
-      // the switch says: it is where sending is switched off and the account deleted.
-      if HubFeature.isBuiltIn, showsHub || connection.account != nil || connection.isConnected {
-        ShortcutRow(
-          title: "My EHDS record", detail: Text(recordDetail),
-          systemImage: "link", id: "home-ehds"
-        ) { model.showingConnect = true }
-      }
+      #if EHDS_HUB
+        HubShortcut(model: model)
+      #endif
       // Only when there is something to review: the search used to be a menu
       // entry a person had to think of.
       if model.hasDuplicates {
@@ -46,24 +39,11 @@ struct HomeShortcuts: View {
       }
     }
   }
-
-  /// Where the record stands, in one line.
-  private var recordDetail: String {
-    guard let account = connection.account else {
-      return String(localized: "Not connected")
-    }
-    guard connection.isConnected else {
-      return String(localized: "Signed out. Open to sign in again.")
-    }
-    return connection.sendsReportsSince != nil
-      ? String(localized: "Connected as \(account.username), sending on")
-      : String(localized: "Connected as \(account.username)")
-  }
 }
 
 /// One row of the shortcuts: an icon, a title, a line under it, and the
 /// disclosure a row that opens something carries.
-private struct ShortcutRow: View {
+struct ShortcutRow: View {
   let title: LocalizedStringKey
   let detail: Text
   let systemImage: String

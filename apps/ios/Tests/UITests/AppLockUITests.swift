@@ -35,22 +35,24 @@ final class AppLockUITests: XCTestCase {
     XCTAssertFalse(app.buttons["appLock.unlock"].exists, "the lock screen is gone")
   }
 
-  func testALinkWaitsForTheUnlock() {
-    let app = launchLocked()
-    let expires = Int(Date().addingTimeInterval(120).timeIntervalSince1970)
-    let link =
-      "klarbefund://connect?ehds=https%3A%2F%2Fehds.mabu.red&issuer=https%3A%2F%2Fauth.ehds.mabu.red%2Frealms%2Fedcv&client=klarbefund-app&pairing=demo&device_code=demo&user_code=DEMO-CODE&interval=1&expires=\(expires)"
-    // As the camera app reading the QR code would open it.
-    XCUIDevice.shared.system.open(URL(string: link)!)
-    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-    if springboard.buttons["Open"].waitForExistence(timeout: 5) { springboard.buttons["Open"].tap() }
+  #if EHDS_HUB
+    func testALinkWaitsForTheUnlock() {
+      let app = launchLocked()
+      let expires = Int(Date().addingTimeInterval(120).timeIntervalSince1970)
+      let link =
+        "klarbefund://connect?ehds=https%3A%2F%2Fehds.mabu.red&issuer=https%3A%2F%2Fauth.ehds.mabu.red%2Frealms%2Fedcv&client=klarbefund-app&pairing=demo&device_code=demo&user_code=DEMO-CODE&interval=1&expires=\(expires)"
+      // As the camera app reading the QR code would open it.
+      XCUIDevice.shared.system.open(URL(string: link)!)
+      let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+      if springboard.buttons["Open"].waitForExistence(timeout: 5) { springboard.buttons["Open"].tap() }
 
-    AppDriver.require(app.buttons["appLock.unlock"], "still locked")
-    XCTAssertFalse(
-      app.navigationBars["Connect to EHDS"].waitForExistence(timeout: 3),
-      "the link did nothing while locked")
+      AppDriver.require(app.buttons["appLock.unlock"], "still locked")
+      XCTAssertFalse(
+        app.navigationBars["Connect to EHDS"].waitForExistence(timeout: 3),
+        "the link did nothing while locked")
 
-    app.buttons["appLock.unlock"].tap()
-    AppDriver.require(app.navigationBars["Connect to EHDS"], "the link, acted on after unlocking")
-  }
+      app.buttons["appLock.unlock"].tap()
+      AppDriver.require(app.navigationBars["Connect to EHDS"], "the link, acted on after unlocking")
+    }
+  #endif
 }
