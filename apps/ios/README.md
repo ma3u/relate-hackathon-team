@@ -429,6 +429,18 @@ criterion 4) beside the low and high read from it, and travels as
 text alone. `services/epa-ingest` does the same, and the golden bundle pins
 both writers to it.
 
+## Backup and restore
+
+Menu > Backup and restore writes one file with every report, its scanned pages and
+diagnostics, the profile and the consents (`Shared/BackupFile.swift`, the layout is in
+its header). The key is PBKDF2-HMAC-SHA256 of the person's password, 600,000 rounds,
+and each entry is sealed with AES-256-GCM, bound to its place in the file. A restore
+checks the whole file first, adds what is missing and changes nothing that is there.
+
+App Review Guideline 5.1.3(ii) forbids an app to store personal health information in
+iCloud. So the app uploads nothing, the person chooses the place, and a file saved to
+iCloud Drive is removed again. The store itself stays out of iCloud Backup.
+
 ## Connect to EHDS
 
 A test feature: only a build made with `Scripts/archive-and-upload.sh --testflight`

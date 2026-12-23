@@ -607,6 +607,9 @@ final class AppModel: ObservableObject {
     )
   }
 
+  // v2: the first run multiplied a microbiome panel's rows; this one repairs it.
+  private static let recodeMarker = "recodedWithDictionary.v2"
+
   /// Once per dictionary and build: every stored report's own rows through
   /// the current parser and dictionary (`LabRecoder`).
   ///
@@ -616,8 +619,7 @@ final class AppModel: ObservableObject {
   /// codes. Never loses a value, and does not read the pages again; that stays
   /// with "Read again", which can also take longer.
   private func recodeAfterUpdate(_ loaded: [LabReport]) async throws -> [LabReport] {
-    // v2: the first run multiplied a microbiome panel's rows; this one repairs it.
-    let marker = "recodedWithDictionary.v2"
+    let marker = Self.recodeMarker
     let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
     let current = "\(Analytes.codings.count)-\(build)"
     guard UserDefaults.standard.string(forKey: marker) != current else { return loaded }
@@ -738,6 +740,25 @@ final class AppModel: ObservableObject {
     } catch {
       self.error = error.localizedDescription
     }
+  }
+
+  /// The encrypted backup file, in the temporary directory until the person has saved it.
+  func makeBackup(password: String) async throws -> (file: URL, reports: Int) {
+    let file = BackupPlace.temporaryFile()
+    do {
+      return (file, try await store.writeBackup(to: file, password: password))
+    } catch {
+      try? FileManager.default.removeItem(at: file)
+      throw error
+    }
+  }
+
+  func restoreBackup(from file: URL, password: String) async throws -> ReportStore.Restored {
+    let outcome = try await store.restoreBackup(from: file, password: password)
+    // A backup from an older version goes through today's dictionary like reports after an update.
+    UserDefaults.standard.removeObject(forKey: Self.recodeMarker)
+    await refresh()
+    return outcome
   }
 
   /// Article 17, locally: every sealed file and the key that opens them.
@@ -937,6 +958,7 @@ final class AppModel: ObservableObject {
   @Published var showingConnect = false
   /// The Export to my Mac (Relate) sheet.
   @Published var showingLocalRelate = false
+  @Published var showingBackup = false
   /// The Health graph on this iPhone (Relate) sheet.
   @Published var showingOnDeviceGraph = false
   /// The research export, held until the person confirms it, when no
@@ -1040,7 +1062,7 @@ struct ContentView: View {
     NavigationStack(path: $path) {
       Group {
         if model.reports.isEmpty {
-          EmptyStateView()
+          EmptyStateView { model.showingBackup = true }
         } else {
           List {
             HomeShortcuts(model: model, connection: connection)
@@ -1230,6 +1252,14 @@ struct ContentView: View {
                 Label("Privacy and safety", systemImage: "hand.raised")
               }
             }
+            // Always there: a new iPhone has no reports yet, and that is when it is needed.
+            Section {
+              Button {
+                model.showingBackup = true
+              } label: {
+                Label("Backup and restore", systemImage: "externaldrive.badge.checkmark")
+              }
+            }
             if !model.reports.isEmpty {
               // Article 15 and 17 stay one tap from the menu; the two exports
               // for somebody else share a submenu.
@@ -1296,6 +1326,9 @@ struct ContentView: View {
     .modifier(ReportActions(model: model, path: $path, scanning: $scanning))
     .modifier(ConnectSheet(model: model, connection: connection))
     .modifier(LocalRelateSheet(model: model, export: localRelate))
+    .sheet(isPresented: $model.showingBackup) {
+      BackupView(model: model) { model.showingBackup = false }
+    }
     .onChange(of: model.profile, initial: true) { _, profile in localRelate.person = profile }
     #if DEBUG
       .task { localRelate.startUSBSelfTest() }
@@ -1349,6 +1382,7 @@ struct ContentView: View {
       // have no reason to survive a launch.
       DiagnosticsExport.removeLeftovers()
       DataExport.removeLeftovers()
+      BackupPlace.removeLeftovers()
       await model.refresh()
       // Once per version: the reports on the phone into the graph on the phone (OnDeviceGraph).
       await onDeviceGraph.migrateIfNeeded(reports: model.reports)
@@ -1404,6 +1438,8 @@ struct ContentView: View {
         // switch and the store under their own names (HealthGraphDemo).
         if DemoSeed.isRequested { await onDeviceGraph.setEnabled(true, reports: model.reports) }
         model.showingOnDeviceGraph = true
+      case .backup:
+        model.showingBackup = true
       case .relate:
         model.showingLocalRelate = true
       case .relatePaired, .relateUnreachable, .relateUSB, .relateUSBDone:
@@ -1428,12 +1464,14 @@ private struct ShareBox: Identifiable {
 /// Deliberately not a bespoke upload. There is no API into the ePA for a
 /// non-DiGA, so the citizen is the integration point, and the share sheet is
 /// what respects that rather than pretending otherwise.
-private struct ShareSheet: UIViewControllerRepresentable {
+struct ShareSheet: UIViewControllerRepresentable {
   let items: [Any]
+  var excluding: [UIActivity.ActivityType] = []
   let onDismiss: () -> Void
 
   func makeUIViewController(context: Context) -> UIActivityViewController {
     let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    controller.excludedActivityTypes = excluding
     controller.completionWithItemsHandler = { _, _, _, _ in onDismiss() }
     return controller
   }
@@ -1472,11 +1510,16 @@ private struct ArchiveBox: Identifiable {
 }
 
 private struct EmptyStateView: View {
+  let onRestore: () -> Void
+
   var body: some View {
     ContentUnavailableView {
       Label("No reports yet", systemImage: "doc.text.magnifyingglass")
     } description: {
       Text("Scan a lab report. The values stay encrypted on this device.")
+    } actions: {
+      Button("Restore a backup", action: onRestore)
+        .accessibilityIdentifier("empty-restore")
     }
   }
 }

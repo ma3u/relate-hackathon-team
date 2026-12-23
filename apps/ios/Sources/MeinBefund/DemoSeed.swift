@@ -85,6 +85,8 @@
       case programmes
       /// Health graph on this iPhone (Relate on the device).
       case graph
+      /// Backup and restore.
+      case backup
       /// Export to my Mac (Relate), before pairing.
       case relate
       /// The same, paired with a fictional Mac that cannot be reached.

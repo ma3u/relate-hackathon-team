@@ -311,6 +311,38 @@
         check(size > 0, "the diagnostics archive builds (\(size) bytes)")
         try? FileManager.default.removeItem(at: archive)
 
+        // The backup, restored into an empty store of its own. Never through "delete everything":
+        // that deletes the one store key, which on a phone also opens the person's own reports.
+        let elsewhere = FileManager.default.temporaryDirectory
+          .appendingPathComponent("SelfTestRestore", isDirectory: true)
+        try? FileManager.default.removeItem(at: elsewhere)
+        let password = BackupFile.suggestedPassword()
+        let (backup, inBackup) = try await makeBackup(password: password)
+        check(inBackup == 1, "the backup holds the report")
+        let other = ReportStore(directory: elsewhere)
+        do {
+          _ = try await other.restoreBackup(from: backup, password: password + "x")
+          check(false, "a wrong password is refused")
+        } catch { check(error as? BackupFile.Problem == .wrongPassword, "a wrong password is refused") }
+        check(try await other.load().isEmpty, "and restores nothing")
+        let whole = try Data(contentsOf: backup)
+        try whole.dropLast(40).write(to: backup)
+        do {
+          _ = try await other.restoreBackup(from: backup, password: password)
+          check(false, "a backup cut short is refused")
+        } catch { check(error as? BackupFile.Problem == .damaged, "a backup cut short is refused") }
+        check(try await other.load().isEmpty, "and restores nothing of it")
+        try whole.write(to: backup)
+        let first = try await other.restoreBackup(from: backup, password: password)
+        check(first == .init(added: 1, kept: 0), "the report is restored")
+        check(try await other.load() == [saved], "exactly as it was")
+        check(try await other.scan(for: saved.id) == scan, "with its pages, byte for byte")
+        check(try await other.diagnostics(for: saved.id) == diagnostics, "and its scan record")
+        let second = try await other.restoreBackup(from: backup, password: password)
+        check(second == .init(added: 0, kept: 1), "a second restore changes nothing")
+        try? FileManager.default.removeItem(at: backup)
+        try? FileManager.default.removeItem(at: elsewhere)
+
         // The other input: a document the laboratory itself produced. Drawn
         // here as text, so the PDF has a real text layer, which is what
         // decides `lab-issued-digital` and therefore `final`. Getting that

@@ -184,6 +184,9 @@ WHAT_TO_TEST = {
         "the next time you open it.\n"
         "- Your year of birth and sex are still sent only if you switch that "
         "on.\n"
+        "- Backup and restore, in the menu: save your reports with their "
+        "scanned pages in one file that only your password opens, and bring "
+        "them back on this or another iPhone.\n"
         "- The connection to the EHDS demo hub is now a test feature and hidden "
         "at first. Only TestFlight builds have it. If you are connected, "
         "nothing changes. Otherwise switch it on under Analysis provider > "
@@ -209,6 +212,9 @@ WHAT_TO_TEST = {
         "versucht es die App beim nächsten Öffnen wieder.\n"
         "- Geburtsjahr und Geschlecht werden weiterhin nur gesendet, wenn Sie "
         "das einschalten.\n"
+        "- Sichern und wiederherstellen, im Menü: Speichern Sie Ihre Befunde "
+        "mit den gescannten Seiten in einer Datei, die nur Ihr Passwort "
+        "öffnet, und holen Sie sie auf dieses oder ein anderes iPhone zurück.\n"
         "- Die Verbindung zum EHDS-Demo-Hub ist jetzt eine Testfunktion und "
         "zunächst ausgeblendet. Es gibt sie nur in TestFlight-Builds. Sind Sie "
         "verbunden, ändert sich nichts. Sonst schalten Sie sie unter "
@@ -253,6 +259,7 @@ No login is needed for the main features.
 - Save it to Files, then in the app tap + > Import a PDF or photo. Or print it and use + > Scan report.
 - Tap the report to see its values; tap a value for its history and source line.
 - Menu (...) > Analysis provider: who answers questions. Default: the model on the iPhone, which needs Apple Intelligence.
+- Menu > Backup and restore: writes an encrypted file with a password the user chooses. The user decides where to save it. The app does not store it in iCloud: if iCloud Drive is chosen, the app removes the file again and says why.
 - Menu > Delete all my data erases everything on the phone.
 Optional:
 - Apple Health: read only, after the system permission.
