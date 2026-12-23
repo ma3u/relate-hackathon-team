@@ -472,6 +472,8 @@ public static class Graph3DBuilder
                         node["rl"] = p["referenceLow"];
                     if (JsonHelpers.TryGetNumber(p.GetValueOrDefault("referenceHigh")) is not null)
                         node["rh"] = p["referenceHigh"];
+                    if (p.GetNonEmptyText("comparator") is { } cmp)
+                        node["cmp"] = cmp;
                 }
             }
 
@@ -532,7 +534,9 @@ public static class Graph3DBuilder
                 {
                     var lo = JsonHelpers.TryGetNumber(p.GetValueOrDefault("referenceLow"));
                     var hi = JsonHelpers.TryGetNumber(p.GetValueOrDefault("referenceHigh"));
-                    if ((lo is { } lVal && v < lVal) || (hi is { } hVal && v > hVal))
+                    // The doctor's letter's rule: a "<0.3" is only judged where the bound settles it.
+                    var (judgment, _) = DoctorLetterEngine.EvaluateAgainstRange(v, p.GetNonEmptyText("comparator"), lo, hi);
+                    if (judgment is RangeJudgment.BelowLow or RangeJudgment.AboveHigh)
                     {
                         node["out"] = 1;
                         cleanLines.Insert(Math.Min(1, cleanLines.Count), "Outside the lab's range");

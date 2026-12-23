@@ -38,7 +38,7 @@ def main(db: str) -> int:
         subprocess.run(["swift", "test", "--filter", "writeThreeDDataForParity"], cwd=ROOT / "swift", env=env,
                        check=True, capture_output=True)
         sw = json.loads(out.read_text())
-    keys = ["g", "n", "d", "dt", "val", "v", "u", "lab", "rl", "rh", "mk", "cur", "dup", "out", "rid", "sid", "r", "qid"]
+    keys = ["g", "n", "d", "dt", "val", "v", "u", "lab", "rl", "rh", "cmp", "mk", "cur", "dup", "out", "rid", "sid", "r", "qid"]
     a = {n["id"]: n for n in py["nodes"]}
     b = {n["id"]: n for n in sw["nodes"]}
     def same(x, y):  # 43.0 and 43 are one number to the page
