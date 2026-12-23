@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       - name: Relate.Net package and CLI (pinned release assets)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -112,7 +112,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
       - name: Relate.Net package (pinned release asset)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -148,6 +148,24 @@ jobs:
             $reader = [IO.StreamReader]::new($zip.GetEntry("AppxManifest.xml").Open())
             [xml]$built = $reader.ReadToEnd()
             $reader.Dispose()
+            # The app carries its own .NET, so Windows Update does not fix it: fail when Microsoft no
+            # longer supports the version in the package (issue #107).
+            $index = (Invoke-RestMethod https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json)."releases-index"
+            foreach ($file in "Klarbefund.runtimeconfig.json", "klarbefund-mcp.runtimeconfig.json") {
+              $entry = $zip.Entries | Where-Object { $_.Name -eq $file } | Select-Object -First 1
+              if (-not $entry) { throw "the package has no $file" }
+              $reader = [IO.StreamReader]::new($entry.Open())
+              $included = @(($reader.ReadToEnd() | ConvertFrom-Json).runtimeOptions.includedFrameworks)
+              $reader.Dispose()
+              if ($included.Count -eq 0) { throw "$file names no included .NET runtime" }
+              foreach ($framework in $included) {
+                $minor = ($framework.version -split "\.")[0..1] -join "."
+                $channel = $index | Where-Object { $_."channel-version" -eq $minor }
+                "${file}: $($framework.name) $($framework.version), $($channel."support-phase") until $($channel."eol-date"), latest $($channel."latest-runtime")"
+                if (-not $channel -or $channel."support-phase" -eq "eol") { throw ".NET $($framework.version) is out of support" }
+                if ($framework.version -ne $channel."latest-runtime") { "::warning::.NET $($framework.version) in the package is not the latest, $($channel."latest-runtime")" }
+              }
+            }
           } finally { $zip.Dispose() }
           [xml]$source = Get-Content Klarbefund/Package.appxmanifest -Raw
           $id = $built.Package.Identity
@@ -181,6 +199,12 @@ jobs:
               Where-Object { $_.Message -match "Klarbefund" } | Select-Object -First 5 | Format-List TimeCreated, ProviderName, Message
             throw "the app is not running 20 seconds after its start"
           }
+          # What the window looks like, with the empty graph of a new install.
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = [Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [Drawing.Point]::Empty, $screen.Size)
+          $picture.Save((Join-Path $env:RUNNER_TEMP "window.png"))
           "Running: $($app.ProcessName), window '$($app.MainWindowTitle)', from $($app.Path)"
           # The MCP server through the stable path that AI clients use.
           $alias = Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\klarbefund-mcp.exe"
@@ -189,6 +213,10 @@ jobs:
           "MCP: $answer"
           if ($answer -notmatch '"serverInfo"') { throw "klarbefund-mcp.exe did not answer initialize" }
           $app | Stop-Process
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klarbefund-windows-screenshot
+          path: ${{ runner.temp }}/window.png
       - uses: actions/upload-artifact@v4
         with:
           name: klarbefund-windows-store

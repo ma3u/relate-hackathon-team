@@ -43,9 +43,9 @@ public static class AiClientsSetup
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            var release = Path.Combine(dir.FullName, "apps", "windows", "Klarbefund.Mcp", "bin", "Release", "net8.0-windows10.0.19041.0", "win-x64", "klarbefund-mcp.exe");
+            var release = Path.Combine(dir.FullName, "apps", "windows", "Klarbefund.Mcp", "bin", "Release", "net10.0-windows10.0.19041.0", "win-x64", "klarbefund-mcp.exe");
             if (File.Exists(release)) return release;
-            var anyCpuRelease = Path.Combine(dir.FullName, "apps", "windows", "Klarbefund.Mcp", "bin", "Release", "net8.0-windows10.0.19041.0", "klarbefund-mcp.exe");
+            var anyCpuRelease = Path.Combine(dir.FullName, "apps", "windows", "Klarbefund.Mcp", "bin", "Release", "net10.0-windows10.0.19041.0", "klarbefund-mcp.exe");
             if (File.Exists(anyCpuRelease)) return anyCpuRelease;
             dir = dir.Parent;
         }
