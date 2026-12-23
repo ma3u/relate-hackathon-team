@@ -30,7 +30,7 @@ BUNDLE=red.mabu.meinbefund
 LOCALE="${LOCALE:-en}"
 OUT="${OUT:-appstore/screenshots/$LOCALE}"
 SEED="${SEED:--MBDemoSeed}"
-read -r -a SCREENS <<<"${SCREENS:-list detail consent settings privacy}"
+read -r -a SCREENS <<<"${SCREENS:-list detail trends consent privacy}"
 
 settle() { python3 -c "import time; time.sleep($1)"; }
 

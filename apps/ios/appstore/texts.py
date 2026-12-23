@@ -101,11 +101,9 @@ Scanning, reading, coding, storing and exporting run on the device. Explanations
 
 PLEASE NOTE
 
-Klarbefund explains what a measurement is, never what your result means for you. Values read from a photograph can be misread and are marked preliminary until you check them against the paper. Reference ranges are shown exactly as your laboratory printed them.
+Klarbefund explains what a measurement is and compares it with the range your laboratory printed and with published ranges. What that means for you is for your doctor to say. Values read from a photograph can be misread and are marked preliminary until you check them against the paper. Reference ranges are shown exactly as your laboratory printed them.
 
-Always consult a doctor before making any decision about your health.
-
-Available in English and German.""",
+Always consult a doctor before making any decision about your health.""",
 
 "de-DE": """Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer Hausarztpraxis zusammen. Ein Termin dauert oft nur wenige Minuten. Mit Klarbefund haben Sie Ihre Werte, ihre Herkunft und ihren Verlauf griffbereit.
 
@@ -119,8 +117,8 @@ WAS DIE APP TUT
 • Liest Werte, Einheiten und Referenzbereiche aus der Tabelle
 • Codiert jeden Analyten nach LOINC, mit UCUM-Einheiten
 • Zeigt zu jedem Wert Seite und Zeile, damit nichts unüberprüfbar bleibt
-• Listet auf, was sie nicht zuordnen und welche Zeilen sie nicht lesen konnte, statt es stillschweigend zu verwerfen
-• Zeichnet einen Verlauf für alles, was mehr als einmal gemessen wurde, und kennzeichnet, welche Punkte aus einem Originaldokument des Labors stammen und welche aus einem Foto gelesen wurden
+• Listet auf, was sie nicht zuordnen und welche Zeilen sie nicht lesen konnte, statt es zu verwerfen
+• Zeichnet den Verlauf mehrfach gemessener Werte und kennzeichnet, welche Punkte aus einem Originaldokument des Labors stammen und welche aus einem Foto
 • Erklärt in einem Satz, was ein Messwert ist: eine Definition des Tests, nie eine Deutung Ihres Ergebnisses
 • Zitiert veröffentlichte Referenzbereiche mit der Leitlinie oder Studie dahinter und einem Link darauf, neben dem Bereich, den Ihr eigenes Labor gedruckt hat
 • Liest das Display einer Körperanalysewaage vom Foto, damit eine Messung aus dem Fitnessstudio in denselben Verlauf einfließt
@@ -147,11 +145,9 @@ Scannen, Lesen, Codieren, Speichern und Exportieren laufen auf dem Gerät. Das E
 
 BITTE BEACHTEN
 
-Klarbefund erklärt, was ein Messwert ist, nie, was Ihr Ergebnis für Sie bedeutet. Aus einem Foto gelesene Werte können falsch erkannt werden und gelten als vorläufig, bis Sie sie mit dem Papier abgleichen. Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat.
+Klarbefund erklärt, was ein Messwert ist, und vergleicht ihn mit dem Bereich, den Ihr Labor gedruckt hat, und mit veröffentlichten Bereichen. Was das für Sie bedeutet, sagt Ihnen Ihre Ärztin oder Ihr Arzt. Aus einem Foto gelesene Werte können falsch erkannt werden und gelten als vorläufig, bis Sie sie mit dem Papier abgleichen. Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat.
 
-Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen.
-
-Verfügbar auf Englisch und Deutsch."""
+Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen."""
 }
 
 WHATS_NEW = {

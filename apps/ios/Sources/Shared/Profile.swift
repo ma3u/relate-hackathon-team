@@ -23,7 +23,8 @@ import Foundation
 /// a preference. The one exception is which provider answers questions, which
 /// is a setting rather than health data.
 ///
-/// It never leaves the device. The analysis request carries values and their
+/// It leaves the device in one case only: year of birth and sex go to the person's own Mac when
+/// they switch that on (`LocalRelateExport.sendsPerson`). The analysis request carries values and their
 /// codes and is refused server-side if it carries anything that identifies a
 /// person (ADR-034); this type is not part of that request and a test asserts
 /// it stays that way.

@@ -122,8 +122,10 @@ struct PrivacySummary: View {
               .font(.headline)
             Text(
               """
-              Klarbefund explains what a measurement is, never what your \
-              result means for you. Values read from a photograph can be misread and are marked \
+              Klarbefund explains what a measurement is and compares it with \
+              the range your laboratory printed and with published ranges. \
+              What that means for you is for your doctor to say. \
+              Values read from a photograph can be misread and are marked \
               preliminary until you check them against the paper. Reference \
               ranges are shown exactly as your laboratory printed them.
 
