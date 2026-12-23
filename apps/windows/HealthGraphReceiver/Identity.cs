@@ -226,6 +226,6 @@ public sealed record ReceiverIdentity(
     {
         using var ephemeral = X509Certificate2.CreateFromPem(CertificatePem, KeyPem);
         var pfxBytes = ephemeral.Export(X509ContentType.Pkcs12);
-        return new X509Certificate2(pfxBytes, (string?)null, X509KeyStorageFlags.Exportable);
+        return X509CertificateLoader.LoadPkcs12(pfxBytes, null, X509KeyStorageFlags.Exportable);
     }
 }
