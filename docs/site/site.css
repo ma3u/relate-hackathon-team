@@ -53,12 +53,14 @@ nav.links a.cta{color:var(--bg);background:var(--blue);padding:9px 16px;border-r
 .toc a:hover{color:var(--ink);background:var(--hover-soft)}
 .toc a[aria-current="true"]{color:var(--ink);background:var(--hover);box-shadow:inset 3px 0 0 var(--blue)}
 .toc>a{margin-top:8px;padding-left:44px}
-@media (max-width:1220px){.menu-btn:not([hidden]){display:inline-flex}}
-@media (min-width:1221px){.toc{display:none}}
+@media (max-width:1259px){.menu-btn:not([hidden]){display:inline-flex}}
+@media (min-width:1260px){.toc{display:none}}
 @media (min-width:761px){.toc{right:auto;width:400px;border-right:1px solid var(--line);border-radius:0 0 14px 0}}
 @media (forced-colors: active){.toc a[aria-current="true"]{outline:2px solid CanvasText}.menu-btn{border-color:ButtonText}}
-/* Up to 1220 px the section links do not fit in one line: the menu holds them (pages with a menu only) */
-@media (max-width:1220px){header.top:has(.menu-btn) nav.links>a:not(.cta){display:none}nav.links{gap:14px}}
+/* Pages with a menu have more links than the text column is wide: their header is wider and set closer.
+   Up to 1259 px the links do not fit in one line: the menu holds them. The width is also in site.js. */
+@media (min-width:1260px){header.top:has(.menu-btn) .wrap{max-width:max(var(--wrap),1240px)}header.top:has(.menu-btn) nav.links{gap:16px}}
+@media (max-width:1259px){header.top:has(.menu-btn) nav.links>a:not(.cta){display:none}nav.links{gap:14px}}
 @media (max-width:760px){nav.links>a:not(.cta){display:none}nav.links{gap:10px}header.top .wrap{gap:12px;padding:0 16px}}
 @media (max-width:400px){.brand{font-size:16px;gap:8px}nav.links a.cta{padding:8px 12px;font-size:14px}.langs a{min-width:34px;padding:0 8px}}
 /* below 380px the brand shows its icon only; the name stays for screen readers (sr-only, not display:none) */
@@ -247,6 +249,7 @@ footer a{color:var(--soft)}
 .toc .theme-btn[aria-pressed="true"] .sw{background:var(--blue);border-color:var(--blue)}
 .toc .theme-btn[aria-pressed="true"] .sw::after{transform:translateX(16px);background:var(--on-accent)}
 @media (max-width:1220px){header.top .theme-btn.in-nav{display:none}}
+@media (max-width:1259px){header.top:has(.menu-btn) .theme-btn.in-nav{display:none}}
 @media (prefers-reduced-motion: reduce){.toc .theme-btn .sw::after{transition:none}}
 @media (forced-colors: active){.theme-btn{border-color:ButtonText}.toc .theme-btn[aria-pressed="true"] .sw{background:Highlight}}
 
