@@ -80,6 +80,12 @@ nav.links a.cta{color:var(--bg);background:var(--blue);padding:9px 16px;border-r
 .hero-net{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hero .wrap{position:relative;z-index:1}
 .hero .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.award{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 16px;border:1px solid var(--amber);border-radius:999px;color:var(--ink);font-size:15px;line-height:1.35}
+.award b{color:var(--amber)}
+.award .cup{font-size:19px}
+.award .more{color:var(--blue);white-space:nowrap}
+.award:hover{text-decoration:none;background:var(--hover-soft)}
+.award:hover .more{text-decoration:underline}
 .kicker{color:var(--teal);font-weight:700;letter-spacing:.09em;text-transform:uppercase;font-size:13px;margin:0 0 14px}
 h1{font-size:clamp(38px,5.4vw,64px);line-height:1.04;letter-spacing:-1.5px;margin:0 0 20px}
 h1 .grad{background:linear-gradient(90deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}

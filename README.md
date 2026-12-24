@@ -2,7 +2,7 @@
 
 **My lab reports and Apple Watch, in one Neo4j Relate graph on my own iPhone and Mac. Encrypted, local, no cloud. Claude reads it read-only, through an MCP server on Relate.**
 
-Our submission to the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)** (NODES 2026). *MyHealthCoach* is the project; **Klarbefund** is the app it ships as, on iPhone, Mac, Android and Windows.
+🏆 **[Second place](https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s)** in the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)** (NODES 2026). *MyHealthCoach* is the project; **Klarbefund** is the app it ships as, on iPhone, Mac, Android and Windows.
 
 > **Judges: [JUDGES.md](JUDGES.md)** has the 1-, 5- and 15-minute paths. In one minute, without installing anything: **[query the sample graph with Relate in your browser](https://klarbefund.mabu.red/try/)** (Relate's WebAssembly build) and **[explore it in 3D](https://klarbefund.mabu.red/3d/)**. In five: `relate query --database examples/health-graph/health.rl --read-only` and the commands in [Try it with the sample graph](#try-it-with-the-sample-graph). Then: [Who it helps](#who-it-helps) · [Where Relate does the work](#where-relate-does-the-work).
 
@@ -12,7 +12,7 @@ Our submission to the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)
 | 🌐 **Website** | [klarbefund.mabu.red](https://klarbefund.mabu.red/) (English) and [klarbefund.mabu.red/de/](https://klarbefund.mabu.red/de/) (Deutsch): Klarbefund for iPhone and Mac explained, with the TestFlight, Android beta and Microsoft Store links |
 | 🧊 **Live 3D demo** | [klarbefund.mabu.red/3d/](https://klarbefund.mabu.red/3d/): the 3D view of the Mac app on the synthetic sample graph, in the browser. Rebuild with `scripts/build_site_demo.py` |
 | 🖥️ **Interactive presentation** | [klarbefund.mabu.red/slides.html](https://klarbefund.mabu.red/slides.html) |
-| 🏆 **Devpost** | [MyHealthCoach on Devpost](https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s) |
+| 🏆 **Devpost** | [MyHealthCoach on Devpost](https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s): winner, second place |
 | 📱💻 **iPhone and Mac apps (TestFlight)** | [testflight.apple.com/join/ssADSXX6](https://testflight.apple.com/join/ssADSXX6): one link for Klarbefund on iPhone and [Klarbefund for Mac](docs/MAC.md) (pair, seal, connect Claude with one click, no scripts). Both are in beta, so TestFlight only, not on the App Store |
 | 🤖 **Android app (beta)** | [appdistribution.firebase.dev/i/794c9bdb3de357e0](https://appdistribution.firebase.dev/i/794c9bdb3de357e0): Klarbefund for Android, a beta on Firebase App Distribution (sign in with a Google account, then install the tester app). Its own Relate graph, the same QR pairing; keys in the Android Keystore |
 | 🪟 **Windows app (Microsoft Store)** | [apps.microsoft.com/detail/9n03bjv0prjq](https://apps.microsoft.com/detail/9n03bjv0prjq): Klarbefund for Windows, its own Relate graph through Relate.Net, the key in the TPM, the same QR pairing. Source: [`apps/windows`](apps/windows) |
