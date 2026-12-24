@@ -1246,7 +1246,7 @@ function scoreRow(x) {
   const tip = [x.source, ...Object.entries(x.inputs || {}).map(([k, v]) => `${k}: ${v}`), x.note || ""].filter(Boolean).join("\n");
   if (x.value == null) return `<div class="sc" title="${esc(tip)}"><span class="lt" style="background:#444c58"></span><span><b>${esc(x.name)}</b> <span class="age">${esc(x.note || t("notComputed"))}</span></span></div>`;
   return `<div class="sc" title="${esc(tip)}"><span class="lt" style="background:${LIGHT[x.light] || "#444c58"}"></span>` +
-    `<span><b>${esc(x.name)}</b> ${fmtScore(x.value)}${x.unit ? " " + esc(x.unit) : ""}${x.band ? " · " + esc(x.band) : ""}` +
+    `<span><b>${esc(x.name)}</b> ${esc(x.comparator || "")}${fmtScore(x.value)}${x.unit ? " " + esc(x.unit) : ""}${x.band ? " · " + esc(x.band) : ""}` +
     `${x.date ? ` <span class="age">· ${esc(ago(x.date))}</span>` : ""}</span></div>`;
 }
 function offRow(r) {
@@ -1294,11 +1294,11 @@ function findingText(f) {
   const u = x => String(x || "").replace("mm[Hg]", "mmHg").replace("{1.73_m2}", "1.73 m²");
   if (f.values && f.values.length) return f.values.map(v => {
     const c = codeNode.get(v.code), e = c && explainedBy(c, v.date);  // creatine and creatinine, exercise and NT-proBNP
-    return `${v.name} ${n(v.value)} ${u(v.unit)} (${ago(v.date)}, ${TRIGGER[v.trigger] || v.trigger}` +
+    return `${v.name} ${v.comparator || ""}${n(v.value)} ${u(v.unit)} (${ago(v.date)}, ${TRIGGER[v.trigger] || v.trigger}` +
       (e ? t("explainedColon", e.n) : "") + `)`;
   }).join("; ");
   const d = f.detail || {};
-  if (d.limit != null) return t("peak", `${n(d.value)} ${u(d.unit)}`, ago(d.date), d.limit);
+  if (d.limit != null) return t("peak", `${d.comparator || ""}${n(d.value)} ${u(d.unit)}`, ago(d.date), d.limit);
   if (d.lowWeeks != null) return t("lowWeeks", d.lowWeeks, d.weeks, n(d.lowest));
   if (d.missing) return t("onlyYou");
   if (d.value != null) return `FIB-4 ${n(d.value)} (${ago(d.date)})`;
@@ -1508,7 +1508,7 @@ function protoCard(p) {
   if (p.lastAnswered) h += `<div class="hint" style="margin-top:4px">${esc(t("storedOn", dayOf(p.lastAnswered.authored)))}</div>`;
   if (p.labs) {
     h += `<div class="hint" style="margin-top:8px"><b>${t("nutrients")}</b></div>`;
-    h += p.labs.values.length ? `<div class="codes">` + p.labs.values.map(v => `${esc(v.name)} ${esc(String(v.value))} ${esc(v.unit || "")} · ${esc((v.date || "").slice(0, 10))} · ${esc(v.status)}`).join("<br>") + `</div>`
+    h += p.labs.values.length ? `<div class="codes">` + p.labs.values.map(v => `${esc(v.name)} ${esc((v.comparator || "") + v.value)} ${esc(v.unit || "")} · ${esc((v.date || "").slice(0, 10))} · ${esc(v.status)}`).join("<br>") + `</div>`
       : `<div class="hint">${t("noneMeasured")}</div>`;
     p.labs.notes.forEach(x => h += `<div class="note" style="font-size:11px;margin-top:4px">${esc(x)}</div>`);
     if (p.labs.missing.length) h += `<div class="hint" style="margin-top:4px"><b>${t("askDoctor")}</b> ${p.labs.missing.map(esc).join("; ")}.</div>`;

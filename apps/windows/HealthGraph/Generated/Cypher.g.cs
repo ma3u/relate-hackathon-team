@@ -430,13 +430,16 @@ public static class Cypher
     public const string AnamnesisFib4 = """
     MATCH (p:Patient)-[:HAS_OBSERVATION]->(a:Observation)-[:CODED_BY]->(:LoincCode {code: '1920-8'})
     WHERE a.duplicateOf IS NULL AND p.birthYear IS NOT NULL AND a.valueQuantity > 0
+      AND coalesce(a.comparator, '') = ''
     MATCH (p)-[:HAS_OBSERVATION]->(l:Observation)-[:CODED_BY]->(:LoincCode {code: '1742-6'})
     WHERE l.duplicateOf IS NULL AND l.effectiveDate = a.effectiveDate AND l.valueQuantity > 0
+      AND coalesce(l.comparator, '') = ''
     WITH p, a, l ORDER BY a.effectiveDate DESC
     WITH p, collect([a, l])[0] AS day
     WITH p, day[0] AS a, day[1] AS l
     OPTIONAL MATCH (p)-[:HAS_OBSERVATION]->(t:Observation)-[:CODED_BY]->(tc:LoincCode)
     WHERE tc.code IN ['777-3', '26515-7'] AND t.duplicateOf IS NULL AND t.valueQuantity > 0
+      AND coalesce(t.comparator, '') = ''
     RETURN a.effectiveDate AS date, toInteger(substring(a.effectiveDate, 0, 4)) - p.birthYear AS age,
            a.valueQuantity AS ast, a.unit AS astUnit, l.valueQuantity AS alt, l.unit AS altUnit,
            collect([t.effectiveDate, t.valueQuantity]) AS platelets
@@ -449,10 +452,10 @@ public static class Cypher
 
     public const string AnamnesisExerciseBp = """
     MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(:LoincCode {code: '87739-9'})
-    WHERE o.valueQuantity IS NOT NULL
+    WHERE o.valueQuantity IS NOT NULL AND coalesce(o.comparator, '') IN ['', '>', '>=']
     WITH p, o ORDER BY o.effectiveDate DESC, o.valueQuantity DESC
     WITH p, collect(o)[0] AS o
-    RETURN o.effectiveDate AS date, o.valueQuantity AS value, o.unit AS unit, p.gender AS sex
+    RETURN o.effectiveDate AS date, o.valueQuantity AS value, o.comparator AS comparator, o.unit AS unit, p.gender AS sex
     """;
 
     public const string AnamnesisSpo2 = """

@@ -80,10 +80,16 @@ public struct DoctorLetter {
     public let performer: String?
     /// The guideline range in this unit valid on this date, if the knowledge layer has one.
     public var guideline: Range?
-    /// Against the guideline range, else against the lab's printed range; nil without either.
+    /// Against the guideline range, else against the lab's printed range; nil without either, and for a
+    /// printed "<5" or ">90" that does not settle it (`isOpen`).
     public var flag: Flag?
     /// True when `flag` was judged against the lab's printed range.
     public var flagByLab = false
+    /// Printed only as a limit that its range does not settle: it cannot be judged.
+    public var isOpen: Bool {
+      flag == nil && number != nil && DoctorLetter.isLimit(comparator)
+        && (guideline?.low != nil || guideline?.high != nil || labLow != nil || labHigh != nil)
+    }
 
     /// One marker in one unit: a trend compares only values of the same unit.
     var key: String { "\(code ?? display)|\((unit ?? "").lowercased())" }
@@ -211,6 +217,8 @@ public struct DoctorLetter {
   public var priorities: [Priority] = []
   /// Markers outside a range that the short letter leaves out (over its limit, or the newest value is old).
   public var setAside: [String] = []
+  /// Newest values printed only as a limit that their range does not settle: neither inside nor outside.
+  public var unjudged: [LabValue] = []
 
   /// The person's own answer about exercise (the anamnesis `exercise` question), if given.
   public var exerciseAnswer: Answer? { answers.first { $0.linkId == "exercise" } }
@@ -265,16 +273,23 @@ public struct DoctorLetter {
     return .ok
   }
 
-  /// A printed "<5" or ">90" is only judged where the bound settles it: "<5" against an upper limit
-  /// of 0.5 may be anything below 5, so it is not flagged; "<5" under a lower limit of 10 is low.
+  static func isLimit(_ comparator: String?) -> Bool {
+    ["<", "<=", "≤", ">", ">=", "≥"].contains(comparator?.trimmingCharacters(in: .whitespaces) ?? "")
+  }
+
+  /// A printed "<5" or ">90" is only judged where the limit settles it, the rule of health_graph/bounds.py:
+  /// "<5" under a lower limit of 5 is low, "<5" with an upper limit of 6 is within; "<5" against 0.5, or
+  /// against 3 to 30, may be inside or outside: nil, "cannot be judged", never `.ok`.
   static func flag(_ value: Double, comparator: String?, low: Double?, high: Double?) -> Flag? {
-    switch comparator?.trimmingCharacters(in: .whitespaces) {
-    case "<"?, "<="?, "≤"?:
-      if let low, value <= low { return .low }
+    let c = comparator?.trimmingCharacters(in: .whitespaces) ?? ""
+    switch c {
+    case "<", "<=", "≤":
+      if let low, value < low || (value == low && c == "<") { return .low }
       if let high, value > high { return nil }
-      return .ok
-    case ">"?, ">="?, "≥"?:
-      if let high, value >= high { return .high }
+      // A lower limit of 0 rules nothing out: a measured amount is never below it.
+      return low == nil || low == 0 ? .ok : nil
+    case ">", ">=", "≥":
+      if let high { return value > high || (value == high && c == ">") ? .high : nil }
       if let low, value < low { return nil }
       return .ok
     default:
@@ -509,7 +524,7 @@ extension HealthStore {
     var analyteOf: [String: String] = [:]
     for (code, rs) in ranges { if let a = rs.compactMap(\.analyte).first { analyteOf[code] = a } }
     let riskMarkers = Set(try objects(Cypher.letterRisks).flatMap { $0["codes"] as? [String] ?? [] })
-    (letter.priorities, letter.setAside) = L.prioritize(
+    (letter.priorities, letter.setAside, letter.unjudged) = L.prioritize(
       labReports.flatMap(\.values).filter { relevant($0.code) }, ranges: ranges, analyteOf: analyteOf,
       riskMarkers: riskMarkers, sex: sex, today: today)
     return letter

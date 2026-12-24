@@ -38,7 +38,7 @@ from __future__ import annotations
 import datetime as dt
 import math
 
-from . import untrusted
+from . import bounds, untrusted
 
 QUESTIONNAIRE = {
     "id": "klarbefund-anamnesis",
@@ -343,17 +343,21 @@ RETURN key, a.authored AS authored, a.labels AS labels, a.text AS text
 """
 
 # FIB-4 inputs: the newest day with AST and ALT (U/L; ukat/L is converted), the age then,
-# and every platelet count; the code takes the one nearest that day, within 14 days.
+# and every platelet count; the code takes the one nearest that day, within 14 days. A score
+# needs exact numbers: a value printed as a limit ("<5") is left out.
 FIB4 = """
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(a:Observation)-[:CODED_BY]->(:LoincCode {code: '1920-8'})
 WHERE a.duplicateOf IS NULL AND p.birthYear IS NOT NULL AND a.valueQuantity > 0
+  AND coalesce(a.comparator, '') = ''
 MATCH (p)-[:HAS_OBSERVATION]->(l:Observation)-[:CODED_BY]->(:LoincCode {code: '1742-6'})
 WHERE l.duplicateOf IS NULL AND l.effectiveDate = a.effectiveDate AND l.valueQuantity > 0
+  AND coalesce(l.comparator, '') = ''
 WITH p, a, l ORDER BY a.effectiveDate DESC
 WITH p, collect([a, l])[0] AS day
 WITH p, day[0] AS a, day[1] AS l
 OPTIONAL MATCH (p)-[:HAS_OBSERVATION]->(t:Observation)-[:CODED_BY]->(tc:LoincCode)
 WHERE tc.code IN ['777-3', '26515-7'] AND t.duplicateOf IS NULL AND t.valueQuantity > 0
+  AND coalesce(t.comparator, '') = ''
 RETURN a.effectiveDate AS date, toInteger(substring(a.effectiveDate, 0, 4)) - p.birthYear AS age,
        a.valueQuantity AS ast, a.unit AS astUnit, l.valueQuantity AS alt, l.unit AS altUnit,
        collect([t.effectiveDate, t.valueQuantity]) AS platelets
@@ -365,13 +369,13 @@ MATCH (:Patient)-[:HAS_SCORE]->(s:ScoreResult)-[:OF]->(:RiskScore {id: 'fib4'})
 RETURN s.value AS value, s.computedAt AS computedAt, s.band AS band
 """
 
-# The highest peak systolic pressure of the newest exercise test.
+# The highest peak systolic pressure of the newest exercise test; a ">200" is at least that, a "<200" says nothing.
 EXERCISE_BP = """
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(:LoincCode {code: '87739-9'})
-WHERE o.valueQuantity IS NOT NULL
+WHERE o.valueQuantity IS NOT NULL AND coalesce(o.comparator, '') IN ['', '>', '>=']
 WITH p, o ORDER BY o.effectiveDate DESC, o.valueQuantity DESC
 WITH p, collect(o)[0] AS o
-RETURN o.effectiveDate AS date, o.valueQuantity AS value, o.unit AS unit, p.gender AS sex
+RETURN o.effectiveDate AS date, o.valueQuantity AS value, o.comparator AS comparator, o.unit AS unit, p.gender AS sex
 """
 
 # Apple Watch weeks with mean blood oxygen below 95 % in the last year.
@@ -387,11 +391,11 @@ def _days(a: str, b: str) -> int:
     return (dt.date.fromisoformat(b[:10]) - dt.date.fromisoformat(a[:10])).days
 
 
-def _flag(value: float, low, high) -> str:
-    if high is not None and value > high:
-        return "high"
-    if low is not None and value < low:
-        return "low"
+def _flag(value: float, low, high, comparator: str | None = None) -> str:
+    """"high", "low", "at_limit", "at_limit_low", "ok", or "open": a "<5" or ">90" that does not settle it."""
+    side = bounds.judge(value, comparator, low, high)
+    if side != bounds.OK or bounds.is_limit(comparator):  # how near a limit's true value is, nobody knows
+        return side
     if high is not None and high > 0 and value >= high * (1 - NEAR):
         return "at_limit"
     if low is not None and low > 0 and value <= low * (1 + NEAR):
@@ -401,15 +405,15 @@ def _flag(value: float, low, high) -> str:
 
 def judge(row: dict, today: str) -> dict:
     """One analyte's newest value, judged against the guideline (else the lab's) range."""
-    value = row["value"]
+    value, comparator = row["value"], row.get("comparator")
     guideline = row["low"] is not None or row["high"] is not None
     low, high = (row["low"], row["high"]) if guideline else (row["labLow"], row["labHigh"])
-    out = {k: row[k] for k in ("group", "code", "display", "value", "unit", "date")}
+    out = {k: row.get(k) for k in ("group", "code", "display", "value", "comparator", "unit", "date")}
     out["ageDays"] = _days(row["date"], today)
     out["range"] = {"low": low, "high": high, "basis": "guideline" if guideline else "lab",
                     "source": row["source"] if guideline else "the lab's printed range"}
-    out["flag"] = _flag(value, low, high) if (low is not None or high is not None) else "no_range"
-    lab = _flag(value, row["labLow"], row["labHigh"]) if guideline else out["flag"]
+    out["flag"] = _flag(value, low, high, comparator) if (low is not None or high is not None) else "no_range"
+    lab = _flag(value, row["labLow"], row["labHigh"], comparator) if guideline else out["flag"]
     out["labFlag"] = lab
     if guideline and lab == "high" and out["flag"] not in ("high", "at_limit"):
         out["flag_lab_only"] = True
@@ -467,11 +471,14 @@ def plan(conn, today: str | None = None) -> dict:
         known["bone_density"] = f"bone density scan on {facts_row['boneDensity']}"
     recent = {k: a for k, a in answered.items() if a["authored"] and _days(a["authored"], today) <= ANSWER_DAYS}
 
-    findings, rechecks = [], []
+    findings, rechecks, unjudged = [], [], []
     for g in GROUPS:
         v = values.get(g["id"])
-        if v and v["ageDays"] > OLD_DAYS and v["flag"] not in ("ok", "no_range"):
+        if v and v["ageDays"] > OLD_DAYS and v["flag"] not in ("ok", "no_range", "open"):
             rechecks.append({**v, "name": g["name"]})
+        elif v and v["ageDays"] <= OLD_DAYS and v["flag"] == "open" and not v.get("flag_lab_only"):
+            unjudged.append({"name": g["name"], **{k: v[k] for k in ("display", "value", "comparator", "unit",
+                                                                     "date", "range")}})
     for rule in RULES:
         hits: list[dict] = []
         detail = None
@@ -503,7 +510,7 @@ def plan(conn, today: str | None = None) -> dict:
             if r and r["value"] is not None:
                 limit = 190 if (r["sex"] or "").lower() == "female" else 210
                 if r["value"] >= limit and _days(r["date"], today) <= 3 * 365:
-                    detail = {"value": r["value"], "unit": r["unit"], "date": r["date"], "limit": limit}
+                    detail = {"value": r["value"], "comparator": r["comparator"], "unit": r["unit"], "date": r["date"], "limit": limit}
                     hits = [{"code": "87739-9"}]
         elif kind == "spo2":
             r = _one(conn, SPO2, {"since1y": since1y})
@@ -556,7 +563,8 @@ def plan(conn, today: str | None = None) -> dict:
             "findings": findings, "known": [{"fact": k, "detail": v} for k, v in known.items()],
             "questions": questions, "skipped": skipped,
             "rechecks": [{"name": r["name"], "display": r["display"], "date": r["date"], "flag": r["flag"],
-                          "ageDays": r["ageDays"]} for r in rechecks]}
+                          "ageDays": r["ageDays"]} for r in rechecks],
+            "unjudged": unjudged}  # printed only as a limit that does not settle it: never "within range"
 
 
 # ── storing answers ──────────────────────────────────────────────────────────

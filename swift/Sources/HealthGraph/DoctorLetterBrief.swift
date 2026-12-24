@@ -96,7 +96,7 @@ extension DoctorLetter {
   static func prioritize(
     _ values: [LabValue], ranges: [String: [Range]], analyteOf: [String: String], riskMarkers: Set<String>,
     sex: String?, today: String
-  ) -> ([Priority], [String]) {
+  ) -> ([Priority], [String], [LabValue]) {
     var groups: [String: [LabValue]] = [:]
     for v in values where v.number != nil {
       groups[v.code.flatMap { analyteOf[$0] } ?? v.key, default: []].append(v)
@@ -104,11 +104,13 @@ extension DoctorLetter {
     let cutoff = addDays(today, -staleDays)
     var found: [Priority] = []
     var aside: [String] = []
+    var open: [LabValue] = []
     for (analyte, vs) in groups {
       // The newest value; on one day, a judged one first.
       let sorted = vs.sorted { a, b in
         a.date != b.date ? a.date < b.date : (a.flag == nil ? 0 : 1) < (b.flag == nil ? 0 : 1)
       }
+      if let last = sorted.last, last.isOpen, last.date >= cutoff { open.append(last) }
       guard let newest = sorted.last, let n = newest.number, newest.flag == .high || newest.flag == .low else { continue }
       if newest.date < cutoff {
         aside.append(newest.display)
@@ -139,7 +141,8 @@ extension DoctorLetter {
     let yellows = found.filter { $0.level == .yellow }.sorted(by: order)
     let kept = Array(reds.prefix(redLimit)) + Array(yellows.prefix(yellowLimit))
     aside += reds.dropFirst(redLimit).map(\.display) + yellows.dropFirst(yellowLimit).map(\.display)
-    return (kept, aside.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending })
+    return (kept, aside.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending },
+            open.sorted { $0.display.localizedCaseInsensitiveCompare($1.display) == .orderedAscending })
   }
 
   // MARK: Content
@@ -189,6 +192,12 @@ extension DoctorLetter {
         "Also outside a range, not listed here (older than 18 months, or beyond the limit of seven topics): ",
         "Ebenfalls außerhalb eines Bereichs, hier nicht aufgeführt (älter als 18 Monate oder über sieben Themen hinaus): ")
         + setAside.joined(separator: ", ") + ".", note: true))
+    }
+    if !unjudged.isEmpty {
+      top.append(.paragraph(s(
+        "Printed only as a limit (< or >) that its range does not settle, cannot be judged: ",
+        "Nur als Grenzwert (< oder >) angegeben, mit dem Bereich nicht beurteilbar: ")
+        + unjudged.map { "\($0.display) \(w.value($0)) (\(w.date($0.date)))" }.joined(separator: ", ") + ".", note: true))
     }
     sections.append(Section(title: s("What I would like to discuss", "Worüber ich sprechen möchte"), blocks: top))
 

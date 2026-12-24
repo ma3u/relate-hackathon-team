@@ -17,7 +17,7 @@
 import argparse
 import sys
 
-from . import fhir, store
+from . import bounds, fhir, store
 from .queries import QUERIES
 
 
@@ -287,7 +287,7 @@ def main(argv=None) -> int:
                 print(json.dumps(plan, ensure_ascii=False, indent=1))
                 return 0
             for f in plan["findings"]:
-                vals = "; ".join(f"{v['name']} {v['value']} {v['unit']} ({v['date']}, {v['trigger']})"
+                vals = "; ".join(f"{v['name']} {v['comparator'] or ''}{v['value']} {v['unit']} ({v['date']}, {v['trigger']})"
                                  for v in f["values"]) or json.dumps(f["detail"], ensure_ascii=False)
                 print(f"finding  {f['id']:16} {vals}")
                 for test in f["tests"]:
@@ -296,6 +296,9 @@ def main(argv=None) -> int:
                 print(f"known    {k['fact']:16} {k['detail']}")
             for r in plan["rechecks"]:
                 print(f"recheck  {r['name']:16} {r['date']} ({r['flag']}, {r['ageDays']} days old)")
+            for u in plan["unjudged"]:
+                print(f"unjudged {u['name']:16} {u['comparator']}{u['value']:g} {u['unit']} ({u['date']}): "
+                      f"{bounds.CANNOT}")
             for s in plan["skipped"]:
                 print(f"skip     {s['key']:16} {s['reason'][:100]}")
             for q in plan["questions"]:
@@ -342,7 +345,9 @@ def main(argv=None) -> int:
             print(f"smoking: {args.smoker} ({'from the anamnesis' if said else 'no anamnesis answer, assumed'})")
         stored = 0
         for s in risk.compute_scores(conn, age, p["g"], args.smoker == "yes", args.region):
-            if s.id and s.value is not None:
+            if s.id and s.comparator:  # the graph stores numbers, and this one is only a limit
+                print(f"{s.name}: {s.comparator}{s.value:.2f}, only a limit, not stored")
+            elif s.id and s.value is not None:
                 n = knowledge.store_score(conn, p["id"], s.id, s.value, s.band, s.light, s.observations,
                                           f"age {age}, {p['g']}, smoking {args.smoker}", s.note,
                                           dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))

@@ -54,7 +54,7 @@ import datetime as dt
 import hashlib
 import json
 
-from . import untrusted
+from . import bounds, untrusted
 
 CATEGORY = {"id": "anamnesis-protocols", "name": "Anamnesis protocols",
             "description": "Validated questionnaires and structured history, coded with LOINC and SNOMED CT, "
@@ -601,7 +601,8 @@ NEWEST = """
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(c:LoincCode)
 WHERE c.code IN $codes AND o.duplicateOf IS NULL AND o.valueQuantity IS NOT NULL
   AND coalesce(o.sourceKind, '') <> 'device-weekly-mean'
-RETURN o.resourceId AS id, c.code AS code, o.valueQuantity AS value, o.unit AS unit, o.effectiveDate AS date
+RETURN o.resourceId AS id, c.code AS code, o.valueQuantity AS value, o.comparator AS comparator, o.unit AS unit,
+       o.effectiveDate AS date
 ORDER BY o.effectiveDate DESC
 """
 
@@ -658,6 +659,11 @@ def _hba1c_percent(value: float, unit: str | None) -> float | None:
     return None
 
 
+def _exact(rows: list[dict]) -> list[dict]:
+    """Without the values printed as a limit ("<5"): they fill in no answer, the person is asked."""
+    return [r for r in rows if not bounds.is_limit(r.get("comparator"))]
+
+
 def _source(row: dict, text: str) -> dict:
     return {"observation": row.get("id"), "date": row.get("date"), "text": text}
 
@@ -672,7 +678,7 @@ def facts(conn, today: str) -> dict:
         f["age"] = {"value": t.year - person["birthYear"], "text": f"year of birth {person['birthYear']}"}
 
     def newest(codes):
-        rows = _rows(conn, NEWEST, {"codes": codes})
+        rows = _exact(_rows(conn, NEWEST, {"codes": codes}))
         return rows[0] if rows else None
 
     if r := newest(["39156-5"]):
@@ -693,7 +699,8 @@ def facts(conn, today: str) -> dict:
         if mg is not None:
             f["nonhdl"] = {"value": round(mg), **_source(r, f"non-HDL cholesterol {r['value']:g} {r['unit']} on {r['date']}")}
     if "nonhdl" not in f:
-        tcs, hdls = _rows(conn, NEWEST, {"codes": ["2093-3", "14647-2"]}), _rows(conn, NEWEST, {"codes": ["2085-9", "14646-4"]})
+        tcs = _exact(_rows(conn, NEWEST, {"codes": ["2093-3", "14647-2"]}))
+        hdls = _exact(_rows(conn, NEWEST, {"codes": ["2085-9", "14646-4"]}))
         for tc in tcs:
             hdl = next((h for h in hdls if h["date"] == tc["date"]), None)
             if hdl:
@@ -707,22 +714,24 @@ def facts(conn, today: str) -> dict:
     a1c = [r for r in a1c if r["pct"] is not None]
     glu = [dict(r, mg=_mg(r["value"], r["unit"], "glucose")) for r in _rows(conn, NEWEST, {"codes": ["1558-6", "2345-7"]})]
     glu = [r for r in glu if r["mg"] is not None]
-    if a1c:
-        r = a1c[0]
+    if _exact(a1c):
+        r = _exact(a1c)[0]
         f["glucose"] = {"hba1c": r["pct"], **_source(r, f"HbA1c {r['value']:g} {r['unit']} on {r['date']}")}
-    elif glu:
-        r = glu[0]
+    elif _exact(glu):
+        r = _exact(glu)[0]
         f["glucose"] = {"mg": round(r["mg"]), **_source(r, f"glucose {r['value']:g} {r['unit']} on {r['date']}")}
-    high = [r for r in a1c if r["pct"] >= 5.7] + [r for r in glu if r["mg"] >= 100]
+    judged = [(r, bounds.judge(r["pct"], r["comparator"], None, 5.7, below_high=True)) for r in a1c] + \
+        [(r, bounds.judge(r["mg"], r["comparator"], None, 100, below_high=True)) for r in glu]
+    high = [r for r, side in judged if side == bounds.HIGH]
     if high:
         r = max(high, key=lambda x: x["date"])
         f["glucose_ever_high"] = {"value": True, **_source(
-            r, f"{'HbA1c' if 'pct' in r else 'glucose'} {r['value']:g} {r['unit']} on {r['date']}")}
-    elif a1c or glu:
+            r, f"{'HbA1c' if 'pct' in r else 'glucose'} {r['comparator'] or ''}{r['value']:g} {r['unit']} on {r['date']}")}
+    elif judged and all(side == bounds.OK for _, side in judged):  # an unsettled limit may hide a high value
         n = len(a1c) + len(glu)
         f["glucose_ever_high"] = {"value": False, **_source((a1c + glu)[0], f"all {n} HbA1c and glucose values below "
                                                                           "5.7 % and 100 mg/dL")}
-    sys_rows, dia_rows = _rows(conn, NEWEST, {"codes": ["8480-6"]}), _rows(conn, NEWEST, {"codes": ["8462-4"]})
+    sys_rows, dia_rows = (_exact(_rows(conn, NEWEST, {"codes": [c]})) for c in ("8480-6", "8462-4"))
     for s in sys_rows:
         d = next((x for x in dia_rows if x["date"] == s["date"]), None)
         if d:
@@ -1059,8 +1068,8 @@ NUTRIENT_LABS = [
 NUTRIENT_NEWEST = """
 MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(c:LoincCode)
 WHERE c.code IN $codes AND o.duplicateOf IS NULL AND o.valueQuantity IS NOT NULL
-RETURN o.resourceId AS id, c.code AS code, o.valueQuantity AS value, o.unit AS unit, o.effectiveDate AS date,
-       o.referenceLow AS low, o.referenceHigh AS high
+RETURN o.resourceId AS id, c.code AS code, o.valueQuantity AS value, o.comparator AS comparator, o.unit AS unit,
+       o.effectiveDate AS date, o.referenceLow AS low, o.referenceHigh AS high
 ORDER BY o.effectiveDate DESC
 """
 
@@ -1073,15 +1082,16 @@ def nutrient_labs(conn) -> dict:
         if not r:
             continue
         lo, hi, v = r.get("low"), r.get("high"), r["value"]
-        status = ("below the lab's range" if lo is not None and v < lo else
-                  "above the lab's range" if hi is not None and v > hi else
-                  "within the lab's range" if lo is not None or hi is not None else "no range printed")
+        status = "no range printed" if lo is None and hi is None else {
+            bounds.LOW: "below the lab's range", bounds.HIGH: "above the lab's range",
+            bounds.OK: "within the lab's range", bounds.OPEN: bounds.CANNOT,
+        }[bounds.judge(v, r["comparator"], lo, hi)]
         values.append({"id": g["id"], "name": g["name"], "nutrient": g["nutrient"], "observation": r["id"],
-                       "code": r["code"], "value": v, "unit": r["unit"], "date": r["date"], "low": lo, "high": hi,
-                       "status": status})
+                       "code": r["code"], "value": v, "comparator": r["comparator"], "unit": r["unit"],
+                       "date": r["date"], "low": lo, "high": hi, "status": status})
     have = {v["id"]: v for v in values}
     notes, missing = [], []
-    text = lambda v: f"{v['name']} {v['value']:g} {v['unit'] or ''} on {(v['date'] or '')[:10]}".replace("  ", " ")
+    text = lambda v: f"{v['name']} {v['comparator'] or ''}{v['value']:g} {v['unit'] or ''} on {(v['date'] or '')[:10]}".replace("  ", " ")
     if "b12" in have:
         b = have["b12"]
         if b["status"].startswith("below"):
@@ -1124,7 +1134,7 @@ def _finding_text(fd: dict) -> str:
     if v and v.get("value") is not None:
         rel = {"high": "above the guideline", "low": "below the guideline", "at_limit": "at the limit",
                "lab_high": "above the lab's limit"}.get(v.get("trigger"), "")
-        return f"{v['name']} {v['value']:g} {v.get('unit') or ''} on {v['date']} {rel}".replace("  ", " ").strip()
+        return f"{v['name']} {v.get('comparator') or ''}{v['value']:g} {v.get('unit') or ''} on {v['date']} {rel}".replace("  ", " ").strip()
     return fd["title"]
 
 
@@ -1176,7 +1186,7 @@ def plan(conn, today: str | None = None) -> dict:
             if diet in ("vegetarian", "vegan"):
                 relevance += 4
                 why.insert(0, f"you said you eat {diet}: these are the follow-up questions")
-            off = [v for v in labs["values"] if not v["status"].startswith(("within", "no range"))]
+            off = [v for v in labs["values"] if not v["status"].startswith(("within", "no range", bounds.CANNOT))]
             relevance += min(len(off), 3) * 0.5 + (0.5 if labs["values"] else 0)
             why += [f"{v['name']} {v['status']} on {(v['date'] or '')[:10]}" for v in off][:2]
         last = done.get(p["id"])

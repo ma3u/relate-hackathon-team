@@ -53,6 +53,7 @@ class Score:
     observations: list[str] = field(default_factory=list)  # resourceIds of the values used
     risk: str | None = None     # the HealthRisk it speaks to, when there is one
     date: str | None = None     # the oldest input's date: how current the result is
+    comparator: str | None = None  # "<" or ">" when the value itself is only a limit
 
 
 # ── kidney: CKD-EPI 2021 (race-free) ─────────────────────────────────────────
