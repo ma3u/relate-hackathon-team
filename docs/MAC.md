@@ -70,6 +70,14 @@ Keep archives in `apps/mac/build/archives.noindex/`: Spotlight skips a `.noindex
 | Skill | `SkillExport.swift` | saves the bundled `klarbefund-anamnesis` skill (method only, no data) as the zip Claude's Customize → Skills → Upload takes |
 | Catalog | `apps/mac/Shared/MCPCatalog.swift` | the prompts, guides and rules, shared by the helper, the extension manifest and the app's "What Claude can do here" sheet (`MCPCapabilitiesView.swift`) |
 
+**Note: where the Norwegian guideline comes from.** It is the only guideline read through an API; the German ones are read from their PDFs. The call goes out only when `norway.py extract` is run by hand. The apps never call the API, and no personal data goes to it.
+
+- API base address: `https://api.helsedirektoratet.no` (opening it in a browser gives a 404; the reader starts at `/innhold/innhold`)
+- Developer portal, free key (product "Utviklere"): <https://utvikler.helsedirektoratet.no>
+- About the API: <https://www.helsedirektoratet.no/om-oss/apne-data-api>, and [how its content is organised](https://www.helsedirektoratet.no/om-oss/apne-data-api/hvordan-finne-frem-i-innholdet) (both in Norwegian)
+- The guideline itself: <https://www.helsedirektoratet.no/retningslinjer/forebygging-av-hjerte-og-karsykdom>
+- Licence: NLOD 2.0, source Helsedirektoratet
+
 The app and the helper are sandboxed and share the app group `38R8Z4P7S8.red.mabu.meinbefund`; the app writes `Snapshot/health.rl` there after each transfer and deletes it on quit. The bundle id is the iPhone app's (`red.mabu.meinbefund`), so both platforms live in one App Store Connect record (universal purchase).
 
 Check the receiver's TLS in a signed Debug build (throwaway identity, one pinned request over the LAN address):
