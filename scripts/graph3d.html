@@ -141,6 +141,10 @@
 <script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.80.1/dist/3d-force-graph.min.js"></script>
 <script>
 const DATA = /*DATA*/null;
+// The published scores computed from the person's values. Only the Python view computes them (graph3d.py); the
+// apps' pages carry none, so the texts name scores only where there are some.
+const COMPUTED = Object.values((DATA || {}).scores || {}).flat().filter(x => x.value != null);
+const HAS_SCORES = COMPUTED.length > 0, HAS_SCORE2 = COMPUTED.some(x => x.name.startsWith("SCORE2"));
 
 // ── Language: German with ?lang=de or when the page data says so (DATA.lang), else English ──
 // Only the interface is translated; what comes from the graph (names, study titles, appraisal lines,
@@ -160,7 +164,8 @@ const T = {
     stages: ["Health risks", "Evidence", "Anamnesis", "Measures", "Documents", "Everything"],
     hintRisks: main => (main ? `Your main risk: ${main}, the large red node. ` : "No risk stands out in your recent values. ") +
       "The six health risks are conditions the knowledge layer tracks for everyone, not diagnoses; nothing links you to one. " +
-      "Each is sized and coloured by your newest values on its markers and the published scores: red your main risk, pink worth watching, grey no sign or data too old. " +
+      `Each is sized and coloured by your newest values on its markers${HAS_SCORES ? " and the published scores" : ""}: ` +
+      "red your main risk, pink worth watching, grey no sign or data too old. " +
       "Around them: risk scores (pink), lab markers (grey) and your latest value on each (green; red outside the lab's range). " +
       "Older values sit further back and are smaller: a value counts half after a year. Your overview is on the right; click a risk for its values.",
     hintEvidence: n => `All ${n} sources behind the graph: studies (coral) and guidelines (amber), clustered around their topics (white). Violet: the clinical questions where German and other guidelines meet, large when one concerns you. Click a guideline, a value or a risk score for its graded recommendations. A thin arrow from one source to another means it cites it. Orange arrows: in studies, people who have one condition develop another more often. Click a topic or a source.`,
@@ -286,7 +291,8 @@ const T = {
     notMeasured: "not measured yet", last: a => `last ${a}`,
     mainRisk: n => `Main risk: ${n}`, noneStands: "No risk stands out in your recent values", drivenBy: l => `Driven by ${l}.`,
     notDiagnosis: "<b>Not a diagnosis.</b> The risks are conditions the knowledge layer tracks for everyone. " +
-      "This ranks them by your newest values outside their range and by published scores. A value counts half after one year, " +
+      `This ranks them by your newest values outside their range${HAS_SCORES ? " and by published scores" : ""}. ` +
+      "A value counts half after one year, " +
       "so old values weigh less; in the view they sit further back and are smaller. What to do is a question for your doctor.",
     newest: a => `newest ${a}`, noValueOnMarkers: "No value of yours on its markers yet.",
     beyondLdl: "Beyond LDL: what newer studies add",
@@ -355,7 +361,8 @@ const T = {
     stages: ["Gesundheitsrisiken", "Evidenz", "Anamnese", "Messwerte", "Dokumente", "Alles"],
     hintRisks: main => (main ? `Ihr Hauptrisiko: ${main}, der große rote Knoten. ` : "In Ihren neueren Werten sticht kein Risiko hervor. ") +
       "Die sechs Gesundheitsrisiken sind Erkrankungen, die die Wissensschicht für alle verfolgt, keine Diagnosen; nichts verbindet Sie mit einer davon. " +
-      "Größe und Farbe kommen von Ihren neuesten Werten auf ihren Markern und den veröffentlichten Scores: rot Ihr Hauptrisiko, rosa im Auge behalten, grau kein Hinweis oder Daten zu alt. " +
+      `Größe und Farbe kommen von Ihren neuesten Werten auf ihren Markern${HAS_SCORES ? " und den veröffentlichten Scores" : ""}: ` +
+      "rot Ihr Hauptrisiko, rosa im Auge behalten, grau kein Hinweis oder Daten zu alt. " +
       "Darum herum: Risikoscores (rosa), Labormarker (grau) und Ihr letzter Wert auf jedem (grün; rot außerhalb des Laborbereichs). " +
       "Ältere Werte liegen weiter hinten und sind kleiner: Ein Wert zählt nach einem Jahr halb. Ihre Übersicht steht rechts; klicken Sie auf ein Risiko für seine Werte.",
     hintEvidence: n => `Alle ${n} Quellen hinter dem Graphen: Studien (korallenrot) und Leitlinien (bernsteinfarben), um ihre Themen gruppiert (weiß). Violett: die klinischen Fragen, bei denen sich deutsche und andere Leitlinien treffen, groß, wenn eine Sie betrifft. Klicken Sie auf eine Leitlinie, einen Wert oder einen Risikoscore für die bewerteten Empfehlungen. Ein dünner Pfeil von einer Quelle zur anderen heißt: Sie zitiert sie. Orange Pfeile: In Studien entwickeln Menschen mit einer Erkrankung häufiger eine andere. Klicken Sie auf ein Thema oder eine Quelle.`,
@@ -484,7 +491,8 @@ const T = {
     notMeasured: "noch nicht gemessen", last: a => `zuletzt ${a}`,
     mainRisk: n => `Hauptrisiko: ${n}`, noneStands: "In Ihren neueren Werten sticht kein Risiko hervor", drivenBy: l => `Vor allem wegen ${l}.`,
     notDiagnosis: "<b>Keine Diagnose.</b> Die Risiken sind Erkrankungen, die die Wissensschicht für alle verfolgt. " +
-      "Diese Übersicht ordnet sie nach Ihren neuesten Werten außerhalb ihres Bereichs und nach veröffentlichten Scores. Ein Wert zählt nach einem Jahr halb, " +
+      `Diese Übersicht ordnet sie nach Ihren neuesten Werten außerhalb ihres Bereichs${HAS_SCORES ? " und nach veröffentlichten Scores" : ""}. ` +
+      "Ein Wert zählt nach einem Jahr halb, " +
       "alte Werte wiegen also weniger; in der Ansicht liegen sie weiter hinten und sind kleiner. Was zu tun ist, besprechen Sie mit Ihrer Ärztin oder Ihrem Arzt.",
     newest: a => `neuester ${a}`, noValueOnMarkers: "Noch kein Wert von Ihnen auf seinen Markern.",
     beyondLdl: "Mehr als LDL: was neuere Studien ergänzen",
@@ -580,7 +588,7 @@ function fade(hex, w) {
     return Math.round(v + (bg[k] - v) * t).toString(16).padStart(2, "0");
   }).join("");
 }
-// Your standing on a risk, from your newest values and the published scores.
+// Your standing on a risk, from your newest values and, where computed, the published scores.
 const STATUS = {
   main: { color: "#E24B4A" }, watch: { color: "#F09595" }, clear: { color: "#8a7d80" }, old: { color: "#6a6470" }, none: { color: "#6a6470" },
 };
@@ -1453,7 +1461,7 @@ function treatedLive() {
 }
 // What your answers mean for you, beyond the score.
 const PNOTE = {
-  tobacco: a => (a.smoking || [])[0] === "current" ? [T[LANG].note.smoker]
+  tobacco: a => (a.smoking || [])[0] === "current" ? (HAS_SCORE2 ? [T[LANG].note.smoker] : [])
     : (a.smoking || [])[0] === "former" ? [T[LANG].note.former] : [],
   "lipid-therapy": () => {
     const tv = treatedLive();
