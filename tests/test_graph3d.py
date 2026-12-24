@@ -60,3 +60,20 @@ def test_the_page_judges_by_the_same_rule_and_says_when_nobody_can_tell():
     script = f"{function}\nconsole.log(JSON.stringify({json.dumps(nodes)}.map(o => against(o, o.rl, o.rh))))"
     out = subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True).stdout
     assert json.loads(out) == [c[4] for c in CASES]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+@pytest.mark.parametrize("scores, named", [
+    (None, False),  # the apps' pages: no scores computed
+    ({"smoker": [{"name": "SCORE2", "value": None}], "nonsmoker": []}, False),
+    ({"smoker": [], "nonsmoker": [{"name": "SCORE2", "value": 4.2}]}, True),
+])
+def test_the_page_names_published_scores_only_where_some_were_computed(scores, named):
+    page = (ROOT / "scripts" / "graph3d.html").read_text()
+    flags = "\n".join(re.findall(r"^const (?:COMPUTED|HAS_SCORES) = .*$", page, re.M))
+    lines = [re.search(rf"`{start}.*?`(?= \+)", page).group(0) for start in (
+        "Each is sized and coloured", "This ranks them", "Größe und Farbe kommen", "Diese Übersicht ordnet")]
+    data = {} if scores is None else {"scores": scores}
+    script = f"const DATA = {json.dumps(data)};\n{flags}\nconsole.log(JSON.stringify([{', '.join(lines)}]))"
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
+    assert ["cores" in text for text in json.loads(out)] == [named] * 4
