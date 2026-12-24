@@ -83,7 +83,7 @@
 "Preparing the extension for Claude Desktop…" = "Die Erweiterung für Claude Desktop wird vorbereitet …";
 "Claude Desktop is asking to install “Klarbefund Health Graph” %@. Click Install, then start a new chat. If Claude says it is already installed, uninstall it under Settings → Extensions and click Connect again: your health graph is not affected." = "Claude Desktop fragt, ob „Klarbefund Health Graph“ %@ installiert werden soll. Klicken Sie auf Installieren und beginnen Sie dann einen neuen Chat. Meldet Claude, dass sie schon installiert ist, deinstallieren Sie sie unter Einstellungen → Erweiterungen und klicken Sie erneut auf Verbinden: Ihr Gesundheitsgraph bleibt unverändert.";
 "Claude Desktop is not installed. Get it at claude.ai/download, then click Connect again." = "Claude Desktop ist nicht installiert. Laden Sie es unter claude.ai/download und klicken Sie dann erneut auf Verbinden.";
-"The Claude connector is missing from this copy of Klarbefund. Reinstall Klarbefund from TestFlight." = "In dieser Kopie von Klarbefund fehlt die Verbindung zu Claude. Installieren Sie Klarbefund erneut aus TestFlight.";
+"The Claude connector is missing from this copy of Klarbefund. Reinstall Klarbefund." = "In dieser Kopie von Klarbefund fehlt die Verbindung zu Claude. Installieren Sie Klarbefund erneut.";
 "Could not package the Claude extension (ditto %lld)." = "Die Erweiterung für Claude konnte nicht gepackt werden (ditto %lld).";
 "The skill is missing from this build." = "Der Skill fehlt in diesem Build.";
 "Could not zip the skill: %@" = "Der Skill konnte nicht gezippt werden: %@";
