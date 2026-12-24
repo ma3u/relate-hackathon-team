@@ -505,7 +505,7 @@ enum MCPCatalog {
       group: .setup, arguments: [],
       template: """
         Walk me through setting up Klarbefund, one step at a time, and check each step with me: \
-        Klarbefund on the iPhone and Klarbefund for Mac (TestFlight), reports scanned or imported on the \
+        Klarbefund on the iPhone and Klarbefund for Mac, reports scanned or imported on the \
         iPhone, the iPhone paired with the Mac, Claude Desktop connected, and a first test with \
         get_schema. Read the guides klarbefund://guide/install and klarbefund://guide/pairing. If a step \
         fails, ask what I see and use their troubleshooting sections.
@@ -571,10 +571,9 @@ enum MCPCatalog {
         text: """
           # Install Klarbefund and connect Claude
 
-          1. iPhone: install Klarbefund from the TestFlight invitation. Scan a paper lab report or import a \
+          1. iPhone: install Klarbefund. Scan a paper lab report or import a \
           PDF; allow Apple Health if you want your Apple Watch weeks in the graph.
-          2. Mac: install Klarbefund for Mac from the same TestFlight invitation (one app record for iPhone \
-          and Mac). Open it: it shows a pairing QR code.
+          2. Mac: install Klarbefund for Mac from the same place as on the iPhone. Open it: it shows a pairing QR code.
           3. Pair: see klarbefund://guide/pairing.
           4. Claude: install Claude Desktop (claude.ai/download). In Klarbefund for Mac, step 3, click \
           "Connect Claude Desktop". Klarbefund builds a Claude Desktop extension (.mcpb) around its MCP \
@@ -584,7 +583,7 @@ enum MCPCatalog {
           data in it; add it in Claude under Customize, Skills, Upload a skill.
 
           ## Updating
-          TestFlight updates the app; the graph is not inside it and stays. Quit Klarbefund and open it \
+          An update replaces the app; the graph is not inside it and stays. Quit Klarbefund and open it \
           again (About Klarbefund shows the build). Claude runs its own copy of the extension: when step 3 \
           says "Klarbefund was updated", click Connect again; if Claude says it is already installed, \
           uninstall it under Settings, Extensions first. That never touches the health graph.

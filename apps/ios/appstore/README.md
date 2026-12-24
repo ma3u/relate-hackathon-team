@@ -57,6 +57,22 @@ cannot be committed by accident, and these five are reproduced exactly by
 `capture-screenshots.sh` from `DemoSeed`, so there is nothing to gain by
 widening that rule.
 
+## Klarbefund for Mac
+
+`MAC_PROMO`, `MAC_KEYWORDS` and `MAC_DESCRIPTION` in `texts.py` are the Mac
+listing. `push.py` writes the iPhone version only, so the Mac texts and
+screenshots are entered in App Store Connect by hand.
+
+The Mac app keeps the 3D view with the ranked health risks and the risk
+questions for an AI; the App Store build for the iPhone has neither. The Mac
+text therefore says that the app orders health risks, and must not say that it
+does not assess risk. The published scores (SCORE2 and others) are calculated
+by the AI, not by the app: the 3D demo on the website shows them, the 3D view
+in the app does not yet. Take a screenshot of the 3D view from the app's own
+page (`HealthStore.graph3DPage`), not from the website.
+
+Mac screenshots must be 1280x800, 1440x900, 2560x1600 or 2880x1800.
+
 ## Three things that cost a round trip each
 
 **`whatsNew` cannot be written on a first version.** App Store Connect rejects

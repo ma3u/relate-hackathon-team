@@ -325,14 +325,18 @@ FIELD_SOURCE = {
 
 
 # ── macOS: Klarbefund for Mac (same record, universal purchase) ──────────────
+# Unlike the App Store build for the iPhone, the Mac app has the 3D view with the
+# ranked health risks and the published risk scores (the owner's decision of
+# 2026-12-24). So this text says so, and "does not assess your risk" may not
+# appear here.
 MAC_PROMO = {
     "en-GB": (
-        "Your lab reports and Apple Watch data in one health graph on your own Mac, sealed while "
-        "the app is closed. Ask Claude about it, read-only."
+        "Your lab values and Apple Health trends in one health graph on your own Mac: "
+        "in 3D, as a letter for your doctor, or as questions to an AI you choose."
     ),
     "de-DE": (
-        "Ihre Laborbefunde und Apple-Watch-Daten in einem Gesundheitsgraphen auf Ihrem eigenen Mac, "
-        "versiegelt, solange die App geschlossen ist. Fragen Sie Claude, nur lesend."
+        "Ihre Laborwerte und Apple-Health-Trends in einem Graphen auf Ihrem Mac: "
+        "in 3D, als Brief für die Arztpraxis oder als Fragen an eine KI Ihrer Wahl."
     ),
 }
 
@@ -342,32 +346,60 @@ MAC_KEYWORDS = {
 }
 
 MAC_DESCRIPTION = {
-    "en-GB": """Klarbefund for Mac keeps a connected copy of your health data on hardware you own.
+    "en-GB": """Klarbefund for Mac keeps a connected copy of your lab values on your own Mac and helps you prepare for a short doctor's appointment.
 
-Pair it with Klarbefund on your iPhone by scanning a QR code. Your scanned lab reports, every value with its LOINC code and the page and line it came from, and your Apple Health weekly means arrive over your own Wi-Fi, encrypted and pinned to this Mac. No cloud is involved.
+It needs Klarbefund on your iPhone. Scan the QR code the Mac shows, and your iPhone sends your scanned lab reports and Apple Health weekly means over your own network, encrypted and only to this Mac. No cloud is involved.
 
-On the Mac they become one health graph in Neo4j Relate, an embedded graph database: your reports and values, their codes, official and optimal reference ranges, and the health risks each measure is a marker of, every link with its source.
+WHAT IT DOES
 
-Your graph stays private:
-• One file inside the app's sandbox, sealed with AES-256 while the app is closed. The key stays in this Mac's keychain.
-• Nothing is uploaded. The iPhone talks only to the paired Mac.
+• Keeps your reports and values in one health graph, each with its LOINC code and the page and line it came from
+• Compares values with published guideline ranges and the range your laboratory printed, and names the source
+• Shows the graph in 3D: your values, the studies behind them and six health risks, ordered by which of your recent values lie outside a range
+• Asks questionnaires from published sources, for example about diet, activity and family history, and keeps your answers in your graph
+• Writes a letter for your GP or a specialist, short or full, in English or German, to save as a PDF or print
+• Says when a value printed only as a limit, such as "<5", cannot be judged
 
-Ask Claude, with one click:
-"Connect Claude Desktop" installs a read-only connector. Then ask, for example, "What is in my health graph?", "Which of my values are outside the guideline range?" or "Prepare my next doctor's visit." Claude reads your graph only while Klarbefund for Mac is open, and only the rows it asks for go into your conversation.
+ASK AN AI, IF YOU LIKE
 
-Klarbefund is not a medical device. It helps you understand your data and prepare questions for your doctor; it does not diagnose or advise on treatment.""",
-    "de-DE": """Klarbefund für Mac bewahrt eine verknüpfte Kopie Ihrer Gesundheitsdaten auf Ihrem eigenen Gerät auf.
+Klarbefund can connect Claude, ChatGPT, Gemini or a local model on your Mac to your graph. You set this up yourself. The AI can look things up while Klarbefund is open. It cannot change your values. The rows it asks for go into your conversation, and with Claude, ChatGPT and Gemini that means to their provider. With a local model they stay on your Mac. It can also save your answers and its findings from a conversation in your graph, and is told to ask you first.
 
-Koppeln Sie es mit Klarbefund auf Ihrem iPhone, indem Sie einen QR-Code scannen. Ihre gescannten Laborbefunde, jeder Wert mit seinem LOINC-Code und der Seite und Zeile, aus der er stammt, und Ihre Apple-Health-Wochenmittel kommen über Ihr eigenes WLAN, verschlüsselt und an diesen Mac gebunden. Keine Cloud ist beteiligt.
+The ready-made questions also ask the AI to calculate published risk scores such as SCORE2. An AI can miscalculate or misread your values.
 
-Auf dem Mac werden sie zu einem Gesundheitsgraphen in Neo4j Relate, einer eingebetteten Graphdatenbank: Ihre Befunde und Werte, ihre Codes, offizielle und optimale Referenzbereiche und die Gesundheitsrisiken, für die ein Wert ein Marker ist, jede Verbindung mit ihrer Quelle.
+WHAT STAYS ON YOUR MAC
 
-Ihr Graph bleibt privat:
-• Eine Datei in der Sandbox der App, mit AES-256 versiegelt, solange die App geschlossen ist. Der Schlüssel bleibt im Schlüsselbund dieses Macs.
-• Nichts wird hochgeladen. Das iPhone spricht nur mit dem gekoppelten Mac.
+The graph is one file inside the app's sandbox. It is sealed with AES-256 when you quit Klarbefund, lock the screen or let the Mac sleep. The key stays in this Mac's keychain. Klarbefund itself uploads nothing and needs no account.
 
-Fragen Sie Claude, mit einem Klick:
-„Claude Desktop verbinden" installiert einen Konnektor, der nur liest. Fragen Sie dann zum Beispiel „Was ist in meinem Gesundheitsgraphen?", „Welche meiner Werte liegen außerhalb des Leitlinienbereichs?" oder „Bereite meinen nächsten Arzttermin vor." Claude liest Ihren Graphen nur, solange Klarbefund für Mac geöffnet ist, und nur die Zeilen, die es abfragt, gelangen in Ihr Gespräch.
+PLEASE NOTE
 
-Klarbefund ist kein Medizinprodukt. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten; es stellt keine Diagnose und gibt keine Therapieempfehlung.""",
+Klarbefund is not a medical device. It does not diagnose and does not recommend treatment. The order of the health risks sorts your values by published ranges and is not a finding about you: a value outside a range does not mean you are ill, and one inside does not rule it out. Values read from a photograph can be misread, so check them against the paper.
+
+Always consult a doctor before making any decision about your health.""",
+    "de-DE": """Klarbefund für Mac bewahrt eine verknüpfte Kopie Ihrer Laborwerte auf Ihrem eigenen Mac auf und hilft Ihnen, einen kurzen Arzttermin vorzubereiten.
+
+Sie brauchen dazu Klarbefund auf Ihrem iPhone. Scannen Sie den QR-Code, den der Mac zeigt. Ihr iPhone sendet dann Ihre gescannten Laborbefunde und die Wochenmittel aus Apple Health über Ihr eigenes Netzwerk, verschlüsselt und nur an diesen Mac. Keine Cloud ist beteiligt.
+
+WAS DIE APP TUT
+
+• Bewahrt Ihre Befunde und Werte in einem Gesundheitsgraphen auf, jeden Wert mit LOINC-Code und der Seite und Zeile, aus der er stammt
+• Vergleicht Werte mit veröffentlichten Leitlinienbereichen und dem Bereich, den Ihr Labor gedruckt hat, und nennt die Quelle
+• Zeigt den Graphen in 3D: Ihre Werte, die Studien dahinter und sechs Gesundheitsrisiken, geordnet danach, welche Ihrer neueren Werte außerhalb eines Bereichs liegen
+• Stellt Fragebögen aus veröffentlichten Quellen, zum Beispiel zu Ernährung, Bewegung und Familiengeschichte, und bewahrt Ihre Antworten in Ihrem Graphen auf
+• Schreibt einen Brief für Ihre Hausarzt- oder Facharztpraxis, kurz oder ausführlich, auf Deutsch oder Englisch, zum Sichern als PDF oder zum Drucken
+• Sagt, wenn ein nur als Grenze gedruckter Wert wie „<5“ nicht beurteilbar ist
+
+EINE KI FRAGEN, WENN SIE MÖCHTEN
+
+Klarbefund kann Claude, ChatGPT, Gemini oder ein lokales Modell auf Ihrem Mac mit Ihrem Graphen verbinden. Das richten Sie selbst ein. Die KI kann nachschlagen, solange Klarbefund geöffnet ist. Ihre Werte kann sie nicht ändern. Die Zeilen, die sie abfragt, gelangen in Ihr Gespräch, bei Claude, ChatGPT und Gemini also zu deren Anbieter. Bei einem lokalen Modell bleiben sie auf Ihrem Mac. Sie kann auch Ihre Antworten und ihre Ergebnisse aus einem Gespräch in Ihrem Graphen sichern und ist angewiesen, Sie vorher zu fragen.
+
+Die fertigen Fragen lassen die KI auch veröffentlichte Risiko-Scores wie SCORE2 berechnen. Eine KI kann sich verrechnen oder Ihre Werte falsch lesen.
+
+WAS AUF IHREM MAC BLEIBT
+
+Der Graph ist eine Datei in der Sandbox der App. Er wird mit AES-256 versiegelt, wenn Sie Klarbefund beenden, den Bildschirm sperren oder der Mac in den Ruhezustand geht. Der Schlüssel bleibt im Schlüsselbund dieses Macs. Klarbefund selbst lädt nichts hoch und braucht kein Konto.
+
+BITTE BEACHTEN
+
+Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose und empfiehlt keine Behandlung. Die Reihenfolge der Gesundheitsrisiken sortiert Ihre Werte nach veröffentlichten Bereichen und ist kein Befund über Sie: Ein Wert außerhalb eines Bereichs heißt nicht, dass Sie krank sind, und ein Wert innerhalb schließt es nicht aus. Aus einem Foto gelesene Werte können falsch erkannt werden. Gleichen Sie sie mit dem Papier ab.
+
+Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen.""",
 }
