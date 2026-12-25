@@ -61,7 +61,9 @@ ui_tests() {
   local class
   for class in Tests/UITests/*UITests.swift; do
     class="$(basename "$class" .swift)"
-    case "$class" in Live*) continue ;; esac
+    # StoreBuildUITests is empty in this variant, which has the test features:
+    # MB_TEST_FEATURES= apps/ios/Scripts/run-ui-tests.sh StoreBuildUITests
+    case "$class" in Live*|StoreBuildUITests) continue ;; esac
     # A class name that matches nothing counts as success for xcodebuild.
     Scripts/run-ui-tests.sh "$class" >"$logs/ui-$class.log" 2>&1 &&
       grep -aqE 'Executed [1-9][0-9]* test' "$logs/ui-$class.log" ||
