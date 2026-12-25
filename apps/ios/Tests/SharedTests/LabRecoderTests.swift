@@ -100,4 +100,29 @@ struct LabRecoderTests {
       coded: coded + coded + coded, unmapped: [], suspiciousLines: [], source: .ocrTranscribed)
     #expect(LabRecoder.recode(multiplied).extraction.coded.count == 2)
   }
+
+  @Test("after an update a stored vitamin D row is coded and a filed note sentence goes")
+  func vitaminDAndNote() {
+    let row = "Vitamin D3 (25-OH) III (ECLIA) (SE) + 61.0 ng/ml 20 - 50"
+    let note = "Konzentrationen >50 ng/mL können gesundheitliche"
+    let stored = ExtractionResult(
+      coded: [],
+      unmapped: [
+        UnmappedLabValue(
+          raw: RawLabValue(
+            label: "Vitamin D3 (25-OH) III (ECLIA) (SE) +", value: 61, unitRaw: "ng/ml",
+            line: row, lineNumber: 48),
+          reason: .unknownAnalyte),
+        UnmappedLabValue(
+          raw: RawLabValue(
+            label: "Konzentrationen", value: 50, unitRaw: "ng/mL", comparator: .greaterThan,
+            referenceText: "können gesundheitliche", line: note, lineNumber: 49),
+          reason: .unknownAnalyte),
+      ],
+      suspiciousLines: [], source: .ocrTranscribed)
+    let outcome = LabRecoder.recode(stored)
+    #expect(outcome.recovered == 1)
+    #expect(outcome.extraction.coded.map(\.coding.analyteKey) == ["vitamin-d"])
+    #expect(outcome.extraction.unmapped.isEmpty)
+  }
 }

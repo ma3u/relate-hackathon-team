@@ -77,6 +77,13 @@ public enum LabRecoder {
     }
 
     for item in stored.unmapped {
+      // A sentence of a note that an earlier version filed as a value.
+      if LabLineParser.isNoteSentence(
+        label: item.raw.label, comparator: item.raw.comparator?.rawValue ?? "",
+        rest: item.raw.referenceText ?? "")
+      {
+        continue
+      }
       // One refused row takes back its own value and nothing else. A
       // microbiome line holds several organisms, each stored as its own row
       // with the whole line; taking every value the line yields, once per
