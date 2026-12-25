@@ -24,6 +24,9 @@ import Testing
     Case(value: 90, comparator: ">", low: 60, high: 120, out: false),
     Case(value: 90, comparator: ">=", low: nil, high: 80, out: true),
     Case(value: 5, comparator: "<=", low: 10, high: nil, out: true),
+    Case(value: 5, comparator: "<=", low: 5, high: 30, out: false),  // exactly 5 is inside
+    Case(value: 90, comparator: ">=", low: nil, high: 90, out: false),
+    Case(value: 5, comparator: "<", low: -2, high: 10, out: false),
     Case(value: 0.3, comparator: nil, low: nil, high: 0.1, out: true),
     Case(value: 0.3, comparator: "", low: 0.5, high: nil, out: true),
     Case(value: 0.3, comparator: nil, low: 0.1, high: 0.5, out: false),

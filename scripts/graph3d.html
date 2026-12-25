@@ -1204,11 +1204,11 @@ function explainedBy(c, dt) {
 }
 
 // A value against a range: "below", "above", "open" when it was printed as a limit ("<0.3") that does not
-// settle it, null when it is inside. The rule of outside() in scripts/graph3d.py, plus "open".
+// settle it, null when it is inside. The rule of judge() in health_graph/bounds.py.
 function against(o, lo, hi) {
   const v = o.v, c = (o.cmp || "").trim();
-  if (/^[<≤]/.test(c)) return lo != null && v <= lo ? "below" : lo > 0 || (hi != null && v > hi) ? "open" : null;
-  if (/^[>≥]/.test(c)) return hi != null && v >= hi ? "above" : hi != null || (lo != null && v < lo) ? "open" : null;
+  if (/^[<≤]/.test(c)) return lo != null && (v < lo || (v === lo && c === "<")) ? "below" : (lo != null && lo !== 0) || (hi != null && v > hi) ? "open" : null;
+  if (/^[>≥]/.test(c)) return hi != null && (v > hi || (v === hi && c === ">")) ? "above" : hi != null || (lo != null && v < lo) ? "open" : null;
   return lo != null && v < lo ? "below" : hi != null && v > hi ? "above" : null;
 }
 const openLab = o => o.g === "Lab value" && against(o, o.rl, o.rh) === "open";
