@@ -26,6 +26,9 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from health_graph import bounds  # noqa: E402  (standard library only: the page builds without relate-db)
+
 TEMPLATE = Path(__file__).with_name("graph3d.html")
 
 
@@ -71,18 +74,6 @@ def recommendation_lines(p):
         ", ".join(x for x in (p.get("guidelineTitle"),
                               f"version {p['guidelineVersion']}" if p.get("guidelineVersion") else None) if x),
     ]
-
-
-def outside(value, comparator, low, high):
-    """Whether a value is surely outside the lab's range, the rule of `flag` in DoctorLetter.swift: a printed
-    "<5" or ">90" counts only where the bound settles it. "<0.3" against an upper limit of 0.1 may be anything
-    below 0.3, so nobody can tell; "<5" under a lower limit of 5 is low."""
-    c = (comparator or "").strip()
-    if c in ("<", "<=", "≤"):
-        return low is not None and value <= low
-    if c in (">", ">=", "≥"):
-        return high is not None and value >= high
-    return (low is not None and value < low) or (high is not None and value > high)
 
 
 def describe(label, p):
@@ -343,7 +334,8 @@ def build(nodes_in, links_in):
             if p.get("duplicateOf"):
                 node["dup"] = 1
             v, lo, hi = p.get("valueQuantity"), p.get("referenceLow"), p.get("referenceHigh")
-            if group == "Lab value" and isinstance(v, (int, float)) and outside(v, p.get("comparator"), lo, hi):
+            if group == "Lab value" and isinstance(v, (int, float)) and bounds.judge(
+                    v, p.get("comparator"), lo, hi) in (bounds.LOW, bounds.HIGH):
                 node["out"] = 1
                 node["d"].insert(1, "Outside the lab's range")
         nodes.append(node)

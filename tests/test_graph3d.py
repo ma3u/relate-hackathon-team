@@ -1,6 +1,6 @@
 """The 3D view marks a value against the lab's range only where a printed "<5" or ">90" settles it.
 
-The rule is `flag` in DoctorLetter.swift; the same cases run in Swift (Graph3DRangeTests.swift) and in C#
+The rule is judge() in health_graph/bounds.py; the same cases run in Swift (Graph3DRangeTests.swift) and in C#
 (DomainAndGraph3DTests.cs). All values are made up."""
 import json
 import re
@@ -30,6 +30,9 @@ CASES = [
     (90, ">", 60, 120, "open"),       # may be over 120
     (90, ">=", None, 80, "above"),
     (5, "<=", 10, None, "below"),
+    (5, "<=", 5, 30, "open"),         # exactly 5 is inside
+    (90, ">=", None, 90, "open"),     # exactly 90 is inside
+    (5, "<", -2, 10, "open"),         # a scale below zero: may be under -2
     (0.3, None, None, 0.1, "above"),
     (0.3, "", 0.5, None, "below"),
     (0.3, None, 0.1, 0.5, None),

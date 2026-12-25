@@ -145,6 +145,9 @@ public sealed class DomainAndGraph3DTests
     [InlineData(90.0, ">", 60.0, 120.0, false)]
     [InlineData(90.0, ">=", null, 80.0, true)]
     [InlineData(5.0, "<=", 10.0, null, true)]
+    [InlineData(5.0, "<=", 5.0, 30.0, false)] // exactly 5 is inside
+    [InlineData(90.0, ">=", null, 90.0, false)]
+    [InlineData(5.0, "<", -2.0, 10.0, false)]
     [InlineData(0.3, null, null, 0.1, true)]
     [InlineData(0.3, null, 0.5, null, true)]
     [InlineData(0.3, null, 0.1, 0.5, false)]
