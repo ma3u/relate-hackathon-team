@@ -67,7 +67,7 @@ private struct Graph3DWeb: UIViewRepresentable {
     Task.detached(priority: .userInitiated) {
       let html = Self.page()
       await MainActor.run {
-        view.loadHTMLString(html, baseURL: Self.base)
+        _ = view.loadHTMLString(html, baseURL: Self.base)
       }
     }
     DispatchQueue.main.async { web = view }
@@ -116,7 +116,7 @@ private struct Graph3DWeb: UIViewRepresentable {
   /// After the page's own script: frame the graph above the bottom sheet (the page knows only side
   /// panels), label only the six risks in the overview (every value would cover a phone's screen),
   /// and frame again when the sheet opens or closes.
-  static let phoneScript = """
+  nonisolated static let phoneScript = """
     <script>
     (function () {
       window.freeArea = function () {
@@ -151,13 +151,13 @@ private struct Graph3DWeb: UIViewRepresentable {
 
   /// The page may run its own scripts and the bundled library, and nothing else: no request of any
   /// kind, so the graph the page holds cannot leave the phone even through a field that went unescaped.
-  static let csp = """
+  nonisolated static let csp = """
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'unsafe-inline'; \
     style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'; \
     base-uri 'none'; form-action 'none'">
     """
 
-  static let phoneStyle = """
+  nonisolated static let phoneStyle = """
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <style id="phone">
       #side, #caption, #history { display: none !important; }
