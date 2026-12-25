@@ -110,7 +110,8 @@ def push_version_texts(version):
             print(f"  {locale}: no localization on this version, skipped")
             continue
         for field, limit in texts.LIMITS.items():
-            if field == "whatsNew":
+            # reviewNotes has no language and its own check in push_review_notes.
+            if field in ("whatsNew", "reviewNotes"):
                 continue
             source = getattr(texts, texts.FIELD_SOURCE[field])
             if locale in source and len(source[locale]) > limit:

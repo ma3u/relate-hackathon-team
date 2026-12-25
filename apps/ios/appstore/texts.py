@@ -328,7 +328,7 @@ FIELD_SOURCE = {
 # Unlike the App Store build for the iPhone, the Mac app has the 3D view with the
 # ranked health risks and the published risk scores (the owner's decision of
 # 2026-12-24). So this text says so, and "does not assess your risk" may not
-# appear here.
+# appear here. No "<" either: App Store Connect takes it for HTML and refuses the text.
 MAC_PROMO = {
     "en-GB": (
         "Your lab values and Apple Health trends in one health graph on your own Mac: "
@@ -357,7 +357,7 @@ WHAT IT DOES
 • Shows the graph in 3D: your values, the studies behind them and six health risks, ordered by which of your recent values lie outside a range
 • Asks questionnaires from published sources, for example about diet, activity and family history, and keeps your answers in your graph
 • Writes a letter for your GP or a specialist, short or full, in English or German, to save as a PDF or print
-• Says when a value printed only as a limit, such as "<5", cannot be judged
+• Says when a value printed only as a limit, such as "less than 5", cannot be judged
 
 ASK AN AI, IF YOU LIKE
 
@@ -385,7 +385,7 @@ WAS DIE APP TUT
 • Zeigt den Graphen in 3D: Ihre Werte, die Studien dahinter und sechs Gesundheitsrisiken, geordnet danach, welche Ihrer neueren Werte außerhalb eines Bereichs liegen
 • Stellt Fragebögen aus veröffentlichten Quellen, zum Beispiel zu Ernährung, Bewegung und Familiengeschichte, und bewahrt Ihre Antworten in Ihrem Graphen auf
 • Schreibt einen Brief für Ihre Hausarzt- oder Facharztpraxis, kurz oder ausführlich, auf Deutsch oder Englisch, zum Sichern als PDF oder zum Drucken
-• Sagt, wenn ein nur als Grenze gedruckter Wert wie „<5“ nicht beurteilbar ist
+• Sagt, wenn ein nur als Grenze gedruckter Wert wie „kleiner als 5“ nicht beurteilbar ist
 
 EINE KI FRAGEN, WENN SIE MÖCHTEN
 
