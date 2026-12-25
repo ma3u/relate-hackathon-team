@@ -96,4 +96,32 @@ public sealed class BoundsTests
             Directory.Delete(dir, true);
         }
     }
+
+    /// <summary>Earlier versions took "&lt;30" for 30 and stored the result: that one is not used.</summary>
+    [Fact]
+    public void AStoredScoreFromALimitIsNotUsed()
+    {
+        var (store, _, dir) = TestFixtures.LoadedStore();
+        try
+        {
+            using (store)
+            {
+                store.SeedKnowledge();
+                store.QueryObjects(
+                    "MATCH (o:Observation)-[:CODED_BY]->(c:LoincCode) WHERE c.code IN ['1920-8', '1742-6'] DETACH DELETE o");
+                store.QueryObjects(
+                    "MATCH (p:Patient) MATCH (rs:RiskScore {id: 'fib4'}) "
+                    + "CREATE (p)-[:HAS_SCORE]->(s:ScoreResult {id: 't-fib4', value: 4.4, band: 'high', computedAt: '2026-11-02'})-[:OF]->(rs) "
+                    + "CREATE (s)-[:FROM]->(:Observation {resourceId: 't-alt', valueQuantity: 30.0}) RETURN s.id AS id");
+
+                Assert.Contains(AnamnesisEngine.BuildPlan(store, "2026-11-15", "en").GetObjects("findings"), f => f.GetString("id") == "fib4");
+                store.QueryObjects("MATCH (o:Observation {resourceId: 't-alt'}) SET o.comparator = '<' RETURN o.resourceId AS id");
+                Assert.DoesNotContain(AnamnesisEngine.BuildPlan(store, "2026-11-15", "en").GetObjects("findings"), f => f.GetString("id") == "fib4");
+            }
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
 }

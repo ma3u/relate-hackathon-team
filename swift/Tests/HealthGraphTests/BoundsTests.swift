@@ -87,4 +87,28 @@ struct BoundsTests {
     #expect(letter.markdown(language: .en, detail: .brief).contains("cannot be judged: Limit LDL"))
     #expect(letter.markdown(language: .de, detail: .full).contains("(nur Grenzwert, nicht beurteilbar)"))
   }
+
+  /// Earlier versions took "<30" for 30 and stored the result: that one is not used.
+  @Test func aStoredScoreFromALimitIsNotUsed() throws {
+    let store = try AnamnesisTests.store()
+    _ = try store.connection.query("""
+      MATCH (o:Observation)-[:CODED_BY]->(c:LoincCode) WHERE c.code IN ['1920-8', '1742-6'] DETACH DELETE o
+      """, [:])
+    try Self.add(store, "t-ast", "1920-8", 60, "U/L", nil, date: "2026-11-01")
+    try Self.add(store, "t-alt", "1742-6", 30, "U/L", "<", date: "2026-11-01")
+    func hasFib4() throws -> Bool {
+      let plan = try store.anamnesisPlan(today: "2026-11-15")
+      return (plan["findings"] as? [JSONObject] ?? []).contains { $0["id"] as? String == "fib4" }
+    }
+    _ = try store.connection.query("""
+      MATCH (p:Patient), (o:Observation {resourceId: 't-ast'}) MERGE (rs:RiskScore {id: 'fib4'})
+      CREATE (p)-[:HAS_SCORE]->(s:ScoreResult {id: 't-fib4', value: 4.4, band: 'high', computedAt: '2026-11-02'})-[:OF]->(rs)
+      CREATE (s)-[:FROM]->(o)
+      """, [:])
+    #expect(try hasFib4())
+    _ = try store.connection.query("""
+      MATCH (s:ScoreResult {id: 't-fib4'}), (o:Observation {resourceId: 't-alt'}) CREATE (s)-[:FROM]->(o)
+      """, [:])
+    #expect(try !hasFib4())
+  }
 }

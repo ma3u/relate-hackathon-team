@@ -617,6 +617,22 @@ MERGE (sr)-[:FROM]->(o)
 RETURN count(o) AS inputs
 """
 
+# A stored score is computed from exact values only. One that an earlier version computed from a
+# limit ("<5" taken as 5) goes, since nothing replaces it when the score cannot be computed now.
+DROP_SCORES_FROM_LIMITS = """
+MATCH (:Patient {id: $patientId})-[:HAS_SCORE]->(sr:ScoreResult)-[:FROM]->(o:Observation)
+WHERE coalesce(o.comparator, '') <> ''
+WITH DISTINCT sr, sr.id AS id
+DETACH DELETE sr
+RETURN id
+"""
+
+
+def drop_scores_from_limits(conn, patient_id: str) -> list[str]:
+    """Remove the stored scores that used a value printed as a limit; the names of the scores removed."""
+    return [r["id"].removeprefix(patient_id + "-")
+            for r in conn.execute(DROP_SCORES_FROM_LIMITS, {"patientId": patient_id})]
+
 
 def store_score(conn, patient_id: str, score: str, value: float, band: str | None, light: str | None,
                 inputs: list[str], demographics: str, note: str | None, computed_at: str) -> int:

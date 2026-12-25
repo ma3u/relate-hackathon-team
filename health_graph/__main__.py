@@ -343,6 +343,8 @@ def main(argv=None) -> int:
             said = anamnesis.latest_answers(conn, p["id"]).get("smoking")
             args.smoker = "yes" if said and "current" in (said["codes"] or []) else "no"
             print(f"smoking: {args.smoker} ({'from the anamnesis' if said else 'no anamnesis answer, assumed'})")
+        for old in knowledge.drop_scores_from_limits(conn, p["id"]):
+            print(f"{old}: the stored result took a limit for an exact value, removed")
         stored = 0
         for s in risk.compute_scores(conn, age, p["g"], args.smoker == "yes", args.region):
             if s.id and s.comparator:  # the graph stores numbers, and this one is only a limit
