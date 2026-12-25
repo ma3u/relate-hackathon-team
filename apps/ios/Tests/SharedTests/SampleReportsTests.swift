@@ -51,7 +51,9 @@ struct SampleReportsTests {
   /// (`SecondLookTests`, ADR-109 decision 10), 28, 17, 14, 38 and 24: the ten
   /// missing rows had their value, unit and code and a range the recogniser
   /// had cut, `74-9ął` for `74 - 99`. On 2026-12-08, before any second look,
-  /// 18, 14, 8, 23 and 20. The floors leave three rows of room for another
+  /// 18, 14, 8, 23 and 20. On macOS 27.3 on 2026-12-25 the first came back
+  /// with 25, four range cells empty, until an empty range cell was read again
+  /// where the table pass had seen a range: 29, 20, 16, 38 and 26. The floors leave three rows of room for another
   /// system's recogniser.
   static let scanFloor = [
     "classic-lab-report": 26, "unit-first-report": 17, "cumulative-report": 13,

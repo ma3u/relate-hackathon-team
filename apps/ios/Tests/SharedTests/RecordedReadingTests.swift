@@ -41,7 +41,7 @@ struct RecordedReadingTests {
       return PageExtraction.extract(
         rows: reconciled.rows, orphans: reconciled.orphanedFragments, fragments: fragments,
         plainText: VisionDocumentReader.readingOrder(fragments),
-        aspect: PageExtraction.aspect(width: imageWidth, height: imageHeight),
+        aspect: PageExtraction.aspect(width: imageWidth, height: imageHeight), cells: cells,
         source: .ocrTranscribed)
     }
   }

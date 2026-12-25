@@ -45,7 +45,8 @@ public enum PageExtraction {
     extract(
       rows: reading.rows, orphans: reading.orphanedFragments, fragments: reading.fragments,
       plainText: reading.plainText,
-      aspect: aspect(width: reading.imageWidth, height: reading.imageHeight), source: source)
+      aspect: aspect(width: reading.imageWidth, height: reading.imageHeight),
+      cells: reading.cells, source: source)
   }
 
   /// The same from a diagnostics record, reconciled again from what both
@@ -60,7 +61,8 @@ public enum PageExtraction {
     return extract(
       rows: reconciled.rows, orphans: reconciled.orphanedFragments, fragments: page.fragments,
       plainText: VisionDocumentReader.readingOrder(page.fragments),
-      aspect: aspect(width: page.imageWidth, height: page.imageHeight), source: source)
+      aspect: aspect(width: page.imageWidth, height: page.imageHeight), cells: page.cells,
+      source: source)
   }
 
   static func aspect(width: Int, height: Int) -> Double {
@@ -73,7 +75,7 @@ public enum PageExtraction {
   static func extract(
     rows: [DocumentReconciler.Row], orphans: [DocumentReconciler.TextFragment],
     fragments: [DocumentReconciler.TextFragment], plainText: String, aspect: Double,
-    source: SourceKind
+    cells: [DocumentReconciler.Cell] = [], source: SourceKind
   ) -> ExtractionResult {
     // Asked of the whole page, because the rows of a table and the lines
     // beside it are parsed apart and either part alone may not show it.
@@ -81,8 +83,34 @@ public enum PageExtraction {
     let established = established(
       rows: rows, orphans: orphans, plainText: plainText, source: source, limitsFirst: limitsFirst)
     guard let sheet = SheetLayout.read(fragments, aspect: aspect) else { return established }
-    return preferred(sheet, over: established, source: source, limitsFirst: limitsFirst)
-      ?? established
+    let best =
+      preferred(sheet, over: established, source: source, limitsFirst: limitsFirst) ?? established
+    return reportingMissingRanges(best, sheet: sheet, cells: cells)
+  }
+
+  /// The reading with a line for every range that is printed and not read.
+  ///
+  /// A value without its range looks like a value the laboratory printed no
+  /// range for. Where the table pass saw a range and no second look confirmed
+  /// it, the person is told. The line holds the name and the range and not
+  /// the result, so a report coded again from its lines (`LabRecoder`) does
+  /// not count the result twice.
+  static func reportingMissingRanges(
+    _ result: ExtractionResult, sheet: SheetLayout.Reading, cells: [DocumentReconciler.Cell]
+  ) -> ExtractionResult {
+    let bare = Set(
+      (result.coded.map(\.raw) + result.unmapped.map(\.raw)).filter { $0.referenceText == nil }
+        .map { Analytes.normaliseLabel($0.label) })
+    let lines = sheet.rangesMissing.compactMap { row -> String? in
+      guard bare.contains(Analytes.normaliseLabel(row.label)),
+        let printed = row.gap.witness(in: cells)
+      else { return nil }
+      return "\(row.label)  \(printed)"
+    }
+    guard !lines.isEmpty else { return result }
+    return ExtractionResult(
+      coded: result.coded, unmapped: result.unmapped,
+      suspiciousLines: result.suspiciousLines + lines, source: result.source)
   }
 
   /// The table's reading when it is the better of the two, nil when the

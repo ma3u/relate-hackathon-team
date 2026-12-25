@@ -108,6 +108,10 @@ public enum SheetLayout {
       /// A range cell read with its last number cut or run on, `74-9ął`,
       /// whose limits are not shown (`LabLineParser.limitsAreLegible`).
       case range
+      /// A row with its result and nothing at all in its range cell. As often
+      /// as not nothing is printed there, so the cell is looked at only when
+      /// the table pass read a range in it (`Gap.witness`).
+      case emptyRange
     }
     public let kind: Kind
     /// The cell on the page as it was photographed: its column from gutter
@@ -136,6 +140,43 @@ public enum SheetLayout {
     public func contains(_ found: SourceRegion) -> Bool {
       found.x >= region.x - 0.004 && found.maxX <= region.maxX + 0.004
     }
+
+    /// The range the table pass read in this cell, or nil when it read none.
+    ///
+    /// The two passes are two engines (`VisionDocumentReader`) and lose
+    /// different pieces: on macOS 27.3 the text pass returned nothing for
+    /// four range cells in a row that the table pass read (2026-12-25).
+    public func witness(in cells: [DocumentReconciler.Cell]) -> String? {
+      let read = cells.filter {
+        holds($0.region) && contains($0.region)
+          && !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      }
+      guard read.count == 1, let text = read.first?.text, SheetLayout.isLegibleRange(text) else {
+        return nil
+      }
+      return DocumentReconciler.collapsingWhitespace(text)
+    }
+  }
+
+  /// A row with a result whose range cell came back empty.
+  public struct RangeMissing: Sendable, Equatable {
+    public let label: String
+    public let gap: Gap
+  }
+
+  /// A cell that holds a range and nothing else, with limits that can be read.
+  static func isLegibleRange(_ text: String) -> Bool {
+    let range = LabLineParser.parseReferenceRange(text)
+    return (range.low != nil || range.high != nil) && LabLineParser.limitsAreLegible(text)
+  }
+
+  /// Two readings of one range cell say the same, but for spaces and the
+  /// kind of dash.
+  static func sameRange(_ a: String, _ b: String) -> Bool {
+    func plain(_ text: String) -> String {
+      String(text.filter { !$0.isWhitespace }.map { "–—−".contains($0) ? "-" : $0 })
+    }
+    return isLegibleRange(a) && plain(a) == plain(b)
   }
 
   public struct Reading: Sendable, Equatable {
@@ -155,8 +196,12 @@ public enum SheetLayout {
     public let skew: Double
     /// Cells to look at again: a name that was not read beside its result, a
     /// unit that was not read or is none the dictionary knows, a range whose
-    /// limits cannot be read out of what came back.
+    /// limits cannot be read out of what came back, a range cell with
+    /// nothing in it.
     public let gaps: [Gap]
+    /// The rows of the `emptyRange` gaps, so a range that was printed and
+    /// stays unread can be reported with its name.
+    public let rangesMissing: [RangeMissing]
   }
 
   // MARK: - Geometry
@@ -885,6 +930,7 @@ public enum SheetLayout {
     var values: [RawLabValue] = []
     var unread: [String] = []
     var rangesAlone: [RangeAlone] = []
+    var rangesMissing: [RangeMissing] = []
     var claimed = Set<Int>()
     var used = Set<Int>()
     let referencePieces = referenceBand.map(members) ?? []
@@ -904,6 +950,7 @@ public enum SheetLayout {
       // name is centred beside it.
       var referenceText = ""
       var referenceRegion: [Int] = []
+      var rangeCellIsEmpty = false
       if referenceBand != nil {
         let open = referencePieces.filter { !claimed.contains($0) }
         let onLine = open.filter { boxes[$0].sameLine(row.box) }
@@ -916,6 +963,10 @@ public enum SheetLayout {
             && boxes[piece].midY < floor
             && !valueColumn.contains { boxes[$0].sameLine(boxes[piece]) }
         }
+        // Nothing on the line, not even a piece another row took, and nothing
+        // above it that could be this cell's first line.
+        rangeCellIsEmpty =
+          above.isEmpty && !referencePieces.contains { boxes[$0].sameLine(row.box) }
         let lineText = onLine.sorted { boxes[$0].minX < boxes[$1].minX }.map(text)
           .joined(separator: " ")
         let lineIsRange = startsWithRange(lineText)
@@ -1045,6 +1096,13 @@ public enum SheetLayout {
       {
         gaps.append(again)
       }
+      if let referenceBand, rangeCellIsEmpty,
+        let again = gap(
+          .emptyRange, band: referenceBand, on: row.box, page: fragments[row.labels[0]].region.page)
+      {
+        gaps.append(again)
+        rangesMissing.append(RangeMissing(label: name, gap: again))
+      }
     }
 
     // A result with its range and no name beside it: the recogniser lost
@@ -1088,6 +1146,7 @@ public enum SheetLayout {
     }
     return Reading(
       columns: columns, values: values, unread: unread, leftovers: leftovers,
-      rangesAlone: rangesAlone, rowCount: rows.count, skew: slope, gaps: gaps)
+      rangesAlone: rangesAlone, rowCount: rows.count, skew: slope, gaps: gaps,
+      rangesMissing: rangesMissing)
   }
 }
