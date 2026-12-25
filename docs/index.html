@@ -30,7 +30,7 @@
 <meta name="msvalidate.01" content="20F2B3172DD27BB1E5281476E5105281">
 <link rel="icon" type="image/png" href="/site/favicon.png">
 <link rel="apple-touch-icon" href="/site/icon.png">
-<link rel="stylesheet" href="/site/site.css?v=20261224b">
+<link rel="stylesheet" href="/site/site.css?v=20261225a">
 </head>
 <body>
 <canvas class="hero-net" id="hero-net" aria-hidden="true"></canvas>
@@ -90,7 +90,7 @@
         <a class="btn ghost" href="https://apps.microsoft.com/detail/9n03bjv0prjq">Windows (Microsoft Store)</a>
         <a class="btn ghost" href="https://klarbefund.mabu.red/video/">Watch the demo video</a>
       </div>
-      <p class="meta">One TestFlight link for both apps · iPhone with iOS 26 · Mac with macOS 14 or later · Android beta on Firebase · Windows in the Microsoft Store · <em>Klarbefund</em> is German for "clear findings"</p>
+      <p class="meta">One TestFlight link for both apps · iPhone with iOS 26 · Mac with macOS 14 or later · Android beta on Firebase · Windows in the Microsoft Store · <em>Klarbefund</em> is German for "clear findings" · <a href="#versions">TestFlight or App Store?</a></p>
     </div>
     <div class="devices">
       <img class="mac" src="/presentation/mac.png" alt="Klarbefund for Mac: pair your iPhone by QR code, your health graph with its counts and Open 3D view, ask your AI (synthetic data)">
@@ -455,11 +455,40 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
       <div class="warn">Klarbefund is not a medical device. It helps you understand your data and prepare questions for your doctor. The apps are in beta: iPhone and Mac on TestFlight, Android on Firebase App Distribution, not in the App Store or on Google Play. Windows is in the <a href="https://apps.microsoft.com/detail/9n03bjv0prjq">Microsoft Store</a>.</div>
     </div>
     <div>
-      <img class="qr" src="/img/klarbefund/testflight-qr.svg" alt="QR code for the Klarbefund TestFlight beta">
-      <p>Scan to join the beta</p>
-      <img class="qr" style="margin-top:22px" src="/img/klarbefund/android-beta-qr.svg" alt="QR code for the Klarbefund for Android beta">
+      <img class="qr" src="/img/klarbefund/android-beta-qr.svg" alt="QR code for the Klarbefund for Android beta">
       <p>Android: scan to join the beta</p>
     </div>
+  </div>
+  <div class="wrap versions" id="versions">
+    <h3 class="vh">iPhone and Mac: TestFlight or App Store?</h3>
+    <p class="vsub">Same app, same code. The iPhone version for the App Store leaves out two test features. The Mac app has the same functions in both.</p>
+    <div class="cards two">
+      <div class="card ver">
+        <div><span class="vk">Available now</span><h4>TestFlight beta</h4><p>For everyone who wants to try new things first and tell us what is wrong. Free, through Apple's TestFlight app.</p><a class="btn" href="https://testflight.apple.com/join/ssADSXX6">Open TestFlight</a></div>
+        <div class="vqr"><img class="qr" src="/img/klarbefund/testflight-qr.svg" alt="QR code for the Klarbefund TestFlight beta"><p>Scan with the iPhone camera to join the beta</p></div>
+      </div>
+      <!-- On release day: put the picture /img/klarbefund/appstore-qr.svg in place of .qr-soon, link https://apps.apple.com/app/id6811688174, and drop "planned". -->
+      <div class="card ver">
+        <div><span class="vk soon">In preparation</span><h4>App Store</h4><p>For everyday use, without the test features. Apple reviews it before release. It is not in the App Store yet.</p></div>
+        <div class="vqr"><div class="qr-soon">The QR code appears here on release day</div><p>Until then, use the TestFlight beta</p></div>
+      </div>
+    </div>
+    <div class="vtable" role="region" aria-label="What differs" tabindex="0">
+      <table>
+        <caption>What differs</caption>
+        <thead><tr><th scope="col">What</th><th scope="col">TestFlight</th><th scope="col">App Store (planned)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">iPhone: scan lab reports, trends, Apple Health, PDF and FHIR export</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">iPhone: pair with Klarbefund for Mac</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">iPhone: 3D graph with the overview of health risks</th><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">iPhone: connection to the EHDS demo hub</th><td>Yes, you switch it on</td><td>No</td></tr>
+          <tr><th scope="row">Mac: 3D view, doctor's letter, Claude</th><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Updates</th><td>Often, with unfinished parts</td><td>Less often, after Apple's review</td></tr>
+          <tr><th scope="row">How long a version runs</th><td>90 days, then you need a newer one</td><td>No time limit</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Moving from the beta to the App Store version later? If you created an account on the EHDS demo hub, delete it in the beta first: the App Store version has no connection to the hub.</p>
   </div>
 </section>
 

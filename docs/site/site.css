@@ -192,6 +192,26 @@ ol.steps b{color:var(--ink)}
 .qr{background:#fff;border-radius:18px;padding:18px;width:200px;justify-self:center}
 .qr+p{text-align:center;color:var(--muted);font-size:14px}
 @media (max-width:900px){.start{grid-template-columns:1fr}}
+/* start: TestFlight and App Store side by side */
+.versions{margin-top:64px}
+.vh{font-size:clamp(24px,3vw,34px);margin:0 0 8px}
+.vsub{color:var(--soft);max-width:760px;margin:0 0 26px}
+.ver{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:24px;align-items:center}
+.ver h4{font-size:22px;margin:4px 0 8px}
+.ver .btn{margin-top:18px}
+.vk{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.vk.soon{color:var(--muted)}
+.vqr{text-align:center}
+.vqr .qr,.qr-soon{width:180px;box-sizing:border-box}
+.qr-soon{aspect-ratio:1;border:2px dashed var(--line);border-radius:18px;padding:18px;display:grid;place-items:center;color:var(--muted);font-size:14px;margin:0 auto}
+.vqr p{font-size:14px;color:var(--muted);margin:10px 0 0}
+.vtable{overflow-x:auto;margin-top:28px}
+.vtable table{width:100%;min-width:560px;border-collapse:collapse}
+.vtable caption{text-align:left;font-weight:600;padding-bottom:10px}
+.vtable th,.vtable td{text-align:left;vertical-align:top;padding:12px 14px;border-top:1px solid var(--line)}
+.vtable tbody th{font-weight:400;color:var(--soft)}
+.vtable td{width:26%}
+@media (max-width:560px){.ver{grid-template-columns:1fr}.vtable table{min-width:0;font-size:14px}.vtable th,.vtable td{padding:10px 6px}}
 code{font-family:var(--mono);font-size:.9em;background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
 
 footer{padding:48px 0 64px;border-top:1px solid var(--line);background:var(--sec);color:var(--muted);font-size:14px}
