@@ -46,9 +46,9 @@ DISPLAY_TYPE = "APP_IPHONE_67"
 ACCEPTED_SIZES = {(1320, 2868), (1290, 2796)}
 
 # The order a visitor swipes through, so the five tell a story: here are your
-# reports, here is one value by value, here is what leaves the phone, here is
-# where an answer comes from, here is the whole policy.
-SCREENSHOT_ORDER = ["list", "detail", "consent", "settings", "privacy"]
+# reports, here is one value by value, here is how it changed, here is what
+# leaves the phone, here is the whole policy. As in capture-screenshots.sh.
+SCREENSHOT_ORDER = ["list", "detail", "trends", "consent", "privacy"]
 
 PRIMARY_CATEGORY = "MEDICAL"
 SECONDARY_CATEGORY = "HEALTH_AND_FITNESS"
