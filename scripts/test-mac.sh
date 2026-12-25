@@ -59,8 +59,8 @@ fi
 
 ui_tests() {
   local class
-  for class in Tests/UITests/*UITests.swift; do
-    class="$(basename "$class" .swift)"
+  # By class, not by file: ReportUITests.swift holds two.
+  for class in $(sed -n 's/^final class \([A-Za-z0-9]*\): XCTestCase.*/\1/p' Tests/UITests/*.swift); do
     # StoreBuildUITests is empty in this variant, which has the test features:
     # MB_TEST_FEATURES= apps/ios/Scripts/run-ui-tests.sh StoreBuildUITests
     case "$class" in Live*|StoreBuildUITests) continue ;; esac
