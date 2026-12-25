@@ -381,6 +381,9 @@ object Cypher {
         "       collect([t.effectiveDate, t.valueQuantity]) AS platelets"
 
     const val ANAMNESIS_STORED_FIB4: String = "MATCH (:Patient)-[:HAS_SCORE]->(s:ScoreResult)-[:OF]->(:RiskScore {id: 'fib4'})\n" +
+        "OPTIONAL MATCH (s)-[:FROM]->(o:Observation) WHERE coalesce(o.comparator, '') <> ''\n" +
+        "WITH s, count(o) AS limits\n" +
+        "WHERE limits = 0\n" +
         "RETURN s.value AS value, s.computedAt AS computedAt, s.band AS band"
 
     const val ANAMNESIS_EXERCISE_BP: String = "MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(:LoincCode {code: '87739-9'})\n" +
@@ -831,7 +834,7 @@ object Queries {
                 "OPTIONAL MATCH (sr)-[:FROM]->(o:Observation)\n" +
                 "RETURN rs.name AS score, h.name AS risk, sr.value AS value, sr.unit AS unit, sr.band AS band,\n" +
                 "       sr.light AS light, sr.demographics AS demographics, left(sr.computedAt, 10) AS computed,\n" +
-                "       collect(o.display + ' ' + toString(o.valueQuantity) + ' ' + coalesce(o.unit, '')\n" +
+                "       collect(o.display + ' ' + coalesce(o.comparator, '') + toString(o.valueQuantity) + ' ' + coalesce(o.unit, '')\n" +
                 "               + ' (' + left(o.effectiveDate, 10) + ')') AS inputs, rs.source AS source\n" +
                 "ORDER BY score",
         ),

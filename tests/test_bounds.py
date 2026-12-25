@@ -3,7 +3,7 @@
 too. All values are made up."""
 import pytest
 
-from health_graph import anamnesis, bounds, protocols, risk, scores
+from health_graph import anamnesis, bounds, knowledge, protocols, queries, risk, scores
 from test_protocols import db  # noqa: F401  (the fixtures' synthetic person)
 
 CASES = [  # value, comparator, low, high -> side
@@ -161,3 +161,32 @@ def test_a_value_with_cut_offs_keeps_its_light_where_the_limit_settles_it(db):  
     assert got["LDL cholesterol"].light is None and got["LDL cholesterol"].band == bounds.CANNOT
     uacr = got["Urine albumin/creatinine ratio"]
     assert uacr.light == scores.GREEN and uacr.comparator == "<" and uacr.value == pytest.approx(0.6)
+
+
+def test_a_stored_score_from_a_limit_is_not_used_and_goes(db):  # noqa: F811
+    """Earlier versions took "<30" for 30 and stored the result; now nothing would replace it."""
+    conn, _ = db
+    knowledge.seed(conn)
+    conn.execute("MATCH (o:Observation) DETACH DELETE o")
+    patient = conn.execute("MATCH (p:Patient) RETURN p.id AS id").single()["id"]
+    add(conn, "ast", "1920-8", 60, "U/L")
+    add(conn, "alt", "1742-6", 30, "U/L", "<")
+    add(conn, "plt", "777-3", 150, "10*9/L")
+    add(conn, "cr", "2160-0", 1.0, "mg/dL")
+    store = lambda score, value, inputs: knowledge.store_score(
+        conn, patient, score, value, "band", "amber", inputs, "age 60", None, "2026-11-02T00:00:00+00:00")
+    fib4 = lambda: [f for f in anamnesis.plan(conn, today="2026-11-15")["findings"] if f["id"] == "fib4"]
+
+    store("egfr", 80.0, ["cr"])
+    store("fib4", 4.4, ["ast", "plt"])
+    assert fib4()  # from exact values: still used
+    store("fib4", 4.4, ["ast", "alt", "plt"])
+    assert not fib4()
+    rows = [dict(r) for r in conn.execute(queries.QUERIES["scores"][1])]
+    assert any("alt" not in i and " <30" in i for r in rows for i in r["inputs"])
+
+    assert knowledge.drop_scores_from_limits(conn, patient) == ["fib4"]
+    assert knowledge.drop_scores_from_limits(conn, patient) == []
+    left = [r["id"] for r in conn.execute("MATCH (:Patient)-[:HAS_SCORE]->(:ScoreResult)-[:OF]->(s) RETURN s.id AS id")]
+    assert left == ["egfr"]
+    assert conn.execute("MATCH (o:Observation) RETURN count(o) AS n").single()["n"] == 4  # the values stay

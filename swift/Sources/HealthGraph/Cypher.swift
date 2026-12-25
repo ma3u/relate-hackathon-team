@@ -441,6 +441,9 @@ enum Cypher {
 
   static let anamnesisStoredFib4 = #"""
   MATCH (:Patient)-[:HAS_SCORE]->(s:ScoreResult)-[:OF]->(:RiskScore {id: 'fib4'})
+  OPTIONAL MATCH (s)-[:FROM]->(o:Observation) WHERE coalesce(o.comparator, '') <> ''
+  WITH s, count(o) AS limits
+  WHERE limits = 0
   RETURN s.value AS value, s.computedAt AS computedAt, s.band AS band
   """#
 
@@ -972,7 +975,7 @@ public enum Queries {
       OPTIONAL MATCH (sr)-[:FROM]->(o:Observation)
       RETURN rs.name AS score, h.name AS risk, sr.value AS value, sr.unit AS unit, sr.band AS band,
              sr.light AS light, sr.demographics AS demographics, left(sr.computedAt, 10) AS computed,
-             collect(o.display + ' ' + toString(o.valueQuantity) + ' ' + coalesce(o.unit, '')
+             collect(o.display + ' ' + coalesce(o.comparator, '') + toString(o.valueQuantity) + ' ' + coalesce(o.unit, '')
                      + ' (' + left(o.effectiveDate, 10) + ')') AS inputs, rs.source AS source
       ORDER BY score
       """#),

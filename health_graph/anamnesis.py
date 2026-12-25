@@ -363,9 +363,13 @@ RETURN a.effectiveDate AS date, toInteger(substring(a.effectiveDate, 0, 4)) - p.
        collect([t.effectiveDate, t.valueQuantity]) AS platelets
 """
 
-# A FIB-4 the scores command stored (the command-line route computes it there).
+# A FIB-4 the scores command stored (the command-line route computes it there). One that an earlier
+# version computed from a limit ("<5" taken as 5) is no FIB-4.
 STORED_FIB4 = """
 MATCH (:Patient)-[:HAS_SCORE]->(s:ScoreResult)-[:OF]->(:RiskScore {id: 'fib4'})
+OPTIONAL MATCH (s)-[:FROM]->(o:Observation) WHERE coalesce(o.comparator, '') <> ''
+WITH s, count(o) AS limits
+WHERE limits = 0
 RETURN s.value AS value, s.computedAt AS computedAt, s.band AS band
 """
 
