@@ -641,6 +641,17 @@ public enum LabLineParser {
     return m[2].range(of: #"\p{L}{4,}"#, options: .regularExpression) != nil
   }
 
+  /// A sentence with a limit in it, `Konzentrationen >50 ng/mL können
+  /// gesundheitliche`: a word that names no test, a comparator, and a small
+  /// letter's word where a range would stand. A test the dictionary does not
+  /// know, `Neuer Marker <0.1 ng/ml <0.5`, has no such word and is reported.
+  static func isNoteSentence(label: String, comparator: String, rest: String) -> Bool {
+    guard !comparator.isEmpty,
+      rest.range(of: #"^\s*\p{Ll}{4,}(\s|$)"#, options: .regularExpression) != nil
+    else { return false }
+    return !analyseLabel(label, recognising: true).candidates.contains { Analytes.knowsLabel($0) }
+  }
+
   private static func looksLikeMeasurement(_ line: String) -> Bool {
     guard line.contains(where: { $0.isNumber }) else { return false }
     if line.split(whereSeparator: { $0.isWhitespace })
@@ -1162,6 +1173,9 @@ public enum LabLineParser {
         continue
       }
 
+      // A sentence of the note under a value, not a value.
+      if isNoteSentence(label: label, comparator: group("cmp"), rest: rest) { continue }
+
       let ref = parseReferenceRange(rest)
       let cmpRaw = group("cmp").replacingOccurrences(of: "≤", with: "<=")
         .replacingOccurrences(of: "≥", with: ">=")
@@ -1286,7 +1300,11 @@ public enum LabLineParser {
         #"^(.*?)\s*[(\[]\s*([^()\[\]]{1,24})\s*[)\]]\s*$"#, in: current)
       {
         let code = m[2].uppercased().filter { $0.isLetter }
-        if fractionWords.contains(code) {
+        // `Vitamin D3 (1,25-OH)` is calcitriol, the active form: another test
+        // than the storage form the bare name stands for.
+        let activeForm =
+          m[2].range(of: #"^1\s*[,.]\s*25(?!\d)"#, options: .regularExpression) != nil
+        if fractionWords.contains(code) || activeForm {
           // `Bilirubin (direkt)` is not bilirubin with a note. The word is
           // kept as part of the name, so the row is the fraction's where the
           // dictionary knows it and no analyte's where it does not, and never
@@ -1313,6 +1331,10 @@ public enum LabLineParser {
         current = m[1]
       } else if let m = firstMatch(#"^(.*?)\s+Gen\.?\s*\d+\s*$"#, in: current) {
         // The reagent's generation, `Folsäure (restandardisiert) Gen.3`.
+        current = m[1]
+      } else if let m = firstMatch(#"^(.*[)\]])\s+(?:II|III|IV)\s*$"#, in: current) {
+        // The generation as a bare numeral, `Vitamin D3 (25-OH) III (ECLIA)`.
+        // Only behind a bracket: in `Faktor VIII` the numeral is the name.
         current = m[1]
       } else {
         break

@@ -108,4 +108,40 @@ struct LaboratoryPdfLessonsTests {
     #expect(rows.contains("GPT (ALAT) (SE) 0.44 µkat/l <0.75"))
     #expect(rows.contains("Fallnummer:"))
   }
+
+  @Test("a generation printed as a bare numeral behind a bracket is not part of the name")
+  func generationNumeral() {
+    let read = LabLineParser.extract(
+      "Vitamin D3 (25-OH) III (ECLIA) (SE) + 61.0 ng/ml 20 - 50", source: .labIssuedDigital)
+    #expect(read.coded.map(\.coding.analyteKey) == ["vitamin-d"])
+    #expect(read.coded.first?.coding.loinc == "1989-3")
+    #expect(read.coded.first?.raw.value == 61)
+    #expect(read.coded.first?.raw.referenceHigh == 50)
+    #expect(LabLineParser.analyseLabel("Faktor VIII (CB)").candidates.contains("Faktor VIII"))
+  }
+
+  @Test("the active form of vitamin D is never coded as the storage form")
+  func activeVitaminD() {
+    let labels = [
+      "Vitamin D3 (1,25-OH)", "Vitamin D (1,25-OH)", "Vitamin D3 (1,25-OH) III (ECLIA)",
+      "Vitamin D3 (1,25-(OH)2)", "1,25-OH Vitamin D3", "1,25-(OH)2-Vitamin D3",
+    ]
+    for label in labels {
+      let read = LabLineParser.extract(
+        "\(label) (SE) 41.0 ng/l 20 - 80\n\(label) (SE) 41.0 ng/ml 20 - 80",
+        source: .labIssuedDigital)
+      #expect(!read.coded.contains { $0.coding.analyteKey == "vitamin-d" }, "\(label)")
+    }
+  }
+
+  @Test("a sentence with a limit in it is not a value, an unknown test with one is")
+  func noteSentence() {
+    let note = LabLineParser.extract(
+      "Konzentrationen >50 ng/mL können gesundheitliche", source: .labIssuedDigital)
+    #expect(note.coded.isEmpty && note.unmapped.isEmpty)
+    let unknown = LabLineParser.extract("Neuer Marker (SE) <0.1 ng/ml <0.5", source: .labIssuedDigital)
+    #expect(unknown.unmapped.count == 1)
+    let known = LabLineParser.extract("Ferritin (SE) <5 ng/ml siehe Kommentar", source: .labIssuedDigital)
+    #expect(known.coded.count == 1)
+  }
 }
