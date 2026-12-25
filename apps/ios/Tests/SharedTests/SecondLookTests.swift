@@ -323,6 +323,90 @@ struct SecondLookTests {
     #expect(crops.first?.0 == gap.narrow)
   }
 
+  // MARK: - A range cell with nothing in it
+
+  /// The page without the range of one row, and what stood there.
+  static func withoutRange(_ range: String, turned: Double = 1.0) throws -> (
+    page: [Fragment], printed: Fragment, gap: SheetLayout.Gap
+  ) {
+    let page = Self.withUnitColumn(turned: turned)
+    let printed = try #require(page.first { $0.text == range })
+    let rest = page.filter { $0 != printed }
+    let reading = try #require(SheetLayout.read(rest))
+    #expect(reading.gaps.map(\.kind) == [.emptyRange])
+    return (rest, printed, try #require(reading.gaps.first))
+  }
+
+  static func cell(_ text: String, _ region: SourceRegion) -> DocumentReconciler.Cell {
+    DocumentReconciler.Cell(text: text, region: region, row: 0, column: 3)
+  }
+
+  @Test(
+    "a result with nothing in its range cell is a gap, on the row's own line",
+    arguments: ["13,5 - 17,5", "< 116", "> 40", "4,0 - 6,0"], [0.0, 1.0, -1.5])
+  func emptyRangeGap(range: String, turned: Double) throws {
+    let (page, printed, gap) = try Self.withoutRange(range, turned: turned)
+    #expect(gap.holds(printed.region) && gap.contains(printed.region))
+    for other in page where other.region.x > gap.region.x && other.region.midY < 0.9 {
+      #expect(!gap.holds(other.region), "a neighbour's range: \(other.text)")
+    }
+  }
+
+  @Test("the range both passes read in the empty cell gives the row its limits")
+  func emptyRangeFound() throws {
+    let (page, printed, gap) = try Self.withoutRange("< 116")
+    let witness = try #require(gap.witness(in: [Self.cell("<116", printed.region)]))
+    let second = VisionDocumentReader.kept([printed], for: gap, among: page, witness: witness)
+    #expect(second.count == page.count + 1)
+    #expect(SheetLayout.read(second)?.gaps.isEmpty == true)
+    let ldl = Self.read(second).coded.first { $0.coding.loinc == "2089-1" }
+    #expect(ldl?.raw.referenceHigh == 116 && ldl?.raw.referenceLow == nil)
+    #expect(ldl?.raw.value == 131)
+  }
+
+  @Test(
+    "a range only one pass read, or the two read differently, is not taken",
+    arguments: [nil, "< 118", "> 116", "< 11,6", "< 1", "116"] as [String?])
+  func emptyRangeNotConfirmed(cell: String?) throws {
+    let (page, printed, gap) = try Self.withoutRange("< 116")
+    let witness = gap.witness(in: cell.map { [Self.cell($0, printed.region)] } ?? [])
+    #expect(VisionDocumentReader.kept([printed], for: gap, among: page, witness: witness) == page)
+  }
+
+  @Test("a neighbour's cell, a cut range and two cells are no witness")
+  func noWitness() throws {
+    let (page, printed, gap) = try Self.withoutRange("< 116")
+    let neighbour = try #require(page.first { $0.text == "> 40" })
+    #expect(gap.witness(in: [Self.cell("> 40", neighbour.region)]) == nil)
+    #expect(gap.witness(in: [Self.cell("74-9ął", printed.region)]) == nil)
+    #expect(gap.witness(in: [Self.cell(" ", printed.region)]) == nil)
+    let twice = [Self.cell("< 116", printed.region), Self.cell("< 118", printed.region)]
+    #expect(gap.witness(in: twice) == nil)
+  }
+
+  @Test("a range that was seen and not confirmed is reported, one that is not printed is not")
+  func emptyRangeReported() throws {
+    for range in SheetLayoutTests.panel.map(\.reference) {
+      let (page, printed, _) = try Self.withoutRange(range)
+      func extraction(_ cells: [DocumentReconciler.Cell]) -> ExtractionResult {
+        PageExtraction.extract(
+          rows: [], orphans: page, fragments: page,
+          plainText: VisionDocumentReader.readingOrder(page), aspect: 1.414, cells: cells,
+          source: .ocrTranscribed)
+      }
+      let label = try #require(SheetLayoutTests.panel.first { $0.reference == range }?.label)
+      let silent = extraction([])
+      let reported = extraction([Self.cell(range, printed.region)])
+      #expect(silent.suspiciousLines.isEmpty)
+      #expect(reported.suspiciousLines == ["\(label)  \(range)"])
+      #expect(reported.coded == silent.coded)
+      // Coded again from its lines, the limit does not become a result.
+      let again = LabRecoder.recode(reported).extraction
+      #expect(again.coded.count == reported.coded.count && again.unmapped.isEmpty)
+      #expect(again.suspiciousLines == reported.suspiciousLines)
+    }
+  }
+
   @Test("a name is looked for twice, a unit five times, narrow crop first")
   func attempts() throws {
     let page = Self.withUnitColumn()

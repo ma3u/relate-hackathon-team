@@ -144,7 +144,12 @@ crop of the picture (`SecondLookTests`); since then the practice sheet reads
 exact had the right value, unit and code and a range the recogniser cut,
 `74-9ął` for `74 - 99`. Such a range gives no limits, and its cell is read a
 second time; the reading is kept only when it completes the first (ADR-109
-decision 10). Since then the five layouts read 131 of 131. The test also
+decision 10). Since then the five layouts read 131 of 131 on macOS 27.2. macOS
+27.3 returned nothing for four range cells of the classic layout. An empty range
+cell is therefore read again too, but only where the table recognition saw a
+range, and the range is kept only when both readings agree. Otherwise the row is
+in the list of what was not read, with its name and the range (2026-12-25: 129 of
+131 on macOS 27.3, 123 in the iOS 26.5 simulator, no value wrong). The test also
 fails when the folder holds a PDF the tool did not draw, which is what keeps
 a real report out of it.
 
@@ -608,6 +613,4 @@ scripts/test-mac.sh         # also the Swift packages and the Mac receiver
 scripts/test-mac.sh --ui    # and the UI tests in the simulator
 ```
 
-`scripts/test-mac.sh` ends with a list for the pull request. On macOS 27 one unit test fails
-(`SampleReportsTests`, "classic-lab-report"): the text recognition there reads
-one row fewer than on macOS 26.
+`scripts/test-mac.sh` ends with a list for the pull request.

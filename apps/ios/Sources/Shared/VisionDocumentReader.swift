@@ -59,7 +59,8 @@ public enum VisionDocumentReader {
     async let tables = recogniseTables(image, page: page)
     async let fragments = recogniseFragments(image, page: page)
     let (cells, tableCount) = try await tables
-    let text = await secondLook(image, fragments: try await fragments, page: page)
+    let text = await secondLook(
+      image, fragments: try await fragments, cells: cells, page: page)
 
     let result = DocumentReconciler.reconcile(cells: cells, fragments: text)
     return PageReading(
@@ -198,8 +199,13 @@ public enum VisionDocumentReader {
   /// and a crop of that one cell is read whole.
   ///
   /// What a look may add is narrow (`kept`), and it is never a result.
+  ///
+  /// An empty range cell is looked at only when the table pass (`cells`) read
+  /// a range there: most empty ones are empty on the paper, and looking at
+  /// each would use up the looks.
   static func secondLook(
-    _ image: CGImage, fragments: [DocumentReconciler.TextFragment], page: Int
+    _ image: CGImage, fragments: [DocumentReconciler.TextFragment],
+    cells: [DocumentReconciler.Cell] = [], page: Int
   ) async -> [DocumentReconciler.TextFragment] {
     let aspect = PageExtraction.aspect(width: image.width, height: image.height)
     var current = fragments
@@ -212,6 +218,8 @@ public enum VisionDocumentReader {
       }
       let before = current
       for gap in sheet.gaps {
+        let witness = gap.kind == .emptyRange ? gap.witness(in: cells) : nil
+        if gap.kind == .emptyRange, witness == nil { continue }
         for (crop, magnification) in attempts(at: gap, imageHeight: image.height) {
           guard looks < secondLooks else { return current }
           looks += 1
@@ -221,7 +229,7 @@ public enum VisionDocumentReader {
                 image, x: crop.x, y: crop.y, width: crop.width, height: crop.height, page: page,
                 magnification: magnification)
             }) ?? []
-          let after = kept(found, for: gap, among: current)
+          let after = kept(found, for: gap, among: current, witness: witness)
           if after != current {
             current = after
             break
@@ -255,7 +263,7 @@ public enum VisionDocumentReader {
     switch gap.kind {
     case .name:
       out = [(gap.region, fitted(gap.region)), (gap.region, other(gap.region))]
-    case .unit, .range:
+    case .unit, .range, .emptyRange:
       let narrow = gap.narrow
       let line = SourceRegion(
         page: narrow.page, x: narrow.x, y: narrow.y + narrow.height / 8, width: narrow.width,
@@ -288,9 +296,13 @@ public enum VisionDocumentReader {
   ///   digits the first reading had there. `74-9ął` becomes `74 - 99`, never
   ///   `74 - 89` or `70 - 99`. It then takes the place of the cell's pieces,
   ///   on the same terms as a unit.
+  /// - A range in a cell with **nothing in it** has no first reading to
+  ///   complete, so it needs a witness: it is added only when the table pass
+  ///   read the same range in that cell (`SheetLayout.sameRange`). A limit
+  ///   that one engine alone read is not shown as the laboratory's.
   static func kept(
     _ found: [DocumentReconciler.TextFragment], for gap: SheetLayout.Gap,
-    among fragments: [DocumentReconciler.TextFragment]
+    among fragments: [DocumentReconciler.TextFragment], witness: String? = nil
   ) -> [DocumentReconciler.TextFragment] {
     func overlaps(_ a: SourceRegion, _ b: SourceRegion) -> Bool {
       min(a.maxX, b.maxX) - max(a.x, b.x) > 0
@@ -330,6 +342,11 @@ public enum VisionDocumentReader {
           inTheWay.allSatisfy({ gap.contains(current[$0].region) && gap.holds(current[$0].region) })
         else { continue }
         for index in inTheWay.reversed() { current.remove(at: index) }
+        current.append(piece)
+      case .emptyRange:
+        guard let witness, SheetLayout.sameRange(piece.text, witness), gap.contains(piece.region),
+          !current.contains(where: { overlaps($0.region, piece.region) })
+        else { continue }
         current.append(piece)
       }
     }
