@@ -149,7 +149,15 @@ decision 10). Since then the five layouts read 131 of 131 on macOS 27.2. macOS
 cell is therefore read again too, but only where the table recognition saw a
 range, and the range is kept only when both readings agree. Otherwise the row is
 in the list of what was not read, with its name and the range (2026-12-25: 129 of
-131 on macOS 27.3, 123 in the iOS 26.5 simulator, no value wrong). The test also
+131 on macOS 27.3, 123 in the iOS 26.5 simulator, no value wrong).
+
+A page is read whole and in two halves, because the recogniser leaves out
+stretches of the result column of a full page: on macOS 27.3 nine results of
+the practice sheet at 150 dpi, names and ranges beside them read. The halves
+are kept when they code more values, account for no fewer rows and give no test
+another result (`PageInHalvesTests`). Since then the practice sheet, straight and
+as a scan, reads 22 of 22 at 150, 200 and 300 dpi (2026-12-26, macOS 27.3 and
+the iOS 26.5 simulator). At 100 dpi rows are still missing or uncoded. The test also
 fails when the folder holds a PDF the tool did not draw, which is what keeps
 a real report out of it.
 
