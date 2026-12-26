@@ -68,6 +68,11 @@ def test_record_then_wearables(server):
     status, body = call(server, "POST", "/v1/wearables", json.loads(WEARABLES.read_text()), server["token"])
     assert status == 201 and body["stored"] == 16 and body["skipped"] == []
 
+    # an empty bundle, as iPhone builds before 37 send it without Apple Health access, erases nothing
+    empty = {"resourceType": "Bundle", "type": "collection", "entry": []}
+    status, body = call(server, "POST", "/v1/wearables", empty, server["token"])
+    assert status == 201 and body["stored"] == 0
+
     conn = store.connect(server["db"], read_only=True)
     obs = conn.execute("MATCH (o:Observation) RETURN count(o) AS n").single()["n"]
     weight = [dict(r) for r in conn.execute(

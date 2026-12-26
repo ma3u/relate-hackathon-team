@@ -70,15 +70,17 @@ public final class HealthStore {
     return Int(linked.records.first?["duplicates"]?.intValue ?? 0)
   }
 
-  /// Replaces the patient's Apple Health weekly means (same rule as the Hub).
+  /// Replaces the patient's Apple Health weekly means (same rule as the Hub). Without a single value
+  /// it keeps the ones it has: iPhone builds before 37 send an empty bundle when Apple Health gives
+  /// them nothing.
   @discardableResult
   public func importWearables(patientId: String, rows: [Row]) throws -> Int {
-    try connection.transaction { c in
+    guard !rows.isEmpty else { return 0 }
+    return try connection.transaction { c in
       let params: [String: CypherValue] = [
         "patientId": .string(patientId), "source": .string(FHIR.wearableSourceReport),
       ]
       _ = try c.query(Cypher.replaceWearables, params)
-      guard !rows.isEmpty else { return 0 }
       var upsert = params
       upsert["rows"] = .list(rows.map(CypherValue.map))
       let stored = try c.query(Cypher.upsertWearables, upsert)

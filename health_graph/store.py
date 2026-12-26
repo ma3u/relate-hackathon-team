@@ -174,12 +174,18 @@ RETURN count(o) AS stored
 
 
 def import_wearables(conn, patient_id: str, rows: list[dict]) -> int:
-    """Replace the patient's Apple Health weekly means (same rule as the Hub)."""
+    """Replace the patient's Apple Health weekly means (same rule as the Hub).
+
+    Without a single value it keeps the ones it has: iPhone builds before 37 send an empty bundle
+    when Apple Health gives them nothing.
+    """
+    if not rows:
+        return 0
     conn.autocommit = False
     try:
         params = {"patientId": patient_id, "source": WEARABLE_SOURCE_REPORT}
         conn.execute(REPLACE_WEARABLES, params)
-        stored = conn.execute(UPSERT_WEARABLES, {**params, "rows": rows}).single()["stored"] if rows else 0
+        stored = conn.execute(UPSERT_WEARABLES, {**params, "rows": rows}).single()["stored"]
         conn.commit()
         return stored
     except Exception:

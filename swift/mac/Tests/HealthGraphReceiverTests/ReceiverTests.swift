@@ -119,6 +119,12 @@ struct ReceiverTests {
     (status, body) = try await s.call("POST", "/v1/wearables", body: Data(contentsOf: wearables), token: s.identity.token)
     #expect(status == 201 && body["stored"] as? Int == 16 && (body["skipped"] as? [Any])?.isEmpty == true)
 
+    // an empty bundle, as iPhone builds before 37 send it without Apple Health access, erases nothing
+    (status, body) = try await s.call(
+      "POST", "/v1/wearables", body: Data(#"{"resourceType":"Bundle","type":"collection","entry":[]}"#.utf8),
+      token: s.identity.token)
+    #expect(status == 201 && body["stored"] as? Int == 0)
+
     (status, body) = try await s.call("GET", "/v1/status", token: s.identity.token)
     #expect(body["observations"] as? Int == 7 + 16)
 
