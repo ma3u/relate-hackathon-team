@@ -80,6 +80,46 @@ extension ReceiverTests {
     #expect(r.status == 401 && !r.sealed && !wire.contains("an-old-token"))
   }
 
+  /// The iPhone's answers go to the Mac and the Mac's come back, in one sealed exchange; unsealed, nothing does.
+  @Test func analysesGoBothWaysAndOnlySealed() async throws {
+    let s = try Running.start()
+    defer { s.server.stop() }
+    let wire = Wire()
+    let send = Self.sender(s.session, s.port, wire)
+    let token = s.identity.token
+    let mac = try HealthEntry(
+      questionnaire: "klarbefund-anamnesis", answers: ["smoking": "former"], source: "mac-app", authored: "2026-12-01T08:00:00Z")
+    let phone = try HealthEntry(
+      questionnaire: "klarbefund-anamnesis", answers: ["alcohol": "none"], source: "iphone-app", authored: "2026-12-02T08:00:00Z")
+    do {
+      let store = try HealthStore(path: s.store.path)
+      try store.initSchema()
+      try store.merge([mac])
+    }
+    func exchange(_ entries: [HealthEntry]) async throws -> HealthEntryExchange {
+      let r = try await SealedRequest.perform(
+        "POST", HealthEntryExchange.path, token: token, required: true,
+        body: JSONEncoder().encode(HealthEntryExchange(entries: entries)), send: send)
+      #expect(r.status == 200 && r.sealed)
+      return try JSONDecoder().decode(HealthEntryExchange.self, from: r.body)
+    }
+    let first = try await exchange([phone])
+    #expect(first.entries.map(\.id) == [mac.id] && first.entries.first?.answers?["smoking"]?.codes == ["former"])
+    #expect(first.stored == 1 && first.refused == 0)
+    let again = try await exchange([phone, mac])
+    #expect(again.entries.isEmpty && again.stored == 0)
+    #expect(!wire.contains(token) && !wire.contains("smoking") && !wire.contains("alcohol"))
+
+    // A phone app from before the seal sends the token itself: it gets no answers for it.
+    let (status, body) = try await s.call(
+      "POST", HealthEntryExchange.path, body: JSONEncoder().encode(HealthEntryExchange(entries: [])), token: token)
+    #expect(status == 401 && body["entries"] == nil)
+    #expect(try await s.call("GET", "/v1/status", token: token).1["analyses"] as? Int == HealthEntryExchange.version)
+    let bad = try await SealedRequest.perform(
+      "POST", HealthEntryExchange.path, token: token, required: true, body: Data("{}".utf8), send: send)
+    #expect(bad.status == 400 && bad.sealed)
+  }
+
   /// A recorded request sent again, to the same receiver or after it has started anew, changes nothing.
   @Test func aRecordedRequestIsTakenOnce() throws {
     let store = try tempDir().appendingPathComponent("health.rl")

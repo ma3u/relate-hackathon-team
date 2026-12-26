@@ -86,6 +86,8 @@ relate serve --mcp stdio --database examples/health-graph/health.rl --read-only 
 
 **Prepare the visit.** In Klarbefund for Mac, *Doctor's letter* (step 2) turns the graph into one A4 letter for the GP or a specialist, in German or English: the latest lab tests exactly as printed, every marker's trend against the guideline range in the same unit that applied on its date, the Apple Watch vitals and activity (the recent 12 weeks against the year before), the anamnesis in the person's own words, and plain questions for the doctor; saved as a PDF or printed. *Anamnesis* asks what the data cannot tell, natively on the Mac, and stores the answers in the graph, where the letter picks them up. Claude gets the same letter through the `doctor_letter` tool. See [docs/MAC.md](docs/MAC.md).
 
+The TestFlight version for the iPhone has the anamnesis and the letter too, and syncs answers and analyses with the paired Mac in both directions when switched on: [what is exchanged](docs/KLARBEFUND.md#anamnesis-and-analyses-in-both-directions).
+
 ```bash
 python3 scripts/graph3d.py --db examples/health-graph/health.rl --out /tmp/graph3d/index.html
 python3 -m http.server -d /tmp/graph3d --bind 127.0.0.1 8799   # then open http://127.0.0.1:8799

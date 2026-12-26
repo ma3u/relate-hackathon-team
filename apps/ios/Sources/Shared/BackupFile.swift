@@ -30,7 +30,9 @@ import Foundation
 ///   swapped, repeated or missing entry and a file cut short are all refused.
 public enum BackupFile {
   static let magic = Data("KLARBEFUND BACKUP\n".utf8)
-  static let version = 1
+  /// 2 when the file holds answers and assessments, which an app that knows only version 1 cannot
+  /// read: it then says that the file is newer instead of calling it damaged. 1 otherwise.
+  static let version = 2
   /// OWASP's figure for PBKDF2-HMAC-SHA256.
   static let rounds = 600_000
   /// What a file may ask for: fewer would be a weakened file, many more would hang the app.
@@ -118,11 +120,14 @@ public enum BackupFile {
     case diagnostics(UUID)
     case profile
     case consents
+    /// The answers to the anamnesis and the assessments.
+    case entries
 
     public init?(name: String) {
       switch name {
       case "profile": self = .profile
       case "consents": self = .consents
+      case "entries": self = .entries
       default:
         let parts = name.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 2, let id = UUID(uuidString: String(parts[1])) else { return nil }
@@ -142,6 +147,7 @@ public enum BackupFile {
       case .diagnostics(let id): return "diagnostics/\(id.uuidString)"
       case .profile: return "profile"
       case .consents: return "consents"
+      case .entries: return "entries"
       }
     }
   }
@@ -154,12 +160,13 @@ public final class BackupWriter {
   private let header: Data
   private var index: UInt64 = 0
 
-  public init(url: URL, password: String, manifest: BackupFile.Manifest) throws {
+  /// `entries`: whether `Item.entries` will be written, which decides the version the file names.
+  public init(url: URL, password: String, manifest: BackupFile.Manifest, entries: Bool = false) throws {
     guard BackupFile.isLongEnough(password) else { throw BackupFile.Problem.passwordTooShort }
     let salt = SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
     header = try JSONEncoder().encode(
       BackupFile.Header(
-        version: BackupFile.version, kdf: "PBKDF2-HMAC-SHA256", rounds: BackupFile.rounds, salt: salt))
+        version: entries ? BackupFile.version : 1, kdf: "PBKDF2-HMAC-SHA256", rounds: BackupFile.rounds, salt: salt))
     key = try BackupFile.key(password: password, salt: salt, rounds: BackupFile.rounds)
     try (BackupFile.magic + BackupFile.bytes(UInt32(header.count)) + header).write(to: url)
     handle = try FileHandle(forWritingTo: url)

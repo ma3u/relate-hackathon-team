@@ -46,6 +46,7 @@ doctor and the App Store text say so.
 | `MB_TEST_FEATURES` in `project.yml` | empty | `EHDS_HUB RISK_OVERVIEW` |
 | Connect to EHDS, with App Attest | not in the app | yes, off until switched on |
 | 3D graph with the risk overview | not in the app | yes |
+| Anamnesis, doctor's letter, analyses and their sync with the Mac | not in the app | yes |
 
 "Not in the app" means not compiled: no code, no page, no text, no entitlement. App
 Review Guideline 2.5.19 allows nothing hidden or dormant, in the binary either.
@@ -351,6 +352,17 @@ the exports through the same path as a laboratory's values. Visceral fat is an
 rating from 1 to 59 is a different quantity with no LOINC code, and is refused
 rather than stored as if it were the same thing.
 
+## Anamnesis, doctor's letter and analyses
+
+TestFlight variant only (`RISK_OVERVIEW`), because they score questionnaires and relate values to health risks. The screens
+work on the graph on this iPhone and share their logic with Klarbefund for Mac (`AnamnesisForm`, `DoctorLetter` in the
+HealthGraph package). The letter is built on the phone and leaves it only through the share sheet or a printer.
+
+The answers and assessments themselves are kept in `entries.sealed`, sealed like a report; the graph is rebuilt from them.
+They are part of the backup (its header then says version 2, so an older app asks for an update) and of the data export.
+With **Sync anamnesis and analyses** they are exchanged with the paired Mac: see
+[KLARBEFUND.md](../../docs/KLARBEFUND.md#anamnesis-and-analyses-in-both-directions).
+
 ## Reference values and trends
 
 The app shows two things beside your own numbers, and both are deliberately
@@ -531,6 +543,7 @@ backup:
 <id>.diag.sealed    the scan's diagnostics (ScanDiagnostics)
 profile.sealed      sex, date of birth, height (Profile)
 consents.sealed     the three consent decisions (ConsentLedger)
+entries.sealed      the anamnesis answers and assessments ([HealthEntry])
 ```
 
 Records written before a field existed still decode; every later field is

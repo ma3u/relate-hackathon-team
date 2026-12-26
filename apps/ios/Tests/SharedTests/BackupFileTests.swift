@@ -39,6 +39,23 @@ struct BackupFileTests {
     ]
   }
 
+  @Test("a file with answers and analyses names version 2, any other stays readable for older apps")
+  func versionFollowsTheContent() throws {
+    for entries in [false, true] {
+      let url = scratch()
+      let writer = try BackupWriter(
+        url: url, password: password, manifest: .init(created: Date(), reports: 0), entries: entries)
+      if entries { try writer.add(.entries, Data("[]".utf8)) }
+      try writer.finish()
+      let raw = try Data(contentsOf: url)
+      let length = Int(BackupFile.number(raw.dropFirst(BackupFile.magic.count).prefix(4)) as UInt32)
+      let header = try JSONDecoder().decode(
+        BackupFile.Header.self, from: raw.dropFirst(BackupFile.magic.count + 4).prefix(length))
+      #expect(header.version == (entries ? 2 : 1))
+      #expect(try read(url).map(\.0) == (entries ? [.entries] : []))
+    }
+  }
+
   private func read(_ url: URL, _ password: String? = nil) throws -> [(BackupFile.Item, Data)] {
     var found: [(BackupFile.Item, Data)] = []
     try BackupReader(url: url, password: password ?? self.password).forEach { found.append(($0, $1)) }
@@ -137,7 +154,7 @@ struct BackupFileTests {
       }
     }
     #expect(throws: BackupFile.Problem.newerVersion) {
-      try read(file(.init(version: 2, kdf: "x", rounds: 1, salt: salt)))
+      try read(file(.init(version: 3, kdf: "x", rounds: 1, salt: salt)))
     }
     let other = scratch()
     try Data("%PDF-1.7 something else entirely".utf8).write(to: other)

@@ -94,8 +94,10 @@ private struct Graph3DWeb: UIViewRepresentable {
     }
     do {
       let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
-      let store = try HealthStore(path: OnDeviceGraph.storeURL.path, readOnly: true)
-      return phone(try store.graph3DPage(template: template, today: day))
+      return phone(
+        try OnDeviceGraph.locked {
+          try HealthStore(path: OnDeviceGraph.storeURL.path, readOnly: true).graph3DPage(template: template, today: day)
+        })
     } catch {
       return message(String(localized: "Klarbefund could not read the graph on this iPhone: \(String(describing: error))"))
     }

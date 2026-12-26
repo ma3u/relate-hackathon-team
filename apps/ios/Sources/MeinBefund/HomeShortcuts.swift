@@ -25,6 +25,9 @@ struct HomeShortcuts: View {
         title: "Trends", detail: Text("How your values moved over time"),
         systemImage: "chart.xyaxis.line", id: "home-trends"
       ) { model.showingTrends = true }
+      #if RISK_OVERVIEW
+        GraphShortcuts(model: model)
+      #endif
       #if EHDS_HUB
         HubShortcut(model: model)
       #endif

@@ -10,6 +10,7 @@
 
 import CryptoKit
 import Foundation
+import struct HealthGraph.HealthEntry
 import Shared
 
 /// Encrypted local store for scanned reports.
@@ -171,6 +172,28 @@ public actor ReportStore {
     Log.store.notice("consents saved")
   }
 
+  /// The answers to the anamnesis and the assessments, sealed like the profile. The health graph is
+  /// rebuilt from the reports and from these, so this file is where they are kept.
+  private var entriesURL: URL { directory.appendingPathComponent("entries.sealed") }
+
+  public func entries() throws -> [HealthEntry] {
+    try ensureDirectory()
+    guard let plain = try open(entriesURL) else { return [] }
+    return try JSONDecoder().decode([HealthEntry].self, from: plain)
+  }
+
+  /// Adds the entries that are not here yet and returns all of them. Nothing is changed or removed.
+  @discardableResult
+  public func addEntries(_ new: [HealthEntry]) throws -> [HealthEntry] {
+    let here = try entries()
+    let missing = HealthEntry.missing(new, in: here)
+    guard !missing.isEmpty else { return here }
+    let all = HealthEntry.inOrder(here + missing)
+    try seal(try JSONEncoder().encode(all), to: entriesURL)
+    Log.store.notice("anamnesis and analyses: \(missing.count, privacy: .public) added")
+    return all
+  }
+
   private func url(for id: UUID) -> URL {
     directory.appendingPathComponent("\(id.uuidString).sealed")
   }
@@ -305,10 +328,12 @@ public actor ReportStore {
   /// without its pages. Returns how many reports are in it.
   public func writeBackup(to file: URL, password: String) throws -> Int {
     let reports = try load()
+    let entries = try open(entriesURL)
     FileManager.default.createFile(
       atPath: file.path, contents: nil, attributes: [.protectionKey: FileProtectionType.complete])
     let writer = try BackupWriter(
-      url: file, password: password, manifest: .init(created: Date(), reports: reports.count))
+      url: file, password: password, manifest: .init(created: Date(), reports: reports.count),
+      entries: entries != nil)
     for report in reports {
       if let pages = try scan(for: report.id) { try writer.add(.scan(report.id), pages) }
       if let plain = try open(url(for: report.id, .diagnostics)) {
@@ -318,6 +343,7 @@ public actor ReportStore {
     }
     if let plain = try open(profileURL) { try writer.add(.profile, plain) }
     if let plain = try open(consentsURL) { try writer.add(.consents, plain) }
+    if let entries { try writer.add(.entries, entries) }
     try writer.finish()
     Log.store.notice("backup written: \(reports.count, privacy: .public) report(s)")
     return reports.count
@@ -332,7 +358,7 @@ public actor ReportStore {
   /// Brings back what a backup holds and this phone does not.
   ///
   /// The whole file is checked first; nothing is written from one that is damaged anywhere. Profile
-  /// and consents come back only where the phone has none.
+  /// and consents come back only where the phone has none; answers and assessments are added.
   public func restoreBackup(from file: URL, password: String) throws -> Restored {
     try ensureDirectory()
     let reader = try BackupReader(url: file, password: password)
@@ -345,6 +371,7 @@ public actor ReportStore {
           }
         case .profile: _ = try JSONDecoder().decode(Profile.self, from: data)
         case .consents: _ = try JSONDecoder().decode(ConsentLedger.self, from: data)
+        case .entries: _ = try JSONDecoder().decode([HealthEntry].self, from: data)
         case .diagnostics: _ = try JSONDecoder().decode(ScanDiagnostics.self, from: data)
         case .scan: break
         }
@@ -374,6 +401,7 @@ public actor ReportStore {
         if !here.contains(id) { try seal(data, to: url(for: id, .diagnostics)) }
       case .profile: if !hasProfile { try seal(data, to: profileURL) }
       case .consents: if !hasConsents { try seal(data, to: consentsURL) }
+      case .entries: try addEntries(JSONDecoder().decode([HealthEntry].self, from: data))
       }
     }
     Log.store.notice(

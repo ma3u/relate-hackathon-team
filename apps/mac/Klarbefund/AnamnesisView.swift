@@ -155,226 +155,71 @@ struct AnamnesisView: View {
 
 // MARK: The state behind the window
 
+/// HealthGraph's `AnamnesisForm`, read from the snapshot and saved through the app.
 @MainActor
 final class AnamnesisState: ObservableObject {
   /// The Anamnesis window's state, kept while the app runs so answers in progress survive closing it.
   static let shared = AnamnesisState()
 
-  struct Option: Hashable {
-    let code: String, label: String
-  }
-
-  struct Question: Identifiable {
-    var id: String { key }
-    let key: String
-    let linkId: String
-    let text: String
-    let options: [Option]
-    let multiple: Bool
-    let month: Bool
-    /// Where a prefilled answer comes from, shown under the question.
-    var prefilled: String?
-    var enableWhen: [String: [String]] = [:]
-    var basedOn: [String] = []
-    var findings: [String] = []
-  }
-
-  struct ProtocolForm: Identifiable {
-    let id: String
-    let name: String
-    let title: String?
-    let why: String?
-    let source: String?
-    let status: String
-    let answered: Bool
-    let items: [Question]
-  }
+  typealias Option = AnamnesisForm.Option
+  typealias Question = AnamnesisForm.Question
+  typealias ProtocolForm = AnamnesisForm.ProtocolForm
 
   /// The snapshot to read: Claude's, or a synthetic store for the docs render.
   let source: URL?
   let today: String?
 
-  @Published var findings: [String] = []
-  @Published var known: [String] = []
-  @Published var questions: [Question] = []
-  @Published var protocols: [ProtocolForm] = []
+  @Published private var form = AnamnesisForm()
   @Published var problem: String?
   @Published var message: String?
   /// The last save was refused (the message says why).
   @Published var failed = false
-
-  @Published private var choices: [String: Set<String>] = [:]
-  @Published private var texts: [String: String] = [:]
-  private var prefilledFrom: [String: String] = [:]
 
   init(source: URL? = Paths.snapshot, today: String? = nil) {
     self.source = source
     self.today = today
   }
 
-  private static func slot(_ key: String, _ protocolId: String?) -> String { "\(protocolId ?? "plan")/\(key)" }
-  func choice(_ key: String, _ p: String?) -> Set<String> { choices[Self.slot(key, p)] ?? [] }
-  func setChoice(_ key: String, _ p: String?, _ v: Set<String>) {
-    choices[Self.slot(key, p)] = v
-    prefilledFrom[Self.slot(key, p)] = nil  // changed by hand: no longer prefilled
-  }
-  func words(_ key: String, _ p: String?) -> String { texts[Self.slot(key, p)] ?? "" }
-  func setWords(_ key: String, _ p: String?, _ v: String) { texts[Self.slot(key, p)] = v }
+  var findings: [String] { form.findings }
+  var known: [String] { form.known }
+  var questions: [Question] { form.questions }
+  var protocols: [ProtocolForm] { form.protocols }
 
-  var hasAnswers: Bool { questions.contains { !choice($0.key, nil).isEmpty || !words($0.key, nil).isEmpty } }
-  func hasAnswers(_ p: String) -> Bool {
-    protocols.first { $0.id == p }?.items.contains { !choice($0.key, p).isEmpty || !words($0.key, p).isEmpty } ?? false
-  }
-
-  /// A protocol question applies when its enableWhen holds for the answers chosen so far.
-  func enabled(_ q: Question, in p: String) -> Bool {
-    q.enableWhen.allSatisfy { link, wants in !choice(link, p).isDisjoint(with: wants) }
-  }
+  func choice(_ key: String, _ p: String?) -> Set<String> { form.choice(key, p) }
+  func setChoice(_ key: String, _ p: String?, _ v: Set<String>) { form.setChoice(key, p, v) }
+  func words(_ key: String, _ p: String?) -> String { form.words(key, p) }
+  func setWords(_ key: String, _ p: String?, _ v: String) { form.setWords(key, p, v) }
+  var hasAnswers: Bool { form.hasAnswers }
+  func hasAnswers(_ p: String) -> Bool { form.hasAnswers(p) }
+  func enabled(_ q: Question, in p: String) -> Bool { form.enabled(q, in: p) }
 
   func reload() {
-    let source = source, today = today ?? ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
     let language = AppLanguage.current
     do {
-      let (plan, protocolPlan) = try Snapshot.read(source) { store -> (JSONObject, JSONObject) in
-        let person = try store.rows(cypher: "MATCH (p:Patient) RETURN p.birthYear AS y, p.gender AS g").first ?? [:]
-        return (try store.anamnesisPlan(today: today, language: language),
-                try store.protocolPlan(today: today, birthYear: person["y"].flatMap { Int($0) },
-                                       sex: person["g"].flatMap { $0.isEmpty ? nil : $0 }, language: language))
-      }
+      let plans = try Snapshot.read(source) { try AnamnesisForm.plans(of: $0, today: today, language: language) }
       problem = nil
-      apply(plan: plan, protocolPlan: protocolPlan)
+      form.apply(plans)
     } catch {
       problem = "\(error)"
     }
   }
 
-  private func apply(plan: JSONObject, protocolPlan: JSONObject) {
-    let language = AppLanguage.current
-    findings = (plan["findings"] as? [JSONObject] ?? []).map { f in
-      let values = (f["values"] as? [JSONObject] ?? []).map { v in
-        let number = language == .de ? Self.plain(v["value"]).replacingOccurrences(of: ".", with: ",") : Self.plain(v["value"])
-        let value = (v["comparator"] as? String ?? "") + number
-        let display = v["display"] as? String ?? "", unit = v["unit"] as? String ?? ""
-        let day = AppLanguage.day(v["date"] as? String ?? "")
-        return String(localized: "\(display) \(value) \(unit) on \(day)")
-      }
-      let title = f["title"] as? String ?? ""
-      return values.isEmpty ? title : "\(title): \(values.joined(separator: "; "))"
-    }
-    known = (plan["known"] as? [JSONObject] ?? []).compactMap { $0["detail"] as? String }
-      + (plan["skipped"] as? [JSONObject] ?? []).compactMap { s in
-        (s["reason"] as? String).map { reason in
-          let link = s["linkId"] as? String ?? ""
-          let key = s["key"] as? String ?? link
-          let context = key.contains("@") ? String(key.split(separator: "@", maxSplits: 1)[1]) : nil
-          return "\(Anamnesis.questionText(link, context: context, language: language) ?? link) (\(reason))"
-        }
-      }
-    questions = (plan["questions"] as? [JSONObject] ?? []).map { q in
-      Question(
-        key: q["key"] as? String ?? "", linkId: q["linkId"] as? String ?? "", text: q["text"] as? String ?? "",
-        options: Self.options(q["options"]), multiple: (q["multiple"] as? Bool) ?? false, month: false,
-        basedOn: q["basedOn"] as? [String] ?? [], findings: q["findings"] as? [String] ?? [])
-    }
-    protocols = (protocolPlan["protocols"] as? [JSONObject] ?? []).map { p in
-      let id = p["id"] as? String ?? ""
-      let items: [Question] = (p["items"] as? [JSONObject] ?? []).map { it in
-        let link = it["linkId"] as? String ?? ""
-        var q = Question(
-          key: link, linkId: link, text: it["text"] as? String ?? link, options: Self.options(it["options"]),
-          multiple: (it["multiple"] as? Bool) ?? false, month: (it["type"] as? String) == "month")
-        if let when = it["enableWhen"] as? JSONObject {
-          q.enableWhen = when.mapValues { ($0 as? [String]) ?? [($0 as? String) ?? ""] }
-        }
-        if let pre = it["prefilled"] as? JSONObject {
-          let slot = Self.slot(link, id)
-          q.prefilled = pre["text"] as? String
-          if choices[slot] == nil, let code = pre["code"] as? String { choices[slot] = [code] }
-          if texts[slot] == nil, let value = pre["value"] as? String { texts[slot] = value }
-          prefilledFrom[slot] = q.prefilled
-        }
-        return q
-      }
-      let last = p["lastAnswered"] as? JSONObject
-      let lastDay = (last?["authored"] as? String).map { String($0.prefix(10)) }
-      let band = (last?["band"] as? String).map { language == .de ? German.band(id, $0) ?? $0 : $0 }
-      let prefilled = p["prefilled"] as? Int ?? 0
-      let status = lastDay.map { String(localized: "Answered \(AppLanguage.day($0))") + (band.map { ", \($0)" } ?? "") }
-        ?? (prefilled > 0 ? String(localized: "\(prefilled) of \(items.count) prefilled")
-          : String(localized: "\(items.count) questions"))
-      let source = [p["source"] as? String, (p["year"] as? Int).map(String.init)].compactMap { $0 }.joined(separator: ", ")
-      return ProtocolForm(
-        id: id, name: p["name"] as? String ?? id, title: p["title"] as? String, why: p["why"] as? String,
-        source: source.isEmpty ? nil : String(localized: "Source: \(source)"), status: status, answered: lastDay != nil,
-        items: items)
-    }
-  }
-
-  static func options(_ any: Any?) -> [Option] {
-    (any as? [JSONObject] ?? []).compactMap { o in
-      guard let code = o["code"] as? String else { return nil }
-      return Option(code: code, label: o["label"] as? String ?? code)
-    }
-  }
-
-  static func plain(_ any: Any?) -> String {
-    switch any {
-    case let d as Double: return d == d.rounded() ? String(Int(d)) : String(d)
-    case let i as Int: return String(i)
-    case let s as String: return s
-    default: return ""
-    }
-  }
-
-  /// Hands the plan's answers to the app: {key: {codes, text, basedOn, findings}}. The question is stored
-  /// as the anamnesis defines it (English), whatever language it was shown in; the letter translates it.
+  /// Hands the plan's answers to the app.
   func saveValues(_ model: AppModel) {
-    var answers: [String: Any] = [:]
-    for q in questions {
-      let codes = q.options.map(\.code).filter { choice(q.key, nil).contains($0) }
-      let text = words(q.key, nil).trimmingCharacters(in: .whitespacesAndNewlines)
-      if codes.isEmpty && text.isEmpty { continue }
-      var a: [String: Any] = ["codes": codes, "basedOn": q.basedOn, "findings": q.findings]
-      if !text.isEmpty { a["text"] = text }
-      answers[q.key] = a
-    }
-    report(model.storeAnamnesis(answers), clear: nil)
+    if report(model.storeAnamnesis(form.planAnswers())) { form.clearPlanAnswers() }
   }
 
-  /// Hands one protocol's answers to the app, prefilled ones with where they came from.
+  /// Hands one protocol's answers to the app.
   func saveProtocol(_ id: String, _ model: AppModel) {
-    guard let p = protocols.first(where: { $0.id == id }) else { return }
-    var answers: [String: Any] = [:]
-    for q in p.items where enabled(q, in: id) {
-      let slot = Self.slot(q.key, id)
-      let text = words(q.key, id).trimmingCharacters(in: .whitespacesAndNewlines)
-      var a: [String: Any] = [:]
-      if q.month {
-        if text.isEmpty { continue }
-        a["text"] = text
-      } else {
-        let codes = q.options.map(\.code).filter { choice(q.key, id).contains($0) }
-        if codes.isEmpty && text.isEmpty { continue }
-        a["codes"] = codes
-        if !text.isEmpty { a["text"] = text }
-      }
-      if let from = prefilledFrom[slot] { a["prefilled"] = from }
-      answers[q.linkId] = a
-    }
-    report(model.storeProtocol(id, answers, source: "mac-app", from: "the Anamnesis window"), clear: id)
+    report(model.storeProtocol(id, form.protocolAnswers(id), source: "mac-app", from: "the Anamnesis window"))
   }
 
-  private func report(_ result: [String: Any], clear: String?) {
-    if result["ok"] as? Bool == true {
-      failed = false
-      message = result["message"] as? String
-      if clear == nil {  // answered questions leave the plan once the snapshot is refreshed
-        for q in questions { choices[Self.slot(q.key, nil)] = nil; texts[Self.slot(q.key, nil)] = nil }
-      }
-    } else {
-      failed = true
-      message = String(localized: "Not stored: \(result["error"] as? String ?? String(localized: "unknown error"))")
-    }
+  @discardableResult private func report(_ result: [String: Any]) -> Bool {
+    failed = result["ok"] as? Bool != true
+    message = failed
+      ? String(localized: "Not stored: \(result["error"] as? String ?? String(localized: "unknown error"))")
+      : result["message"] as? String
+    return !failed
   }
 }
 

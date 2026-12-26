@@ -598,6 +598,7 @@ object Cypher {
     const val ASSESSMENT_STORE_BASED_ON: String = "MATCH (a:Assessment {id: \$assessmentId})<-[:HAS_ASSESSMENT]-(p:Patient)\n" +
         "UNWIND \$protocols AS protocolId\n" +
         "MATCH (p)-[:HAS_RESPONSE]->(r:QuestionnaireResponse {protocol: protocolId})\n" +
+        "WHERE left(r.authored, 19) <= left(a.authored, 19)\n" +
         "WITH a, protocolId, r ORDER BY r.authored DESC\n" +
         "WITH a, protocolId, collect(r)[0] AS newest\n" +
         "MERGE (a)-[:BASED_ON]->(newest)\n" +
