@@ -269,7 +269,7 @@ WHAT_TO_TEST = {
 REVIEW_NOTES = """Answers to your message of 13 November 2026 (Guideline 2.1).
 
 1. SCREEN RECORDING
-Attached to this submission. Recorded on an iPhone 17 Pro. It starts with launching the app. All data shown is invented. The app has no paid content and no user-generated content that others can see.
+Attached to this submission. Recorded on an iPhone 17 Pro. It starts with launching the app. The recording shows a separate test copy of build 34 without Apple Health access and with the app lock turned off. The App Store build asks for Face ID or the passcode at launch. All data shown is invented. The app has no paid content and no user-generated content that others can see.
 
 2. PURPOSE AND AUDIENCE
 Klarbefund is a personal compilation of lab values for the conversation with one's family doctor. In Germany such an appointment often lasts only a few minutes, so patients need their values at hand. It is for adults who get lab results on paper or as a PDF. It reads the table, shows each value with its unit, the range the laboratory printed and the line it was read from, plots values measured more than once, and writes a PDF for the doctor. It does not diagnose, assess risk or recommend treatment, and tells users to consult a doctor.
