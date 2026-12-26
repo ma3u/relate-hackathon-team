@@ -37,6 +37,11 @@ public final class ReceiverCore: @unchecked Sendable {
       self.body = body
       sealed = true
     }
+    init(_ status: Int, body: Data) {
+      self.status = status
+      self.body = body
+      sealed = false
+    }
     init(_ status: Int, _ json: [String: Any]) {
       self.status = status
       sealed = false
@@ -80,7 +85,8 @@ public final class ReceiverCore: @unchecked Sendable {
   /// the head arrives and then throws the body away instead of holding it.
   public func refusal(method: String, path: String, headers: [String: String], remoteIP: String?) -> Response? {
     switch (method, path) {
-    case ("GET", "/v1/status"), ("POST", "/v1/record"), ("POST", "/v1/wearables"), ("GET", SealedExchange.sessionPath):
+    case ("GET", "/v1/status"), ("POST", "/v1/record"), ("POST", "/v1/wearables"), ("GET", SealedExchange.sessionPath),
+      ("POST", HealthEntryExchange.path):
       guard Network.isPrivate(remoteIP) else {
         return Response(403, ["error": "only devices on your own network"])
       }
@@ -91,6 +97,10 @@ public final class ReceiverCore: @unchecked Sendable {
         return Response(409, ["error": "the receiver has started again, try again"])
       } catch {
         return Response(401, ["error": "scan the QR code again"])
+      }
+      // The one path that also gives values back: only to a phone that proves the token under the seal.
+      guard path != HealthEntryExchange.path else {
+        return Response(401, ["error": "a sealed request is required"])
       }
       guard Network.constantTimeEqual(headers["authorization"] ?? "", "Bearer \(token)") else {
         return Response(401, ["error": "scan the QR code again"])
@@ -135,7 +145,7 @@ public final class ReceiverCore: @unchecked Sendable {
       }
       opened.body = body
     }
-    let answer = r.method == "GET" ? status() : post(opened)
+    let answer = r.method == "GET" ? status() : r.path == HealthEntryExchange.path ? exchangeEntries(opened) : post(opened)
     guard let sealed = try? exchange.sealResponse(answer.body, status: answer.status) else {
       return Response(500, ["error": "the answer could not be sealed"])
     }
@@ -153,7 +163,9 @@ public final class ReceiverCore: @unchecked Sendable {
         return Response(503, ["error": "the graph is busy, try again"])
       }
     }
-    return Response(200, ["name": name, "store": store.lastPathComponent, "observations": n])
+    return Response(200, [
+      "name": name, "store": store.lastPathComponent, "observations": n, "analyses": HealthEntryExchange.version,
+    ])
   }
 
   private func post(_ r: Request) -> Response {
@@ -164,9 +176,33 @@ public final class ReceiverCore: @unchecked Sendable {
     guard bundle["resourceType"] as? String == "Bundle" else {
       return Response(400, ["error": "not a FHIR Bundle"])
     }
+    return writing { try self.importBundle(bundle, r) }
+  }
+
+  /// Answers and assessments in both directions: stores what the phone has and this graph does not, and
+  /// answers with what this graph has and the phone does not. Neither side changes or deletes anything.
+  private func exchangeEntries(_ r: Request) -> Response {
+    guard !r.body.isEmpty, r.body.count <= Self.maxBody else {
+      return Response(r.body.isEmpty ? 400 : 413, ["error": "answers and assessments up to 10 MB are required"])
+    }
+    guard let sent = try? JSONDecoder().decode(HealthEntryExchange.self, from: r.body) else {
+      return Response(400, ["error": "not a list of answers and assessments"])
+    }
+    return writing {
+      let graph = try HealthStore(path: self.store.path)  // closed when this returns
+      try graph.initSchema()
+      let (stored, refused) = try graph.merge(sent.entries)
+      let back = HealthEntry.missing(try graph.entries(), in: sent.entries)
+      self.log("anamnesis and analyses: \(stored) from the phone, \(back.count) to the phone")
+      let answer = HealthEntryExchange(entries: back, stored: stored, refused: refused)
+      return Response(200, body: try JSONEncoder().encode(answer))
+    }
+  }
+
+  private func writing(_ job: () throws -> Response) -> Response {
     for attempt in 0..<6 {  // another process (a CLI query, MCP) may hold the store
       do {
-        return try importBundle(bundle, r)
+        return try job()
       } catch let error as HealthGraphError {
         return Response(400, ["error": error.description])
       } catch {

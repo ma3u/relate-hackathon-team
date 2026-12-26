@@ -104,11 +104,6 @@
 "Save answers" = "Antworten sichern";
 "Only what your lab values and Apple Watch data cannot tell. Your answers are stored in your health graph and appear in your doctor's letter." = "Nur, was Ihre Laborwerte und Apple-Watch-Daten nicht sagen können. Ihre Antworten werden in Ihrem Gesundheitsgraphen gespeichert und erscheinen in Ihrem Arztbrief.";
 "Save %@" = "%@ sichern";
-"%@ %@ %@ on %@" = "%1$@ %2$@ %3$@ am %4$@";
-"Source: %@" = "Quelle: %@";
-"Answered %@" = "Beantwortet am %@";
-"%lld of %lld prefilled" = "%1$lld von %2$lld vorausgefüllt";
-"%lld questions" = "%lld Fragen";
 "Not stored: %@" = "Nicht gespeichert: %@";
 "unknown error" = "unbekannter Fehler";
 "Year and month, e.g. 2024-03" = "Jahr und Monat, z. B. 2024-03";

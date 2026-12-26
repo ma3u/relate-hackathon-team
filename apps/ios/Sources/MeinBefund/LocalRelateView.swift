@@ -15,6 +15,8 @@ import SwiftUI
 struct LocalRelateView: View {
   @ObservedObject var export: LocalRelateExport
   let reports: () -> [LabReport]
+  /// Anamnesis answers and analyses, in both directions (`GraphScreens`).
+  var syncAnalyses: () async -> Void = {}
   let onClose: () -> Void
 
   @State private var scanning = false
@@ -205,14 +207,34 @@ struct LocalRelateView: View {
         )
         .accessibilityIdentifier("relate-sends-person")
       } footer: {
-        Text("From your Profile, to this Mac only, so it can work out scores that depend on age and sex. Only the year is sent, never the day. It goes nowhere else, and not into a report for your doctor.")
+        Text("From your Profile, to this Mac only, so it can work out scores that depend on age and sex. Only the year is sent, never the day. It goes nowhere else.")
       }
+      #if RISK_OVERVIEW
+        Section {
+          Toggle(
+            "Sync anamnesis and analyses",
+            isOn: Binding(get: { export.syncsAnalyses }, set: { on in
+              export.setSyncsAnalyses(on)
+              if on { Task { await syncAnalyses() } }
+            })
+          )
+          .accessibilityIdentifier("relate-syncs-analyses")
+          if export.syncsAnalyses, let result = export.analysesResult {
+            Text(result)
+              .font(.footnote)
+              .accessibilityIdentifier("relate-analyses-result")
+          }
+        } footer: {
+          Text("In both directions: your answers from this iPhone go to the Mac, and the answers and analyses stored on the Mac come here. Each side only adds what it is missing; nothing is changed or deleted. Off until you switch it on.")
+        }
+      #endif
       Section {
         Button {
           Task {
             await export.export(reports(), all: true)
             await export.exportWearables(
               reportDates: reports().map(\.effectiveDate), force: export.sendsWearables)
+            await syncAnalyses()
           }
         } label: {
           Label("Send everything now", systemImage: "arrow.up.circle")

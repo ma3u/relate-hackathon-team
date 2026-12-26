@@ -64,6 +64,13 @@ final class OnDeviceGraph: ObservableObject {
   @Published private(set) var analytes: [Analyte] = []
   @Published private(set) var busy = false
   @Published var notice: String?
+  /// Counts up whenever the graph has changed, so a screen that reads it reads it again.
+  @Published private(set) var version = 0
+
+  /// The answers to the anamnesis and the assessments, and the profile, kept current by the app. The
+  /// graph holds them too, and is rebuilt from them as from the reports.
+  private var entries: [HealthEntry] = []
+  private var person: Profile = .empty
 
   /// Demo and dev-data runs keep their own graph and switches, so fictional
   /// values never meet a person's real graph (like the self-test's store).
@@ -108,15 +115,18 @@ final class OnDeviceGraph: ObservableObject {
   /// are brought into it: a graph that was off is switched on and built, one that was on is
   /// rebuilt so it gets the knowledge layer. Switching it off afterwards stays off.
   func migrateIfNeeded(reports: [LabReport]) async {
-    guard !UserDefaults.standard.bool(forKey: Self.migratedTag) else { return }
-    UserDefaults.standard.set(true, forKey: Self.migratedTag)
+    let settings = UserDefaults.standard
+    guard !settings.bool(forKey: Self.migratedTag) else { return }
+    settings.set(true, forKey: Self.migratedTag)
     if enabled {
       await rebuild(reports)
-    } else {
+    } else if !settings.bool(forKey: Self.migratedBeforeTag) {  // else the person switched it off
       await setEnabled(true, reports: reports)
     }
   }
-  private static var migratedTag: String { "red.mabu.meinbefund.graph.migrated.2" + (demo ? ".demo" : "") }
+  /// 3: the graph also holds the anamnesis protocols, the year of birth and the sex, so it is built again.
+  private static var migratedTag: String { "red.mabu.meinbefund.graph.migrated.3" + (demo ? ".demo" : "") }
+  private static var migratedBeforeTag: String { "red.mabu.meinbefund.graph.migrated.2" + (demo ? ".demo" : "") }
 
   func setIncludesWearables(_ on: Bool, reports: [LabReport]) async {
     includesWearables = on
@@ -130,8 +140,91 @@ final class OnDeviceGraph: ObservableObject {
     analytes = []
   }
 
+  // MARK: - Answers, assessments and the profile
+
+  /// New entries are added to the graph as it is; if any are gone (everything erased), it is built again.
+  func setEntries(_ next: [HealthEntry]) async {
+    let previous = entries
+    entries = next
+    guard enabled, next != previous else { return }
+    if HealthEntry.missing(previous, in: next).isEmpty {
+      await mergeEntries()
+    } else {
+      await rebuild(built ?? [])
+    }
+  }
+
+  /// Entries that came while the graph was being written: merged as soon as that is done.
+  private var unmerged = false
+
+  private func mergeEntries() async {
+    #if RISK_OVERVIEW
+      guard !busy else {
+        unmerged = true
+        return
+      }
+      // No graph yet: the build that makes it brings the entries.
+      guard enabled, FileManager.default.fileExists(atPath: Self.storeURL.path) else { return }
+      busy = true
+      var failure: String?
+      repeat {
+        unmerged = false
+        let current = entries
+        failure = await Task.detached(priority: .userInitiated) { () -> String? in
+          do {
+            try Self.locked { _ = try HealthStore(path: Self.storeURL.path).merge(current) }
+            return nil
+          } catch { return error.localizedDescription }
+        }.value
+      } while unmerged
+      busy = false
+      if let failure { notice = String(localized: "The graph could not be built: \(failure)") }
+      version += 1
+      if !enabled { delete() } else if let queued { await rebuild(queued) }  // changed meanwhile
+    #endif
+  }
+
+  /// Year of birth and sex: some scores and ranges depend on them. They stay in the graph on this phone.
+  /// The graph is built again when it says something else about them, also after a launch.
+  func setPerson(_ next: Profile, reports: [LabReport]) async {
+    let changed = next.sex != person.sex || next.birthDate != person.birthDate
+    person = next
+    #if RISK_OVERVIEW
+      guard changed, enabled, FileManager.default.fileExists(atPath: Self.storeURL.path) else { return }
+      let (year, sex) = (birthYear, sexCode)
+      let same = try? await Self.reading { store in
+        let row = try store.rows(cypher: "MATCH (p:Patient) RETURN p.birthYear AS y, p.gender AS g LIMIT 1").first
+        return row?["y"].flatMap { Int($0) } == year && row?["g"].flatMap { $0.isEmpty ? nil : $0 } == sex
+      }
+      if same != true { await rebuild(reports) }
+    #endif
+  }
+
+  private var birthYear: Int? {
+    person.birthDate.map { Calendar(identifier: .gregorian).component(.year, from: $0) }
+  }
+  private var sexCode: String? { person.sex == .any ? nil : person.sex.rawValue }
+
+  /// Relate allows one open handle per store and process, so every use of the store takes its turn.
+  /// Never on the main actor: a build holds it for as long as it takes.
+  nonisolated static func locked<T>(_ body: () throws -> T) rethrows -> T {
+    lock.lock()
+    defer { lock.unlock() }
+    return try body()
+  }
+  nonisolated private static let lock = NSLock()
+
+  /// Reads the graph off the main actor.
+  nonisolated static func reading<T: Sendable>(_ body: @escaping @Sendable (HealthStore) throws -> T) async throws -> T {
+    try await Task.detached(priority: .userInitiated) {
+      try locked { try body(HealthStore(path: storeURL.path, readOnly: true)) }
+    }.value
+  }
+
   // MARK: - Building
 
+  /// The reports the graph was last built from, since launch.
+  private var built: [LabReport]?
   /// Reports that changed while a build was running: built next, so the graph never keeps values the
   /// phone no longer has (a report deleted, everything erased, mid-build).
   private var queued: [LabReport]?
@@ -145,18 +238,20 @@ final class OnDeviceGraph: ObservableObject {
       return
     }
     busy = true
-    defer { busy = false }
     var next: [LabReport]? = reports
     while let current = next, enabled {
       queued = nil
       await build(current)
       next = queued
     }
+    busy = false
     // Switched off while a build ran: what that build wrote goes too.
-    if !enabled { delete() }
+    if !enabled { delete() } else if unmerged { await mergeEntries() }
   }
 
   private func build(_ reports: [LabReport]) async {
+    built = reports
+    unmerged = false
     let bundles: [(id: String, data: Data)] =
       reports
       .filter { !($0.extraction.coded.isEmpty && $0.extraction.unmapped.isEmpty) }
@@ -176,11 +271,16 @@ final class OnDeviceGraph: ObservableObject {
     }
     do {
       let wearableBundle = wearables
+      let (entries, birthYear, sex) = (entries, birthYear, sexCode)
       let (summary, analytes) = try await Task.detached(priority: .userInitiated) {
-        try Self.build(bundles: bundles, wearables: wearableBundle)
+        try Self.locked {
+          try Self.build(
+            bundles: bundles, wearables: wearableBundle, entries: entries, birthYear: birthYear, sex: sex)
+        }
       }.value
       self.summary = summary
       self.analytes = analytes
+      version += 1
       notice = nil
     } catch {
       notice = String(localized: "The graph could not be built: \(error.localizedDescription)")
@@ -190,15 +290,15 @@ final class OnDeviceGraph: ObservableObject {
   /// Reads what the graph holds now, without changing it.
   func refresh() async {
     guard enabled, !busy else { return }
-    if let (summary, analytes) = try? await Task.detached(operation: { try Self.read() }).value {
+    if let (summary, analytes) = try? await Task.detached(operation: { try Self.locked { try Self.read() } }).value {
       self.summary = summary
       self.analytes = analytes
     }
   }
 
-  nonisolated private static func build(bundles: [(id: String, data: Data)], wearables: Data?) throws
-    -> (Summary, [Analyte])
-  {
+  nonisolated private static func build(
+    bundles: [(id: String, data: Data)], wearables: Data?, entries: [HealthEntry], birthYear: Int?, sex: String?
+  ) throws -> (Summary, [Analyte]) {
     let fm = FileManager.default
     try? fm.removeItem(at: directory)
     try fm.createDirectory(
@@ -223,6 +323,13 @@ final class OnDeviceGraph: ObservableObject {
       if let wearables {
         _ = try store.receiveWearables(JSON.object(wearables))
       }
+      #if RISK_OVERVIEW
+        // The anamnesis protocols' questions, then the person's own answers and assessments, each under
+        // its original time. Last, so that they find the values they are about.
+        try store.ensurePatient(birthYear: birthYear, sex: sex)
+        _ = try store.seedProtocols()
+        try store.merge(entries)
+      #endif
     }  // the store closes here
     // Files Relate created inherit the folder's class; say it explicitly anyway.
     for file in (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [] {
@@ -277,9 +384,7 @@ final class OnDeviceGraph: ObservableObject {
   /// One analyte over time, with where each value came from (named query "trend").
   func trend(_ loinc: String) async -> [TrendPoint] {
     let rows =
-      (try? await Task.detached {
-        try HealthStore(path: Self.storeURL.path, readOnly: true).rows(query: "trend", ["loinc": loinc])
-      }.value) ?? []
+      (try? await Self.reading { try $0.rows(query: "trend", ["loinc": loinc]) }) ?? []
     return rows.map {
       TrendPoint(
         date: $0["date"] ?? "", value: $0["value"] ?? "", unit: $0["unit"] ?? "",
@@ -290,9 +395,7 @@ final class OnDeviceGraph: ObservableObject {
   /// Values the graph keeps without a LOINC code, and why (named query "unmapped").
   func uncoded() async -> [Uncoded] {
     let rows =
-      (try? await Task.detached {
-        try HealthStore(path: Self.storeURL.path, readOnly: true).rows(query: "unmapped")
-      }.value) ?? []
+      (try? await Self.reading { try $0.rows(query: "unmapped") }) ?? []
     return rows.map {
       Uncoded(label: $0["label"] ?? "", date: String(($0["date"] ?? "").prefix(10)), reason: $0["reason"] ?? "")
     }

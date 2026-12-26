@@ -9,6 +9,7 @@
  */
 
 import Foundation
+import struct HealthGraph.HealthEntry
 import Shared
 import UIKit
 
@@ -66,6 +67,8 @@ enum DataExport {
     /// copy of their data that hides their own settings is a partial copy.
     let analysisProvider: String
     let reports: [LabReport]
+    /// The answers to the anamnesis and the assessments; left out when there are none.
+    let entries: [HealthEntry]?
   }
 
   /// - Parameter pages: the scanned document of a report, from wherever it
@@ -73,7 +76,7 @@ enum DataExport {
   ///   seeded with demo reports holds their pages beside the store and an
   ///   archive that quietly omitted them would pass a test it should fail.
   static func build(
-    reports: [LabReport], profile: Profile, consents: ConsentLedger,
+    reports: [LabReport], profile: Profile, consents: ConsentLedger, entries: [HealthEntry],
     provider: BringYourOwnProvider.Kind,
     pages: @Sendable (LabReport) async throws -> Data?
   ) async throws -> URL {
@@ -148,9 +151,15 @@ enum DataExport {
     let archive = Archive(
       manifest: manifest, profile: profile, consents: consents,
       analysisProvider: provider.rawValue,
-      reports: ordered)
+      reports: ordered, entries: entries.isEmpty ? nil : entries)
     try write(try DiagnosticsBundle.encoder().encode(archive), "data.json", in: root)
-    try write(Data(readme(manifest).utf8), "README.txt", in: root)
+    var about = readme(manifest)
+    #if RISK_OVERVIEW
+      if !entries.isEmpty {
+        about += "\n\n" + String(localized: "Your anamnesis answers and analyses (\(entries.count)) are in data.json, under \"entries\".") + "\n"
+      }
+    #endif
+    try write(Data(about.utf8), "README.txt", in: root)
 
     let zip = tmp.appendingPathComponent("\(name).zip")
     try? FileManager.default.removeItem(at: zip)

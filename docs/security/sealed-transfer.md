@@ -58,6 +58,9 @@ Inside the pinned TLS connection, for each request:
 ## Limits
 
 - Whoever sees the QR code has the token, as before.
+- `POST /v1/analyses` (anamnesis answers and assessments, both ways) is the first request whose answer holds health data
+  from the computer. It is accepted sealed only, never with the token in the header. Whoever has the token could therefore
+  read the answers and assessments stored on the Mac; before, the receiver only ever gave out counts.
 - The seal alone has no forward secrecy: whoever gets the token later and has recorded the sealed bytes could open them.
   TLS is around it, with ML-KEM where both sides have it.
 - The USB cable path is unchanged: loopback on the phone, no public-key cryptography.

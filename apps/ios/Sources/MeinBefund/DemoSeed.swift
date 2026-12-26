@@ -10,6 +10,7 @@
 
 #if DEBUG
   import Foundation
+  import struct HealthGraph.HealthEntry
   import Shared
 
   /// Fictional reports, for App Store screenshots.
@@ -49,6 +50,21 @@
     /// The consents the demo is showing, in memory only and empty at launch,
     /// so a test sees "not recorded" before it records anything.
     @MainActor static var liveConsents = ConsentLedger.empty
+
+    /// The answers and assessments the demo is showing, in memory only.
+    @MainActor static var liveEntries: [HealthEntry] = analysis
+    /// `-MBDemoAnalysis`: one fictional assessment, as the sync with a Mac would bring it.
+    private static var analysis: [HealthEntry] {
+      guard ProcessInfo.processInfo.arguments.contains("-MBDemoAnalysis") else { return [] }
+      let json = """
+        [{"authored": "2026-11-02T09:00:00", "source": "claude", "assessment": {
+          "title": "Heart and circulation", "summary": "What the demo values say together.",
+          "protocols": [],
+          "findings": [{"kind": "risk", "severity": "watch", "title": "LDL above the target",
+            "text": "A fictional finding.", "observations": [], "risks": []}]}}]
+        """
+      return (try? JSONDecoder().decode([HealthEntry].self, from: Data(json.utf8))) ?? []
+    }
 
     /// Replaces a report of the same id, or adds it, newest first.
     @MainActor static func keep(_ report: LabReport) {

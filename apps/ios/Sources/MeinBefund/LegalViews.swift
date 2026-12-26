@@ -79,6 +79,9 @@ struct PrivacySummary: View {
               pages. Your year of birth and sex go there only if you switch \
               that on.
               """)
+            #if RISK_OVERVIEW
+              Text("If you also switch on the sync of your anamnesis and analyses, your answers go to that Mac, and the answers and analyses stored there come to this phone.")
+            #endif
           }
 
           Group {

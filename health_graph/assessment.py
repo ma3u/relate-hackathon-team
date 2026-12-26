@@ -118,11 +118,13 @@ MERGE (n)-[:CONCERNS]->(h)
 RETURN count(*) AS links
 """
 
-# The newest stored response of each protocol the assessment read.
+# The newest stored response of each protocol the assessment read: the newest at its time, since an
+# assessment can arrive later than it was made (the iPhone and the Mac exchange them).
 STORE_ASSESSMENT_BASED_ON = """
 MATCH (a:Assessment {id: $assessmentId})<-[:HAS_ASSESSMENT]-(p:Patient)
 UNWIND $protocols AS protocolId
 MATCH (p)-[:HAS_RESPONSE]->(r:QuestionnaireResponse {protocol: protocolId})
+WHERE left(r.authored, 19) <= left(a.authored, 19)
 WITH a, protocolId, r ORDER BY r.authored DESC
 WITH a, protocolId, collect(r)[0] AS newest
 MERGE (a)-[:BASED_ON]->(newest)

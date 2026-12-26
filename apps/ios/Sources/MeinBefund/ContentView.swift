@@ -9,6 +9,7 @@
  */
 
 import CoreGraphics
+import struct HealthGraph.HealthEntry
 import UIKit
 import Shared
 import PhotosUI
@@ -139,12 +140,14 @@ final class AppModel: ObservableObject {
         reports = DemoSeed.live
         profile = DemoSeed.liveProfile
         consents = DemoSeed.liveConsents
+        entries = DemoSeed.liveEntries
         return
       }
       if DemoSeed.isRequested {
         reports = DemoSeed.live
         profile = DemoSeed.liveProfile
         consents = DemoSeed.liveConsents
+        entries = DemoSeed.liveEntries
         return
       }
     #endif
@@ -158,6 +161,7 @@ final class AppModel: ObservableObject {
       }
       profile = loaded
       consents = try await store.consents()
+      entries = try await store.entries()
     } catch { self.error = error.localizedDescription }
   }
 
@@ -177,6 +181,36 @@ final class AppModel: ObservableObject {
       try await store.saveConsents(next)
       consents = next
     } catch { self.error = error.localizedDescription }
+  }
+
+  /// Answers or analyses to show although there is no report, for example after a first sync.
+  var hasAnswers: Bool {
+    #if RISK_OVERVIEW
+      !entries.isEmpty
+    #else
+      false
+    #endif
+  }
+
+  /// Keeps answers to the anamnesis and assessments that are not here yet. False when they could not be kept.
+  @discardableResult
+  func add(_ new: [HealthEntry]) async -> Bool {
+    guard !new.isEmpty else { return true }
+    #if DEBUG
+      if DemoSeed.isRequested || DevDataset.isRequested {
+        DemoSeed.liveEntries = HealthEntry.inOrder(
+          DemoSeed.liveEntries + HealthEntry.missing(new, in: DemoSeed.liveEntries))
+        entries = DemoSeed.liveEntries
+        return true
+      }
+    #endif
+    do {
+      entries = try await store.addEntries(new)
+      return true
+    } catch {
+      self.error = error.localizedDescription
+      return false
+    }
   }
 
   func saveProfile(_ updated: Profile) async {
@@ -735,7 +769,8 @@ final class AppModel: ObservableObject {
     defer { buildingData = false }
     do {
       sharingData = try await DataExport.build(
-        reports: reports, profile: profile, consents: consents, provider: providerConfig.kind,
+        reports: reports, profile: profile, consents: consents, entries: entries,
+        provider: providerConfig.kind,
         pages: pages(of:))
     } catch {
       self.error = error.localizedDescription
@@ -906,7 +941,8 @@ final class AppModel: ObservableObject {
       guard ProcessInfo.processInfo.arguments.contains("-MBExportData") else { return }
       do {
         let zip = try await DataExport.build(
-          reports: reports, profile: profile, consents: consents, provider: providerConfig.kind,
+          reports: reports, profile: profile, consents: consents, entries: entries,
+        provider: providerConfig.kind,
           pages: pages(of:))
         let pulled = FileManager.default.temporaryDirectory
           .appendingPathComponent("pull-my-data.zip")
@@ -957,6 +993,12 @@ final class AppModel: ObservableObject {
   @Published var showingProfile = false
   @Published var consents: ConsentLedger = .empty
   @Published var showingConsents = false
+  /// The answers to the anamnesis and the assessments, oldest first.
+  @Published private(set) var entries: [HealthEntry] = []
+  #if RISK_OVERVIEW
+    /// Anamnesis, doctor's letter or analyses: what works on the health graph of this phone.
+    @Published var graphScreen: GraphScreen?
+  #endif
   #if EHDS_HUB
     /// The Connect to EHDS sheet (#473).
     @Published var showingConnect = false
@@ -1075,20 +1117,22 @@ struct ContentView: View {
   var body: some View {
     NavigationStack(path: $path) {
       Group {
-        if model.reports.isEmpty {
+        if model.reports.isEmpty, !model.hasAnswers {
           EmptyStateView { model.showingBackup = true }
         } else {
           List {
             HomeShortcuts(model: model)
-            Section("Reports") {
-              ForEach(model.reports) { report in
-                NavigationLink(value: report.id) {
-                  ReportRow(report: report)
+            if !model.reports.isEmpty {
+              Section("Reports") {
+                ForEach(model.reports) { report in
+                  NavigationLink(value: report.id) {
+                    ReportRow(report: report)
+                  }
                 }
-              }
-              .onDelete { offsets in
-                let ids = offsets.map { model.reports[$0].id }
-                Task { for id in ids { await model.delete(id) } }
+                .onDelete { offsets in
+                  let ids = offsets.map { model.reports[$0].id }
+                  Task { for id in ids { await model.delete(id) } }
+                }
               }
             }
           }
@@ -1274,7 +1318,7 @@ struct ContentView: View {
                 Label("Backup and restore", systemImage: "externaldrive.badge.checkmark")
               }
             }
-            if !model.reports.isEmpty {
+            if !model.reports.isEmpty || !model.entries.isEmpty {
               // Article 15 and 17 stay one tap from the menu; the two exports
               // for somebody else share a submenu.
               Section("Your data") {
@@ -1346,6 +1390,9 @@ struct ContentView: View {
       BackupView(model: model) { model.showingBackup = false }
     }
     .onChange(of: model.profile, initial: true) { _, profile in localRelate.person = profile }
+    #if RISK_OVERVIEW
+      .modifier(GraphScreens(model: model, graph: onDeviceGraph, export: localRelate))
+    #endif
     #if DEBUG
       .task { localRelate.startUSBSelfTest() }
     #endif
@@ -1635,7 +1682,14 @@ private struct LocalRelateSheet: ViewModifier {
   func body(content: Content) -> some View {
     content
       .sheet(isPresented: $model.showingLocalRelate) {
-        LocalRelateView(export: export, reports: { [model] in model.reports }) {
+        LocalRelateView(
+          export: export, reports: { [model] in model.reports },
+          syncAnalyses: { [model, export] in
+            #if RISK_OVERVIEW
+              await model.syncAnalyses(with: export)
+            #endif
+          }
+        ) {
           model.showingLocalRelate = false
         }
       }

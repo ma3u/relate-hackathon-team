@@ -97,6 +97,18 @@ From then on:
 |---|---|---|
 | A report: `ReportExport.fhirJSON` (FHIR R4 Bundle: Patient, DiagnosticReport, DocumentReference, Observations, Provenance), header `X-Klarbefund-Report: <uuid>` | `POST /v1/record` | `DiagnosticReport -HAS_RESULT-> Observation -CODED_BY-> LoincCode`, `DERIVED_FROM` document, `Provenance`, OMOP measurements |
 | Apple Health: `WearableFHIR.json` (weekly-mean Observations with `effectivePeriod`) | `POST /v1/wearables` | `Observation {sourceKind: 'device-weekly-mean', sourceReport: 'apple-health-weekly'}` on the **same `LoincCode`** as lab values |
+| Anamnesis answers and assessments (`HealthEntryExchange`, `swift/Sources/HealthGraph/HealthEntry.swift`), only with **Sync anamnesis and analyses** switched on | `POST /v1/analyses`, sealed only | `QuestionnaireResponse` with its answers, `Assessment` with its findings, both ways (below) |
+
+### Anamnesis and analyses, in both directions
+
+The phone sends all of its entries; the Mac stores the ones it lacks and answers with the ones the phone lacks. An entry is
+one sitting of the anamnesis or a protocol, or one assessment, and is matched by questionnaire and time. Entries are only
+added, with their original time and source; nothing is changed or deleted on either side. `GET /v1/status` says
+`"analyses": 1` when the receiver can do this; otherwise the phone asks to update the Mac app.
+
+- On the phone it is off until the person switches it on, and it is in the TestFlight variant only (`RISK_OVERVIEW`).
+- It runs after every new entry, when the app comes to the front, and with **Send everything now**. Not over USB.
+- Klarbefund for Mac and the Swift `health-graph receive` can do it; the Python, Windows and Android receivers cannot yet.
 
 ### Apple Health metrics (weekly means)
 

@@ -710,6 +710,7 @@ public static class Cypher
     MATCH (a:Assessment {id: $assessmentId})<-[:HAS_ASSESSMENT]-(p:Patient)
     UNWIND $protocols AS protocolId
     MATCH (p)-[:HAS_RESPONSE]->(r:QuestionnaireResponse {protocol: protocolId})
+    WHERE left(r.authored, 19) <= left(a.authored, 19)
     WITH a, protocolId, r ORDER BY r.authored DESC
     WITH a, protocolId, collect(r)[0] AS newest
     MERGE (a)-[:BASED_ON]->(newest)

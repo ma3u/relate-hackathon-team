@@ -10,6 +10,8 @@
 
 import CryptoKit
 import Foundation
+import struct HealthGraph.HealthEntry
+import struct HealthGraph.HealthEntryExchange
 import struct HealthGraph.SealedRequest
 import Network
 import Shared
@@ -43,6 +45,14 @@ final class LocalRelateExport: ObservableObject {
   /// Year of birth and sex from the profile, for risk scores on the Mac. Off
   /// unless the person switches it on, also after pairing; see `LocalGraphExport.withPerson`.
   @Published private(set) var sendsPerson = false
+  /// Anamnesis answers and assessments, in both directions. Off unless the person switches it on, also
+  /// after pairing: this is what they said about themselves, not what a laboratory printed.
+  @Published private(set) var syncsAnalyses = false
+  /// Where the last sync of them stands.
+  @Published private(set) var analysesResult: String?
+  private var syncing = false
+  /// What both sides had after the last exchange, so receiving entries does not start another one.
+  private var inStep: Set<String> = []
   /// The profile, kept current by the app; read only when `sendsPerson` is on.
   var person: Profile = .empty
   /// Send over USB cable: where it stands.
@@ -77,6 +87,7 @@ final class LocalRelateExport: ObservableObject {
   private static var wearablesTag: String { "red.mabu.meinbefund.relate.sendsWearables" + demo }
   private static var firstSendTag: String { "red.mabu.meinbefund.relate.firstSend" + demo }
   private static var personTag: String { "red.mabu.meinbefund.relate.sendsPerson" + demo }
+  private static var analysesTag: String { "red.mabu.meinbefund.relate.syncsAnalyses" + demo }
 
   init() {
     if let data = Keychain.get(Self.linkTag),
@@ -87,6 +98,7 @@ final class LocalRelateExport: ObservableObject {
     sendsReports = UserDefaults.standard.bool(forKey: Self.reportsTag)
     sendsWearables = UserDefaults.standard.bool(forKey: Self.wearablesTag)
     sendsPerson = UserDefaults.standard.bool(forKey: Self.personTag)
+    syncsAnalyses = UserDefaults.standard.bool(forKey: Self.analysesTag)
   }
 
   var isPaired: Bool { link != nil }
@@ -157,6 +169,7 @@ final class LocalRelateExport: ObservableObject {
       setSendsReports(true)
       setSendsWearables(true)
       setSendsPerson(false)
+      setSyncsAnalyses(false)
       UserDefaults.standard.set(true, forKey: Self.firstSendTag)
     }
     link = candidate
@@ -175,6 +188,13 @@ final class LocalRelateExport: ObservableObject {
     UserDefaults.standard.removeObject(forKey: Self.firstSendTag)
     setSendsReports(false)
     setSendsWearables(false)
+    setSyncsAnalyses(false)
+  }
+
+  func setSyncsAnalyses(_ on: Bool) {
+    syncsAnalyses = on
+    if !on { (analysesResult, inStep) = (nil, []) }
+    UserDefaults.standard.set(on, forKey: Self.analysesTag)
   }
 
   func setSendsReports(_ on: Bool) {
@@ -302,6 +322,49 @@ final class LocalRelateExport: ObservableObject {
     }
     await refreshStatus()
   }
+
+  #if RISK_OVERVIEW
+    /// Anamnesis answers and assessments: sends `entries` to the Mac, which stores the ones it lacks and
+    /// answers with the ones this phone lacks. Returns those. Nothing is changed or deleted on either side.
+    /// `onlyNew`: not when the Mac has all of them since the last exchange.
+    func syncAnalyses(_ entries: [HealthEntry], onlyNew: Bool = false) async -> [HealthEntry] {
+      guard let link, syncsAnalyses, !fictional, !syncing else { return [] }
+      if onlyNew, inStep.isSuperset(of: entries.map(\.id)) { return [] }
+      syncing = true
+      defer { syncing = false }
+      do {
+        let (status, body) = try await request("GET", link.statusEndpoint, link: link, timeout: 4)
+        guard status == 200 else { throw ReceiverError(status: status, body: body) }
+        let about = (try? JSONSerialization.jsonObject(with: body) as? [String: Any]) ?? [:]
+        guard (about["analyses"] as? Int ?? 0) >= HealthEntryExchange.version else {
+          analysesResult = String(localized: "\(link.name) cannot sync the anamnesis and analyses yet. Update Klarbefund for Mac and try again.")
+          return []
+        }
+        let (answered, reply) = try await request(
+          "POST", link.url.appendingPathComponent(HealthEntryExchange.path), link: link,
+          body: JSONEncoder().encode(HealthEntryExchange(entries: entries)))
+        guard answered == 200 else { throw ReceiverError(status: answered, body: reply) }
+        let answer = try JSONDecoder().decode(HealthEntryExchange.self, from: reply)
+        // Forgotten, erased or switched off meanwhile: nothing comes in any more.
+        guard self.link?.fingerprint == link.fingerprint, syncsAnalyses else { return [] }
+        let new = HealthEntry.missing(answer.entries, in: entries).filter { (try? $0.check()) != nil }
+        inStep = Set((entries + new).map(\.id))
+        let refused = (answer.refused ?? 0) + answer.entries.count - new.count
+        let time = Date().formatted(date: .omitted, time: .shortened)
+        analysesResult = String(
+          localized: "In step with \(link.name) at \(time): \(answer.stored ?? 0) sent, \(new.count) received.")
+        if refused > 0 {
+          analysesResult! += "\n" + String(localized: "Not taken over: \(refused). One of the two apps does not know these questions yet; update both.")
+        }
+        return new
+      } catch let error as URLError where error.code != .cancelled {
+        analysesResult = Self.unreachable(link.name)
+      } catch {
+        analysesResult = Self.explain(error)
+      }
+      return []
+    }
+  #endif
 
   /// Nil when the receiver answers within a few seconds (over Wi-Fi); otherwise what to tell the person.
   /// A Mac that answers but does not know the code is not "cannot be reached": the code is what to change.

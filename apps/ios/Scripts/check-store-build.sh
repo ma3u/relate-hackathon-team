@@ -56,6 +56,11 @@ Risikoübersicht
 six health risks
 sechs Gesundheitsrisiken
 Graph3DPhoneView
+AnamnesisPhoneView
+DoctorLetterPhoneView
+AnalysesView
+Sync anamnesis and analyses
+Anamnese und Analysen abgleichen
 Klarbefund service (EU
 testflight.apple.com
 PHRASES
