@@ -57,11 +57,53 @@ public enum VisionDocumentReader {
   /// Reads one page. `page` is 1-based and is stamped onto every region.
   public static func read(_ image: CGImage, page: Int) async throws -> PageReading {
     async let tables = recogniseTables(image, page: page)
-    async let fragments = recogniseFragments(image, page: page)
+    async let looks = recogniseLooks(image, page: page)
     let (cells, tableCount) = try await tables
-    let text = await secondLook(
-      image, fragments: try await fragments, cells: cells, page: page)
+    let (first, halves) = try await looks
+    let whole = await assembled(
+      image, fragments: first, cells: cells, tableCount: tableCount, page: page)
+    guard let halves else { return whole }
+    let inHalves = await assembled(
+      image, fragments: halves, cells: cells, tableCount: tableCount, page: page)
+    return readsMore(
+      PageExtraction.extract(inHalves, source: .ocrTranscribed),
+      than: PageExtraction.extract(whole, source: .ocrTranscribed)) ? inHalves : whole
+  }
 
+  /// True when `halves`, the page read in two halves, is to be kept instead of
+  /// `whole`: it codes more values, accounts for no fewer rows, and gives no
+  /// test another result.
+  ///
+  /// Counting the values and not the numbers on the page is what makes the
+  /// halves safe to try on every page: on the synthetic two-page report they
+  /// find more numbers and one value fewer. A row that is offered uncoded or
+  /// reported as unread is one the person can see to; a value more is not
+  /// worth one that vanished (the practice sheet at 100 dpi in the iOS 26.5
+  /// simulator: 19 values for 18, and one row in no list). A result has
+  /// nothing on the sheet to be checked against, so where the two readings
+  /// differ on one, neither is known to be right and the page's own stays.
+  static func readsMore(_ halves: ExtractionResult, than whole: ExtractionResult) -> Bool {
+    func rows(_ reading: ExtractionResult) -> Int {
+      reading.coded.count + reading.unmapped.count + reading.suspiciousLines.count
+    }
+    guard halves.coded.count > whole.coded.count, rows(halves) >= rows(whole) else { return false }
+    let results = Dictionary(grouping: halves.coded, by: \.coding.codeKey)
+    return whole.coded.allSatisfy { value in
+      guard let again = results[value.coding.codeKey] else { return true }
+      return again.contains {
+        ExtractionAccuracy.sameNumber($0.raw.value, value.raw.value)
+          && $0.raw.comparator == value.raw.comparator
+      }
+    }
+  }
+
+  /// One reading of the text, completed by the second look and put together
+  /// with what the table pass saw.
+  private static func assembled(
+    _ image: CGImage, fragments: [DocumentReconciler.TextFragment],
+    cells: [DocumentReconciler.Cell], tableCount: Int, page: Int
+  ) async -> PageReading {
+    let text = await secondLook(image, fragments: fragments, cells: cells, page: page)
     let result = DocumentReconciler.reconcile(cells: cells, fragments: text)
     return PageReading(
       rows: result.rows,
@@ -163,22 +205,44 @@ public enum VisionDocumentReader {
   static func recogniseFragments(
     _ image: CGImage, page: Int
   ) async throws -> [DocumentReconciler.TextFragment] {
+    try await recogniseLooks(image, page: page).first
+  }
+
+  /// Below this many pixels a page is not read in halves: it is a crop or a
+  /// small picture, and Vision hardly shrinks it.
+  static let halvesFromHeight = 1000
+
+  /// The page's text, and the same page read in two halves when those found
+  /// more numbers and `read` has to weigh the two.
+  ///
+  /// Vision leaves out whole stretches of a column of short numbers when it is
+  /// given a full page: on the synthetic practice sheet on macOS 27.3 the nine
+  /// results of the blood count at 150 dpi and five at 200, names and ranges
+  /// beside them read. The size of the print is not the reason, an enlarged
+  /// page loses as many; the same picture in two halves has every one.
+  static func recogniseLooks(
+    _ image: CGImage, page: Int
+  ) async throws -> (
+    first: [DocumentReconciler.TextFragment], halves: [DocumentReconciler.TextFragment]?
+  ) {
     let bands = bandCount(for: image)
-    guard bands > 1 else {
-      let whole = try await offThePool { try recogniseBand(image, page: page) }
-      // A full page photographed close is still more than the downsampled
-      // copy Vision reads can resolve: on a real practice lab sheet, 1870 by
-      // 2354 pixels, the whole-page pass returned no fragment for most of
-      // the value column, and two halves read every one of them. So a large
-      // page is read in halves too, and the halves are kept only when they
-      // find clearly more numbers. An ordinary scan keeps its whole-page
-      // reading, and with it every measurement made on one.
-      guard image.height >= 2000 else { return whole }
-      let halves = try await recogniseBands(image, page: page, bands: 2)
-      return numbers(in: halves) > numbers(in: whole) + max(3, numbers(in: whole) / 6)
-        ? halves : whole
+    guard bands == 1 else {
+      return (try await recogniseBands(image, page: page, bands: bands), nil)
     }
-    return try await recogniseBands(image, page: page, bands: bands)
+    let whole = try await offThePool { try recogniseBand(image, page: page) }
+    guard image.height >= halvesFromHeight else { return (whole, nil) }
+    let halves = try await recogniseBands(image, page: page, bands: 2)
+    guard numbers(in: halves) > numbers(in: whole) else { return (whole, nil) }
+    // A full page photographed close is more than the downsampled copy
+    // Vision reads can resolve: on a real practice lab sheet, 1870 by 2354
+    // pixels, the whole-page pass returned no fragment for most of the value
+    // column, and two halves read every one of them. Where the halves find
+    // that many more numbers the whole page is not worth weighing, whatever
+    // kind of page it is.
+    if image.height >= 2000, numbers(in: halves) > numbers(in: whole) + max(3, numbers(in: whole) / 6) {
+      return (halves, nil)
+    }
+    return (whole, halves)
   }
 
   /// How many crops of one page are read a second time, at most. A look costs

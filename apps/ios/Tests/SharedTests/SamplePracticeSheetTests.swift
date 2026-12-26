@@ -195,6 +195,23 @@ struct SamplePracticeSheetTests {
     }
   }
 
+  @Test(
+    "the scan at the resolutions a scanner offers: 22 of 22 at each",
+    arguments: [150.0, 200, 300])
+  func scannedAtResolutions(dpi: Double) async throws {
+    // On macOS 27.3 the whole-page look returned no result for the nine rows
+    // of the blood count at 150 dpi and for five of them at 200, and one of
+    // those rows was in no list of what was not read. The page is read in two
+    // halves as well now, and the reading that codes more is kept.
+    let pdf = try Self.fixture("three-column-practice-sheet-scan.pdf")
+    let image = try #require(ScanDocument.rasterise(pdf, page: 1, dpi: CGFloat(dpi)))
+    let reading = try await VisionDocumentReader.read(image, page: 1)
+    let extraction = PageExtraction.extract(reading, source: .ocrTranscribed)
+    Self.expectNothingWrong(extraction)
+    #expect(extraction.coded.count == Self.printed.count)
+    #expect(extraction.suspiciousLines.isEmpty)
+  }
+
   @Test("words that stand together are one piece, and a column's gap ends it")
   func runsOfWords() {
     func word(_ text: String, _ x: CGFloat, _ width: CGFloat) -> (CGRect, String) {
