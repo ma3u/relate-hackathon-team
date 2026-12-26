@@ -84,7 +84,8 @@ final class OnDeviceGraphUITests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-MBDevData", "-MBShot", "graph"]
     app.launch()
-    let enabled = AppDriver.require(app.switches["graph-enabled"], "the graph switch")
+    // The first launch after an install builds the graph from every report before the screen opens.
+    let enabled = AppDriver.require(app.switches["graph-enabled"], "the graph switch", timeout: 30)
     if enabled.value as? String != "1" { enabled.switches.firstMatch.tap() }
 
     // Built first (the report count), then scrolled to: the row sits below the 3D link, and a
