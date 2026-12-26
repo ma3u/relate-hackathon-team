@@ -116,8 +116,13 @@ public sealed class HealthStore : IDisposable
         return linked.Count > 0 ? Convert.ToInt32(linked[0]["duplicates"]) : 0;
     }
 
+    /// <summary>
+    /// Replaces the patient's Apple Health weekly means (same rule as the Hub). Without a single value it
+    /// keeps the ones it has: iPhone builds before 37 send an empty bundle when Apple Health gives them nothing.
+    /// </summary>
     public int ImportWearables(string patientId, IReadOnlyList<Dictionary<string, object?>> rows)
     {
+        if (rows.Count == 0) return 0;
         using var tx = Connection.BeginTransaction();
         var baseParams = new Dictionary<string, object?>
         {
@@ -125,16 +130,12 @@ public sealed class HealthStore : IDisposable
             ["source"] = FhirParser.WearableSourceReport,
         };
         tx.Query(Cypher.ReplaceWearables, baseParams);
-        var stored = 0;
-        if (rows.Count > 0)
+        var upsert = new Dictionary<string, object?>(baseParams)
         {
-            var upsert = new Dictionary<string, object?>(baseParams)
-            {
-                ["rows"] = rows
-            };
-            var res = tx.Query(Cypher.UpsertWearables, upsert);
-            stored = res.Count > 0 ? Convert.ToInt32(res[0]["stored"]) : 0;
-        }
+            ["rows"] = rows
+        };
+        var res = tx.Query(Cypher.UpsertWearables, upsert);
+        var stored = res.Count > 0 ? Convert.ToInt32(res[0]["stored"]) : 0;
         tx.Commit();
         return stored;
     }

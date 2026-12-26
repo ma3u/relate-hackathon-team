@@ -308,6 +308,8 @@ public sealed class HealthStoreGraphTests
                 Assert.Equal(16, stored);
                 Assert.Empty(skipped);
                 Assert.Equal(16, store.ReceiveWearables(TestFixtures.LoadBundle(TestFixtures.WearablesPath)).Stored);
+                // Nothing to import erases nothing: the counts below still hold all 16.
+                Assert.Equal(0, store.ImportWearables(store.SinglePatient(), []));
             }
 
             using var reader = new HealthStore(path, readOnly: true);

@@ -46,6 +46,9 @@ class HealthVaultInstrumentedTest {
                 val (_, skipped) = controller.receiveWearablesJson(stream.readBytes())
                 assertTrue(skipped.isEmpty())
             }
+            // Nothing to import erases nothing: the 16 weekly values below are still there.
+            val empty = """{"resourceType":"Bundle","type":"collection","entry":[]}"""
+            assertEquals(0, controller.receiveWearablesJson(empty.toByteArray()).first)
 
             val beforeSeal = controller.state.value.counts
             assertEquals(1, beforeSeal.patients)

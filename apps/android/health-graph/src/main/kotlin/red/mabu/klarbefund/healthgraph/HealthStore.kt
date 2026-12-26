@@ -95,23 +95,25 @@ class HealthStore(private val session: GraphSession) : Closeable {
         return (linked.firstOrNull()?.get("duplicates") as? Number)?.toInt() ?: 0
     }
 
-    fun importWearables(patientId: String, rows: List<Map<String, Any?>>): Int =
-        session.transaction { tx ->
+    /**
+     * Replaces the patient's weekly means (same rule as the Hub). Without a single value it keeps the
+     * ones it has: iPhone builds before 37 send an empty bundle when Apple Health gives them nothing.
+     */
+    fun importWearables(patientId: String, rows: List<Map<String, Any?>>): Int {
+        if (rows.isEmpty()) return 0
+        return session.transaction { tx ->
             val baseParams = mapOf(
                 "patientId" to patientId,
                 "source" to FhirParser.WEARABLE_SOURCE_REPORT,
             )
             tx.query(Cypher.REPLACE_WEARABLES, baseParams)
-            if (rows.isEmpty()) {
-                0
-            } else {
-                val upsert = LinkedHashMap<String, Any?>(baseParams).apply {
-                    this["rows"] = rows
-                }
-                val res = tx.query(Cypher.UPSERT_WEARABLES, upsert)
-                (res.firstOrNull()?.get("stored") as? Number)?.toInt() ?: 0
+            val upsert = LinkedHashMap<String, Any?>(baseParams).apply {
+                this["rows"] = rows
             }
+            val res = tx.query(Cypher.UPSERT_WEARABLES, upsert)
+            (res.firstOrNull()?.get("stored") as? Number)?.toInt() ?: 0
         }
+    }
 
     fun singlePatient(fallback: String = "meinbefund-local"): String {
         val res = session.query("MATCH (p:Patient) RETURN p.id AS id")
