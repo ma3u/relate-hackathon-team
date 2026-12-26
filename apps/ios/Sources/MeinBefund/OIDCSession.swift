@@ -172,7 +172,9 @@ final class OIDCSession: NSObject, ObservableObject {
   }
 
   private func authenticate(url: URL, scheme: String) async throws -> URL {
-    try await withCheckedThrowingContinuation { continuation in
+    // The sign-in page needs a window to stand on (`presentationAnchor`).
+    guard Self.windowScene != nil else { throw SignInError.tokenExchangeFailed("no window") }
+    return try await withCheckedThrowingContinuation { continuation in
       let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { callback, error in
         if let callback {
           continuation.resume(returning: callback)
@@ -254,11 +256,21 @@ final class OIDCSession: NSObject, ObservableObject {
 extension OIDCSession: ASWebAuthenticationPresentationContextProviding {
   nonisolated func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
     MainActor.assumeIsolated {
-      UIApplication.shared.connectedScenes
-        .compactMap { $0 as? UIWindowScene }
-        .flatMap(\.windows)
-        .first { $0.isKeyWindow } ?? ASPresentationAnchor()
+      if let key = Self.windowScenes.flatMap(\.windows).first(where: \.isKeyWindow) { return key }
+      guard let scene = Self.windowScene else {
+        preconditionFailure("authenticate() starts no session without a window scene")
+      }
+      return ASPresentationAnchor(windowScene: scene)
     }
+  }
+
+  private static var windowScenes: [UIWindowScene] {
+    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+  }
+
+  /// The scene in front, or any other.
+  private static var windowScene: UIWindowScene? {
+    windowScenes.first { $0.activationState == .foregroundActive } ?? windowScenes.first
   }
 }
 

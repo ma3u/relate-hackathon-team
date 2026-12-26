@@ -31,7 +31,10 @@ struct DocumentScanner: UIViewControllerRepresentable {
 
   func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-  final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
+  /// VisionKit's delegate names no actor. It is called on the main thread, and
+  /// `@preconcurrency` checks that at run time.
+  @MainActor
+  final class Coordinator: NSObject, @preconcurrency VNDocumentCameraViewControllerDelegate {
     private let parent: DocumentScanner
     init(_ parent: DocumentScanner) { self.parent = parent }
 
