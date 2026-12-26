@@ -311,8 +311,13 @@ final class LocalRelateExport: ObservableObject {
     do {
       let period = WearableSeries.period(reportDates: reportDates)
       let series = try await WearableSources.current.series(in: period)
+      guard let payload = WearableFHIR.payload(series) else {
+        lastResult = String(
+          localized: "Apple Health returned no weekly values, so none were sent. What \(link.name) already has stays there.")
+        return
+      }
       let (status, body) = try await request(
-        "POST", link.wearablesEndpoint, link: link, body: WearableFHIR.json(series))
+        "POST", link.wearablesEndpoint, link: link, body: payload)
       guard status == 201 else { throw ReceiverError(status: status, body: body) }
       let json = (try? JSONSerialization.jsonObject(with: body) as? [String: Any]) ?? [:]
       lastResult = String(

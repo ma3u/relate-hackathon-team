@@ -440,7 +440,11 @@ final class EHDSConnection: ObservableObject {
     do {
       let period = WearableSeries.period(reportDates: reportDates)
       let series = WearableFHIR.hubSeries(try await WearableSources.current.series(in: period))
-      let body = WearableFHIR.json(series)
+      guard let body = WearableFHIR.payload(series) else {
+        lastWearableSend = String(
+          localized: "Apple Health returned no weekly values, so none were sent. What your EHDS record already has stays there.")
+        return
+      }
       // A digest, not hashValue: that one is seeded anew at every launch.
       let print = SHA256.hash(data: body).map { String(format: "%02x", $0) }.joined()
       if !force, UserDefaults.standard.string(forKey: Self.wearablesSentTag) == print { return }

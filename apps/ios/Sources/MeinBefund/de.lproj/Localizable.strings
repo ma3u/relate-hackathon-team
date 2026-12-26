@@ -461,6 +461,7 @@
 "My device trends in my record" = "Meine Geräte-Trends in meiner Akte";
 "Resting heart rate, heart rate variability, steps and body weight from Apple Health, as the Trends screen shows them: one mean per week, never a single day or a single reading. While it is on, they go to your own record on the EHDS demo hub, and each sync replaces the last. Switching off stops further sending; what was sent stays in the record until you delete the account." = "Ruhepuls, Herzfrequenzvariabilität, Schritte und Körpergewicht aus Apple Health, so wie der Trends-Bildschirm sie zeigt: ein Mittelwert pro Woche, nie ein einzelner Tag oder eine einzelne Messung. Solange der Schalter an ist, gehen sie in Ihre eigene Akte auf dem EHDS-Demo-Hub, und jeder Abgleich ersetzt den vorigen. Ausschalten beendet das Senden; was gesendet wurde, bleibt in der Akte, bis Sie das Konto löschen.";
 "Sent %lld weekly values from %lld device trends to your EHDS record." = "%1$lld Wochenwerte aus %2$lld Geräte-Trends an Ihre EHDS-Akte gesendet.";
+"Apple Health returned no weekly values, so none were sent. What your EHDS record already has stays there." = "Apple Health hat keine Wochenwerte geliefert, deshalb wurden keine gesendet. Was schon in Ihrer EHDS-Akte steht, bleibt dort.";
 "Device trends not sent: %@" = "Geräte-Trends nicht gesendet: %@";
 
 /* Duplicate reports */
@@ -629,6 +630,7 @@
 "Paired with %@. Your values go to %@ on that Mac only." = "Mit %1$@ verbunden. Ihre Werte gehen nur an %2$@ auf diesem Mac.";
 "Sent %lld values from %lld reports to %@." = "%1$lld Werte aus %2$lld Befunden an %3$@ gesendet.";
 "Sent %lld weekly values from %lld device trends to %@." = "%1$lld Wochenwerte aus %2$lld Geräte-Trends an %3$@ gesendet.";
+"Apple Health returned no weekly values, so none were sent. What %@ already has stays there." = "Apple Health hat keine Wochenwerte geliefert, deshalb wurden keine gesendet. Was schon auf %@ gespeichert ist, bleibt dort.";
 "The code asks for an unencrypted connection. Klarbefund only sends over HTTPS." = "Der Code verlangt eine unverschlüsselte Verbindung. Klarbefund sendet nur über HTTPS.";
 "%@ is not on your own network. Klarbefund only exports to a Mac on your Wi-Fi." = "%@ ist nicht in Ihrem eigenen Netzwerk. Klarbefund exportiert nur an einen Mac in Ihrem WLAN.";
 "The code is incomplete. Show it again on the Mac and scan once more." = "Der Code ist unvollständig. Zeigen Sie ihn auf dem Mac erneut an und scannen Sie noch einmal.";

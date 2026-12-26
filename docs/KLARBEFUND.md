@@ -129,7 +129,7 @@ added, with their original time and source; nothing is changed or deleted on eit
 
 **New in this version** (bold). Sleep comes from HealthKit sleep analysis: a night belongs to the day you woke up, "in bed" and "awake" don't count, and if two sources logged the same night (Watch and iPhone) the one with more sleep is used instead of adding both. Klarbefund asks for read access again when new types are added. The EHDS Hub still accepts only its original metrics and skips the rest; the local graph keeps all of them.
 
-These are the **same payloads and replace rules** as the EHDS Hub's `/api/patient/app/record` and `/app/wearables`, so the same graph can later be pushed to the Hub with consent (`relate push`). Body weight from a lab sheet and from Apple Health meet on `LoincCode 29463-7`, and the `trend` query shows both:
+These are the **same payloads and replace rules** as the EHDS Hub's `/api/patient/app/record` and `/app/wearables`, so the same graph can later be pushed to the Hub with consent (`relate push`). An Apple Health bundle without a single value replaces nothing: the weekly means already stored stay. Body weight from a lab sheet and from Apple Health meet on `LoincCode 29463-7`, and the `trend` query shows both:
 
 ```bash
 .venv/bin/python -m health_graph query --db ~/RelateHealth/health.rl reports

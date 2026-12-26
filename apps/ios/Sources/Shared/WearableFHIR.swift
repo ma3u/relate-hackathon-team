@@ -174,6 +174,13 @@ public enum WearableFHIR {
       withJSONObject: bundle(series, calendar: calendar), options: [.sortedKeys])) ?? Data()
   }
 
+  /// What to send, or nil when there is no weekly value. Every receiver replaces what it holds with
+  /// what arrives, so an empty bundle would erase it; and Apple Health answers "nothing" for a refused
+  /// permission and a new phone alike.
+  public static func payload(_ series: [WearableSeries]) -> Data? {
+    count(series) == 0 ? nil : json(series)
+  }
+
   /// How many weekly values the bundle holds.
   public static func count(_ series: [WearableSeries]) -> Int {
     series.reduce(0) { $0 + $1.points.count }

@@ -163,6 +163,19 @@ struct WearableFHIRTests {
     #expect(WearableFHIR.count(series) == 3)
   }
 
+  @Test("without a weekly value there is nothing to send: the receiver would replace what it has with nothing")
+  func nothingToSend() {
+    let empty = WearableSeries(metric: .steps, points: [], sources: ["Watch"])
+    #expect(WearableFHIR.payload([]) == nil)
+    #expect(WearableFHIR.payload([empty]) == nil)
+    let vo2 = WearableSeries(
+      metric: .vo2Max, points: [WearablePoint(weekStart: monday(2026, 9, 28), value: 34, days: 7)],
+      sources: ["Watch"])
+    #expect(WearableFHIR.payload([empty, vo2]) == WearableFHIR.json([empty, vo2]))
+    // Only readings the hub's switch does not name: nothing for the hub either.
+    #expect(WearableFHIR.payload(WearableFHIR.hubSeries([vo2])) == nil)
+  }
+
   @Test("the hub gets only the four readings its switch names, whatever Apple Health returned")
   func hubGetsOnlyWhatTheSwitchNames() throws {
     // Two years of weeks for every metric the app can read.
