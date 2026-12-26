@@ -69,7 +69,8 @@ struct SecurityPostureTests {
     let names = types.compactMap { $0["NSPrivacyCollectedDataType"] as? String }
     #expect(names.contains("NSPrivacyCollectedDataTypeHealth"))
     for type in types {
-      #expect(type["NSPrivacyCollectedDataTypeLinked"] as? Bool == false, "no collected type is linked to identity")
+      // The same answer as the App Privacy label in App Store Connect: health data are personal data.
+      #expect(type["NSPrivacyCollectedDataTypeLinked"] as? Bool == true, "the label in App Store Connect says linked")
       #expect(type["NSPrivacyCollectedDataTypeTracking"] as? Bool == false, "no collected type is used for tracking")
     }
   }

@@ -13,17 +13,19 @@
 	     selects, only when they ask a question through an AI service they set
 	     up with their own key. The developer receives nothing, and the app
 	     adds nothing that says who asks. Declared all the same, as the
-	     careful reading: health data, not linked to identity, not used for
-	     tracking. The EHDS demo hub, which has accounts, is in TestFlight
-	     builds only. This must say the same as the App Privacy label in App
-	     Store Connect. -->
+	     careful reading: health data, linked to identity, not used for
+	     tracking. Linked, because App Store Connect counts personal data
+	     under privacy law as linked, and lab values are that (Art. 9 GDPR).
+	     The EHDS demo hub, which has accounts, is in TestFlight builds only.
+	     This must say the same as the App Privacy label in App Store Connect,
+	     which says so since 26 December 2026. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeHealth</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
+			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypePurposes</key>
