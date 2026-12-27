@@ -73,6 +73,8 @@ PROTOCOLS = [
     ("protocolStoreDerived", "STORE_DERIVED"),
     ("protocolLatestAnswers", "LATEST_ANSWERS"),
     ("protocolResponses", "RESPONSES"),
+    ("protocolNewest", "NEWEST"),
+    ("protocolDeviceMean", "DEVICE_MEAN"),
 ]
 
 # Swift name -> assessment.py constant: what a reading concluded, linked to its values.

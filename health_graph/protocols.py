@@ -629,6 +629,7 @@ WITH protocol, collect(r)[0] AS r
 RETURN protocol, r.authored AS authored, r.score AS score, r.band AS band
 """
 
+HBA1C_CODES = ["4548-4", "17856-6", "59261-8"]  # the last one is the mmol/mol German labs print
 MG_PER_MMOL = {"chol": 38.67, "glucose": 18.016}
 
 
@@ -710,7 +711,7 @@ def facts(conn, today: str) -> dict:
                         tc, f"total {tc['value']:g} minus HDL {hdl['value']:g} {tc['unit']} on {tc['date']}")}
                     break
     # Glucose: newest HbA1c, else fasting glucose; and whether any value was ever high.
-    a1c = [dict(r, pct=_hba1c_percent(r["value"], r["unit"])) for r in _rows(conn, NEWEST, {"codes": ["4548-4", "17856-6"]})]
+    a1c = [dict(r, pct=_hba1c_percent(r["value"], r["unit"])) for r in _rows(conn, NEWEST, {"codes": HBA1C_CODES})]
     a1c = [r for r in a1c if r["pct"] is not None]
     glu = [dict(r, mg=_mg(r["value"], r["unit"], "glucose")) for r in _rows(conn, NEWEST, {"codes": ["1558-6", "2345-7"]})]
     glu = [r for r in glu if r["mg"] is not None]

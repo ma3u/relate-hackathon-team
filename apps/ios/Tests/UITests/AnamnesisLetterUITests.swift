@@ -57,6 +57,22 @@ final class AnamnesisLetterUITests: XCTestCase {
         || app.navigationBars["UIActivityContentView"].exists, "the share sheet with the PDF")
   }
 
+  /// What the reports measured is ticked, with the value and its date, instead of being asked.
+  func testMeasuredValuesArePrefilled() {
+    let app = AppDriver.launch()
+    open("home-anamnesis", in: app)
+    AppDriver.require(any("anamnesis-values", in: app), "the questions from the values", timeout: 30)
+    AppDriver.scrollTo(any("anamnesis-le8", in: app), in: app).tap()
+    AppDriver.require(any("protocol-status", in: app), "the protocol")
+    let lipids = AppDriver.scrollTo(app.buttons["answer-le8-lipids-160-189"], in: app)
+    XCTAssertTrue(lipids.isSelected, "total 212 minus HDL 48 is 164 mg/dL")
+    AppDriver.scrollTo(AppDriver.text(containing: "total 212 minus HDL 48 mg/dL", in: app), in: app)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.lifetime = .keepAlways
+    add(shot)
+    XCTAssertTrue(AppDriver.scrollTo(app.buttons["answer-le8-glucose-normal"], in: app).isSelected, "HbA1c 5.4 %")
+  }
+
   /// Without an analysis there is nothing to list, so the row is not offered.
   func testAnalysesAreOfferedOnlyWhenThereAreSome() {
     let app = AppDriver.launch()

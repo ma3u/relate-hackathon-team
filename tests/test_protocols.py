@@ -1,4 +1,6 @@
 """Anamnesis protocols: codes, prefill from the data, scoring, storing with SNOMED codes."""
+import datetime as dt
+import json
 from pathlib import Path
 
 import pytest
@@ -185,3 +187,35 @@ def test_a_vegetarian_answer_opens_the_follow_up_with_the_lab_values(db):
     # The vegetarian answer in the graph links to the protocol that follows it up.
     assert rows(conn, "MATCH (:AnamnesisProtocol {id: 'plant-based'})-[:CODED_BY]->(s:SnomedCode {code: '765021002'}) "
                       "RETURN count(s) AS n") == [{"n": 1}]
+
+
+PREFILL_CASES = json.loads((ROOT / "fixtures" / "prefill_cases.json").read_text())
+
+
+@pytest.fixture(scope="module")
+def bare(tmp_path_factory):
+    conn = store.connect(tmp_path_factory.mktemp("prefill") / "health.rl")
+    store.init_schema(conn)
+    conn.execute("CREATE (:Patient {id: 'p'})")
+    yield conn
+    conn.close()
+
+
+@pytest.mark.parametrize("case", PREFILL_CASES["cases"], ids=lambda c: c["name"])
+def test_measured_values_fill_in_the_answers(bare, case):
+    """The same cases run in Swift (ProtocolPrefillTests.swift)."""
+    today = PREFILL_CASES["today"]
+    bare.execute("MATCH (o:Observation) DETACH DELETE o")
+    bare.execute("MATCH (p:Patient) SET p.gender = $sex", {"sex": case.get("sex")})
+    rows_ = [dict(o, kind=None) for o in case["observations"] if "weeks" not in o]
+    rows_ += [dict(o, kind="device-weekly-mean", date=(dt.date.fromisoformat(today) - dt.timedelta(7 * w)).isoformat())
+              for o in case["observations"] if "weeks" in o for w in range(1, o["weeks"] + 1)]
+    for i, o in enumerate(rows_):
+        bare.execute("MATCH (p:Patient) MERGE (c:LoincCode {code: $code}) "
+                     "CREATE (p)-[:HAS_OBSERVATION]->(:Observation {resourceId: $id, effectiveDate: $date, unit: $unit, "
+                     "valueQuantity: $value, comparator: $comparator, sourceKind: $kind})-[:CODED_BY]->(c)",
+                     {"id": f"o{i}", "code": o["code"], "date": o["date"], "unit": o["unit"], "value": float(o["value"]),
+                      "comparator": o.get("comparator"), "kind": o["kind"]})
+    pre = {i["linkId"]: i["prefilled"] or {} for p in protocols.plan(bare, today=today)["protocols"] for i in p["items"]}
+    assert {link: pre[link].get("code") for link in case["expect"]} == case["expect"]
+    assert {link: pre[link]["text"] for link in case.get("texts", {})} == case.get("texts", {})
