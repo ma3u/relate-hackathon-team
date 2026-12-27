@@ -668,6 +668,21 @@ enum Cypher {
   RETURN protocol, r.authored AS authored, r.score AS score, r.band AS band
   """#
 
+  static let protocolNewest = #"""
+  MATCH (p:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(c:LoincCode)
+  WHERE c.code IN $codes AND o.duplicateOf IS NULL AND o.valueQuantity IS NOT NULL
+    AND coalesce(o.sourceKind, '') <> 'device-weekly-mean'
+  RETURN o.resourceId AS id, c.code AS code, o.valueQuantity AS value, o.comparator AS comparator, o.unit AS unit,
+         o.effectiveDate AS date
+  ORDER BY o.effectiveDate DESC
+  """#
+
+  static let protocolDeviceMean = #"""
+  MATCH (:Patient)-[:HAS_OBSERVATION]->(o:Observation)-[:CODED_BY]->(:LoincCode {code: $code})
+  WHERE o.sourceKind = 'device-weekly-mean' AND o.effectiveDate >= $since AND o.valueQuantity IS NOT NULL
+  RETURN count(o) AS weeks, avg(o.valueQuantity) AS mean, min(o.effectiveDate) AS first, max(o.effectiveDate) AS last
+  """#
+
   static let assessmentStore = #"""
   MATCH (p:Patient {id: $patientId})
   MERGE (a:Assessment {id: $assessmentId})

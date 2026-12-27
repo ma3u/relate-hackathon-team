@@ -2,7 +2,7 @@ import Foundation
 
 /// What the Anamnesis screens on the Mac and the iPhone show and collect: what stands out in the
 /// person's values with the questions it leaves (`anamnesisPlan`), and the protocols (`protocolPlan`),
-/// prefilled from earlier answers and the year of birth. The views only draw it. Texts come in the
+/// prefilled from measured values, earlier answers and the year of birth. The views only draw it. Texts come in the
 /// form's language; answers are kept by linkId and code, whatever language they were given in.
 public struct AnamnesisForm: Sendable {
   public struct Option: Hashable, Sendable {
@@ -42,7 +42,9 @@ public struct AnamnesisForm: Sendable {
 
   private var choices: [String: Set<String>] = [:]
   private var texts: [String: String] = [:]
-  private var prefilledFrom: [String: String] = [:]
+  /// The answers still as they were prefilled: where each came from, and the value it was read from.
+  private var prefilledFrom: [String: Prefill] = [:]
+  private struct Prefill { let text: String, observation: String? }
 
   public init() {}
 
@@ -56,7 +58,11 @@ public struct AnamnesisForm: Sendable {
     prefilledFrom[Self.slot(key, p)] = nil  // changed by hand: no longer prefilled
   }
   public func words(_ key: String, _ p: String?) -> String { texts[Self.slot(key, p)] ?? "" }
-  public mutating func setWords(_ key: String, _ p: String?, _ v: String) { texts[Self.slot(key, p)] = v }
+  public mutating func setWords(_ key: String, _ p: String?, _ v: String) {
+    let slot = Self.slot(key, p)
+    if (texts[slot] ?? "") != v, choices[slot]?.isEmpty != false { prefilledFrom[slot] = nil }  // a month typed by hand
+    texts[slot] = v
+  }
 
   public var hasAnswers: Bool { questions.contains { !choice($0.key, nil).isEmpty || !words($0.key, nil).isEmpty } }
   public func hasAnswers(_ p: String) -> Bool {
@@ -99,7 +105,7 @@ public struct AnamnesisForm: Sendable {
       language: language)
   }
 
-  /// Fills the form. Answers in progress stay; a prefill only fills what is empty.
+  /// Fills the form. Answers in progress stay; a prefill fills what is empty and replaces an older prefill.
   public mutating func apply(_ plans: Plans) {
     let plan = plans.values, protocolPlan = plans.protocols, language = plans.language
     let de = language == .de
@@ -143,9 +149,12 @@ public struct AnamnesisForm: Sendable {
         if let pre = it.object("prefilled") {
           let slot = Self.slot(link, id)
           q.prefilled = pre.string("text")
-          if choices[slot] == nil, let code = pre.string("code") { choices[slot] = [code] }
-          if texts[slot] == nil, let value = pre.string("value") { texts[slot] = value }
-          prefilledFrom[slot] = q.prefilled
+          let untouched = prefilledFrom[slot] != nil || (choices[slot] == nil && texts[slot] == nil)
+          if untouched, let from = q.prefilled {
+            if let code = pre.string("code") { choices[slot] = [code] }
+            if let value = pre.string("value") { texts[slot] = value }
+            prefilledFrom[slot] = Prefill(text: from, observation: pre.text("observation"))
+          }
         }
         return q
       }
@@ -216,7 +225,10 @@ public struct AnamnesisForm: Sendable {
         a["codes"] = codes
         if !text.isEmpty { a["text"] = text }
       }
-      if let from = prefilledFrom[Self.slot(q.key, id)] { a["prefilled"] = from }
+      if let from = prefilledFrom[Self.slot(q.key, id)] {
+        a["prefilled"] = from.text
+        a["observation"] = from.observation
+      }
       answers[q.linkId] = a
     }
     return answers

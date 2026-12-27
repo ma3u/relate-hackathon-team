@@ -46,9 +46,9 @@ args=(
 [ -n "$only" ] && args+=(-only-testing:"MeinBefundUITests/$only")
 
 echo "==> Running UI tests on $SIMULATOR"
-set +e
+set +e  # and no "|| true" after the pipe: it would overwrite PIPESTATUS
 xcodebuild test "${args[@]}" 2>&1 | tee /tmp/mb-ui-tests.log |
-  grep -E "Test Case .* (passed|failed)|Executed [0-9]+ test|error:|\*\* TEST" || true
+  grep -E "Test Case .* (passed|failed)|Executed [0-9]+ test|error:|\*\* TEST"
 status="${PIPESTATUS[0]}"
 set -e
 

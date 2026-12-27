@@ -7,8 +7,7 @@ import Relate
 /// the same for the vault.
 ///
 /// Not yet here (the Python view has them): the published scores (SCORE2, eGFR, FIB-4, TyG, the
-/// lipids beyond LDL) and protocol answers prefilled from lab and Apple Watch values. Protocol
-/// answers are prefilled from the person's earlier answers and year of birth.
+/// lipids beyond LDL).
 public enum Graph3D {
   /// Python's `num`: nothing for null, `%g` for a float, the number as written for an integer.
   static func num(_ v: Any?) -> String {
@@ -401,8 +400,8 @@ extension HealthStore {
     return template.replacingOccurrences(of: "/*DATA*/null", with: String(decoding: json, as: UTF8.self))
   }
 
-  /// `protocols.plan()` without the values: the protocols with every answer the person gave before
-  /// (and the age band from the year of birth) prefilled, scored, the ones answered this year last. In
+  /// `protocols.plan()` without the findings: the protocols prefilled from the person's measured values
+  /// (`MeasuredFacts`), earlier answers and year of birth, scored, the ones answered this year last. In
   /// German (`language: .de`) names, questions, answer labels and where a prefill comes from are German.
   public func protocolPlan(today: String, birthYear: Int?, sex: String?, language: DoctorLetter.Language = .en) throws
     -> JSONObject
@@ -426,10 +425,14 @@ extension HealthStore {
     func out(_ code: String, _ src: JSONObject?) -> JSONObject {
       ["code": code, "text": src?["text"] ?? NSNull(), "observation": NSNull(), "date": src?["date"] ?? NSNull()]
     }
+    let measured = try MeasuredFacts(self, today: today, sex: sex, german: de)
     let year = Int(today.prefix(4)) ?? 0
-    // The prefills that need no value: the answers the person gave and their year of birth.
-    func prefill(_ name: String, _ item: JSONObject) -> JSONObject? {
+    func prefill(_ name: String, _ item: JSONObject, _ protocolId: String) -> JSONObject? {
       let options = Set(Protocols.options(item).compactMap { $0.string("code") })
+      if let (code, fact) = measured.answer(name, protocolId: protocolId) {
+        return options.contains(code)
+          ? ["code": code, "text": fact.text, "observation": fact.observation ?? NSNull(), "date": fact.date ?? NSNull()] : nil
+      }
       if name == "age", let b = birthYear {
         let age = year - b
         let code = age < 45 ? "<45" : age < 55 ? "45-54" : age < 65 ? "55-64" : "65+"
@@ -495,7 +498,7 @@ extension HealthStore {
             pre = ["code": NSNull(), "value": t, "text": answeredOn(a), "observation": NSNull(), "date": day(a)]
           }
         } else if let name = it.string("prefill") {
-          pre = prefill(name, it)
+          pre = prefill(name, it, pid)
         }
         if pre == nil, let a, let c = (a["codes"] as? [String])?.first, Protocols.option(it, c) != nil {
           pre = ["code": c, "text": answeredOn(a), "observation": NSNull(), "date": day(a)]
