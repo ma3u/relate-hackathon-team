@@ -60,10 +60,36 @@ SUPPORT_URL = "https://github.com/ma3u/MinimumViableHealthDataspacev2/issues"
 MARKETING_URL = "https://klarbefund.mabu.red/"  # the website for iPhone and Mac, English and German
 PRIVACY_URL = "https://ma3u.github.io/MinimumViableHealthDataspacev2/meinbefund/privacy.html"
 
+# What Klarbefund is and what we do not promise, word for word the same in every
+# store and on the website (docs/STORE_NOTICE.md; tests/test_site.py compares them).
+# Apple's guideline 2.2 keeps demonstrations out of the App Store, so with this
+# text the listing there may be refused. TestFlight is the place for one.
+NOTICE = {
+    "en-GB": (
+        "Klarbefund is a demonstration project from the Relate by Neo4j "
+        "Hackathon. It is free, open source (Apache 2.0) and meant for "
+        "learning. We give no warranty. As far as the law allows, we accept "
+        "no liability for lost data, for values read wrongly from a scan or "
+        "for wrong conclusions drawn from them. Check every value against "
+        "the paper and keep your original reports."
+    ),
+    "de-DE": (
+        "Klarbefund ist ein Demonstrationsprojekt aus dem Relate by Neo4j "
+        "Hackathon. Die App ist kostenlos, quelloffen (Apache 2.0) und zum "
+        "Lernen gedacht. Wir übernehmen keine Gewähr. Soweit das Gesetz es "
+        "zulässt, haften wir nicht für verlorene Daten, für falsch gelesene "
+        "Werte aus einem Scan oder für falsche Schlüsse daraus. Gleichen "
+        "Sie jeden Wert mit dem Papier ab und bewahren Sie Ihre "
+        "Originalbefunde auf."
+    ),
+}
+
 DESCRIPTION = {
-"en-GB": """Klarbefund puts your lab values together for the conversation with your family doctor. An appointment often lasts only a few minutes. With Klarbefund you have your values, where each one comes from and how it has changed at hand.
+"en-GB": f"""Klarbefund puts your lab values together for the conversation with your family doctor. An appointment often lasts only a few minutes.
 
 Klarbefund is not a medical device. It does not diagnose, does not assess your risk and does not recommend treatment.
+
+{NOTICE["en-GB"]}
 
 Point the camera at an A4 result sheet, or import a PDF your laboratory sent you. The app finds the page edges, reads the table, and shows every measurement with its unit, the reference range your laboratory printed, and the page and line it was read from, so you can check any value against the paper in front of you.
 
@@ -95,21 +121,19 @@ WHERE AN EXPLANATION COMES FROM
 
 By default the model on your iPhone answers, so your question never reaches a network at all. If you would rather use a service, you enter your own Azure OpenAI resource or your own Anthropic key. You pick the values, see them listed, and confirm before anything is sent. The app adds neither your name nor your date of birth, and never the scanned image. Your phone talks to your service directly, and neither the key nor the values reach the provider of this app.
 
-WORKS OFFLINE
-
-Scanning, reading, coding, storing and exporting run on the device. Explanations do too on an iPhone with Apple Intelligence. None of it needs an account.
-
 PLEASE NOTE
 
-Klarbefund explains what a measurement is and compares it with the range your laboratory printed and with published ranges. What that means for you is for your doctor to say. Values read from a photograph can be misread and are marked preliminary until you check them against the paper. Reference ranges are shown exactly as your laboratory printed them.
+Klarbefund explains what a measurement is and compares it with the range your laboratory printed and with published ranges. What that means for you is for your doctor to say. Values read from a photograph are marked preliminary until you check them.
 
 Always consult a doctor before making any decision about your health.""",
 
-"de-DE": """Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer Hausarztpraxis zusammen. Ein Termin dauert oft nur wenige Minuten. Mit Klarbefund haben Sie Ihre Werte, ihre Herkunft und ihren Verlauf griffbereit.
+"de-DE": f"""Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer Hausarztpraxis zusammen. Ein Termin dauert oft nur wenige Minuten.
 
 Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose, bewertet kein Risiko und empfiehlt keine Behandlung.
 
-Halten Sie die Kamera auf ein A4-Befundblatt oder importieren Sie ein PDF, das Ihr Labor Ihnen geschickt hat. Die App erkennt die Seitenränder, liest die Tabelle und zeigt jeden Messwert mit Einheit, dem Referenzbereich, den Ihr Labor gedruckt hat, und der Seite und Zeile, aus der er gelesen wurde. So können Sie jeden Wert mit dem Papier vor Ihnen abgleichen.
+{NOTICE["de-DE"]}
+
+Halten Sie die Kamera auf ein A4-Befundblatt oder importieren Sie ein PDF Ihres Labors. Die App erkennt die Seitenränder, liest die Tabelle und zeigt jeden Messwert mit Einheit, dem Referenzbereich, den Ihr Labor gedruckt hat, und der Seite und Zeile, aus der er gelesen wurde. So können Sie jeden Wert mit dem Papier vor Ihnen abgleichen.
 
 WAS DIE APP TUT
 
@@ -139,13 +163,9 @@ WOHER DIE ERKLÄRUNG KOMMT
 
 Standardmäßig antwortet das Modell auf Ihrem iPhone, Ihre Frage erreicht also gar kein Netz. Wenn Sie lieber einen Dienst nutzen, hinterlegen Sie Ihre eigene Azure-OpenAI-Ressource oder Ihren eigenen Anthropic-Schlüssel. Sie wählen die Werte aus, sehen sie aufgelistet und bestätigen, bevor etwas gesendet wird. Die App fügt weder Namen noch Geburtsdatum hinzu und nie das gescannte Bild. Ihr iPhone spricht direkt mit Ihrem Dienst, und weder der Schlüssel noch die Werte erreichen den Anbieter dieser App.
 
-FUNKTIONIERT OFFLINE
-
-Scannen, Lesen, Codieren, Speichern und Exportieren laufen auf dem Gerät. Das Erklären auch, auf einem iPhone mit Apple Intelligence. Nichts davon braucht ein Konto.
-
 BITTE BEACHTEN
 
-Klarbefund erklärt, was ein Messwert ist, und vergleicht ihn mit dem Bereich, den Ihr Labor gedruckt hat, und mit veröffentlichten Bereichen. Was das für Sie bedeutet, sagt Ihnen Ihre Ärztin oder Ihr Arzt. Aus einem Foto gelesene Werte können falsch erkannt werden und gelten als vorläufig, bis Sie sie mit dem Papier abgleichen. Referenzbereiche werden genau so angezeigt, wie Ihr Labor sie gedruckt hat.
+Klarbefund erklärt, was ein Messwert ist, und vergleicht ihn mit dem Bereich, den Ihr Labor gedruckt hat, und mit veröffentlichten Bereichen. Was das für Sie bedeutet, sagt Ihnen Ihre Ärztin oder Ihr Arzt. Aus einem Foto gelesene Werte gelten als vorläufig, bis Sie sie abgleichen.
 
 Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen."""
 }
@@ -175,7 +195,8 @@ BETA_DESCRIPTION = {
         "key that is unavailable while the phone is locked.\n\n"
         "Klarbefund is not a medical device. It does not diagnose or recommend "
         "treatment. Values read from a photograph are marked preliminary until "
-        "you check them against the paper."
+        "you check them against the paper.\n\n"
+        + NOTICE["en-GB"]
     ),
     "de-DE": (
         "Klarbefund stellt Ihre Laborwerte für das Gespräch in Ihrer "
@@ -188,7 +209,8 @@ BETA_DESCRIPTION = {
         "verfügbar ist.\n\n"
         "Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose "
         "und empfiehlt keine Behandlung. Aus einem Foto gelesene Werte gelten "
-        "als vorläufig, bis Sie sie mit dem Papier abgleichen."
+        "als vorläufig, bis Sie sie mit dem Papier abgleichen.\n\n"
+        + NOTICE["de-DE"]
     ),
 }
 
@@ -352,7 +374,7 @@ MAC_KEYWORDS = {
 }
 
 MAC_DESCRIPTION = {
-    "en-GB": """Klarbefund for Mac keeps a connected copy of your lab values on your own Mac and helps you prepare for a short doctor's appointment.
+    "en-GB": f"""Klarbefund for Mac keeps a connected copy of your lab values on your own Mac and helps you prepare for a short doctor's appointment.
 
 It needs Klarbefund on your iPhone. Scan the QR code the Mac shows, and your iPhone sends your scanned lab reports and Apple Health weekly means over your own network, encrypted and only to this Mac. No cloud is involved.
 
@@ -377,10 +399,12 @@ The graph is one file inside the app's sandbox. It is sealed with AES-256 when y
 
 PLEASE NOTE
 
-Klarbefund is not a medical device. It does not diagnose and does not recommend treatment. The order of the health risks sorts your values by published ranges and is not a finding about you: a value outside a range does not mean you are ill, and one inside does not rule it out. Values read from a photograph can be misread, so check them against the paper.
+Klarbefund is not a medical device. It does not diagnose and does not recommend treatment. The order of the health risks sorts your values by published ranges and is not a finding about you: a value outside a range does not mean you are ill, and one inside does not rule it out. Values read from a photograph can be misread.
+
+{NOTICE["en-GB"]}
 
 Always consult a doctor before making any decision about your health.""",
-    "de-DE": """Klarbefund für Mac bewahrt eine verknüpfte Kopie Ihrer Laborwerte auf Ihrem eigenen Mac auf und hilft Ihnen, einen kurzen Arzttermin vorzubereiten.
+    "de-DE": f"""Klarbefund für Mac bewahrt eine verknüpfte Kopie Ihrer Laborwerte auf Ihrem eigenen Mac auf und hilft Ihnen, einen kurzen Arzttermin vorzubereiten.
 
 Sie brauchen dazu Klarbefund auf Ihrem iPhone. Scannen Sie den QR-Code, den der Mac zeigt. Ihr iPhone sendet dann Ihre gescannten Laborbefunde und die Wochenmittel aus Apple Health über Ihr eigenes Netzwerk, verschlüsselt und nur an diesen Mac. Keine Cloud ist beteiligt.
 
@@ -405,7 +429,9 @@ Der Graph ist eine Datei in der Sandbox der App. Er wird mit AES-256 versiegelt,
 
 BITTE BEACHTEN
 
-Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose und empfiehlt keine Behandlung. Die Reihenfolge der Gesundheitsrisiken sortiert Ihre Werte nach veröffentlichten Bereichen und ist kein Befund über Sie: Ein Wert außerhalb eines Bereichs heißt nicht, dass Sie krank sind, und ein Wert innerhalb schließt es nicht aus. Aus einem Foto gelesene Werte können falsch erkannt werden. Gleichen Sie sie mit dem Papier ab.
+Klarbefund ist kein Medizinprodukt. Die App stellt keine Diagnose und empfiehlt keine Behandlung. Die Reihenfolge der Gesundheitsrisiken sortiert Ihre Werte nach veröffentlichten Bereichen und ist kein Befund über Sie: Ein Wert außerhalb eines Bereichs heißt nicht, dass Sie krank sind, und ein Wert innerhalb schließt es nicht aus. Aus einem Foto gelesene Werte können falsch erkannt werden.
+
+{NOTICE["de-DE"]}
 
 Fragen Sie immer eine Ärztin oder einen Arzt, bevor Sie eine Entscheidung über Ihre Gesundheit treffen.""",
 }

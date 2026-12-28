@@ -83,6 +83,7 @@
       <a class="award" href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s"><span class="cup" aria-hidden="true">🏆</span><span><b>2. Platz</b> beim Relate by Neo4j Hackathon <span class="more">Auf Devpost ansehen</span></span></a>
       <h1>Ihre Laborbefunde, <span class="grad">in einem Graphen, der Ihnen gehört.</span></h1>
       <p class="lead">Klarbefund liest die Laborbefunde Ihrer Ärztin oder Ihres Arztes auf Papier mit dem iPhone und hält sie, zusammen mit den Daten Ihrer Apple Watch, in einem Neo4j-Relate-Graphen auf Ihrem eigenen iPhone und Mac. Verschlüsselt, lokal, ohne Cloud. Dann fragen Sie Claude oder ein Modell auf Ihrem Mac, was die Werte bedeuten. Vor dem Termin schreibt Klarbefund für Mac einen Arztbrief für Hausarzt oder Facharzt.</p>
+      <div class="warn" style="margin:0 0 28px"><b>Ein kostenloses Demonstrationsprojekt aus einem Hackathon.</b> Quelloffen und zum Lernen gemacht. Kein Medizinprodukt und ohne Gewähr: Ein Scan kann falsch gelesen werden, und Daten können verloren gehen. <a href="#notice">Was das für Sie heißt</a></div>
       <div class="btns">
         <a class="btn" href="https://testflight.apple.com/join/ssADSXX6">Beta über TestFlight laden</a>
         <a class="btn ghost" href="https://appdistribution.firebase.dev/i/794c9bdb3de357e0">Android-Beta</a>
@@ -451,7 +452,8 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
       </ol>
       <p style="margin-top:28px;color:var(--soft)">Für die Jury: <a href="https://github.com/ma3u/relate-hackathon-team/blob/main/JUDGES.md" hreflang="en">JUDGES.md</a> zeigt die Wege in 1, 5 und 15 Minuten. Kein iPhone zur Hand? <a href="/try/">Den Beispielgraphen im Browser abfragen</a>, oder den synthetischen Beispielgraphen des Repositorys, <code>examples/health-graph/health.rl</code>, den Sie mit der Relate-CLI abfragen und Claude bereitstellen können: <a href="https://github.com/ma3u/relate-hackathon-team#try-it-with-the-sample-graph" hreflang="en">mit dem Beispielgraphen ausprobieren</a>, oder seine <a href="/3d/?lang=de">3D-Ansicht im Browser öffnen</a>.</p>
       <p style="color:var(--soft)">Fehler gefunden oder eine Idee? In TestFlight Beta-Feedback senden, oder <a href="https://github.com/ma3u/relate-hackathon-team/issues/new">ein Issue auf GitHub anlegen</a>.</p>
-      <div class="warn">Klarbefund ist kein Medizinprodukt. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Die Apps sind in der Beta: iPhone und Mac über TestFlight, Android über Firebase App Distribution, nicht im App Store oder bei Google Play. Windows ist im <a href="https://apps.microsoft.com/detail/9n03bjv0prjq">Microsoft Store</a>.</div>
+      <div class="warn" id="notice"><b>Bitte beachten.</b> Klarbefund ist ein Demonstrationsprojekt aus dem Relate by Neo4j Hackathon. Die App ist kostenlos, quelloffen (Apache 2.0) und zum Lernen gedacht. Wir übernehmen keine Gewähr. Soweit das Gesetz es zulässt, haften wir nicht für verlorene Daten, für falsch gelesene Werte aus einem Scan oder für falsche Schlüsse daraus. Gleichen Sie jeden Wert mit dem Papier ab und bewahren Sie Ihre Originalbefunde auf. <a href="/imprint.html#notice-de">Gewährleistung und Haftung im Einzelnen</a></div>
+      <div class="warn">Klarbefund ist kein Medizinprodukt. Es stellt keine Diagnose und dient nicht dazu, Krankheiten zu behandeln, zu heilen oder ihnen vorzubeugen. Es hilft Ihnen, Ihre Daten zu verstehen und Fragen für Ihre Ärztin oder Ihren Arzt vorzubereiten. Die Apps sind in der Beta: iPhone und Mac über TestFlight, Android über Firebase App Distribution, nicht im App Store oder bei Google Play. Windows ist im <a href="https://apps.microsoft.com/detail/9n03bjv0prjq">Microsoft Store</a>.</div>
     </div>
     <div>
       <img class="qr" src="/img/klarbefund/android-beta-qr.svg" alt="QR-Code für die Android-Beta von Klarbefund">
@@ -468,7 +470,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
       </div>
       <!-- On release day: put the picture /img/klarbefund/appstore-qr.svg in place of .qr-soon, link https://apps.apple.com/app/id6811688174, and drop "planned". -->
       <div class="card ver">
-        <div><span class="vk soon">In Vorbereitung</span><h4>App Store</h4><p>Für den Alltag, ohne die Testfunktionen. Apple prüft sie vor der Veröffentlichung. Im App Store ist Klarbefund noch nicht.</p></div>
+        <div><span class="vk soon">In Vorbereitung</span><h4>App Store</h4><p>Ohne die zwei Testfunktionen. Im App Store ist Klarbefund noch nicht. Zum Ausprobieren reicht die TestFlight-Beta.</p></div>
         <div class="vqr"><div class="qr-soon">Der QR-Code erscheint hier zur Veröffentlichung</div><p>Bis dahin nehmen Sie die TestFlight-Beta</p></div>
       </div>
     </div>
@@ -496,7 +498,7 @@ RETURN s.citation, s.design, s.pmid</div><div class="tr"><span class="gl">⎿</s
 
 <footer>
   <div class="wrap row">
-    <div>Klarbefund · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s">2. Platz</a> beim <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, von Matthias Buchhorn-Roth und Tarun Narang.</div>
+    <div>Klarbefund · <a href="https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s">2. Platz</a> beim <a href="https://relate.devpost.com/">Relate by Neo4j Hackathon</a>, NODES 2026, von Matthias Buchhorn-Roth und Tarun Narang. Ein kostenloses, quelloffenes Demonstrationsprojekt. Kein Medizinprodukt, <a href="/imprint.html#notice-de">ohne Gewähr</a>.</div>
     <div style="display:flex;flex-wrap:wrap;gap:18px">
       <a href="/slides.html" hreflang="en">Präsentation</a>
       <a href="https://klarbefund.mabu.red/de/video/">Demovideo</a>
