@@ -26,6 +26,8 @@ After the update, please make a new pairing code on your computer once and scan 
 Bitte erstellen Sie nach dem Update am Computer einmal einen neuen Kopplungscode und scannen Sie ihn.
 ```
 
+Under the list, add the text from [`docs/STORE_NOTICE.md`](../../../docs/STORE_NOTICE.md) in Firebase. On Google Play it goes at the top of the full description instead, because the release notes have no room for it.
+
 ## Sign the package
 
 CI builds the package but has no signing key. Whoever holds the beta key takes the artifact `klarbefund-android-release-unsigned` of the last [android run on `main`](https://github.com/ma3u/relate-hackathon-team/actions/workflows/android.yml?query=branch%3Amain), or builds it as in the [README](../README.md#signing-beta-releases-for-firebase-app-distribution).

@@ -18,6 +18,10 @@ Klarbefund nutzt jetzt aktuelle Versionen der Microsoft-Komponenten, auf denen e
 
 If 1.1.0 was never submitted, put its text in front: this version contains it.
 
+## Store description: the notice
+
+Put the text from [`docs/STORE_NOTICE.md`](../../../docs/STORE_NOTICE.md) at the top of the description in both languages. It can go in before this version, without a new package.
+
 ## Steps
 
 As for [1.1.0](release-1.1.0.md#steps), including its notes for certification. Before submitting, install this version over the one in the Store on a real PC with a synthetic graph, and check:

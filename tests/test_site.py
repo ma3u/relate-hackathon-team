@@ -8,6 +8,7 @@ host (the privacy policy says so), and the two languages show the same
 sections and pictures.
 """
 
+import importlib.util
 import re
 from pathlib import Path
 
@@ -139,6 +140,26 @@ def test_sitemap_lists_pages_that_exist():
     for loc in locs:
         path = DOCS / loc
         assert (path / "index.html").exists() if loc == "" or loc.endswith("/") else path.exists(), loc
+
+
+def test_the_notice_is_the_same_everywhere():
+    """A demonstration project, free, open source, no warranty: the same words on the website, in the
+    texts for TestFlight and the App Store, and in the text for the Microsoft Store and Android."""
+    folder = ROOT / "apps" / "ios" / "appstore"
+    spec = importlib.util.spec_from_file_location("appstore_texts", folder / "texts.py")
+    texts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(texts)
+    stores = _text(DOCS / "STORE_NOTICE.md")
+    for locale, page, anchor in (("en-GB", EN, "notice-en"), ("de-DE", DE, "notice-de")):
+        notice = texts.NOTICE[locale]
+        assert notice in _text(page) and notice in stores, locale
+        for text in (texts.DESCRIPTION, texts.MAC_DESCRIPTION, texts.BETA_DESCRIPTION):
+            assert notice in text[locale] and len(text[locale]) <= texts.LIMITS["description"], locale
+        assert 'href="#notice"' in _text(page) and 'id="notice"' in _text(page), page
+        assert f'id="{anchor}"' in _text(DOCS / "imprint.html")
+        lang = "" if locale == "en-GB" else "de/"
+        for p in [page, *(DOCS / twin[bool(lang)] / "index.html" for twin in LANDING.values())]:
+            assert f'href="/imprint.html#{anchor}">' in _text(p)[_text(p).index("<footer"):], p
 
 
 # The landing pages for search: each in English and German, linked to each other.

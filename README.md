@@ -4,6 +4,8 @@
 
 🏆 **[Second place](https://devpost.com/software/myhealthcoach-my-local-health-graph-not-the-cloud-s)** in the **[Relate by Neo4j Hackathon](https://relate.devpost.com/)** (NODES 2026). *MyHealthCoach* is the project; **Klarbefund** is the app it ships as, on iPhone, Mac, Android and Windows.
 
+> **Please note:** Klarbefund is a demonstration project from the Relate by Neo4j Hackathon. It is free, open source (Apache 2.0) and meant for learning. We give no warranty. As far as the law allows, we accept no liability for lost data, for values read wrongly from a scan or for wrong conclusions drawn from them. Check every value against the paper and keep your original reports. Klarbefund is not a medical device. [Warranty and liability in full](https://klarbefund.mabu.red/imprint.html#notice-en)
+
 > **Judges: [JUDGES.md](JUDGES.md)** has the 1-, 5- and 15-minute paths. In one minute, without installing anything: **[query the sample graph with Relate in your browser](https://klarbefund.mabu.red/try/)** (Relate's WebAssembly build) and **[explore it in 3D](https://klarbefund.mabu.red/3d/)**. In five: `relate query --database examples/health-graph/health.rl --read-only` and the commands in [Try it with the sample graph](#try-it-with-the-sample-graph). Then: [Who it helps](#who-it-helps) · [Where Relate does the work](#where-relate-does-the-work).
 
 | | |
