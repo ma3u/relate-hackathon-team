@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle card drop shadow -->
+    <path
+        android:fillColor="#22000000"
+        android:pathData="M37.20,29.52H70.80A3.55,3.55 0 0 1 74.35,33.07V76.73A3.55,3.55 0 0 1 70.80,80.28H37.20A3.55,3.55 0 0 1 33.65,76.73V33.07A3.55,3.55 0 0 1 37.20,29.52Z" />
+    <!-- Report card -->
+    <path
+        android:fillColor="#F5F8F9"
+        android:pathData="M37.20,28.62H70.80A3.55,3.55 0 0 1 74.35,32.17V75.83A3.55,3.55 0 0 1 70.80,79.38H37.20A3.55,3.55 0 0 1 33.65,75.83V32.17A3.55,3.55 0 0 1 37.20,28.62Z" />
+    <!-- Four text bars -->
+    <path
+        android:fillColor="#B3C2D0"
+        android:pathData="M39.24,34.76H68.84A0.93,0.93 0 0 1 68.84,36.61H39.24A0.93,0.93 0 0 1 39.24,34.76Z" />
+    <path
+        android:fillColor="#B3C2D0"
+        android:pathData="M39.24,40.24H63.51A0.93,0.93 0 0 1 63.51,42.09H39.24A0.93,0.93 0 0 1 39.24,40.24Z" />
+    <path
+        android:fillColor="#B3C2D0"
+        android:pathData="M39.24,45.71H67.07A0.93,0.93 0 0 1 67.07,47.56H39.24A0.93,0.93 0 0 1 39.24,45.71Z" />
+    <path
+        android:fillColor="#B3C2D0"
+        android:pathData="M39.24,51.19H59.37A0.93,0.93 0 0 1 59.37,53.04H39.24A0.93,0.93 0 0 1 39.24,51.19Z" />
+    <!-- Trend line -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M40.16,68.28L49.19,62.44L57.77,66.80L66.36,58.07"
+        android:strokeColor="#FFC341"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.37" />
+    <!-- Endpoint node -->
+    <path
+        android:fillColor="#FFC341"
+        android:pathData="M65.47,56.44A2.52,2.52 0 1 0 70.51,56.44A2.52,2.52 0 1 0 65.47,56.44Z" />
+    <path
+        android:fillColor="#F5F8F9"
+        android:pathData="M66.73,56.44A1.26,1.26 0 1 0 69.25,56.44A1.26,1.26 0 1 0 66.73,56.44Z" />
+</vector>
