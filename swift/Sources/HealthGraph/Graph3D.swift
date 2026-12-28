@@ -418,12 +418,13 @@ extension HealthStore {
       let labels = (a["labels"] as? [String]).flatMap { $0.isEmpty ? nil : $0 } ?? codes(link)
       if de {
         let german = German.labels(link, codes: codes(link), english: labels) ?? labels
-        return ["text": "Ihre Antwort vom \(German.date(day(a))): \(german.joined(separator: ", "))", "date": day(a)]
+        return ["text": "Ihre Antwort vom \(German.date(day(a))): \(german.joined(separator: ", "))", "date": day(a), "since": a["authored"] ?? NSNull()]
       }
-      return ["text": "your answer on \(day(a)): \(labels.joined(separator: ", "))", "date": day(a)]
+      return ["text": "your answer on \(day(a)): \(labels.joined(separator: ", "))", "date": day(a), "since": a["authored"] ?? NSNull()]
     }
     func out(_ code: String, _ src: JSONObject?) -> JSONObject {
-      ["code": code, "text": src?["text"] ?? NSNull(), "observation": NSNull(), "date": src?["date"] ?? NSNull()]
+      ["code": code, "text": src?["text"] ?? NSNull(), "observation": NSNull(), "date": src?["date"] ?? NSNull(),
+       "since": src?["since"] ?? NSNull()]
     }
     let measured = try MeasuredFacts(self, today: today, sex: sex, german: de)
     let year = Int(today.prefix(4)) ?? 0
@@ -431,7 +432,8 @@ extension HealthStore {
       let options = Set(Protocols.options(item).compactMap { $0.string("code") })
       if let (code, fact) = measured.answer(name, protocolId: protocolId) {
         return options.contains(code)
-          ? ["code": code, "text": fact.text, "observation": fact.observation ?? NSNull(), "date": fact.date ?? NSNull()] : nil
+          ? ["code": code, "text": fact.text, "observation": fact.observation ?? NSNull(), "date": fact.date ?? NSNull(),
+             "since": fact.since ?? NSNull()] : nil
       }
       if name == "age", let b = birthYear {
         let age = year - b
@@ -499,6 +501,8 @@ extension HealthStore {
           }
         } else if let name = it.string("prefill") {
           pre = prefill(name, it, pid)
+          if let p = pre, Protocols.corrected(a, p, it) { pre = nil }
+          pre?["since"] = nil
         }
         if pre == nil, let a, let c = (a["codes"] as? [String])?.first, Protocols.option(it, c) != nil {
           pre = ["code": c, "text": answeredOn(a), "observation": NSNull(), "date": day(a)]

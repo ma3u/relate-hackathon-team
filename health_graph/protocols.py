@@ -53,6 +53,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 
 from . import bounds, untrusted
 
@@ -618,7 +619,8 @@ LATEST_ANSWERS = """
 MATCH (:Patient)-[:HAS_RESPONSE]->(:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer)
 WITH a.linkId AS linkId, a ORDER BY a.authored DESC
 WITH linkId, collect(a)[0] AS a
-RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored
+RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored,
+       a.prefilled AS prefilled, a.derivedFrom AS derivedFrom
 """
 
 RESPONSES = """
@@ -741,7 +743,7 @@ def facts(conn, today: str) -> dict:
     for key, code, unit in (("watch_minutes", "55411-3", "min/d"), ("watch_sleep", "93832-4", "h/d")):
         r = (_rows(conn, DEVICE_MEAN, {"code": code, "since": since}) or [{}])[0]
         if (r.get("weeks") or 0) >= 4 and r.get("mean") is not None:
-            f[key] = {"value": round(r["mean"], 1), "weeks": r["weeks"], "observation": None, "date": r["last"],
+            f[key] = {"value": round(r["mean"], 1), "weeks": r["weeks"], "observation": None, "date": r["last"], "since": r["first"],
                       "text": f"Apple Watch, mean {r['mean']:.1f} {unit} over {r['weeks']} weeks to {r['last']}"}
     f["answers"] = {r["linkId"]: r for r in _rows(conn, LATEST_ANSWERS)}
     return f
@@ -760,10 +762,24 @@ def _answer(f: dict, link_id: str) -> list[str]:
     return list(a["codes"] or []) if a else []
 
 
+OWN_ANSWER = re.compile(r"(your answer on|Ihre Antwort vom) [0-9.-]+")  # an earlier answer, shown again and saved
+
+
+def _corrected(a: dict | None, pre: dict, item: dict) -> bool:
+    """Whether the person's own answer stays, instead of `pre`: they gave it themselves, it says something else,
+    and nothing newer was measured or answered since. An Apple Watch mean is newer once all its weeks are."""
+    if not a or not a["codes"] or a["derivedFrom"] or (a["prefilled"] and not OWN_ANSWER.fullmatch(a["prefilled"])):
+        return False
+    code, since = a["codes"][0], pre["since"]
+    return (code != pre["code"] and any(x["code"] == code for x in item["options"])
+            and since is not None and (a["authored"] or "")[:19] >= since[:19])
+
+
 def prefill_value(name: str, protocol: dict, item: dict, f: dict) -> dict | None:
-    """{"code", "text", "observation", "date"} for one item, or None when the graph does not know."""
+    """{"code", "text", "observation", "date", "since"} for one item, or None when the graph does not know."""
     def out(code, src):
-        return {"code": code, "text": src.get("text"), "observation": src.get("observation"), "date": src.get("date")}
+        return {"code": code, "text": src.get("text"), "observation": src.get("observation"), "date": src.get("date"),
+                "since": src.get("since") or src.get("date")}
 
     if name == "age" and "age" in f:
         return out(_band(f["age"]["value"], [(45, "<45"), (55, "45-54"), (65, "55-64"), (999, "65+")]), f["age"])
@@ -811,7 +827,7 @@ def prefill_value(name: str, protocol: dict, item: dict, f: dict) -> dict | None
     def said(link_id):
         a = answers.get(link_id)
         return {"text": f"your answer on {(a['authored'] or '')[:10]}: {', '.join(a['labels'] or a['codes'] or [])}",
-                "date": (a["authored"] or "")[:10]} if a else None
+                "date": (a["authored"] or "")[:10], "since": a["authored"]} if a else None
 
     if name.startswith("answer:"):
         link = name.split(":", 1)[1]
@@ -1159,6 +1175,10 @@ def plan(conn, today: str | None = None) -> dict:
                        "observation": None, "date": (a["authored"] or "")[:10]} if a and a.get("text") else None
             else:
                 pre = prefill_value(it["prefill"], p, it, f) if it.get("prefill") else None
+                if pre and _corrected(a, pre, it):
+                    pre = None
+                elif pre:
+                    del pre["since"]
             if pre is None and it["linkId"] in prior and any(x["code"] == prior[it["linkId"]][0] for x in it["options"]):
                 pre = {"code": prior[it["linkId"]][0], "text": f"your answer on {(a['authored'] or '')[:10]}",
                        "observation": None, "date": (a["authored"] or "")[:10]}

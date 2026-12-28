@@ -20,6 +20,18 @@ public enum Protocols {
   }
   static func option(_ item: JSONObject, _ code: String) -> JSONObject? { options(item).first { $0.string("code") == code } }
 
+  /// `_corrected()` in health_graph/protocols.py: whether the person's own answer stays, instead of `pre`. They
+  /// gave it themselves, it says something else, and nothing newer was measured or answered since. An Apple
+  /// Watch mean is newer once all its weeks are.
+  static func corrected(_ answer: JSONObject?, _ pre: JSONObject, _ item: JSONObject) -> Bool {
+    guard let answer, let code = (answer["codes"] as? [String])?.first, answer.text("derivedFrom") == nil else { return false }
+    // An earlier answer, shown again and saved, is still the person's own.
+    let own = #"^(your answer on|Ihre Antwort vom) [0-9.-]+$"#
+    if let from = answer.text("prefilled"), from.range(of: own, options: .regularExpression) == nil { return false }
+    guard code != pre.string("code"), option(item, code) != nil, let since = pre.text("since") else { return false }
+    return (answer.string("authored") ?? "").prefix(19) >= since.prefix(19)
+  }
+
   /// The protocols as the graph holds them, with why and how each is scored: for Claude (anamnesis_protocols).
   public static func catalog() -> [JSONObject] {
     data.objects("rows").map { row in

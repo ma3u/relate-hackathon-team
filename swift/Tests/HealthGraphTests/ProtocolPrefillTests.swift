@@ -52,10 +52,19 @@ struct ProtocolPrefillTests {
 
   @Test func theCasesOfThePythonReference() throws {
     let today = try #require(Self.file.string("today")), cases = Self.file.objects("cases")
-    #expect(cases.count > 20)
+    #expect(cases.count > 30)
     for c in cases {
       let name = c.string("name") ?? "", sex = c.string("sex")
       let store = try Self.store(c.objects("observations"), sex: sex, today: today)
+      for a in c.objects("answers") {
+        _ = try store.connection.query("""
+          MATCH (p:Patient) CREATE (p)-[:HAS_RESPONSE]->(:QuestionnaireResponse {authored: $authored})
+            -[:HAS_ANSWER]->(:Answer {linkId: $link, codes: [$code], authored: $authored, prefilled: $prefilled})
+          """, [
+            "authored": JSON.cypher(a["authored"]), "link": JSON.cypher(a["link"]), "code": JSON.cypher(a["code"]),
+            "prefilled": JSON.cypher(a["prefilled"]),
+          ])
+      }
       let pre = Self.prefilled(try store.protocolPlan(today: today, birthYear: nil, sex: sex))
       for (link, want) in c.object("expect") ?? [:] {
         #expect(pre[link]?.string("code") == want as? String, "\(name): \(link)")
@@ -109,5 +118,35 @@ struct ProtocolPrefillTests {
     #expect(form.choice("le8-lipids", "le8") == ["<130"])
     let kept = try #require(form.protocolAnswers("le8")["le8-lipids"] as? JSONObject)
     #expect(kept["prefilled"] == nil && kept["observation"] == nil)
+  }
+
+  /// A prefilled answer the person changed is still theirs when the form opens again, also after it was
+  /// saved a second time, in both languages, until a newer value comes.
+  @Test(arguments: [DoctorLetter.Language.en, .de]) func aCorrectedAnswerIsShownAgain(_ language: DoctorLetter.Language) throws {
+    let today = String(ISO8601DateFormatter().string(from: Date()).prefix(10))
+    let store = try Self.store(Self.measured, today: today)
+    func open() throws -> AnamnesisForm {
+      var form = AnamnesisForm()
+      form.apply(try AnamnesisForm.plans(of: store, today: today, language: language))
+      return form
+    }
+    func save(_ form: AnamnesisForm, _ authored: String) throws {
+      let entry = try HealthEntry(questionnaire: "le8", answers: form.protocolAnswers("le8"), source: "iphone-app", authored: authored)
+      #expect(try store.merge([entry]) == (1, 0))
+    }
+    var form = try open()
+    #expect(form.choice("le8-lipids", "le8") == ["160-189"])
+    form.setChoice("le8-lipids", "le8", ["<130"])
+    try save(form, "2026-11-01T08:00:00Z")
+    #expect(try open().choice("le8-lipids", "le8") == ["<130"])
+    #expect(try open().choice("le8-bp", "le8") == ["120-129"])
+    try save(try open(), "2026-11-02T08:00:00Z")
+    #expect(try open().choice("le8-lipids", "le8") == ["<130"])
+
+    _ = try store.connection.query("""
+      MATCH (p:Patient) MERGE (c:LoincCode {code: '43396-1'})
+      CREATE (p)-[:HAS_OBSERVATION]->(:Observation {resourceId: 'new', effectiveDate: '2026-11-10', unit: 'mg/dL', valueQuantity: 230.0})-[:CODED_BY]->(c)
+      """, [:])
+    #expect(try open().choice("le8-lipids", "le8") == ["220+"])
   }
 }
