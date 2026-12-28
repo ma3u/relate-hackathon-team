@@ -162,6 +162,14 @@ def test_the_notice_is_the_same_everywhere():
             assert f'href="/imprint.html#{anchor}">' in _text(p)[_text(p).index("<footer"):], p
 
 
+def test_the_website_plans_no_app_store_version():
+    """The apps stay on TestFlight; instead of a release, the pages invite professional health partners."""
+    for page in (EN, DE):
+        t = _text(page)
+        assert 'id="partners"' in t and 'href="#partners"' in t, page
+        assert not re.search(r"App Store \((planned|geplant)\)|TestFlight (or|oder) App Store|release day", t), page
+
+
 # The landing pages for search: each in English and German, linked to each other.
 LANDING = {"trust": ("trust", "de/vertrauen"), "founders": ("founders", "de/gruender"),
            "contributors": ("contributors", "de/mitmachen")}

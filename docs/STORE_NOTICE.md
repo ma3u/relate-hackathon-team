@@ -22,12 +22,12 @@ Klarbefund ist ein Demonstrationsprojekt aus dem Relate by Neo4j Hackathon. Die 
 
 | Store | Field | Who |
 |---|---|---|
-| TestFlight (iPhone and Mac) | Beta App Description, from `BETA_DESCRIPTION` | `apps/ios/appstore/push.py --testflight-only` |
-| App Store | Description, from `DESCRIPTION` and `MAC_DESCRIPTION`. The description is locked while a version is in review | `apps/ios/appstore/push.py` |
+| TestFlight (iPhone and Mac) | Beta App Description, from `BETA_DESCRIPTION` | App Store Connect, TestFlight, Test Information. Not with `push.py --testflight-only`: that also replaces "What to Test" of the newest build, which can be the Mac's, with the iPhone text |
+| App Store | Description, from `DESCRIPTION` and `MAC_DESCRIPTION`. Version 1.0 was withdrawn from review on 28 December 2026: the apps stay on TestFlight | `apps/ios/appstore/push.py`, if it is ever submitted again |
 | Microsoft Store | Description, both languages, at the top. It can be changed without a new package | Partner Center, product `9N03BJV0PRJQ` |
 | Firebase App Distribution (Android) | Release notes, under the list of changes | Firebase console |
 | Google Play (planned) | Full description, both languages, at the top | Play Console |
 
-- **Apple:** [guideline 2.2](https://developer.apple.com/app-store/review/guidelines/) keeps demonstrations out of the App Store and names TestFlight for them. With this notice the App Store version may be refused.
+- **Apple:** [guideline 2.2](https://developer.apple.com/app-store/review/guidelines/) keeps demonstrations out of the App Store and names TestFlight for them. That is why the App Store version was withdrawn.
 - **Google Play:** a [health app](https://support.google.com/googleplay/android-developer/answer/12261419) that is no medical device has to say so in its description. The first paragraph does that. The health apps declaration in the Play Console is still needed.
 - The notice does not replace the check whether the software is a medical device. That depends on what it does and how it is described, not on a disclaimer.
