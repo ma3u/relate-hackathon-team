@@ -561,7 +561,8 @@ object Cypher {
     const val PROTOCOL_LATEST_ANSWERS: String = "MATCH (:Patient)-[:HAS_RESPONSE]->(:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer)\n" +
         "WITH a.linkId AS linkId, a ORDER BY a.authored DESC\n" +
         "WITH linkId, collect(a)[0] AS a\n" +
-        "RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored"
+        "RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored,\n" +
+        "       a.prefilled AS prefilled, a.derivedFrom AS derivedFrom"
 
     const val PROTOCOL_RESPONSES: String = "MATCH (:Patient)-[:HAS_RESPONSE]->(r:QuestionnaireResponse)\n" +
         "WHERE r.protocol IS NOT NULL\n" +

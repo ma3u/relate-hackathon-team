@@ -15,6 +15,8 @@ struct MeasuredFacts {
     let text: String
     let observation: String?
     let date: String?
+    /// From when on it holds: its date, or the first week of a mean.
+    var since: String?
   }
 
   private(set) var bmi: Fact?
@@ -63,7 +65,7 @@ struct MeasuredFacts {
     func on(_ iso: String) -> String { de ? "am \(German.date(iso))" : "on \(iso)" }
     func amount(_ r: Row) -> String { "\(r.comparator)\(number(r.value)) \(r.unit) \(on(r.date))" }
     func fact(_ value: Double, second: Double? = nil, _ r: Row, _ text: String) -> Fact {
-      Fact(value: value, second: second, text: text, observation: r.id, date: r.date)
+      Fact(value: value, second: second, text: text, observation: r.id, date: r.date, since: r.date)
     }
 
     if let r = exact(["39156-5"]).first {
@@ -135,7 +137,7 @@ struct MeasuredFacts {
       let text = de
         ? "Apple Watch, Mittel \(shown.replacingOccurrences(of: ".", with: ",")) \(unit) über \(n) Wochen bis \(German.date(last))"
         : "Apple Watch, mean \(shown) \(unit) over \(n) weeks to \(last)"
-      return Fact(value: Self.tenth(mean), text: text, observation: nil, date: last)
+      return Fact(value: Self.tenth(mean), text: text, observation: nil, date: last, since: r.string("first"))
     }
     watchMinutes = try watch("55411-3", de ? "min/Tag" : "min/d")
     watchSleep = try watch("93832-4", de ? "Std./Nacht" : "h/d")

@@ -663,7 +663,8 @@ public static class Cypher
     MATCH (:Patient)-[:HAS_RESPONSE]->(:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer)
     WITH a.linkId AS linkId, a ORDER BY a.authored DESC
     WITH linkId, collect(a)[0] AS a
-    RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored
+    RETURN linkId, a.codes AS codes, a.labels AS labels, a.text AS text, a.authored AS authored,
+           a.prefilled AS prefilled, a.derivedFrom AS derivedFrom
     """;
 
     public const string ProtocolResponses = """

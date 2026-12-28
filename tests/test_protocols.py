@@ -206,6 +206,7 @@ def test_measured_values_fill_in_the_answers(bare, case):
     """The same cases run in Swift (ProtocolPrefillTests.swift)."""
     today = PREFILL_CASES["today"]
     bare.execute("MATCH (o:Observation) DETACH DELETE o")
+    bare.execute("MATCH (r:QuestionnaireResponse)-[:HAS_ANSWER]->(a:Answer) DETACH DELETE r, a")
     bare.execute("MATCH (p:Patient) SET p.gender = $sex", {"sex": case.get("sex")})
     rows_ = [dict(o, kind=None) for o in case["observations"] if "weeks" not in o]
     rows_ += [dict(o, kind="device-weekly-mean", date=(dt.date.fromisoformat(today) - dt.timedelta(7 * w)).isoformat())
@@ -216,6 +217,10 @@ def test_measured_values_fill_in_the_answers(bare, case):
                      "valueQuantity: $value, comparator: $comparator, sourceKind: $kind})-[:CODED_BY]->(c)",
                      {"id": f"o{i}", "code": o["code"], "date": o["date"], "unit": o["unit"], "value": float(o["value"]),
                       "comparator": o.get("comparator"), "kind": o["kind"]})
+    for a in case.get("answers", []):
+        bare.execute("MATCH (p:Patient) CREATE (p)-[:HAS_RESPONSE]->(:QuestionnaireResponse {authored: $authored})"
+                     "-[:HAS_ANSWER]->(:Answer {linkId: $link, codes: [$code], authored: $authored, prefilled: $prefilled})",
+                     {"prefilled": None, **a})
     pre = {i["linkId"]: i["prefilled"] or {} for p in protocols.plan(bare, today=today)["protocols"] for i in p["items"]}
     assert {link: pre[link].get("code") for link in case["expect"]} == case["expect"]
     assert {link: pre[link]["text"] for link in case.get("texts", {})} == case.get("texts", {})
