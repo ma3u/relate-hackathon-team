@@ -47,7 +47,7 @@ No account and no sign-in are needed. To look around without a phone, start the 
 
 1. Take the `.msix` from the artifact `klarbefund-windows-store` of the last [windows run on `main`](https://github.com/ma3u/relate-hackathon-team/actions/workflows/windows.yml?query=branch%3Amain). It is unsigned, which is right for Partner Center: the Store signs it. CI has installed and started the same package.
 2. On a PC with the Store version and a synthetic graph, install the new package over it (a package flight is the easiest way, since it is signed by the Store) and check that the graph still opens. This also tries the key change (`KBT1` to `KBT2`) on a real TPM, which CI cannot do.
-3. In [Partner Center](https://partner.microsoft.com/dashboard), start an update of `9N03BJV0PRJQ`, replace the package, paste the texts above and submit.
-4. After certification, install it from the Store on a clean Windows 11 PC, and go through the pairing and Claude tests in [issue #83](https://github.com/ma3u/relate-hackathon-team/issues/83).
+3. In [Partner Center](https://partner.microsoft.com/dashboard), start an update of `9N03BJV0PRJQ`, replace the package and paste the texts above. Under **Pricing and availability**, **Discoverability**, choose **Make this product available but not discoverable in the Store** and **Stop acquisition**: the app is for testers only. Then submit.
+4. After certification, install it with a promotional code on a clean Windows 11 PC, and go through the pairing and Claude tests in [issue #83](https://github.com/ma3u/relate-hackathon-team/issues/83).
 
 The [privacy policy](https://klarbefund.mabu.red/privacy.html) does not describe the Windows app yet (issue #83).
