@@ -20,3 +20,12 @@ apps/mac/build/
 
 # ElevenLabs cache for scripts/deck_narration.py
 .cache/
+
+# Python package metadata from "pip install -e"
+*.egg-info/
+
+# Claude Code: the shared setup is tracked, personal settings are not
+.claude/settings.local.json
+.claude/launch.json
+.claude/worktrees/
+CLAUDE.local.md

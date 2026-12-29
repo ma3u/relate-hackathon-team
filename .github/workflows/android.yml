@@ -1,23 +1,25 @@
 name: android
 
+# A pull request is tested once, by pull_request; push is for main only.
 on:
   push:
-    paths:
+    branches: [main]
+    paths: &paths
       - "apps/android/**"
       - "scripts/gen_kotlin_cypher.py"
       - "health_graph/**"
       - "fixtures/**"
       - ".github/workflows/android.yml"
   pull_request:
-    paths:
-      - "apps/android/**"
-      - "scripts/gen_kotlin_cypher.py"
-      - "health_graph/**"
-      - "fixtures/**"
-      - ".github/workflows/android.yml"
+    paths: *paths
 
 permissions:
   contents: read
+
+# A new commit on a pull request stops the run of the commit before it. A run on main finishes.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   unit-tests:
