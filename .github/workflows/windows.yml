@@ -2,22 +2,25 @@ name: windows
 
 # Klarbefund for Windows (apps/windows): the .NET tests, the WinUI app build, and
 # the generated C# Cypher checked against the Python reference it comes from.
+# A pull request is tested once, by pull_request; push is for main only.
 on:
   push:
-    paths:
+    branches: [main]
+    paths: &paths
       - "apps/windows/**"
       - "scripts/gen_csharp_cypher.py"
       - "health_graph/**"
       - ".github/workflows/windows.yml"
   pull_request:
-    paths:
-      - "apps/windows/**"
-      - "scripts/gen_csharp_cypher.py"
-      - "health_graph/**"
-      - ".github/workflows/windows.yml"
+    paths: *paths
 
 permissions:
   contents: read
+
+# A new commit on a pull request stops the run of the commit before it. A run on main finishes.
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
