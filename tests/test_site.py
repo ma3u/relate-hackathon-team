@@ -170,6 +170,16 @@ def test_the_website_plans_no_app_store_version():
         assert not re.search(r"App Store \((planned|geplant)\)|TestFlight (or|oder) App Store|release day", t), page
 
 
+def test_the_windows_app_is_for_testers_only():
+    """No page sends new people to the Microsoft Store: its listing is closed to them (issue #83)."""
+    pages = [ROOT / "README.md", ROOT / "JUDGES.md", DOCS / "KLARBEFUND.md", *DOCS.rglob("*.html"),
+             DOCS / "presentation" / "i18n-de.json"]
+    for page in pages:
+        assert "apps.microsoft.com" not in _text(page).lower(), page
+    for page in (EN, DE):
+        assert "subject=Klarbefund%20f" in _text(page), page
+
+
 # The landing pages for search: each in English and German, linked to each other.
 LANDING = {"trust": ("trust", "de/vertrauen"), "founders": ("founders", "de/gruender"),
            "contributors": ("contributors", "de/mitmachen")}
