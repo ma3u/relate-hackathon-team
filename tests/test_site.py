@@ -176,6 +176,7 @@ def test_the_windows_app_is_for_testers_only():
              DOCS / "presentation" / "i18n-de.json"]
     for page in pages:
         assert "apps.microsoft.com" not in _text(page).lower(), page
+    assert "microsoft store" not in _text(DOCS / "privacy.html").lower()
     for page in (EN, DE):
         assert "subject=Klarbefund%20f" in _text(page), page
 
